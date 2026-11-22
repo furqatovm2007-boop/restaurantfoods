@@ -1856,7 +1856,7 @@
   // 👥 Users (admin): search, role, block; the blacklist (bans and repeated cancellations).
   async function usersPage(seq) {
     if (me()?.role !== 'admin') return page(c('usTitle'), `<p class="notice">403</p>`);
-    page(c('usTitle'), `<div class="mvp-users-page"><section class="panel mvp-users"><input type="search" class="mvp-users-q" placeholder="${h(c('usSearch'))}" aria-label="${h(c('usSearch'))}"><p class="muted" data-admin-note>${h(c('usAdminNote'))}</p><div data-users><p class="muted">…</p></div></section><section class="panel mvp-bans"><h2>${h(c('bnTitle'))}</h2><div data-bans><p class="muted">…</p></div><form class="mvp-ban-add form" data-ban-add><h3>${h(c('bnAdd'))}</h3>${phoneField(c('bnPhone'), '')}<label>${h(c('bnReason'))}<input name="reason" maxlength="200"></label><button class="quiet" type="submit">🚫 ${h(c('bnAdd'))}</button></form></section></div>`);
+    page(c('usTitle'), `<div class="mvp-users-page"><section class="panel mvp-users"><input type="search" class="mvp-users-q" placeholder="${h(c('usSearch'))}" aria-label="${h(c('usSearch'))}"><p class="muted" data-admin-note>${h(c('usAdminNote'))}</p><div data-users><p class="muted">…</p></div></section><section class="panel mvp-bans"><h2>${h(c('bnTitle'))}</h2><div data-bans><p class="muted">…</p></div><form class="mvp-ban-add form" data-ban-add><h3>${h(c('bnAdd'))}</h3>${phoneField(c('bnPhone'), '')}<label>${h(c('bnReason'))}<input name="reason" maxlength="200"></label><button class="quiet" type="submit">🚫 ${h(c('bnAdd'))}</button></form></section><section id="accountManagement" class="panel"></section></div>`);
     const root = document.querySelector('#content .mvp-users-page');
     const roles = c('usRoles'),
       st = c('usStatus'),
@@ -1968,7 +1968,9 @@
         alert(err.message);
       }
     };
-    await Promise.all([loadUsers(), loadBans()]);
+    // "Akkauntlarni boshqarish" (partner invites, access requests, audit) moved here from the dashboard (ui/auth-ui.js adminAccounts).
+    const accounts = typeof adminAccounts === 'function' ? adminAccounts(typeof state !== 'undefined' ? state.seq : seq).catch(() => null) : null;
+    await Promise.all([loadUsers(), loadBans(), accounts]);
   }
   // Courier profile: online / offline (only online couriers get the 10-second Telegram offers).
   async function courierToggle(box) {
