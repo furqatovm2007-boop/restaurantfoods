@@ -67,6 +67,10 @@
       pass: 'QR chipta',
       close: 'Yopish',
       helpCenter: 'Yordam markazi',
+      usCourierOff: "🛵 Yetkazib berishni to‘xtatish",
+      usCourierOn: "🛵 Yetkazib berishga ruxsat",
+      usBirth: "🎂 Tug‘ilgan sanani tiklash",
+      usBirthAsk: "Mijozning tug‘ilgan sanasi o‘chirilsinmi? U sanani qayta bir marta kiritadi.",
       lbTitle: "🏆 Restoranlar reytingi (Top-3)",
       lbMine: "Sizning restoraningiz: #{n} o‘rinda ({t} ta restoran ichida)",
       lbMineTop: "🎉 Sizning restoraningiz Top-3 da: #{n} o‘rin!",
@@ -326,6 +330,10 @@
       pass: 'QR-пропуск',
       close: 'Закрыть',
       helpCenter: 'Центр помощи',
+      usCourierOff: "🛵 Запретить доставку",
+      usCourierOn: "🛵 Разрешить доставку",
+      usBirth: "🎂 Сбросить дату рождения",
+      usBirthAsk: "Удалить дату рождения клиента? Он сможет ввести её ещё раз.",
       lbTitle: "🏆 Рейтинг ресторанов (Топ-3)",
       lbMine: "Ваш ресторан: #{n} место (из {t})",
       lbMineTop: "🎉 Ваш ресторан в Топ-3: #{n} место!",
@@ -585,6 +593,10 @@
       pass: 'QR pass',
       close: 'Close',
       helpCenter: 'Help center',
+      usCourierOff: "🛵 Stop deliveries",
+      usCourierOn: "🛵 Allow deliveries",
+      usBirth: "🎂 Reset birthday",
+      usBirthAsk: "Remove the customer’s birthday? They can enter it once more.",
       lbTitle: "🏆 Restaurant ranking (Top 3)",
       lbMine: "Your restaurant: #{n} (of {t})",
       lbMineTop: "🎉 Your restaurant is in the Top 3: #{n}!",
@@ -1885,7 +1897,7 @@
               // The main administrator and yourself are never changed here; other admins only by the main one.
               const self = a.id === myId || a.id === mainAdmin || (a.role === 'admin' && !canGrant);
               const opts = ['customer', 'restaurant_owner', 'courier', 'florist', 'admin'].map((r) => `<option value="${r}" ${a.role === r ? 'selected' : ''} ${r === 'admin' && !canGrant ? 'disabled' : ''}>${h(roles[r])}</option>`).join('');
-              return `<article class="mvp-user${a.role === 'admin' ? ' is-admin' : ''}" data-user="${h(a.id)}" data-name="${h(a.name || a.email || '')}"><div class="mvp-user-who"><b>${a.role === 'admin' ? '🛡 ' : ''}${h(a.name || '—')} ${a.id === myId ? h(c('usYou')) : a.id === mainAdmin ? h(c('usAdminMain')) : ''}</b><small class="muted">${h([a.email, a.phone || a.contact_phone].filter(Boolean).join(' · ') || a.id)}</small><span class="badge ${a.status === 'suspended' ? 'warn' : 'ok'}">${h(st[a.status] || a.status)}</span></div><label class="mvp-user-role">${h(c('usRole'))}<select data-role data-old="${h(a.role)}" ${self ? 'disabled' : ''}>${opts}</select></label>${self ? '' : `<button type="button" class="quiet" data-ustatus="${a.status === 'suspended' ? 'active' : 'suspended'}">${h(a.status === 'suspended' ? c('usUnblock') : c('usBlock'))}</button>`}</article>`;
+              return `<article class="mvp-user${a.role === 'admin' ? ' is-admin' : ''}" data-user="${h(a.id)}" data-name="${h(a.name || a.email || '')}"><div class="mvp-user-who"><b>${a.role === 'admin' ? '🛡 ' : ''}${h(a.name || '—')} ${a.id === myId ? h(c('usYou')) : a.id === mainAdmin ? h(c('usAdminMain')) : ''}</b><small class="muted">${h([a.email, a.phone || a.contact_phone].filter(Boolean).join(' · ') || a.id)}</small><span class="badge ${a.status === 'suspended' ? 'warn' : 'ok'}">${h(st[a.status] || a.status)}</span></div><label class="mvp-user-role">${h(c('usRole'))}<select data-role data-old="${h(a.role)}" ${self ? 'disabled' : ''}>${opts}</select></label>${self ? '' : `<div class="mvp-user-acts"><button type="button" class="quiet" data-ustatus="${a.status === 'suspended' ? 'active' : 'suspended'}">${h(a.status === 'suspended' ? c('usUnblock') : c('usBlock'))}</button>${a.role === 'courier' ? `<button type="button" class="quiet" data-ucourier="${a.courier_approved ? '0' : '1'}">${h(a.courier_approved ? c('usCourierOff') : c('usCourierOn'))}</button>` : ''}${a.birth_date ? `<button type="button" class="quiet" data-ubirth>${h(c('usBirth'))}</button>` : ''}</div>`}</article>`;
             })
             .join('')
         : `<p class="muted">${h(c('usNone'))}</p>`;
@@ -1941,13 +1953,18 @@
       loadUsers(q());
     });
     root.addEventListener('click', async (e) => {
-      const b = e.target.closest('[data-ustatus],[data-unban],[data-clear]');
+      const b = e.target.closest('[data-ustatus],[data-ucourier],[data-ubirth],[data-unban],[data-clear]');
       if (!b) return;
+      if (b.hasAttribute('data-ubirth') && !confirm(c('usBirthAsk'))) return;
+      const uid = b.closest('[data-user]')?.dataset.user,
+        user = b.dataset.ustatus || b.dataset.ucourier || b.hasAttribute('data-ubirth');
       b.disabled = true;
       try {
-        if (b.dataset.ustatus) await api('/api/admin/accounts', 'POST', { action: 'status', id: b.closest('[data-user]').dataset.user, status: b.dataset.ustatus });
+        if (b.dataset.ustatus) await api('/api/admin/accounts', 'POST', { action: 'status', id: uid, status: b.dataset.ustatus });
+        else if (b.dataset.ucourier) await api('/api/admin/accounts', 'POST', { action: 'courier-permission', id: uid, approved: b.dataset.ucourier === '1' });
+        else if (b.hasAttribute('data-ubirth')) await api('/api/admin/accounts', 'POST', { action: 'birth_reset', id: uid });
         else await api('/api/admin/bans', 'POST', { action: b.dataset.unban ? 'unban' : 'clear', key: b.dataset.unban || b.dataset.clear });
-        if (b.dataset.ustatus) loadUsers(root.querySelector('.mvp-users-q').value.trim());
+        if (user) loadUsers(root.querySelector('.mvp-users-q').value.trim());
         else loadBans();
       } catch (err) {
         alert(err.message);

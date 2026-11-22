@@ -450,3 +450,6 @@ body[data-theme=light] .mvp-kpi,body[data-theme=light] .mvp-stats-periods{backgr
 .mvp-ban>div{display:grid;gap:2px;min-width:0}
 .mvp-ban-add{margin-top:14px}
 .mvp-prof-group{margin:6px 0 0;font-weight:800}
+/* One user list: the 👥 Foydalanuvchilar list above has every action, so the old list in "Akkauntlarni boshqarish" is hidden */
+.rf-mvp #accountManagement .am-accounts{display:none}
+.mvp-user-acts{display:flex;flex-wrap:wrap;gap:8px}
