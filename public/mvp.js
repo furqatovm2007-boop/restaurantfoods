@@ -86,7 +86,10 @@
       usSearch: "Ism, email yoki telefon bo‘yicha qidirish…",
       usRole: "Rol",
       usRoles: {"customer": "Mijoz (client)", "restaurant_owner": "Restoran egasi (owner)", "courier": "Kuryer", "florist": "Gulchi", "admin": "Super admin"},
-      usAdminNote: "Super admin rolini xavfsizlik uchun faqat server sozlamasi orqali berish mumkin.",
+      usAdminNote: "Super admin huquqini faqat asosiy administrator beradi.",
+      usAdminAsk: "⚠️ {n} ga SUPER ADMIN huquqi berilsinmi?\nU barcha restoranlar, foydalanuvchilar, pullar va sozlamalarni boshqara oladi.\n\nTasdiqlash uchun ADMIN deb yozing:",
+      usAdminMain: "(asosiy admin)",
+      usAdminGrantNote: "Super admin huquqini berish yoki olish: rolni tanlang va ADMIN deb yozib tasdiqlang. Har bir o‘zgarish jurnalga yoziladi.",
       usStatus: {"active": "Faol", "suspended": "Bloklangan"},
       usBlock: "🚫 Bloklash",
       usUnblock: "✅ Blokdan chiqarish",
@@ -342,7 +345,10 @@
       usSearch: "Поиск по имени, email или телефону…",
       usRole: "Роль",
       usRoles: {"customer": "Клиент", "restaurant_owner": "Владелец ресторана", "courier": "Курьер", "florist": "Флорист", "admin": "Супер-админ"},
-      usAdminNote: "Роль супер-админа из соображений безопасности назначается только в настройках сервера.",
+      usAdminNote: "Права супер-админа выдаёт только главный администратор.",
+      usAdminAsk: "⚠️ Дать {n} права СУПЕР-АДМИНА?\nОн сможет управлять всеми ресторанами, пользователями, деньгами и настройками.\n\nДля подтверждения введите ADMIN:",
+      usAdminMain: "(главный админ)",
+      usAdminGrantNote: "Выдать или снять права супер-админа: выберите роль и подтвердите словом ADMIN. Каждое изменение записывается в журнал.",
       usStatus: {"active": "Активен", "suspended": "Заблокирован"},
       usBlock: "🚫 Заблокировать",
       usUnblock: "✅ Разблокировать",
@@ -598,7 +604,10 @@
       usSearch: "Search by name, email or phone…",
       usRole: "Role",
       usRoles: {"customer": "Client", "restaurant_owner": "Restaurant owner", "courier": "Courier", "florist": "Florist", "admin": "Super admin"},
-      usAdminNote: "For safety, the super admin role is granted only in the server settings.",
+      usAdminNote: "Only the main administrator grants super admin rights.",
+      usAdminAsk: "⚠️ Give {n} SUPER ADMIN rights?\nThey will manage all restaurants, users, money and settings.\n\nType ADMIN to confirm:",
+      usAdminMain: "(main admin)",
+      usAdminGrantNote: "To grant or take back super admin rights, pick the role and confirm with ADMIN. Every change is logged.",
       usStatus: {"active": "Active", "suspended": "Blocked"},
       usBlock: "🚫 Block",
       usUnblock: "✅ Unblock",
@@ -1847,12 +1856,14 @@
   // 👥 Users (admin): search, role, block; the blacklist (bans and repeated cancellations).
   async function usersPage(seq) {
     if (me()?.role !== 'admin') return page(c('usTitle'), `<p class="notice">403</p>`);
-    page(c('usTitle'), `<div class="mvp-users-page"><section class="panel mvp-users"><input type="search" class="mvp-users-q" placeholder="${h(c('usSearch'))}" aria-label="${h(c('usSearch'))}"><p class="muted">${h(c('usAdminNote'))}</p><div data-users><p class="muted">…</p></div></section><section class="panel mvp-bans"><h2>${h(c('bnTitle'))}</h2><div data-bans><p class="muted">…</p></div><form class="mvp-ban-add form" data-ban-add><h3>${h(c('bnAdd'))}</h3>${phoneField(c('bnPhone'), '')}<label>${h(c('bnReason'))}<input name="reason" maxlength="200"></label><button class="quiet" type="submit">🚫 ${h(c('bnAdd'))}</button></form></section></div>`);
+    page(c('usTitle'), `<div class="mvp-users-page"><section class="panel mvp-users"><input type="search" class="mvp-users-q" placeholder="${h(c('usSearch'))}" aria-label="${h(c('usSearch'))}"><p class="muted" data-admin-note>${h(c('usAdminNote'))}</p><div data-users><p class="muted">…</p></div></section><section class="panel mvp-bans"><h2>${h(c('bnTitle'))}</h2><div data-bans><p class="muted">…</p></div><form class="mvp-ban-add form" data-ban-add><h3>${h(c('bnAdd'))}</h3>${phoneField(c('bnPhone'), '')}<label>${h(c('bnReason'))}<input name="reason" maxlength="200"></label><button class="quiet" type="submit">🚫 ${h(c('bnAdd'))}</button></form></section></div>`);
     const root = document.querySelector('#content .mvp-users-page');
     const roles = c('usRoles'),
       st = c('usStatus'),
       myId = me()?.id;
-    let timer = 0;
+    let timer = 0,
+      canGrant = false,
+      mainAdmin = '';
     const loadUsers = async (q = '') => {
       const box = root.querySelector('[data-users]');
       let d;
@@ -1864,12 +1875,17 @@
       }
       if (seq && typeof state !== 'undefined' && seq !== state.seq) return;
       const list = d.accounts.filter((a) => !String(a.id).startsWith('guest:') || q);
+      canGrant = !!d.canGrantAdmin;
+      mainAdmin = d.mainAdmin || '';
+      const note = root.querySelector('[data-admin-note]');
+      if (note) note.textContent = canGrant ? c('usAdminGrantNote') : c('usAdminNote');
       box.innerHTML = list.length
         ? list
             .map((a) => {
-              const self = a.id === myId || a.role === 'admin';
-              const opts = ['customer', 'restaurant_owner', 'courier', 'florist', 'admin'].map((r) => `<option value="${r}" ${a.role === r ? 'selected' : ''} ${r === 'admin' ? 'disabled' : ''}>${h(roles[r])}</option>`).join('');
-              return `<article class="mvp-user" data-user="${h(a.id)}"><div class="mvp-user-who"><b>${h(a.name || '—')} ${a.id === myId ? h(c('usYou')) : ''}</b><small class="muted">${h([a.email, a.phone || a.contact_phone].filter(Boolean).join(' · ') || a.id)}</small><span class="badge ${a.status === 'suspended' ? 'warn' : 'ok'}">${h(st[a.status] || a.status)}</span></div><label class="mvp-user-role">${h(c('usRole'))}<select data-role ${self ? 'disabled' : ''}>${opts}</select></label>${self ? '' : `<button type="button" class="quiet" data-ustatus="${a.status === 'suspended' ? 'active' : 'suspended'}">${h(a.status === 'suspended' ? c('usUnblock') : c('usBlock'))}</button>`}</article>`;
+              // The main administrator and yourself are never changed here; other admins only by the main one.
+              const self = a.id === myId || a.id === mainAdmin || (a.role === 'admin' && !canGrant);
+              const opts = ['customer', 'restaurant_owner', 'courier', 'florist', 'admin'].map((r) => `<option value="${r}" ${a.role === r ? 'selected' : ''} ${r === 'admin' && !canGrant ? 'disabled' : ''}>${h(roles[r])}</option>`).join('');
+              return `<article class="mvp-user${a.role === 'admin' ? ' is-admin' : ''}" data-user="${h(a.id)}" data-name="${h(a.name || a.email || '')}"><div class="mvp-user-who"><b>${a.role === 'admin' ? '🛡 ' : ''}${h(a.name || '—')} ${a.id === myId ? h(c('usYou')) : a.id === mainAdmin ? h(c('usAdminMain')) : ''}</b><small class="muted">${h([a.email, a.phone || a.contact_phone].filter(Boolean).join(' · ') || a.id)}</small><span class="badge ${a.status === 'suspended' ? 'warn' : 'ok'}">${h(st[a.status] || a.status)}</span></div><label class="mvp-user-role">${h(c('usRole'))}<select data-role data-old="${h(a.role)}" ${self ? 'disabled' : ''}>${opts}</select></label>${self ? '' : `<button type="button" class="quiet" data-ustatus="${a.status === 'suspended' ? 'active' : 'suspended'}">${h(a.status === 'suspended' ? c('usUnblock') : c('usBlock'))}</button>`}</article>`;
             })
             .join('')
         : `<p class="muted">${h(c('usNone'))}</p>`;
@@ -1893,16 +1909,36 @@
     root.addEventListener('change', async (e) => {
       const sel = e.target.closest('[data-role]');
       if (!sel) return;
-      const id = sel.closest('[data-user]').dataset.user;
+      const card = sel.closest('[data-user]'),
+        id = card.dataset.user,
+        old = sel.dataset.old,
+        next = sel.value;
+      const q = () => root.querySelector('.mvp-users-q').value.trim();
+      // Super admin rights: typed confirmation, then grant; leaving "admin" takes them back first.
+      let confirmWord = '';
+      if (next === 'admin' || old === 'admin') {
+        confirmWord = next === 'admin' ? prompt(fill(c('usAdminAsk'), { n: card.dataset.name || id })) || '' : 'ADMIN';
+        if (next === 'admin' && confirmWord.trim().toUpperCase() !== 'ADMIN') {
+          sel.value = old;
+          return;
+        }
+        if (old === 'admin' && !confirm('🛡 → ' + (c('usRoles')[next] || next) + '?')) {
+          sel.value = old;
+          return;
+        }
+      }
       sel.disabled = true;
       try {
-        await api('/api/admin/accounts', 'POST', { action: 'role', id, role: sel.value });
+        if (next === 'admin') await api('/api/admin/accounts', 'POST', { action: 'grant-admin', id, confirm: confirmWord.trim().toUpperCase() });
+        else {
+          if (old === 'admin') await api('/api/admin/accounts', 'POST', { action: 'revoke-admin', id, confirm: 'ADMIN' });
+          if (next !== 'customer' || old !== 'admin') await api('/api/admin/accounts', 'POST', { action: 'role', id, role: next });
+        }
         if (typeof notify === 'function') notify(c('usSaved'));
       } catch (err) {
         alert(err.message);
-        loadUsers(root.querySelector('.mvp-users-q').value.trim());
       }
-      sel.disabled = false;
+      loadUsers(q());
     });
     root.addEventListener('click', async (e) => {
       const b = e.target.closest('[data-ustatus],[data-unban],[data-clear]');
