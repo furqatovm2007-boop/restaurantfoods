@@ -1268,7 +1268,8 @@
   function showcase(r) {
     const theme = showTheme(r);
     if (!theme) return '';
-    const name = h(r.name);
+    // The small DEMO badge says it; "[DEMO]" is not repeated in the big title.
+    const name = h(isDemo(r) ? r.name.replace(/^\s*\[DEMO\]\s*/i, '') : r.name);
     const top =
       theme === 'pizza'
         ? `${IMG('pizza-pepperoni', 'sh-pz sh-pz-l')}${IMG('pizza-veggie', 'sh-pz sh-pz-c')}${IMG('pizza-pepperoni-2', 'sh-pz sh-pz-r')}`
@@ -1276,11 +1277,12 @@
           ? `${IMG('fork', 'sh-fork')}${IMG('plate', 'sh-plate')}${IMG('knife', 'sh-knife')}`
           : `<span class="sh-cord" aria-hidden="true"></span>${IMG('lamp', 'sh-lamp')}<span class="sh-cone" aria-hidden="true"></span><span class="sh-bulb" aria-hidden="true"></span>`;
     // The pizzeria's name on an arc under the centre pizza (SVG text on a path; the size follows the length).
-    const size = Math.max(22, Math.min(46, Math.round(560 / Math.max(6, r.name.length))));
+    const size = Math.max(22, Math.min(46, Math.round(560 / Math.max(6, name.length))));
     const title =
       theme === 'pizza'
         ? `<h2 class="sh-title sh-arc"><svg viewBox="0 0 400 110" role="img" aria-label="${name}"><path id="shArc" d="M20,100 Q200,0 380,100" fill="none"/><text font-size="${size}" text-anchor="middle"><textPath href="#shArc" startOffset="50%">${name}</textPath></text></svg></h2>`
         : `<h2 class="sh-title">${name}</h2>`;
+    const demo = isDemo(r) ? `<span class="sh-demo" title="${h(c('demo'))}">DEMO</span>` : '';
     const who = theme === 'pizza' ? 'chef' : theme === 'classic_plate' ? 'waitress' : 'waiter';
     // Line icons (Lucide style: 24-grid, stroke 2.2, 28 px) in the theme's ink colour (currentColor).
     const ICO = (d) => `<svg class="sh-ico" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -1288,13 +1290,48 @@
     // A table seen from above with a chair on each side.
     const tableIco = ICO('<rect x="7" y="7" width="10" height="10" rx="2.5"/><path d="M9.5 3.2h5"/><path d="M9.5 20.8h5"/><path d="M3.2 9.5v5"/><path d="M20.8 9.5v5"/>');
     const hallIco = ICO('<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>');
-    return `<section class="rf-show show-${theme}" data-show-theme="${theme}"><div class="sh-top">${top}</div>${title}<nav class="sh-circles" aria-label="${name}"><button type="button" data-sh="back"><span class="sh-ring" aria-hidden="true">${backIco}</span><small>${h(c('shBack'))}</small></button><button type="button" data-sh="table"><span class="sh-ring" aria-hidden="true">${tableIco}</span><small>${h(c('shTable'))}</small></button><button type="button" data-sh="hall"><span class="sh-ring" aria-hidden="true">${hallIco}</span><small>${h(c('shHall'))}</small></button></nav><div class="sh-chars"><button type="button" class="sh-char sh-left" data-sh="menu">${IMG(who, 'sh-who')}<span class="sh-pill">🍽 ${h(c('shMenu'))}</span></button><button type="button" class="sh-char sh-right" data-sh="delivery">${IMG('courier', 'sh-who')}<span class="sh-pill">🛵 ${h(c('shDlv'))}</span></button></div></section>`;
+    return `<section class="rf-show show-${theme}" data-show-theme="${theme}"><div class="sh-top">${top}</div>${title}${demo}<nav class="sh-circles" aria-label="${name}"><button type="button" data-sh="back"><span class="sh-ring" aria-hidden="true">${backIco}</span><small>${h(c('shBack'))}</small></button><button type="button" data-sh="table"><span class="sh-ring" aria-hidden="true">${tableIco}</span><small>${h(c('shTable'))}</small></button><button type="button" data-sh="hall"><span class="sh-ring" aria-hidden="true">${hallIco}</span><small>${h(c('shHall'))}</small></button></nav><div class="sh-chars"><button type="button" class="sh-char sh-left" data-sh="menu">${IMG(who, 'sh-who')}<span class="sh-pill">🍽 ${h(c('shMenu'))}</span></button><button type="button" class="sh-char sh-right" data-sh="delivery">${IMG('courier', 'sh-who')}<span class="sh-pill">🛵 ${h(c('shDlv'))}</span></button></div></section>`;
   }
   let shown = null; // the restaurant page on screen: { r, menu } (for relabel)
   let lastCheckout = null; // the open checkout: { form, ctx }
+  /*
+   * 🎨 A themed restaurant is a hub: #/restaurant/<id> shows only the showcase (fits between the top bar and the
+   * bottom menu, no scrolling), and each control opens its own screen with "← Orqaga" back to the hub:
+   *   #/restaurant/<id>/booking   table booking (time, guests, table, confirmation — the hall plan)
+   *   #/restaurant/<id>/hall      the 2D / 3D hall plan (opens in 3D when the restaurant has one)
+   *   #/restaurant/<id>/menu      the menu (list and 3D book, + adds to the one cart)
+   *   #/restaurant/<id>/delivery  delivery checkout with the cart's dishes (address, phone, fee, send)
+   * The cart (localStorage rf-cart) is shared by all of them. Restaurants set to "Oddiy" keep the one-page layout.
+   */
+  const SUBVIEWS = ['booking', 'hall', 'menu', 'delivery'];
+  const hubHref = (r, v = '') => '#/restaurant/' + encodeURIComponent(r.id) + (v ? '/' + v : '');
+  const subView = () => {
+    const v = (location.hash.split('/')[3] || '').split('?')[0];
+    return SUBVIEWS.includes(v) ? v : '';
+  };
+  const hubOn = (on) => document.body.classList.toggle('rf-hub-on', on);
+  // The hub fills exactly the space between where it starts and the bottom menu (no scrolling; at least 470 px).
+  function fitHub() {
+    const show = document.querySelector('body.rf-hub-on .rf-show');
+    if (!show) return;
+    const nav = document.getElementById('mobileNav');
+    const navTop = nav && !nav.hidden && getComputedStyle(nav).display !== 'none' ? nav.getBoundingClientRect().top : innerHeight;
+    const top = show.getBoundingClientRect().top + scrollY;
+    show.style.setProperty('--rf-hub-h', Math.max(470, Math.round(navTop - top - 10)) + 'px');
+    document.body.style.setProperty('--rf-hub-top', Math.round(show.getBoundingClientRect().top) + 'px');
+  }
+  window.addEventListener('resize', fitHub, { passive: true });
+  window.addEventListener('hashchange', () => {
+    if (!/^#\/restaurant\/[^/]+\/?$/.test(location.hash)) hubOn(false);
+  });
+  function subHead(r, title) {
+    return `<div class="rf-subhead"><a class="rf-subback" href="${hubHref(r)}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>${h(c('shBack'))}</a><div class="rf-subtitle"><b>${h(isDemo(r) ? r.name.replace(/^\s*\[DEMO\]\s*/i, '') : r.name)}</b>${isDemo(r) ? '<span class="sh-demo">DEMO</span>' : ''}</div></div><h2 class="rf-subh">${h(title)}</h2>`;
+  }
   async function restaurant(r, menu, seq) {
     shown = { r, menu };
     menus.set(r.id, menu);
+    if (showTheme(r)) return restaurantHub(r, menu, seq, subView());
+    hubOn(false);
     const sel = picked(r.id);
     const place = [r.cuisine, r.address].filter(Boolean).join(' · ');
     page(r.name, `${showcase(r)}<a class="link back" href="#/discover">${h(c('back'))}</a>${isDemo(r) ? `<p class="notice mvp-demo-note">${h(c('demo'))}</p>` : ''}${modeSwitch(r, getMode(r), true)}<p class="mvp-place">${h(place)}</p><p class="notice mvp-dlv-hint" data-dlv-hint hidden>🛵 ${h(c('deliveryHint'))}${Number(r.delivery_fee) >= 0 ? ` · ${h(c('deliveryFee'))}: <b>${money(r.delivery_fee)}</b>` : ''}${r.delivery_minutes ? ` · ~${Number(r.delivery_minutes)} ${h(c('min'))}` : ''}</p><section class="panel mvp-step" id="mvpHall"><h2>${h(c('hall'))}</h2><p class="muted">${h(c('hallHint'))}</p><div class="booking-panel" id="bookingPlan"><p>…</p></div></section><section class="panel mvp-step" id="mvpMenu">${menuInner(r, menu, sel)}</section>`);
@@ -1392,6 +1429,91 @@
     await bookingPlan(r.id, r, seq);
   }
 
+  async function restaurantHub(r, menu, seq, view) {
+    // "Davom etish / Bron qilish" from the cart lands on the booking screen.
+    try {
+      if (!view && sessionStorage.getItem('rf-cart-go') === r.id) {
+        sessionStorage.removeItem('rf-cart-go');
+        location.replace(hubHref(r, 'booking'));
+        return;
+      }
+    } catch {}
+    hubOn(!view);
+    if (!view) {
+      page(r.name, `<div class="rf-hub">${showcase(r)}</div>`);
+      scrollTo(0, 0);
+      fitHub();
+      requestAnimationFrame(fitHub);
+      cartBar();
+      document.querySelector('#content .rf-show')?.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-sh]');
+        if (!b) return;
+        const act = b.dataset.sh;
+        if (act === 'back') return (location.hash = '#/discover');
+        if (act === 'table') return (location.hash = hubHref(r, 'booking'));
+        if (act === 'hall') return (location.hash = hubHref(r, 'hall'));
+        if (act === 'menu') return (location.hash = hubHref(r, 'menu'));
+        if (act === 'delivery') {
+          if (!canDeliver(r)) return alert(c('dlvOff'));
+          setMode('delivery');
+          location.hash = hubHref(r, 'delivery');
+        }
+      });
+      // The 3D menu's code is downloaded in idle time, ready for the menu screen.
+      if (webgl() && window.RF3DPrefetch) (window.requestIdleCallback || setTimeout)(() => window.RF3DPrefetch());
+      return;
+    }
+    if (view === 'delivery') {
+      setMode('delivery');
+      const x = cartRead();
+      if (x?.restaurantId === r.id && x.items.length) return cartPage(seq, { hub: r });
+      const fee = Number(r.delivery_fee) || 0;
+      page(r.name, `${subHead(r, c('shDlv'))}<section class="panel mvp-cart-empty rf-sub"><p class="mvp-cart-big" aria-hidden="true">🛵</p><h2>${h(c('cartEmpty'))}</h2><p class="muted">${h(c('deliveryHint'))} · ${h(c('deliveryFee'))}: <b>${money(fee)}</b> · ${h(etaText(r))}</p><a class="primary" href="${hubHref(r, 'menu')}">🍽 ${h(c('shMenu'))}</a></section>`);
+      return cartBar();
+    }
+    if (view === 'menu') {
+      menuListOpen = true;
+      const next = `<div class="rf-sub-next"><a class="quiet" href="${hubHref(r, 'booking')}">🪑 ${h(c('shTable'))}</a>${canDeliver(r) ? `<a class="primary" href="${hubHref(r, 'delivery')}">🛵 ${h(c('shDlv'))}</a>` : ''}</div>`;
+      page(r.name, `${subHead(r, c('shMenu'))}<section class="panel mvp-step rf-sub" id="mvpMenu">${menuInner(r, menu, picked(r.id))}</section>${next}`);
+      const box = document.getElementById('mvpMenu');
+      box.addEventListener('click', (e) => {
+        const book = e.target.closest('[data-book3d]');
+        if (book) return openBook3d(r, menu, book);
+        const list = e.target.closest('[data-menu-list]');
+        if (list) {
+          menuListOpen = list.getAttribute('aria-pressed') !== 'true';
+          list.setAttribute('aria-pressed', String(menuListOpen));
+          list.setAttribute('aria-expanded', String(menuListOpen));
+          box.querySelector('.mvp-menu')?.toggleAttribute('hidden', !menuListOpen);
+          return;
+        }
+        const v = e.target.closest('[data-3d]');
+        if (v) return open3d(r, menu, v.dataset['3d']);
+        const b = e.target.closest('[data-step]');
+        if (!b) return;
+        const card = b.closest('[data-dish]'),
+          img = card.querySelector('.mvp-dish-media img'),
+          id = card.dataset.dish,
+          step = Number(b.dataset.step),
+          at = centre(img && step > 0 ? img : b),
+          before = picked(r.id).get(id) || 0;
+        if (stepDish(r, menu, id, step) !== before) flyToCart(at, img?.currentSrc || img?.src, step < 0);
+      });
+      return cartBar();
+    }
+    // booking / hall: the hall plan with the time, guests, table choice and the checkout (tables.js bookingPlan).
+    setMode('dinein');
+    const hall = view === 'hall';
+    page(r.name, `${subHead(r, hall ? c('shHall') : c('shTable'))}<section class="panel mvp-step rf-sub" id="mvpHall"><h2 class="rf-sr">${h(c('hall'))}</h2><p class="muted">${h(c('hallHint'))}</p>${pickedSummary(r, menu) ? `<div data-mvp-picked>${pickedSummary(r, menu)}</div>` : ''}<div class="booking-panel" id="bookingPlan"><p>…</p></div></section>`);
+    cartBar();
+    await bookingPlan(r.id, r, seq);
+    // 2D ↔ 3D: the hall screen opens in 3D where the restaurant has a 3D hall.
+    if (hall) {
+      document.getElementById('clientFloorPlan')?.scrollIntoView({ block: 'start' });
+      setTimeout(() => document.getElementById('view3dBtn')?.click(), 300);
+    }
+  }
+
   /*
    * #/cart — the cart as its own page (top bar and bottom menu stay): the dishes with − / + and remove, the sum,
    * the money lines the booking will carry (total / paid / remaining — the advance is chosen at the payment step),
@@ -1458,8 +1580,9 @@
       }
     };
   }
-  async function cartPage(seq) {
+  async function cartPage(seq, opts = {}) {
     const x = cartRead();
+    const hub = opts.hub || null; // the restaurant hub's delivery screen
     let r = null,
       menu = [];
     if (x && typeof loadCatalog === 'function') {
@@ -1470,6 +1593,7 @@
     }
     const draw = (note) => {
       const cart = cartRead();
+      if (hub && !cart?.items.length) return restaurantHub(hub, menu, seq, 'delivery');
       if (!cart?.items.length || !r) {
         page(c('cartTitle'), `<section class="panel mvp-cart-empty"><p class="mvp-cart-big" aria-hidden="true">🛒</p><h2>${h(c('cartEmpty'))}</h2><p class="muted">${h(c('cartEmptyHint'))}</p><a class="primary" href="#/discover">${h(c('toRestaurants'))}</a></section>`);
         return cartBar();
@@ -1482,9 +1606,10 @@
           img = m?.image_url || i.image;
         return `<li class="mvp-cart-row" data-cart-id="${h(i.id)}">${img ? `<img src="${h(img)}" alt="" width="64" height="64" loading="lazy" decoding="async">` : '<span class="mvp-dish-ph" aria-hidden="true">🍽</span>'}<div class="mvp-cart-info"><b>${h(name)}</b><span class="muted">${money(price)} × ${i.quantity} = <b>${money(price * i.quantity)}</b></span></div><span class="mvp-qty"><button type="button" data-cart-step="-1" aria-label="− ${h(name)}">−</button><b>${i.quantity}</b><button type="button" data-cart-step="1" aria-label="+ ${h(name)}">+</button></span><button type="button" class="mvp-cart-del" data-cart-del aria-label="${h(c('cartRemove'))}: ${h(name)}" title="${h(c('cartRemove'))}">✕</button></li>`;
       };
+      if (hub) setMode('delivery');
       page(
-        `${c('cartTitle')} · ${getMode(r) === 'delivery' ? c('tagDlv') : c('tagDine')}`,
-        `<a class="link back" href="#/restaurant/${encodeURIComponent(r.id)}">${h(c('toMenu'))}</a><section class="panel mvp-cart"><h2>${h(r.name)}</h2>${isDemo(r) ? `<p class="notice mvp-demo-note">${h(c('demo'))}</p>` : ''}${note ? `<p class="notice">${h(note)}</p>` : ''}<ul class="mvp-cart-list">${rows.map(line).join('')}</ul>${modeSwitch(r, getMode(r))}${getMode(r) === 'delivery' ? `<div class="mvp-mode-banner dlv"><b>${h(c('dlvBanner'))}</b><p>${h(c('dlvBannerS'))}</p></div>${deliveryForm(r, total)}` : `<div class="mvp-mode-banner dine"><b>${h(c('dineBanner'))}</b><p>${h(c('dineBannerS'))}</p></div><dl class="mvp-cart-sum"><div><dt>${h(c('cartSubtotal'))}</dt><dd>${money(total)}</dd></div><div class="mvp-cart-total"><dt>${h(c('cartTotal'))}</dt><dd>${money(total)}</dd></div><div><dt>${h(c('cartPaid'))}</dt><dd>${money(0)}</dd></div><div><dt>${h(c('cartLeft'))}</dt><dd>${money(total)}</dd></div></dl><p class="muted mvp-cart-note">💳 ${h(c('cartDepositNote'))}</p><button type="button" class="primary mvp-cart-go" data-cart-go>${h(c('dineGo'))}</button>`}</section>`,
+        hub ? r.name : `${c('cartTitle')} · ${getMode(r) === 'delivery' ? c('tagDlv') : c('tagDine')}`,
+        `${hub ? subHead(r, c('shDlv')) : `<a class="link back" href="#/restaurant/${encodeURIComponent(r.id)}">${h(c('toMenu'))}</a>`}<section class="panel mvp-cart${hub ? ' rf-sub' : ''}">${hub ? '' : `<h2>${h(r.name)}</h2>`}${isDemo(r) && !hub ? `<p class="notice mvp-demo-note">${h(c('demo'))}</p>` : ''}${note ? `<p class="notice">${h(note)}</p>` : ''}<ul class="mvp-cart-list">${rows.map(line).join('')}</ul>${hub ? '' : modeSwitch(r, getMode(r))}${getMode(r) === 'delivery' ? `<div class="mvp-mode-banner dlv"><b>${h(c('dlvBanner'))}</b><p>${h(c('dlvBannerS'))}</p></div>${deliveryForm(r, total)}` : `<div class="mvp-mode-banner dine"><b>${h(c('dineBanner'))}</b><p>${h(c('dineBannerS'))}</p></div><dl class="mvp-cart-sum"><div><dt>${h(c('cartSubtotal'))}</dt><dd>${money(total)}</dd></div><div class="mvp-cart-total"><dt>${h(c('cartTotal'))}</dt><dd>${money(total)}</dd></div><div><dt>${h(c('cartPaid'))}</dt><dd>${money(0)}</dd></div><div><dt>${h(c('cartLeft'))}</dt><dd>${money(total)}</dd></div></dl><p class="muted mvp-cart-note">💳 ${h(c('cartDepositNote'))}</p><button type="button" class="primary mvp-cart-go" data-cart-go>${h(c('dineGo'))}</button>`}</section>`,
       );
       cartBar();
       bindDelivery(r);
@@ -1533,7 +1658,7 @@
   }
   window.addEventListener('hashchange', () => {
     // Leaving the cart page drops its click handler; the bar shows again everywhere else.
-    if (!/^#\/cart\b/.test(location.hash)) {
+    if (!/^#\/cart\b|^#\/restaurant\/[^/]+\/delivery\b/.test(location.hash)) {
       const root = document.getElementById('content');
       if (root) root.onclick = null;
     }

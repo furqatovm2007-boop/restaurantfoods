@@ -624,3 +624,30 @@ body[data-theme=light] .rf-loader-overlay{background:rgba(241,247,246,.6)}
 .sh-ico{width:28px;height:28px;display:block}
 .show-pizza .sh-ico,.show-classic_plate .sh-ico{color:#1f1300}
 .show-cozy_lamp .sh-ico{color:#ffeab0;filter:drop-shadow(0 0 4px rgba(253,200,90,.45))}
+
+/* ===== Restaurant hub (themed): only the showcase, fitted between the top bar and the bottom menu ===== */
+body.rf-hub-on #content{padding-top:10px;padding-bottom:0}
+body.rf-hub-on #siteFooter{display:none}
+body.rf-hub-on .rf-hub{display:flex;flex-direction:column}
+body.rf-hub-on .rf-show{margin:0;min-height:0;height:var(--rf-hub-h,auto);justify-content:space-between}
+body.rf-hub-on .sh-chars{margin-top:auto}
+.sh-demo{display:inline-block;margin:-2px 0 4px;padding:2px 8px;border-radius:999px;font:800 .62rem/1.4 system-ui;letter-spacing:.08em;background:rgba(31,19,0,.12);color:#3b2600;border:1px solid rgba(31,19,0,.25);vertical-align:middle;position:relative;z-index:2}
+.show-cozy_lamp .sh-demo{background:rgba(253,230,138,.1);color:#fde68a;border-color:rgba(253,230,138,.35)}
+/* On the hub the AI button moves to the top-right corner (over the decorative top), so it never covers the courier. */
+html.rf-mvp body.rf-hub-on .rf-ai-launch{inset:auto 10px auto auto!important;top:calc(var(--rf-hub-top,140px) + 12px)!important;bottom:auto!important;min-width:46px!important;min-height:46px!important;padding:10px 13px!important;font-size:14px!important;border-radius:999px!important;opacity:.92}
+/* Sub-views: a clear back button, the restaurant name and the screen's title. */
+.rf-subhead{display:flex;align-items:center;gap:12px;margin:0 0 6px}
+.rf-subback{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px 8px 12px;border-radius:999px;font-weight:800;text-decoration:none;color:var(--neu-text,#e6f4f1);background:var(--neu-surface,#132235);box-shadow:var(--neu-out,0 4px 12px #0004);border:1px solid var(--neu-border,transparent)}
+.rf-subback:active{box-shadow:var(--neu-in,inset 0 2px 6px #0006)}
+.rf-subtitle{display:flex;align-items:center;gap:8px;min-width:0}
+.rf-subtitle b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rf-subtitle .sh-demo{margin:0;background:rgba(52,211,153,.12);color:#34d399;border-color:rgba(52,211,153,.4)}
+body[data-theme=light] .rf-subtitle .sh-demo{color:#047857}
+.rf-subh{margin:4px 0 12px;font-size:1.35rem}
+.rf-sub{margin-top:0}
+.rf-sub-next{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:14px 0 8px}
+.rf-sub-next a{flex:1 1 160px;text-align:center}
+/* Sub-views: their own header replaces the page title; the menu's own "2. Menyu" heading is not repeated. */
+#content:has(.rf-subhead) .page-head{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#mvpMenu.rf-sub>h2:first-child{display:none}
+body.rf-hub-on,body.rf-hub-on main{padding-bottom:0!important;margin-bottom:0!important;min-height:0!important}
