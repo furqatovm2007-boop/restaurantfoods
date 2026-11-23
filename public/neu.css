@@ -1,0 +1,249 @@
+/*
+ * Neumorphism (Soft UI) for the whole site, light and dark (SIMPLE_MVP_MODE, html.rf-mvp).
+ * One layer on top of the existing classes, so every page gets it without template changes:
+ *   .neu-btn        — any secondary / utility button (.quiet, plain buttons in pages): extruded, pressed on :active
+ *   .neu-btn-pill   — primary actions (.primary): rounded pill with a glowing round icon badge on the left
+ *                     (.neu-ico, added by public/neu.js — green for confirm / book, blue for send / Telegram / Click)
+ *   .neu-btn-icon   — round icon buttons (theme, close ×, zoom + − ⤢, cart ✕, − / + quantity)
+ *   .neu-input      — recessed inputs, selects and text areas
+ * The named classes can also be used directly in new markup.
+ */
+html.rf-mvp {
+  --neu-surface: #16202a;
+  --neu-text: #e2e8f0;
+  --neu-accent: #34d399;
+  --neu-blue: #60a5fa;
+  --neu-border: rgba(255, 255, 255, 0.05);
+  --neu-out: 6px 6px 14px rgba(0, 0, 0, 0.55), -4px -4px 10px rgba(255, 255, 255, 0.04);
+  --neu-out-hover: 8px 8px 18px rgba(0, 0, 0, 0.6), -5px -5px 12px rgba(255, 255, 255, 0.05);
+  --neu-in: inset 4px 4px 8px rgba(0, 0, 0, 0.55), inset -3px -3px 7px rgba(255, 255, 255, 0.04);
+  --neu-field: #121a23;
+}
+html.rf-mvp body[data-theme='light'] {
+  --neu-surface: #eef2f6;
+  --neu-text: #1e293b;
+  --neu-accent: #059669;
+  --neu-blue: #2563eb;
+  --neu-border: rgba(255, 255, 255, 0.7);
+  --neu-out: 6px 6px 14px rgba(163, 177, 198, 0.55), -6px -6px 14px rgba(255, 255, 255, 0.9);
+  --neu-out-hover: 8px 8px 18px rgba(163, 177, 198, 0.6), -7px -7px 16px rgba(255, 255, 255, 0.95);
+  --neu-in: inset 4px 4px 8px rgba(163, 177, 198, 0.5), inset -4px -4px 8px rgba(255, 255, 255, 0.85);
+  --neu-field: #e8edf3;
+}
+
+/* ---------- secondary / utility buttons ---------- */
+html.rf-mvp body .neu-btn,
+html.rf-mvp body #content button.quiet,
+html.rf-mvp body #content a.quiet,
+html.rf-mvp body #content .row-actions > button:not(.primary):not(.danger),
+html.rf-mvp body .mvp-modal button.quiet {
+  background: var(--neu-surface) !important;
+  color: var(--neu-text) !important;
+  border: 1px solid var(--neu-border) !important;
+  box-shadow: var(--neu-out) !important;
+  border-radius: 14px;
+  font-weight: 700;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+html.rf-mvp body .neu-btn:hover,
+html.rf-mvp body #content button.quiet:hover,
+html.rf-mvp body #content a.quiet:hover {
+  box-shadow: var(--neu-out-hover) !important;
+  transform: translateY(-1px);
+}
+html.rf-mvp body .neu-btn:active,
+html.rf-mvp body #content button.quiet:active,
+html.rf-mvp body #content a.quiet:active,
+html.rf-mvp body #content .row-actions > button:active {
+  box-shadow: var(--neu-in) !important;
+  transform: translateY(0);
+}
+html.rf-mvp body #content button.danger {
+  background: var(--neu-surface) !important;
+  color: #f87171 !important;
+  border: 1px solid var(--neu-border) !important;
+  box-shadow: var(--neu-out) !important;
+  border-radius: 14px;
+}
+html.rf-mvp body #content button.danger:active {
+  box-shadow: var(--neu-in) !important;
+}
+
+/* ---------- primary actions: pill + glowing icon badge ---------- */
+html.rf-mvp body .neu-btn-pill,
+html.rf-mvp body #content .primary,
+html.rf-mvp body .mvp-modal .primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 6px 22px 6px 8px !important;
+  border-radius: 999px !important;
+  background: var(--neu-surface) !important;
+  color: var(--neu-text) !important;
+  border: 1px solid var(--neu-border) !important;
+  box-shadow: var(--neu-out) !important;
+  font-weight: 800;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+html.rf-mvp body #content .primary:not(:has(.neu-ico)) {
+  padding-left: 22px !important;
+}
+html.rf-mvp body #content .primary:hover,
+html.rf-mvp body .neu-btn-pill:hover {
+  box-shadow: var(--neu-out-hover) !important;
+  transform: translateY(-1px);
+}
+html.rf-mvp body #content .primary:active,
+html.rf-mvp body .neu-btn-pill:active {
+  box-shadow: var(--neu-in) !important;
+  transform: translateY(0);
+}
+html.rf-mvp body #content .primary:disabled,
+html.rf-mvp body #content button.quiet:disabled {
+  opacity: 0.55;
+  transform: none;
+  box-shadow: var(--neu-in) !important;
+}
+.neu-ico {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 1.05rem;
+  line-height: 1;
+  background: var(--neu-surface);
+  box-shadow: var(--neu-in);
+}
+.neu-ico.green {
+  color: var(--neu-accent);
+  box-shadow: var(--neu-in), 0 0 16px rgba(34, 197, 94, 0.35);
+}
+.neu-ico.blue {
+  color: var(--neu-blue);
+  box-shadow: var(--neu-in), 0 0 16px rgba(59, 130, 246, 0.35);
+}
+html.rf-mvp body #content .primary .neu-ico.green ~ *,
+html.rf-mvp body #content .primary:has(.neu-ico.green) {
+  color: var(--neu-text) !important;
+}
+
+/* ---------- round icon buttons ---------- */
+html.rf-mvp body .neu-btn-icon,
+html.rf-mvp body .mvp-theme,
+html.rf-mvp body .mvp-x,
+html.rf-mvp body #content .mvp-cart-del,
+html.rf-mvp body #content .mvp-qty button,
+html.rf-mvp body #content [data-zoom],
+html.rf-mvp body #content .rf-map-zoom button,
+html.rf-mvp body dialog .mvp-x {
+  display: inline-grid !important;
+  place-items: center;
+  border-radius: 50% !important;
+  background: var(--neu-surface) !important;
+  color: var(--neu-text) !important;
+  border: 1px solid var(--neu-border) !important;
+  box-shadow: var(--neu-out) !important;
+  transition: all 0.2s ease;
+  padding: 0 !important;
+}
+html.rf-mvp body .neu-btn-icon:active,
+html.rf-mvp body .mvp-theme:active,
+html.rf-mvp body .mvp-x:active,
+html.rf-mvp body #content .mvp-cart-del:active,
+html.rf-mvp body #content .mvp-qty button:active,
+html.rf-mvp body #content [data-zoom]:active,
+html.rf-mvp body #content .rf-map-zoom button:active {
+  box-shadow: var(--neu-in) !important;
+}
+html.rf-mvp body #content .mvp-qty button {
+  width: 38px;
+  height: 38px;
+}
+html.rf-mvp body #content .mvp-qty {
+  gap: 10px;
+}
+
+/* ---------- recessed inputs ---------- */
+html.rf-mvp body .neu-input,
+html.rf-mvp body #content input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='hidden']),
+html.rf-mvp body #content select,
+html.rf-mvp body #content textarea,
+html.rf-mvp body .rf-phone-group,
+html.rf-mvp body dialog input:not([type='checkbox']):not([type='radio']):not([type='file']) {
+  background: var(--neu-field) !important;
+  color: var(--neu-text) !important;
+  border: 1px solid var(--neu-border) !important;
+  box-shadow: var(--neu-in) !important;
+  border-radius: 14px;
+  transition: box-shadow 0.2s ease;
+}
+html.rf-mvp body .rf-phone-group input,
+html.rf-mvp body .rf-phone-group .rf-phone-cc {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+html.rf-mvp body #content input:focus-visible,
+html.rf-mvp body #content select:focus-visible,
+html.rf-mvp body #content textarea:focus-visible,
+html.rf-mvp body .neu-input:focus-visible {
+  outline: none;
+  box-shadow: var(--neu-in), 0 0 0 3px rgba(52, 211, 153, 0.35) !important;
+}
+/* Search: a magnifier inside the recessed field */
+html.rf-mvp body #content input[type='search'] {
+  padding-left: 42px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: 14px center !important;
+  background-size: 18px !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.rf-mvp body #content .primary,
+  html.rf-mvp body #content button.quiet,
+  html.rf-mvp body .neu-btn,
+  html.rf-mvp body .neu-btn-icon {
+    transition: none;
+    transform: none !important;
+  }
+}
+
+/* Labels wrap between words only; the book + cancel pair stacks on narrow phones */
+html.rf-mvp body #content .primary,
+html.rf-mvp body #content button.quiet {
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: none;
+}
+@media (max-width: 520px) {
+  .mvp-confirm-row {
+    grid-template-columns: 1fr !important;
+  }
+  .mvp-confirm-row .mvp-cancel {
+    justify-self: center;
+  }
+}
+/* The booking panel is narrow on every screen: book on top, cancel under it */
+.mvp-confirm-row {
+  grid-template-columns: 1fr !important;
+}
+.mvp-confirm-row .mvp-cancel {
+  justify-self: center;
+}
+/* The floating AI button in the same soft style */
+html.rf-mvp body .rf-ai-launch {
+  background: var(--neu-surface) !important;
+  color: var(--neu-accent) !important;
+  border: 1px solid var(--neu-border) !important;
+  box-shadow: var(--neu-out), 0 0 18px rgba(34, 197, 94, 0.25) !important;
+  transition: all 0.2s ease;
+}
+html.rf-mvp body .rf-ai-launch:active {
+  box-shadow: var(--neu-in) !important;
+}
