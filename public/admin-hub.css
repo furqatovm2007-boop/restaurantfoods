@@ -565,3 +565,120 @@ html.rf-mvp body .adm-head {
   margin: 12px 0 0;
   color: var(--adm-muted);
 }
+/* Restoranlar hub (admin): list, plans and insights screens */
+.cab-card-sub {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--adm-muted);
+}
+.cab-hub .adm-hero-sub {
+  margin-bottom: 12px;
+}
+.cab-search {
+  width: 100%;
+  min-height: 46px;
+  margin: 0 0 12px;
+  padding: 0 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--adm-well);
+  color: var(--adm-text);
+  box-shadow: var(--adm-in);
+}
+.cab-filters,
+.cab-tabs2 {
+  margin: 0 0 14px;
+  flex-wrap: wrap;
+}
+.cab-list {
+  display: grid;
+  gap: 12px;
+}
+.cab-list > .muted {
+  margin: 0;
+  color: var(--adm-muted);
+}
+.cab-item {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 20px;
+  background: var(--adm-card);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: var(--adm-out);
+  color: var(--adm-text);
+}
+.cab-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+.cab-item-top > div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.cab-item-top small {
+  color: var(--adm-muted);
+  overflow-wrap: anywhere;
+}
+.cab-item .row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+.cab-st {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: var(--adm-well);
+  box-shadow: var(--adm-in);
+  color: var(--adm-muted);
+}
+.cab-st.st-active,
+.cab-st.pl-active {
+  color: #6ee7b7;
+}
+.cab-st.st-pending,
+.cab-st.pl-trial {
+  color: #c084fc;
+}
+.cab-st.st-paused,
+.cab-st.st-rejected,
+.cab-st.pl-payment_required {
+  color: #fcd34d;
+}
+.cab-owner,
+.cab-plan {
+  display: grid;
+  gap: 8px;
+}
+.cab-owner[hidden] {
+  display: none;
+}
+.cab-owner label,
+.cab-plan label {
+  color: var(--adm-muted);
+  font-size: 0.8rem;
+}
+.cab-owner input,
+.cab-plan input,
+.cab-plan select {
+  background: var(--adm-well) !important;
+  color: var(--adm-text) !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+/* The hub has its own title: the page heading ("Restoran kabineti") is kept for screen readers only. */
+#content:has(.cabinet-page.cab-hubbed) .page-head {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

@@ -1,23 +1,65 @@
 /*
- * Restoranlar (#/manage) for the site administrator (SIMPLE_MVP_MODE): the horizontal tab bar of the restaurant
- * cabinet becomes a vertical menu (the same row cards as the admin "Boshqaruv" list, public/admin-hub.css), and
- * each row opens only its own section on a separate screen, #/manage?v=<section>, with "← Orqaga" back to the menu.
+ * Restoranlar (#/manage) for the site administrator (SIMPLE_MVP_MODE) — the obsidian hub (public/admin-hub.css):
+ *   #/manage                    hero "Restoranlar Dashboard" (total ring, active / pending / paid subscriptions,
+ *                               quick filters) + a 2×2 grid of cards:
+ *   #/manage?v=wizard[&new=1]   Restoran qo‘shish: the cabinet's own 4-step setup (info + owner, hall, menu,
+ *                               payment — public/mvp.js restaurantWizard) on one screen
+ *   #/manage?v=list[&f=…]       Restoranlar ro‘yxati: search, filter, edit (the same 4 steps), approve,
+ *                               active / hidden, assign the owner by phone or Telegram ID
+ *   #/manage?v=plans            Tariflar va obunalar: each restaurant's plan, status, expiry; change / confirm payment
+ *   #/manage?v=insights         AI Analitika | Smart Vision
+ * Every screen has "← Orqaga" back to the hub. The daily work of a restaurant (bookings, orders, till, staff,
+ * birthday CRM) stays in the owner's cabinet; the old section screens (#/manage?v=dashboard … ) still open by link.
  *
- * Nothing inside the sections changes: the page is drawn by ui/restaurant.js manage() exactly as before; this
- * script only hides the tab bar and the sections that do not belong to the open screen, and presses the hidden
- * tab of that screen so its own behaviour still runs (the setup step opens, Kassa / Smart Vision / Tariflar go to
- * their pages). Restaurant owners keep their pages as they are; the bottom bar is not touched.
+ * The cabinet page is drawn by ui/restaurant.js manage() as before; this script hides what a screen does not
+ * use and adds its own parts. It uses the existing APIs only (/api/manage: restaurant_status, restaurant_owner,
+ * plan). Restaurant owners keep their pages as they are; the bottom bar is not touched.
  */
 (() => {
   const COPY = {
-    uz: { back: 'Orqaga', title: 'Restoranlar', none: 'Avval restoranni tanlang yoki saqlang (Sozlamalar).' },
-    ru: { back: 'Назад', title: 'Рестораны', none: 'Сначала выберите или сохраните ресторан (Настройки).' },
-    en: { back: 'Back', title: 'Restaurants', none: 'Choose or save a restaurant first (Settings).' },
+    uz: {
+      back: 'Orqaga', eyebrow: 'RESTAURANTFOODS · ADMIN', hubT: 'Restoranlar', hubT2: 'Dashboard', sub: 'Restoranlar, obunalar va sozlash',
+      total: 'Jami restoranlar', active: 'Faol', pending: 'Tasdiq kutmoqda', paid: 'Faol obunalar', all: 'Barchasi', fPending: 'Kutilmoqda', demo: 'DEMO', hidden: 'Yashirin', rejected: 'Rad etilgan',
+      add: 'Restoran qo‘shish', addSub: '4 qadam: ma’lumot va egasi · zal · menyu · to‘lov', list: 'Restoranlar ro‘yxati', plans: 'Tariflar va obunalar', ins: 'AI Analitika & Smart Vision',
+      paidN: 'Pullik', soon: 'Tez tugaydi', aiN: 'AI', camN: 'Kamera', topN: 'Reyting 4.5+',
+      search: 'Nomi, manzil yoki egasi bo‘yicha qidirish', edit: 'Tahrirlash', approve: 'Tasdiqlash', reject: 'Rad etish', show: 'Faol qilish', hide: 'Yashirish', owner: 'Egasini biriktirish',
+      ownerPh: 'Telefon (+998…) yoki Telegram ID', save: 'Saqlash', noOwner: 'Egasi biriktirilmagan', ownerT: 'Egasi', none: 'Restoran topilmadi.', saved: 'Saqlandi.',
+      plan: 'Tarif', status: 'Holat', until: 'Muddati', days: 'kun qoldi', trial: 'Sinov', act: 'Faol', due: 'To‘lov kerak', months: 'Oylar', confirm: 'To‘lovni tasdiqlash', setPlan: 'Tarifni saqlash', perMonth: '/ oy',
+      aiTab: 'AI Analitika', visTab: 'Smart Vision', rating: 'Reyting', reviews: 'sharh', report: 'AI hisobot', openVis: 'Smart Vision’ni ochish', on: 'yoqilgan', off: 'tarifda yo‘q',
+      aiHint: 'AI haftalik hisobot restoran kabinetida tayyorlanadi (Business va Premium).', visHint: 'Kamera stollar bandligini avtomatik yangilaydi (Premium). Kamera kaliti Tariflar bo‘limida yaratiladi.',
+      wizT: 'Restoran qo‘shish', wizEdit: 'Restoranni tahrirlash', sum: 'so‘m', fail: 'Yuklab bo‘lmadi', aiNone: 'Avval restoranni tanlang yoki saqlang.',
+    },
+    ru: {
+      back: 'Назад', eyebrow: 'RESTAURANTFOODS · ADMIN', hubT: 'Рестораны', hubT2: 'панель', sub: 'Рестораны, подписки и настройка',
+      total: 'Всего ресторанов', active: 'Активные', pending: 'Ждут подтверждения', paid: 'Активные подписки', all: 'Все', fPending: 'Ожидают', demo: 'DEMO', hidden: 'Скрыт', rejected: 'Отклонён',
+      add: 'Добавить ресторан', addSub: '4 шага: данные и владелец · зал · меню · оплата', list: 'Список ресторанов', plans: 'Тарифы и подписки', ins: 'AI-аналитика и Smart Vision',
+      paidN: 'Платные', soon: 'Скоро истекают', aiN: 'AI', camN: 'Камеры', topN: 'Рейтинг 4.5+',
+      search: 'Поиск по названию, адресу или владельцу', edit: 'Изменить', approve: 'Подтвердить', reject: 'Отклонить', show: 'Активировать', hide: 'Скрыть', owner: 'Назначить владельца',
+      ownerPh: 'Телефон (+998…) или Telegram ID', save: 'Сохранить', noOwner: 'Владелец не назначен', ownerT: 'Владелец', none: 'Рестораны не найдены.', saved: 'Сохранено.',
+      plan: 'Тариф', status: 'Статус', until: 'Срок', days: 'дн. осталось', trial: 'Пробный', act: 'Активен', due: 'Нужна оплата', months: 'Месяцы', confirm: 'Подтвердить оплату', setPlan: 'Сохранить тариф', perMonth: '/ мес',
+      aiTab: 'AI-аналитика', visTab: 'Smart Vision', rating: 'Рейтинг', reviews: 'отзывов', report: 'AI-отчёт', openVis: 'Открыть Smart Vision', on: 'включено', off: 'нет в тарифе',
+      aiHint: 'Еженедельный AI-отчёт готовится в кабинете ресторана (Business и Premium).', visHint: 'Камера сама обновляет занятость столов (Premium). Ключ камеры создаётся в разделе тарифов.',
+      wizT: 'Добавить ресторан', wizEdit: 'Изменить ресторан', sum: 'сум', fail: 'Не удалось загрузить', aiNone: 'Сначала выберите или сохраните ресторан.',
+    },
+    en: {
+      back: 'Back', eyebrow: 'RESTAURANTFOODS · ADMIN', hubT: 'Restaurants', hubT2: 'dashboard', sub: 'Restaurants, subscriptions and setup',
+      total: 'Total restaurants', active: 'Active', pending: 'Awaiting approval', paid: 'Paid subscriptions', all: 'All', fPending: 'Pending', demo: 'DEMO', hidden: 'Hidden', rejected: 'Rejected',
+      add: 'Add a restaurant', addSub: '4 steps: details & owner · hall · menu · payment', list: 'Restaurant list', plans: 'Plans & subscriptions', ins: 'AI Analytics & Smart Vision',
+      paidN: 'Paid', soon: 'Expiring soon', aiN: 'AI', camN: 'Cameras', topN: 'Rating 4.5+',
+      search: 'Search by name, address or owner', edit: 'Edit', approve: 'Approve', reject: 'Reject', show: 'Make active', hide: 'Hide', owner: 'Assign owner',
+      ownerPh: 'Phone (+998…) or Telegram ID', save: 'Save', noOwner: 'No owner assigned', ownerT: 'Owner', none: 'No restaurants found.', saved: 'Saved.',
+      plan: 'Plan', status: 'Status', until: 'Until', days: 'days left', trial: 'Trial', act: 'Active', due: 'Payment due', months: 'Months', confirm: 'Confirm payment', setPlan: 'Save plan', perMonth: '/ mo',
+      aiTab: 'AI Analytics', visTab: 'Smart Vision', rating: 'Rating', reviews: 'reviews', report: 'AI report', openVis: 'Open Smart Vision', on: 'on', off: 'not in plan',
+      aiHint: 'The weekly AI report is made in the restaurant cabinet (Business and Premium).', visHint: 'The camera updates table occupancy by itself (Premium). The camera key is created in the plans section.',
+      wizT: 'Add a restaurant', wizEdit: 'Edit restaurant', sum: 'UZS', fail: 'Could not load', aiNone: 'Choose or save a restaurant first.',
+    },
   };
   const lang = () => (typeof RF_I18N !== 'undefined' ? RF_I18N.lang : document.documentElement.lang || 'uz').slice(0, 2);
-  const c = (k) => (COPY[lang()] || COPY.uz)[k];
+  const c = (k) => (COPY[lang()] || COPY.uz)[k] ?? COPY.uz[k];
   const tr = (s) => (typeof t === 'function' ? t(s) : s);
   const h = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+  const money = (n) => Math.round(Number(n) || 0).toLocaleString('ru-RU').replace(/\s/g, ' ') + ' ' + c('sum');
+  const toast = (m) => (typeof notify === 'function' ? notify(m) : alert(m));
 
   // Lucide icons (stroke 2).
   const P = {
@@ -29,24 +71,25 @@
     staff: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
     bday: '<path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1M2 21h20M7 8v3M12 8v3M17 8v3M7 4h.01M12 4h.01M17 4h.01"/>',
     ai: '<path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.14 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/>',
-    pos: '<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8M16 14v4M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/>',
     vision: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
     plans: '<path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6M2 9h20"/>',
     settings: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+    store: '<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2 2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/>',
+    add: '<circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/>',
+    list: '<path d="M3 12h.01M3 18h.01M3 6h.01M8 12h13M8 18h13M8 6h13"/>',
     chev: '<path d="m9 18 6-6-6-6"/>',
     back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
   };
   const I = (n, s = 22) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ''}</svg>`;
-  const TONE = { dashboard: 'violet', bookings: 'cyan', orders: 'violet', hall: 'cyan', menu: 'violet', staff: 'cyan', bday: 'pink', ai: 'violet', pos: 'cyan', vision: 'violet', plans: 'cyan', settings: 'violet' };
-  // The cabinet's own tabs (ui/restaurant.js CABINET_TABS), in the same order; the label without its emoji.
-  const tabs = () => (typeof CABINET_TABS !== 'undefined' ? CABINET_TABS : []).map(([id, label]) => [id, tr(label).replace(/^[^\p{L}\p{N}]+/u, '').trim()]);
-  const label = (id) => tabs().find(([x]) => x === id)?.[1] || id;
-  // Pages of their own (the tab already went there).
-  const ROUTE = { pos: '#/pos', vision: '#/camera' };
-  const href = (id) => ROUTE[id] || '#/manage?v=' + id;
+  const glow = (n, tone = 'violet') => `<span class="adm-ico ${tone}">${I(n)}</span>`;
+  const arrow = () => `<span class="adm-arrow">${I('chev', 18)}</span>`;
+  const TONE = { dashboard: 'violet', bookings: 'cyan', orders: 'violet', hall: 'cyan', menu: 'violet', staff: 'cyan', bday: 'pink', ai: 'violet', vision: 'cyan', plans: 'cyan', settings: 'violet' };
+  const tabLabel = (id) => {
+    const tab = (typeof CABINET_TABS !== 'undefined' ? CABINET_TABS : []).find(([x]) => x === id);
+    return tab ? tr(tab[1]).replace(/^[^\p{L}\p{N}]+/u, '').trim() : id;
+  };
 
-  // Which parts of the page belong to a screen. Sections inside the setup steps (public/mvp.js restaurantWizard)
-  // are shown with their whole step.
+  // The old single-section screens (still reachable by link, e.g. the AI report from AI Analitika).
   const PARTS = {
     dashboard: ['.cabinet-page > [data-section="dashboard"]'],
     bookings: ['.cabinet-page > [data-section="bookings"]'],
@@ -57,28 +100,257 @@
     staff: ['#growthStaff'],
     bday: ['#growthBday'],
     ai: ['#growthReport'],
-    plans: ['#planPanel'],
+    wizard: ['.cabinet-page > .wz'],
   };
+  const OWN = ['list', 'plans', 'insights'];
   const active = () => typeof state !== 'undefined' && state.user?.role === 'admin' && !!globalThis.SIMPLE_MVP_MODE && /^#\/manage\b/.test(location.hash);
+  const param = (k) => new URLSearchParams(location.hash.split('?')[1] || '').get(k) || '';
   const viewOf = () => {
-    const m = /[?&]v=([a-z]+)/.exec(location.hash);
-    return m && PARTS[m[1]] ? m[1] : '';
+    const v = param('v');
+    return PARTS[v] || OWN.includes(v) ? v : '';
+  };
+  const isDemo = (r) => !!r.is_demo || String(r.id).startsWith('rf-demo-');
+  const statusText = (s) => ({ active: c('active'), pending: c('fPending'), paused: c('hidden'), rejected: c('rejected') })[s] || s;
+  const planText = (p) => ({ trial: c('trial'), active: c('act'), payment_required: c('due') })[p?.status] || '—';
+  // Opens the 4-step setup for a restaurant ('' = a new one): the cabinet draws the chosen restaurant.
+  const openWizard = (id) => {
+    state.managedRestaurant = id;
+    location.hash = '#/manage?v=wizard' + (id ? '&r=' + encodeURIComponent(id) : '&new=1');
   };
 
-  function menu(page) {
-    const rows = tabs()
-      .map(([id, text]) => `<a class="adm-row" href="${href(id)}" data-cab="${id}"><span class="adm-ico ${TONE[id] || 'violet'}">${I(id)}</span><span>${h(text)}</span><span class="adm-arrow">${I('chev', 18)}</span></a>`)
-      .join('');
-    page.insertAdjacentHTML('afterbegin', `<div class="adm-root cab-hub"><nav class="adm-list" aria-label="${h(c('title'))}">${rows}</nav></div>`);
+  let data = null;
+  const load = async (fresh) => {
+    if (!data || fresh) data = await api('/api/manage').catch(() => null);
+    return data;
+  };
+  const head = (title, icon, tone, backTo = '#/manage') =>
+    `<div class="adm-subhead"><a class="adm-back" href="${backTo}">${I('back', 20)}${h(c('back'))}</a></div><h1 class="adm-title">${glow(icon, tone)}<span>${h(title)}</span></h1>`;
+  const counts = (list) => {
+    const n = (f) => list.filter(f).length;
+    return {
+      total: list.length,
+      active: n((r) => r.status === 'active'),
+      pending: n((r) => r.status === 'pending'),
+      paid: n((r) => r.plan_state?.status === 'active'),
+      soon: n((r) => ['active', 'trial'].includes(r.plan_state?.status) && r.plan_state.daysLeft <= 7),
+      ai: n((r) => r.plan_state?.features?.aiReports),
+      cam: n((r) => r.plan_state?.features?.visionTables),
+      top: n((r) => Number(r.rating) >= 4.5),
+    };
+  };
+  const ring = (frac) => {
+    const R = 54,
+      len = 2 * Math.PI * R,
+      f = Math.max(0.04, Math.min(1, frac || 0));
+    return `<svg class="adm-ring-svg" viewBox="0 0 128 128" aria-hidden="true"><defs><linearGradient id="cabRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A855F7"/><stop offset="1" stop-color="#22D3EE"/></linearGradient></defs><circle cx="64" cy="64" r="${R}" class="adm-ring-track"/><circle cx="64" cy="64" r="${R}" class="adm-ring-bar" style="stroke:url(#cabRing)" stroke-dasharray="${(len * f).toFixed(1)} ${len.toFixed(1)}" transform="rotate(-90 64 64)"/></svg>`;
+  };
+
+  // ---------- The hub ----------
+  async function hub(box) {
+    const draw = (k) => {
+      const v = (x) => (k ? String(x) : '…');
+      box.innerHTML = `<header class="adm-head"><div><p class="adm-eyebrow">${h(c('eyebrow'))}</p><h1><span>${h(c('hubT'))}</span></h1><p class="adm-sub">${h(c('sub'))}</p></div></header>
+<section class="adm-hero" data-go="#/manage?v=list" role="link" tabindex="0" aria-label="${h(c('list'))}"><div class="adm-hero-top"><span class="adm-hero-t">${glow('store', 'violet')}<b>${h(c('hubT'))} ${h(c('hubT2'))}</b></span>${arrow()}</div>
+<div class="adm-hero-body"><div class="adm-kpi" data-k="bk"><small>${h(c('active'))}</small><strong>${v(k?.active)}</strong></div><div class="adm-ring">${ring(k && k.total ? k.active / k.total : 0)}<div class="adm-ring-in"><small>${h(c('total'))}</small><strong class="cab-total">${v(k?.total)}</strong></div></div><div class="adm-kpi" data-k="dlv"><small>${h(c('pending'))}</small><strong>${v(k?.pending)}</strong></div></div>
+<p class="adm-hero-sub"><span>${h(c('paid'))}: <b>${v(k?.paid)}</b></span></p>
+<div class="mvp-stats-periods adm-periods" role="group" aria-label="${h(c('list'))}">${[['', c('all')], ['active', c('active')], ['pending', c('fPending')], ['demo', c('demo')]].map(([f, l]) => `<button type="button" data-filter="${f}">${h(l)}</button>`).join('')}</div></section>
+<div class="adm-grid">
+<a class="adm-card" href="#/manage?v=wizard&new=1" data-new><div class="adm-card-top">${glow('add', 'violet')}${arrow()}</div><h2>${h(c('add'))}</h2><p class="cab-card-sub">${h(c('addSub'))}</p></a>
+<a class="adm-card" href="#/manage?v=list"><div class="adm-card-top">${glow('list', 'cyan')}${arrow()}</div><h2>${h(c('list'))}</h2><ul class="adm-lines adm-counts"><li><span>${h(c('active'))}</span><b>${v(k?.active)}</b></li><li><span>${h(c('fPending'))}</span><b>${v(k?.pending)}</b></li></ul></a>
+<a class="adm-card" href="#/manage?v=plans"><div class="adm-card-top">${glow('plans', 'pink')}${arrow()}</div><h2>${h(c('plans'))}</h2><ul class="adm-lines adm-counts"><li><span>${h(c('paidN'))}</span><b>${v(k?.paid)}</b></li><li><span>${h(c('soon'))}</span><b>${v(k?.soon)}</b></li></ul></a>
+<a class="adm-card" href="#/manage?v=insights"><div class="adm-card-top">${glow('ai', 'cyan')}${arrow()}</div><h2>${h(c('ins'))}</h2><ul class="adm-lines adm-counts"><li><span>${h(c('aiN'))}</span><b>${v(k?.ai)}</b></li><li><span>${h(c('camN'))}</span><b>${v(k?.cam)}</b></li><li><span>${h(c('topN'))}</span><b>${v(k?.top)}</b></li></ul></a>
+</div>`;
+    };
+    draw(null);
+    box.onclick = (e) => {
+      const f = e.target.closest('[data-filter]');
+      if (f) {
+        e.preventDefault();
+        location.hash = '#/manage?v=list' + (f.dataset.filter ? '&f=' + f.dataset.filter : '');
+        return;
+      }
+      if (e.target.closest('[data-new]')) {
+        e.preventDefault();
+        return openWizard('');
+      }
+      if (e.target.closest('.adm-hero')) location.hash = '#/manage?v=list';
+    };
+    box.onkeydown = (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.adm-hero')) {
+        e.preventDefault();
+        location.hash = '#/manage?v=list';
+      }
+    };
+    const d = await load(true);
+    if (box.isConnected) draw(counts(d?.restaurants || []));
   }
-  function head(page, v) {
-    page.insertAdjacentHTML('afterbegin', `<div class="adm-root cab-head"><div class="adm-subhead"><a class="adm-back" href="#/manage">${I('back', 20)}${h(c('back'))}</a></div><h1 class="adm-title"><span class="adm-ico ${TONE[v] || 'violet'}">${I(v)}</span><span>${h(label(v))}</span></h1><p class="muted cab-none" hidden>${h(c('none'))}</p></div>`);
+
+  // ---------- Restoranlar ro‘yxati ----------
+  async function list(box) {
+    let filter = param('f'),
+      q = '';
+    box.innerHTML = `${head(c('list'), 'list', 'cyan')}<input type="search" class="cab-search" placeholder="${h(c('search'))}" aria-label="${h(c('search'))}"><div class="mvp-stats-periods adm-periods cab-filters" role="group">${[['', c('all')], ['active', c('active')], ['pending', c('fPending')], ['paused', c('hidden')], ['demo', c('demo')]].map(([f, l]) => `<button type="button" data-filter="${f}" aria-pressed="${f === filter}">${h(l)}</button>`).join('')}</div><div class="cab-list" data-list><p class="muted">…</p></div>`;
+    const out = box.querySelector('[data-list]');
+    const draw = () => {
+      const all = data?.restaurants || [];
+      const s = q.toLowerCase();
+      const rows = all.filter((r) => (!filter || (filter === 'demo' ? isDemo(r) : r.status === filter)) && (!s || [r.name, r.address, r.owner_name, r.owner_phone].join(' ').toLowerCase().includes(s)));
+      out.innerHTML = rows.length
+        ? rows
+            .map(
+              (r) => `<article class="cab-item" data-rid="${h(r.id)}"><div class="cab-item-top"><div><b>${h(r.name)}</b>${isDemo(r) ? ' <span class="sh-demo">DEMO</span>' : ''}<small>${h([r.address, r.cuisine].filter(Boolean).join(' · '))}</small><small>${r.owner_id ? `${h(c('ownerT'))}: ${h(r.owner_name || '—')}${r.owner_phone ? ' · ' + h(r.owner_phone) : ''}` : h(c('noOwner'))}</small></div><span class="cab-st st-${h(r.status)}">${h(statusText(r.status))}</span></div>
+<div class="row-actions"><button type="button" class="quiet" data-act="edit">${h(c('edit'))}</button>${r.status === 'pending' ? `<button type="button" class="primary" data-act="active">${h(c('approve'))}</button><button type="button" class="quiet" data-act="rejected">${h(c('reject'))}</button>` : r.status === 'active' ? `<button type="button" class="quiet" data-act="paused">${h(c('hide'))}</button>` : `<button type="button" class="quiet" data-act="active">${h(c('show'))}</button>`}<button type="button" class="quiet" data-act="owner">${h(c('owner'))}</button></div>
+<form class="cab-owner form" data-owner hidden><label>${h(c('ownerPh'))}<input name="contact" required maxlength="120" autocomplete="off" placeholder="+998 90 123 45 67"></label><button class="primary">${h(c('save'))}</button></form></article>`,
+            )
+            .join('')
+        : `<p class="muted">${h(c('none'))}</p>`;
+    };
+    await load(true);
+    if (!box.isConnected) return;
+    if (!data) return (out.innerHTML = `<p class="notice">${h(c('fail'))}</p>`);
+    draw();
+    box.querySelector('.cab-search').oninput = (e) => {
+      q = e.target.value;
+      draw();
+    };
+    box.querySelector('.cab-filters').onclick = (e) => {
+      const b = e.target.closest('[data-filter]');
+      if (!b) return;
+      filter = b.dataset.filter;
+      box.querySelectorAll('.cab-filters [data-filter]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      draw();
+    };
+    out.onclick = async (e) => {
+      const b = e.target.closest('[data-act]');
+      if (!b) return;
+      const item = b.closest('[data-rid]'),
+        id = item.dataset.rid,
+        act = b.dataset.act;
+      if (act === 'edit') return openWizard(id);
+      if (act === 'owner') {
+        const f = item.querySelector('[data-owner]');
+        f.hidden = !f.hidden;
+        if (!f.hidden) f.querySelector('input').focus();
+        return;
+      }
+      b.disabled = true;
+      try {
+        await api('/api/manage', 'POST', { action: 'restaurant_status', id, status: act });
+        await load(true);
+        draw();
+        toast(c('saved'));
+      } catch (err) {
+        b.disabled = false;
+        toast(err.message);
+      }
+    };
+    out.onsubmit = async (e) => {
+      const f = e.target.closest('[data-owner]');
+      if (!f) return;
+      e.preventDefault();
+      const btn = f.querySelector('button');
+      btn.disabled = true;
+      try {
+        await api('/api/manage', 'POST', { action: 'restaurant_owner', id: f.closest('[data-rid]').dataset.rid, contact: f.elements.contact.value });
+        await load(true);
+        draw();
+        toast(c('saved'));
+      } catch (err) {
+        btn.disabled = false;
+        toast(err.message);
+      }
+    };
   }
-  // Shows only the screen's parts: every other branch on the way up to the page is hidden (class cab-off).
+
+  // ---------- Tariflar va obunalar ----------
+  async function plans(box) {
+    box.innerHTML = `${head(c('plans'), 'plans', 'pink')}<div class="cab-list" data-list><p class="muted">…</p></div>`;
+    const out = box.querySelector('[data-list]');
+    const draw = () => {
+      const all = data?.restaurants || [],
+        ids = Object.keys(data?.plans || {});
+      const until = (p) => (p?.status === 'trial' ? p.trialEndsAt : p?.status === 'active' ? p.paidUntil : null);
+      out.innerHTML = all.length
+        ? all
+            .map((r) => {
+              const p = r.plan_state,
+                u = until(p);
+              return `<article class="cab-item" data-rid="${h(r.id)}"><div class="cab-item-top"><div><b>${h(r.name)}</b><small>${h(c('until'))}: ${u ? h(new Date(u).toLocaleDateString()) + (p.daysLeft < 3650 ? ` · ${p.daysLeft} ${h(c('days'))}` : '') : '—'}</small></div><span class="cab-st pl-${h(p?.status || 'none')}">${h(planText(p))}</span></div>
+<form class="cab-plan form" data-plan><label>${h(c('plan'))}<select name="plan">${ids.map((id) => `<option value="${id}" ${p?.plan === id ? 'selected' : ''}>${h(id[0].toUpperCase() + id.slice(1))} — ${money(data.plans[id].price)} ${h(c('perMonth'))}</option>`).join('')}</select></label><label>${h(c('months'))}<input name="months" type="number" min="1" max="24" value="1"></label><div class="row-actions"><button type="button" class="quiet" data-plan-save>${h(c('setPlan'))}</button><button type="button" class="primary" data-plan-paid>${h(c('confirm'))}</button></div></form></article>`;
+            })
+            .join('')
+        : `<p class="muted">${h(c('none'))}</p>`;
+    };
+    await load(true);
+    if (!box.isConnected) return;
+    if (!data) return (out.innerHTML = `<p class="notice">${h(c('fail'))}</p>`);
+    draw();
+    out.onclick = async (e) => {
+      const b = e.target.closest('[data-plan-save],[data-plan-paid]');
+      if (!b) return;
+      const f = b.closest('[data-plan]'),
+        restaurantId = b.closest('[data-rid]').dataset.rid,
+        body = { action: 'plan', restaurantId, plan: f.elements.plan.value };
+      if (b.hasAttribute('data-plan-paid')) body.months = Number(f.elements.months.value) || 1;
+      b.disabled = true;
+      try {
+        await api('/api/manage', 'POST', body);
+        await load(true);
+        draw();
+        toast(c('saved'));
+      } catch (err) {
+        b.disabled = false;
+        toast(err.message);
+      }
+    };
+  }
+
+  // ---------- AI Analitika | Smart Vision ----------
+  async function insights(box) {
+    let tab = param('t') === 'vision' ? 'vision' : 'ai';
+    box.innerHTML = `${head(c('ins'), 'ai', 'cyan')}<div class="mvp-stats-periods adm-periods cab-tabs2" role="tablist">${[['ai', c('aiTab')], ['vision', c('visTab')]].map(([k, l]) => `<button type="button" role="tab" data-tab2="${k}" aria-pressed="${k === tab}">${h(l)}</button>`).join('')}</div><div class="cab-list" data-list><p class="muted">…</p></div>`;
+    const out = box.querySelector('[data-list]');
+    const draw = () => {
+      const all = data?.restaurants || [];
+      const feat = (r, f) => !!r.plan_state?.features?.[f];
+      out.innerHTML =
+        tab === 'ai'
+          ? `<p class="muted">${h(c('aiHint'))}</p>${all
+              .slice()
+              .sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0))
+              .map((r) => `<article class="cab-item" data-rid="${h(r.id)}"><div class="cab-item-top"><div><b>${h(r.name)}</b><small>${h(c('rating'))}: ${r.rating ? Number(r.rating).toFixed(1) : '—'} · ${Number(r.review_count) || 0} ${h(c('reviews'))} · AI: ${h(feat(r, 'aiReports') ? c('on') : c('off'))}</small></div></div><div class="row-actions"><button type="button" class="quiet" data-ai>${h(c('report'))}</button></div></article>`)
+              .join('')}`
+          : `<p class="muted">${h(c('visHint'))}</p>${all.map((r) => `<article class="cab-item" data-rid="${h(r.id)}"><div class="cab-item-top"><div><b>${h(r.name)}</b><small>Smart Vision: ${h(feat(r, 'visionTables') ? c('on') : c('off'))}</small></div></div><div class="row-actions"><button type="button" class="quiet" data-vis>${h(c('openVis'))}</button></div></article>`).join('')}`;
+    };
+    await load(true);
+    if (!box.isConnected) return;
+    if (!data) return (out.innerHTML = `<p class="notice">${h(c('fail'))}</p>`);
+    draw();
+    box.querySelector('.cab-tabs2').onclick = (e) => {
+      const b = e.target.closest('[data-tab2]');
+      if (!b) return;
+      tab = b.dataset.tab2;
+      box.querySelectorAll('[data-tab2]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      draw();
+    };
+    out.onclick = (e) => {
+      const item = e.target.closest('[data-rid]');
+      if (!item) return;
+      if (e.target.closest('[data-ai]')) {
+        state.managedRestaurant = item.dataset.rid;
+        location.hash = '#/manage?v=ai';
+      } else if (e.target.closest('[data-vis]')) {
+        state.managedRestaurant = item.dataset.rid;
+        location.hash = '#/camera';
+      }
+    };
+  }
+
+  // ---------- The section screens (the cabinet's own content) ----------
   function filter(page, v) {
     page.querySelectorAll('.cab-off').forEach((el) => el.classList.remove('cab-off'));
     const targets = new Set();
-    for (const sel of PARTS[v]) document.querySelectorAll(sel).forEach((el) => page.contains(el) && targets.add(el.closest('.wz-step') || el));
+    for (const sel of PARTS[v]) document.querySelectorAll(sel).forEach((el) => page.contains(el) && targets.add(v === 'wizard' ? el : el.closest('.wz-step') || el));
     const keep = new Set([page]);
     targets.forEach((el) => {
       for (let a = el.parentElement; a && a !== page; a = a.parentElement) keep.add(a);
@@ -89,9 +361,8 @@
         ch.classList.add('cab-off');
       }),
     );
-    const shown = [...targets].some((el) => !el.closest('[hidden]'));
     const none = page.querySelector('.cab-none');
-    if (none) none.hidden = shown;
+    if (none) none.hidden = [...targets].some((el) => !el.closest('[hidden]'));
   }
 
   let observer = null;
@@ -100,27 +371,34 @@
     const page = document.querySelector('#content .cabinet-page');
     if (!page) return;
     const v = viewOf();
-    const key = v || 'menu';
-    if (page.dataset.cab !== key) {
-      page.dataset.cab = key;
-      page.classList.add('cab-hubbed');
-      page.classList.toggle('cab-menu', !v);
-      page.classList.toggle('cab-view', !!v);
-      page.querySelectorAll(':scope > .cab-hub, :scope > .cab-head').forEach((el) => el.remove());
-      if (!v) menu(page);
-      else {
-        head(page, v);
-        // The hidden tab of a setup screen: its own handler opens the step (Tariflar: the tariff page if none).
-        setTimeout(() => {
-          if (['hall', 'menu', 'settings', 'plans'].includes(v)) page.querySelector(`.cabinet-tabs [data-tab="${v}"]`)?.click();
-          filter(page, v);
-          scrollTo(0, 0);
-        }, 60);
+    // The setup screen draws the restaurant it was opened for (state.managedRestaurant is read by manage()).
+    if (v === 'wizard') {
+      const want = param('new') ? '' : param('r');
+      if ((state.managedRestaurant || '') !== want) {
+        state.managedRestaurant = want;
+        if (typeof render === 'function') return void render();
       }
-      scrollTo(0, 0);
     }
-    if (v) filter(page, v);
-    // The setup steps and the growth panel arrive later: filter again when the page changes.
+    const key = v || 'hub';
+    if (page.dataset.cab === key) return v && PARTS[v] && filter(page, v);
+    page.dataset.cab = key;
+    page.classList.add('cab-hubbed');
+    const own = !v || OWN.includes(v);
+    page.classList.toggle('cab-menu', own);
+    page.classList.toggle('cab-view', !own);
+    page.querySelectorAll(':scope > .cab-hub, :scope > .cab-head').forEach((el) => el.remove());
+    if (own) {
+      page.insertAdjacentHTML('afterbegin', '<div class="adm-root cab-hub"></div>');
+      const box = page.querySelector(':scope > .cab-hub');
+      (v === 'list' ? list : v === 'plans' ? plans : v === 'insights' ? insights : hub)(box);
+    } else {
+      const title = v === 'wizard' ? (param('new') ? c('wizT') : c('wizEdit')) : tabLabel(v);
+      const icon = v === 'wizard' ? (param('new') ? 'add' : 'settings') : v;
+      const backTo = v === 'ai' ? '#/manage?v=insights' : v === 'wizard' && !param('new') ? '#/manage?v=list' : '#/manage';
+      page.insertAdjacentHTML('afterbegin', `<div class="adm-root cab-head">${head(title, icon, TONE[icon] || 'violet', backTo)}<p class="muted cab-none" hidden>${h(c('aiNone'))}</p></div>`);
+      filter(page, v);
+    }
+    scrollTo(0, 0);
     if (!observer || observer.page !== page) {
       observer?.disconnect();
       let queued = false;
@@ -131,14 +409,13 @@
           queued = false;
           if (!page.isConnected) return observer.disconnect();
           const view = viewOf();
-          if (view && page.dataset.cab === view) filter(page, view);
+          if (view && PARTS[view] && page.dataset.cab === view) filter(page, view);
         });
       });
       observer.page = page;
       observer.observe(page, { childList: true, subtree: true });
     }
   }
-  // The manage page draws itself after its data arrives: watch #content for it.
   const start = () => {
     const content = document.getElementById('content');
     if (!content) return;

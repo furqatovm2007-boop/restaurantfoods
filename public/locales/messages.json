@@ -6958,5 +6958,10 @@
     "uz": "💡 Shinam kafe (kechki)",
     "ru": "💡 Уютное кафе (вечер)",
     "en": "💡 Cozy evening café"
+  },
+  "EGASINI BIRIKTIRISH (TELEFON YOKI TELEGRAM ID)": {
+    "uz": "EGASINI BIRIKTIRISH (TELEFON YOKI TELEGRAM ID)",
+    "ru": "НАЗНАЧИТЬ ВЛАДЕЛЬЦА (ТЕЛЕФОН ИЛИ TELEGRAM ID)",
+    "en": "ASSIGN OWNER (PHONE OR TELEGRAM ID)"
   }
 }
