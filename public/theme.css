@@ -229,3 +229,7 @@ html:root body[data-theme='light'] .adm-panel td,
 html:root body[data-theme='light'] .adm-panel th {
   border-color: #e6e0d4 !important;
 }
+html:root body[data-theme='light'] .adm-ico.rose {
+  color: #e11d48;
+  box-shadow: var(--adm-in), 0 0 14px rgba(225, 29, 72, 0.16);
+}

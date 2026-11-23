@@ -694,3 +694,46 @@ html.rf-mvp body .adm-head {
 .cab-tabs2[hidden] {
   display: none;
 }
+/* Foydalanuvchilar (#/users) hub for the administrator (public/users-hub.js) */
+.mvp-users-page.uh-on .uh-off,
+.mvp-users-page.uh-on .mvp-user.uh-off {
+  display: none !important;
+}
+.mvp-users-page.uh-on {
+  display: block;
+}
+.uh-pills {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 12px 0 0;
+}
+.uh-pills button {
+  padding: 0 4px;
+  font-size: 0.74rem;
+  line-height: 1.15;
+}
+.uh-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.adm-ico.rose {
+  color: #fb7185;
+  box-shadow: var(--adm-in), 0 0 18px rgba(244, 63, 94, 0.3);
+}
+.adm-ico.rose svg {
+  filter: drop-shadow(0 0 6px rgba(244, 63, 94, 0.8));
+}
+.uh-hub .cab-card-sub b {
+  color: var(--adm-text);
+}
+.uh-hub .adm-hero .uh-pills button {
+  white-space: normal;
+  font-size: 0.72rem;
+  line-height: 1.15;
+}
+#content:has(.mvp-users-page.uh-on) .page-head {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
