@@ -44,6 +44,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  // 3D hall request from the owner → admin panel + the administrator's Telegram.
  const post=(data)=>hall.POST(request('/api/hall3d',data));
  assert.equal((await post({action:'lead',restaurantId:'r',package:'huge'})).status,400);
+ // By area: $7 per m², checked range.
+ assert.equal((await post({action:'lead',restaurantId:'r',area:5})).status,400);
  assert.equal((await post({action:'lead',restaurantId:'r',package:'standard',phone:'123'})).status,400);
  sent.length=0;r=await post({action:'lead',restaurantId:'r',package:'standard',phone:'+998 90 111 22 33',note:'2 qavat, 30 stol'});assert.equal(r.status,201);
  const lead=(await r.json()).lead;assert.equal(lead.price,3500000);assert.equal(lead.phone,'+998901112233');

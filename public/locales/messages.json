@@ -6848,5 +6848,35 @@
     "uz": "🔴 Oflaynsiz — Telegram takliflarini olish uchun Profilda “Onlayn bo‘lish”ni bosing.",
     "ru": "🔴 Вы офлайн — чтобы получать предложения в Telegram, нажмите «Выйти онлайн» в профиле.",
     "en": "🔴 You are offline — tap “Go online” in Profile to get Telegram offers."
+  },
+  "ZAL MAYDONI (m²)": {
+    "uz": "ZAL MAYDONI (m²)",
+    "ru": "ПЛОЩАДЬ ЗАЛА (м²)",
+    "en": "HALL AREA (m²)"
+  },
+  "Masalan: 120": {
+    "uz": "Masalan: 120",
+    "ru": "Например: 120",
+    "en": "For example: 120"
+  },
+  "Narxni hisoblash bepul. Narxni ko‘rgach, xohlasangiz buyurtma berasiz.": {
+    "uz": "Narxni hisoblash bepul. Narxni ko‘rgach, xohlasangiz buyurtma berasiz.",
+    "ru": "Расчёт цены бесплатный. Увидев цену, закажете, если захотите.",
+    "en": "The price is calculated for free. Order only if you want after seeing it."
+  },
+  "Qavatlar soni, qulay vaqt…": {
+    "uz": "Qavatlar soni, qulay vaqt…",
+    "ru": "Этажи, удобное время…",
+    "en": "Floors, a convenient time…"
+  },
+  "3D zalni buyurtma qilish": {
+    "uz": "3D zalni buyurtma qilish",
+    "ru": "Заказать 3D-зал",
+    "en": "Order the 3D hall"
+  },
+  "Zal maydonini kiriting — narx shu yerda chiqadi.": {
+    "uz": "Zal maydonini kiriting — narx shu yerda chiqadi.",
+    "ru": "Введите площадь зала — цена появится здесь.",
+    "en": "Enter the hall area — the price appears here."
   }
 }

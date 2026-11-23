@@ -252,8 +252,9 @@ async function approveLogin(code: string, chatId: string, from: { id: number; fi
   };
   if (!phone || !from) return deny('login_not_uz', 'Hozircha faqat O‘zbekiston raqamlari (+998) bilan kirish mumkin.');
   const digits = phone.slice(1);
-  const existing = await env.DB!.prepare("SELECT id,role,status FROM accounts WHERE telegram_chat_id=? OR (contact_phone=? AND contact_phone_verified=1) OR (phone=? AND phone_verified=1) ORDER BY CASE WHEN telegram_chat_id=? THEN 0 ELSE 1 END LIMIT 1").bind(chatId, phone, digits, chatId).first<{ id: string; role: string; status: string }>();
-  if (existing && (existing.id === ADMIN_ID || existing.role === 'admin')) return deny('login_admin', 'Administrator akkaunti Telegram orqali kira olmaydi. Saytda odatdagidek kiring.');
+  const existing = await env.DB!.prepare("SELECT id,role,status,telegram_chat_id FROM accounts WHERE telegram_chat_id=? OR (contact_phone=? AND contact_phone_verified=1) OR (phone=? AND phone_verified=1) ORDER BY CASE WHEN telegram_chat_id=? THEN 0 ELSE 1 END LIMIT 1").bind(chatId, phone, digits, chatId).first<{ id: string; role: string; status: string; telegram_chat_id: string | null }>();
+  // An administrator signs in through Telegram only from the Telegram account linked to it (never by a phone match).
+  if (existing && (existing.id === ADMIN_ID || existing.role === 'admin') && existing.telegram_chat_id !== chatId) return deny('login_admin', 'Administrator akkaunti Telegram orqali kira olmaydi. Saytda odatdagidek kiring.');
   if (existing?.status === 'suspended') return deny('login_suspended', 'Akkaunt to‘xtatilgan. Supportga murojaat qiling.');
   const birthday = await telegramBirthday(chatId);
   const name = [from.first_name, from.last_name].filter(Boolean).join(' ').trim().slice(0, 80) || 'Mijoz';

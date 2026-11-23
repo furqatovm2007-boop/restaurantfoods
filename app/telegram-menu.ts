@@ -32,14 +32,14 @@ const photoUrl = (u: unknown) => {
 // Same visibility rule as the public flower catalogue (app/api/flowers).
 const FLOWERS_PUBLIC = "f.active=1 AND f.status='active' AND f.is_approved=1 AND f.in_stock=1 AND COALESCE(a.status,'active')<>'suspended' AND COALESCE(a.role,'admin') IN ('florist','admin')";
 
-export const mainMenu = (l: Lang = 'uz', owner = false) => {
+export const mainMenu = (l: Lang = 'uz', owner: boolean | 'admin' = false) => {
   const t = BOT[l];
   // SIMPLE_MVP_MODE: book in the Mini App; my bookings and my profile side by side. A restaurant owner or
   // manager gets their dashboard first (the Mini App opens on #/manage).
   if (SIMPLE_MVP_MODE)
     return {
       inline_keyboard: [
-        ...(owner ? [[openButton(t.ownerPanel, l, '/stats')]] : []),
+        ...(owner ? [[owner === 'admin' ? openButton(t.adminPanel, l, '/admin') : openButton(t.ownerPanel, l, '/stats')]] : []),
         [openButton(t.mvpBook, l)],
         [
           { text: t.mvpBookings, callback_data: 'my_bookings' },
@@ -285,8 +285,10 @@ async function signIn(chatId: string, go: string, text: string, l: Lang) {
  * 3) the greeting with two inline buttons (book in the Mini App, my bookings).
  */
 /** The chat of a restaurant owner or manager (their account's Telegram, or a restaurant's linked chat). */
-async function isOwnerChat(chatId: string) {
+async function isOwnerChat(chatId: string): Promise<boolean | 'admin'> {
   try {
+    // The administrator's own linked Telegram gets "🛡 Admin panel" (the Mini App signs it in, app/telegram-login.ts).
+    if (await env.DB!.prepare("SELECT 1 FROM accounts WHERE telegram_chat_id=? AND role='admin' AND status='active'").bind(chatId).first()) return 'admin';
     return !!(await env.DB!.prepare(
       "SELECT 1 FROM accounts a WHERE a.telegram_chat_id=? AND (a.role IN ('restaurant_owner','admin') OR EXISTS (SELECT 1 FROM restaurant_staff s WHERE s.user_id=a.id AND s.role='manager')) UNION SELECT 1 FROM restaurants WHERE telegram_chat_id=? AND status<>'deleted' LIMIT 1",
     ).bind(chatId, chatId).first());

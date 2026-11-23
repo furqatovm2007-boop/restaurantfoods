@@ -35,10 +35,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require(
  assert.equal((await login.telegramIdentity()).userId,'tg:42');
  r=await login.webAppLogin(launch(42));assert.equal(r.created,false);assert.notEqual(jar.get('__Host-rf-tg'),first,'session replaced');assert.equal(db.prepare("SELECT COUNT(*) n FROM telegram_sessions WHERE token_hash=?").get(await login.sha256(first)).n,0,'old session removed');
  await assert.rejects(login.webAppLogin(tampered),e=>e.status===401);
- // An existing site account linked to this chat signs in as itself; admin and suspended accounts never do.
+ // An existing site account linked to this chat signs in as itself (the admin too, from its own linked chat); suspended accounts never do.
  db.exec("INSERT INTO accounts(id,email,name,created_at,role,telegram_chat_id) VALUES ('sb:linked','a@b.c','Linked','2026-01-01','customer','77'),('sb:boss','x@y.z','Boss','2026-01-01','admin','7'),('sb:off','o@y.z','Off','2026-01-01','customer','8')");db.exec("UPDATE accounts SET status='suspended' WHERE id='sb:off'");
  jar=new Map();r=await login.webAppLogin(launch(77));assert.equal(r.created,false);assert.equal((await login.telegramIdentity()).userId,'sb:linked');
- await assert.rejects(login.webAppLogin(launch(7)),e=>e.status===403);await assert.rejects(login.webAppLogin(launch(8)),e=>e.status===403);
+ // An administrator signs in only from the Telegram account linked to the admin account (chat 7 here).
+ jar=new Map();await login.webAppLogin(launch(7));assert.equal((await login.telegramIdentity()).userId,'sb:boss');await assert.rejects(login.webAppLogin(launch(8)),e=>e.status===403);
  env.TELEGRAM_BOT_TOKEN='';await assert.rejects(login.webAppLogin(launch(42)),e=>e.status===503);env.TELEGRAM_BOT_TOKEN=TOKEN;
 
  // The phone through Telegram's requestContact: saved as verified at once.

@@ -453,3 +453,11 @@ body[data-theme=light] .mvp-kpi,body[data-theme=light] .mvp-stats-periods{backgr
 /* One user list: the 👥 Foydalanuvchilar list above has every action, so the old list in "Akkauntlarni boshqarish" is hidden */
 .rf-mvp #accountManagement .am-accounts{display:none}
 .mvp-user-acts{display:flex;flex-wrap:wrap;gap:8px}
+/* The address written from the map pin flashes once */
+.geo-filled{box-shadow:0 0 0 3px rgba(0,201,167,.55)!important;transition:box-shadow .3s}
+/* SIMPLE_MVP_MODE owners: only the simple tools for now — no plans (free period), AI camera, AI analytics,
+   staff, birthday CRM or till; the code stays, they come back by removing these lines. */
+.cabinet-page.view-restaurant .cabinet-tabs [data-tab=staff],.cabinet-page.view-restaurant .cabinet-tabs [data-tab=bday],.cabinet-page.view-restaurant .cabinet-tabs [data-tab=ai],.cabinet-page.view-restaurant .cabinet-tabs [data-tab=pos],.cabinet-page.view-restaurant .cabinet-tabs [data-tab=vision],.cabinet-page.view-restaurant .cabinet-tabs [data-tab=plans],.cabinet-page.view-restaurant>#planPanel,.cabinet-page.view-restaurant>#growthPanel,.cabinet-page.view-restaurant>#liveMapPanel,.cabinet-page.view-restaurant>#integrationPanel{display:none!important}
+/* 3D hall quote */
+.hall3d-quote{font-size:1.1rem;padding:10px 12px;border-radius:12px;background:rgba(250,204,21,.1);border:1px solid rgba(250,204,21,.4)}
+.hall3d-quote b{font-size:1.5rem;color:#facc15}

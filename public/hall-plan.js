@@ -481,19 +481,33 @@
 
   // ---------- 3D hall: offer (owner), switch (admin), requests (admin) ----------
   const PKG_ORDER = ['small', 'standard', 'premium'];
-  function offerHtml(packages, lead, restaurants) {
+  /*
+   * The 3D hall offer: the owner types the hall's area and sees the price at once ($7 per m², counting is
+   * free); sending the request is optional. Older package requests still show their package.
+   */
+  const USD_PER_M2 = 7;
+  const usd = (n) => '$' + Math.round(n).toLocaleString('en-US');
+  const leadLine = (packages, lead) => (lead.package === 'area' ? `${lead.area} m² × $${USD_PER_M2} = ${usd(lead.usd)}` : `${tr(packages[lead.package]?.label || '')}`);
+  function offerHtml(packages, lead, restaurants, defArea) {
+    const a = Math.round(Number(defArea) || 0);
     return `<div class="hall3d-offer"><p class="eyebrow">✨ VIP</p><h3>✨ ${E(tr('Restoraningiz uchun Maxsus 3D Zal Xaritasini Yaratib Beramiz!'))}</h3><p>${E(tr('Mijozlar restoraningiz ichini 3D ko‘rinishda aylanib stol tanlasa, bronlar soni 45% ga oshadi. Mutaxassislarimiz zalingizni o‘lchab, maxsus 3D modelini yaratib tizimga ulab berishadi.'))}</p>
-      ${lead ? `<p class="hall3d-sent">✅ ${E(tr('Arizangiz qabul qilindi — mutaxassisimiz siz bilan bog‘lanadi.'))} (${E(tr(packages[lead.package]?.label || ''))})</p>` : `<form class="hall3d-form" data-hall3d-form>${restaurants && restaurants.length > 1 ? `<label>${E(tr('RESTORAN'))}<select name="restaurantId">${restaurants.map((r) => `<option value="${E(r.id)}">${E(r.name)}</option>`).join('')}</select></label>` : ''}<div class="hall3d-packages" role="radiogroup">${PKG_ORDER.map((k, i) => `<label class="hall3d-pkg"><input type="radio" name="package" value="${k}" ${i === 1 ? 'checked' : ''}><span><b>${E(tr(packages[k].label))}</b><strong>${sum(packages[k].price)}</strong><small>${E(tr('bir martalik'))}</small></span></label>`).join('')}</div><label>${E(tr('TELEFON (IXTIYORIY)'))}<input name="phone" type="tel" placeholder="+998901234567" pattern="\\+998[0-9]{9}"></label><label>${E(tr('IZOH (IXTIYORIY)'))}<input name="note" maxlength="500" placeholder="${E(tr('Zal maydoni, qavatlar soni, qulay vaqt…'))}"></label><button type="submit" class="hall3d-cta">🚀 ${E(tr('3D Zal uchun ariza qoldirish'))}</button></form>`}</div>`;
+      ${lead ? `<p class="hall3d-sent">✅ ${E(tr('Arizangiz qabul qilindi — mutaxassisimiz siz bilan bog‘lanadi.'))} (${E(leadLine(packages, lead))})</p>` : `<form class="hall3d-form" data-hall3d-form>${restaurants && restaurants.length > 1 ? `<label>${E(tr('RESTORAN'))}<select name="restaurantId">${restaurants.map((r) => `<option value="${E(r.id)}">${E(r.name)}</option>`).join('')}</select></label>` : ''}<label>${E(tr('ZAL MAYDONI (m²)'))}<input name="area" type="number" inputmode="decimal" min="10" max="5000" step="1" required value="${a >= 10 ? a : ''}" placeholder="${E(tr('Masalan: 120'))}"></label><div class="hall3d-quote" data-hall3d-quote aria-live="polite"></div><p class="muted hall3d-free">🧮 ${E(tr('Narxni hisoblash bepul. Narxni ko‘rgach, xohlasangiz buyurtma berasiz.'))}</p><label>${E(tr('TELEFON (IXTIYORIY)'))}<input name="phone" type="tel" placeholder="+998901234567" pattern="\\+998[0-9]{9}"></label><label>${E(tr('IZOH (IXTIYORIY)'))}<input name="note" maxlength="500" placeholder="${E(tr('Qavatlar soni, qulay vaqt…'))}"></label><button type="submit" class="hall3d-cta">🚀 ${E(tr('3D zalni buyurtma qilish'))}</button></form>`}</div>`;
   }
   function bindOffer(host, restaurantId, packages) {
     const f = host.querySelector('[data-hall3d-form]');
     if (!f) return;
+    const quote = () => {
+      const m = Number(f.elements.area.value);
+      f.querySelector('[data-hall3d-quote]').innerHTML = m >= 10 && m <= 5000 ? `<span>${Math.round(m)} m² × $${USD_PER_M2} =</span> <b>${usd(Math.round(m) * USD_PER_M2)}</b>` : `<span class="muted">${E(tr('Zal maydonini kiriting — narx shu yerda chiqadi.'))}</span>`;
+    };
+    f.elements.area.addEventListener('input', quote);
+    quote();
     f.onsubmit = async (e) => {
       e.preventDefault();
       const b = f.querySelector('button[type=submit]');
       b.disabled = true;
       try {
-        const res = await call('/api/hall3d', 'POST', { action: 'lead', restaurantId: f.elements.restaurantId?.value || restaurantId, package: f.elements.package.value, phone: f.elements.phone.value.trim(), note: f.elements.note.value.trim() });
+        const res = await call('/api/hall3d', 'POST', { action: 'lead', restaurantId: f.elements.restaurantId?.value || restaurantId, area: Number(f.elements.area.value), phone: f.elements.phone.value.trim(), note: f.elements.note.value.trim() });
         toast('✅ ' + tr('Arizangiz qabul qilindi — mutaxassisimiz siz bilan bog‘lanadi.'));
         host.innerHTML = offerHtml(packages, res.lead);
       } catch (err) {
@@ -513,7 +527,7 @@
     }
     host.hidden = false;
     if (user?.role === 'admin') {
-      host.innerHTML = `<h3>🧊 ${E(tr('3D Zal (VIP xizmat)'))}</h3>${s.lead ? `<p class="notice">📩 ${E(tr('Ochiq ariza'))}: ${E(tr(s.packages[s.lead.package]?.label || ''))} · ${sum(s.lead.price)} · ${E(s.lead.phone || '—')}${s.lead.note ? ' · ' + E(s.lead.note) : ''}</p>` : ''}<form class="form hall3d-admin" data-hall3d-admin><label class="switch-row"><input type="checkbox" name="enabled" ${s.hall3d.enabled ? 'checked' : ''}><span class="hall3d-switch" data-on="🟢 ${E(tr('3D Zal Yoqilgan'))}" data-off="⚪ ${E(tr('2D Standart Sxema'))}"></span></label><label>${E(tr('3D MODEL / KONFIGURATSIYA (https havola yoki izoh)'))}<textarea name="config" maxlength="2000" rows="3" placeholder="https://…/hall.glb">${E(s.hall3d.config || '')}</textarea></label><button class="primary" type="submit">${E(tr('Saqlash'))}</button></form>`;
+      host.innerHTML = `<h3>🧊 ${E(tr('3D Zal (VIP xizmat)'))}</h3>${s.lead ? `<p class="notice">📩 ${E(tr('Ochiq ariza'))}: ${E(leadLine(s.packages, s.lead))}${s.lead.package === 'area' ? '' : ' · ' + sum(s.lead.price)} · ${E(s.lead.phone || '—')}${s.lead.note ? ' · ' + E(s.lead.note) : ''}</p>` : ''}<form class="form hall3d-admin" data-hall3d-admin><label class="switch-row"><input type="checkbox" name="enabled" ${s.hall3d.enabled ? 'checked' : ''}><span class="hall3d-switch" data-on="🟢 ${E(tr('3D Zal Yoqilgan'))}" data-off="⚪ ${E(tr('2D Standart Sxema'))}"></span></label><label>${E(tr('3D MODEL / KONFIGURATSIYA (https havola yoki izoh)'))}<textarea name="config" maxlength="2000" rows="3" placeholder="https://…/hall.glb">${E(s.hall3d.config || '')}</textarea></label><button class="primary" type="submit">${E(tr('Saqlash'))}</button></form>`;
       const f = host.querySelector('[data-hall3d-admin]');
       f.onsubmit = async (e) => {
         e.preventDefault();
@@ -530,7 +544,7 @@
       host.innerHTML = `<p class="hall3d-on">✨ ${E(tr('3D zal ulangan — mijozlar zalingizni 3D ko‘rinishda ko‘rib stol tanlamoqda.'))}</p>`;
       return;
     }
-    host.innerHTML = offerHtml(s.packages, s.lead);
+    host.innerHTML = offerHtml(s.packages, s.lead, null, (Number(r.hall_width) || 0) * (Number(r.hall_length) || 0));
     bindOffer(host, r.id, s.packages);
   }
   async function upsell(host, restaurants) {
@@ -559,7 +573,7 @@
       return;
     }
     const draw = () => {
-      host.innerHTML = `<h3>🧊 ${E(tr('3D zal arizalari'))}</h3>${s.leads.length ? `<ul class="hall3d-leads">${s.leads.map((l) => `<li class="${l.status}"><div><b>${E(l.restaurantName)}</b> · ${E(tr(s.packages[l.package]?.label || l.package))} · <strong>${sum(l.price)}</strong><br><small>${E(new Date(l.createdAt).toLocaleString())} · 📱 ${E(l.phone || '—')}${l.note ? ' · 📝 ' + E(l.note) : ''}</small></div><button type="button" class="quiet" data-mark="${E(l.id)}" data-status="${l.status === 'new' ? 'done' : 'new'}">${l.status === 'new' ? '✅ ' + E(tr('Bajarildi')) : '↩ ' + E(tr('Qayta ochish'))}</button></li>`).join('')}</ul><p class="muted">${E(tr('3D zalni yoqish: Restoranlarni boshqarish → restoran → “3D Zal (VIP xizmat)”.'))}</p>` : `<p class="muted">${E(tr('Hozircha ariza yo‘q.'))}</p>`}`;
+      host.innerHTML = `<h3>🧊 ${E(tr('3D zal arizalari'))}</h3>${s.leads.length ? `<ul class="hall3d-leads">${s.leads.map((l) => `<li class="${l.status}"><div><b>${E(l.restaurantName)}</b> · ${E(leadLine(s.packages, l))}${l.package === 'area' ? '' : ` · <strong>${sum(l.price)}</strong>`}<br><small>${E(new Date(l.createdAt).toLocaleString())} · 📱 ${E(l.phone || '—')}${l.note ? ' · 📝 ' + E(l.note) : ''}</small></div><button type="button" class="quiet" data-mark="${E(l.id)}" data-status="${l.status === 'new' ? 'done' : 'new'}">${l.status === 'new' ? '✅ ' + E(tr('Bajarildi')) : '↩ ' + E(tr('Qayta ochish'))}</button></li>`).join('')}</ul><p class="muted">${E(tr('3D zalni yoqish: Restoranlarni boshqarish → restoran → “3D Zal (VIP xizmat)”.'))}</p>` : `<p class="muted">${E(tr('Hozircha ariza yo‘q.'))}</p>`}`;
       host.querySelectorAll('[data-mark]').forEach(
         (b) =>
           (b.onclick = async () => {

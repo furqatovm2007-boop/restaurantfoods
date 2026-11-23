@@ -22,6 +22,10 @@ export const PACKAGES = {
   standard: { label: 'Standart restoran (35 tagacha stol)', price: 3500000 },
   premium: { label: 'Premium / Ko‘p qavatli majmua', price: 5900000 },
 } as const;
+/* 3D hall by area: $7 per m² of the hall the owner types in; the price is shown at once (free), the request is optional. */
+export const HALL3D_USD_PER_M2 = 7;
+export const HALL3D_AREA = [10, 5000] as const;
+export const hall3dQuote = (area: number) => Math.round(area * HALL3D_USD_PER_M2);
 export type Zone = (typeof ZONES)[number];
 export interface TableMeta {
   zone: Zone;
@@ -134,23 +138,29 @@ export interface Lead {
   restaurantId: string;
   restaurantName: string;
   ownerId: string;
-  package: keyof typeof PACKAGES;
+  package: keyof typeof PACKAGES | 'area';
   price: number;
+  /** 'area' requests: the hall in m² and the quote in US dollars ($7 × m²). */
+  area?: number;
+  usd?: number;
   phone: string;
   note: string;
   status: 'new' | 'done';
   createdAt: string;
 }
 export const leadsOf = async () => (await read<Lead[]>('hall3d-leads', [])).filter((l) => l && typeof l.id === 'string');
-export async function addLead(input: { restaurantId: string; restaurantName: string; ownerId: string; package: unknown; phone: unknown; note: unknown }) {
-  const pkg = typeof input.package === 'string' && input.package in PACKAGES ? (input.package as keyof typeof PACKAGES) : null;
+export async function addLead(input: { restaurantId: string; restaurantName: string; ownerId: string; package: unknown; phone: unknown; note: unknown; area?: unknown }) {
+  const byArea = input.area !== undefined && input.area !== null && input.area !== '';
+  const area = byArea ? Number(input.area) : 0;
+  if (byArea && (!Number.isFinite(area) || area < HALL3D_AREA[0] || area > HALL3D_AREA[1])) throw new ApiError(400, `Zal maydoni ${HALL3D_AREA[0]}–${HALL3D_AREA[1]} m² bo‘lishi kerak.`);
+  const pkg = byArea ? 'area' : typeof input.package === 'string' && input.package in PACKAGES ? (input.package as keyof typeof PACKAGES) : null;
   if (!pkg) throw new ApiError(400, 'Paketni tanlang.');
   const phone = typeof input.phone === 'string' ? input.phone.replace(/[\s()-]/g, '') : '';
   if (phone && !/^\+998\d{9}$/.test(phone)) throw new ApiError(400, 'Telefon: +998 va 9 ta raqam.');
   const note = typeof input.note === 'string' ? input.note.trim().slice(0, 500) : '';
   const leads = await leadsOf();
   if (leads.some((l) => l.restaurantId === input.restaurantId && l.status === 'new' && Date.now() - Date.parse(l.createdAt) < 86400000)) throw new ApiError(409, 'Arizangiz allaqachon qabul qilingan — mutaxassisimiz siz bilan bog‘lanadi.');
-  const lead: Lead = { id: crypto.randomUUID(), restaurantId: input.restaurantId, restaurantName: input.restaurantName.slice(0, 120), ownerId: input.ownerId, package: pkg, price: PACKAGES[pkg].price, phone, note, status: 'new', createdAt: new Date().toISOString() };
+  const lead: Lead = { id: crypto.randomUUID(), restaurantId: input.restaurantId, restaurantName: input.restaurantName.slice(0, 120), ownerId: input.ownerId, package: pkg, price: pkg === 'area' ? 0 : PACKAGES[pkg].price, ...(pkg === 'area' ? { area: Math.round(area), usd: hall3dQuote(Math.round(area)) } : {}), phone, note, status: 'new', createdAt: new Date().toISOString() };
   await write('hall3d-leads', [lead, ...leads].slice(0, 200), input.ownerId);
   return lead;
 }

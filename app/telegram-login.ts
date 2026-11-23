@@ -236,8 +236,10 @@ export async function webAppLogin(initData: unknown) {
   if (!checked) throw new ApiError(401, 'Telegram ma’lumotlari tasdiqlanmadi. Mini App’ni qayta oching.');
   const chatId = String(checked.user.id),
     own = 'tg:' + chatId;
-  const found = await env.DB!.prepare('SELECT id,role,status FROM accounts WHERE telegram_chat_id=? OR id=? ORDER BY CASE WHEN telegram_chat_id=? THEN 0 ELSE 1 END LIMIT 1').bind(chatId, own, chatId).first<{ id: string; role: string; status: string }>();
-  if (found && (found.id === ADMIN_ID || found.role === 'admin')) throw new ApiError(403, 'Administrator akkaunti Mini App orqali kira olmaydi.');
+  const found = await env.DB!.prepare('SELECT id,role,status,telegram_chat_id FROM accounts WHERE telegram_chat_id=? OR id=? ORDER BY CASE WHEN telegram_chat_id=? THEN 0 ELSE 1 END LIMIT 1').bind(chatId, own, chatId).first<{ id: string; role: string; status: string; telegram_chat_id: string | null }>();
+  // An administrator opens the Mini App only from the Telegram account linked to that admin account
+  // (Profil → "Telegram’ni ulash", or an admin made from a Telegram account); Telegram signs initData.
+  if (found && (found.id === ADMIN_ID || found.role === 'admin') && found.telegram_chat_id !== chatId && found.id !== own) throw new ApiError(403, 'Administrator akkaunti Mini App orqali faqat ulangan Telegram’dan kira oladi.');
   if (found?.status === 'suspended') throw new ApiError(403, 'Akkaunt to‘xtatilgan. Supportga murojaat qiling.');
   const userId = found?.id || own;
   // One chat per account and one account per chat.
