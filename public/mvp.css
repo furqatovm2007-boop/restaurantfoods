@@ -505,3 +505,40 @@ body[data-theme=light] .wz-top,body[data-theme=light] .wz-step{background:#fff;b
 /* Bottom bar on wide screens: icon above the label, evenly spaced, like on phones */
 .rf-mvp .mobile-nav a,.rf-mvp .mobile-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px;text-align:center;font-size:.78rem;line-height:1.1}
 @media(min-width:769px){.rf-mvp .mobile-nav:not([hidden]){grid-template-columns:repeat(var(--nav-cols,4),minmax(0,140px));justify-content:center;gap:8px;padding-top:6px;padding-bottom:6px}.rf-mvp .mobile-nav a{border-radius:14px;font-size:.85rem}.rf-mvp .mobile-nav a:hover{background:rgba(255,255,255,.05)}}
+
+/* ===== Layout polish: buttons fit their text; compact booking toolbar ===== */
+/* .form and .panel are grids, so every child stretched to the full width. Buttons and button-links now take
+   the width of their text; the main submit of a form stays full width on phones only. */
+.rf-mvp #content .form>button,.rf-mvp #content .form>a.quiet,.rf-mvp #content .form>a.primary,.rf-mvp #content .panel>button,.rf-mvp #content .panel>a.quiet,.rf-mvp #content .panel>a.primary,.rf-mvp #content section>button.quiet,.rf-mvp #content .cabinet-page button.quiet{justify-self:start;width:auto;max-width:100%;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding-inline:16px;white-space:normal;text-align:center}
+.rf-mvp #content .form>button.primary,.rf-mvp #content .form>a.primary{justify-self:stretch}
+@media(min-width:640px){.rf-mvp #content .form>button.primary,.rf-mvp #content .form>a.primary,.rf-mvp #content .panel>a.primary,.rf-mvp #content .panel>button.primary{justify-self:start;width:auto;min-width:220px}.wz-foot .primary,.mvp-cart-go,.tg-tools button{width:auto;min-width:220px;justify-self:start}.tg-tools{justify-items:start}}
+.rf-mvp .row-actions,.rf-mvp .mvp-pend-acts,.rf-mvp .mvp-user-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rf-mvp .row-actions>*{width:auto}
+/* Choose your table: date, start, end and "refresh" on one row; legend left, hours + "updated" right */
+.plan-toolbar{display:flex!important;flex-wrap:wrap;align-items:flex-end;gap:10px 12px;margin:8px 0 6px}
+.plan-toolbar>label{flex:1 1 150px;min-width:0;margin:0}
+.plan-toolbar>label:first-child{flex-basis:170px}
+.plan-toolbar>#refreshPlan{flex:0 0 auto;min-height:46px;justify-self:auto}
+@media(max-width:520px){.plan-toolbar>label:first-child{flex-basis:100%}.plan-toolbar>label{flex-basis:calc(50% - 6px)}.plan-toolbar>#refreshPlan{flex:1 1 100%}}
+.plan-status{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;margin:4px 0 10px}
+.plan-status .plan-legend{margin:0}
+.plan-meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;font-size:.85rem}
+.plan-meta span:empty{display:none}
+.plan-meta .plan-hours{margin:0}
+/* Floor controls: compact, inline */
+.floor-stepper{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px}
+.floor-stepper>button{width:auto;flex:0 0 auto;padding:6px 12px;min-height:38px}
+.floor-stepper>span{font-size:.9rem;opacity:.85}
+#clientFloorTabs{display:flex;flex-wrap:wrap;gap:8px}
+#clientFloorTabs button{width:auto}
+.view-switch{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}
+.rf-mvp .swipe-hint{margin:4px 0;font-size:.8rem}
+/* Wide screens: content in a comfortable column */
+@media(min-width:1024px){.rf-mvp #content{max-width:1180px;margin-inline:auto}.rf-mvp .cabinet-page form.form,.rf-mvp .mvp-users-page .form,.rf-mvp .mvp-dlv,.rf-mvp .mvp-prof-card{max-width:760px}}
+
+/* One-floor restaurants: no floor tabs or stepper */
+#clientFloorTabs.one-floor,.floor-stepper.one-floor{display:none!important}
+/* Phones: "refresh" stays a compact button next to the legend, not a full-width bar */
+@media(max-width:520px){.plan-toolbar>#refreshPlan{flex:0 0 auto;min-height:40px;padding:6px 14px;font-size:.88rem}.plan-status{font-size:.82rem}.plan-legend{line-height:1.9}}
+.hall3d-form .hall3d-cta{justify-self:start;width:auto;min-width:240px;max-width:100%}
+@media(max-width:520px){.hall3d-form .hall3d-cta{justify-self:stretch;width:100%}}
