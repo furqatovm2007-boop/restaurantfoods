@@ -58,8 +58,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  r=await catalog.GET(new Request('https://test/api/catalog'));assert.ok(r.headers.get('cache-control').includes('no-store'),'catalog not cached');
  db.prepare("UPDATE restaurants SET status='active',plan='premium',paid_until=? WHERE id=?").run(paid,ownR);
  // Owner edits (hours) show immediately.
- r=await manage.POST(request('/api/manage',{action:'restaurant',id:ownR,name:'Owner Kafe Plus',address:'Samarqand 2',phone:'+998901234568',tables:4,floors:1,bookingOpen:'08:00',bookingClose:'23:00'}));assert.equal(r.status,200);
- c=await (await catalog.GET(new Request('https://test/api/catalog'))).json();assert.ok(c.restaurants.some(x=>x.name==='Owner Kafe Plus'));
+ r=await manage.POST(request('/api/manage',{action:'restaurant',id:ownR,name:'Owner Kafe Plus',address:'Samarqand 2',phone:'+998901234568',tables:4,floors:1,bookingOpen:'08:00',bookingClose:'23:00',visualTheme:'cozy_lamp'}));assert.equal(r.status,200);
+ c=await (await catalog.GET(new Request('https://test/api/catalog'))).json();assert.ok(c.restaurants.some(x=>x.name==='Owner Kafe Plus'));assert.equal(c.restaurants.find(x=>x.name==='Owner Kafe Plus').visual_theme,'cozy_lamp','the page look reaches the catalogue');
  // 4. Menu (also the 3D book's data): a new dish and a new price appear in the catalog at once.
  r=await manage.POST(request('/api/manage',{action:'menu',restaurantId:ownR,name:'Plov',price:30000,ingredients:'Guruch',allergens:'',category:'Main',description:'Issiq',imageUrl:''}));assert.equal(r.status,200,await r.clone().text());
  c=await (await catalog.GET(new Request('https://test/api/catalog'))).json();let dish=c.menu.find(m=>m.restaurant_id===ownR&&m.name==='Plov');assert.equal(dish.price,30000);

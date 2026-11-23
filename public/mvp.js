@@ -67,6 +67,11 @@
       pass: 'QR chipta',
       close: 'Yopish',
       helpCenter: 'Yordam markazi',
+      shBack: "Orqaga",
+      shTable: "Stol tanlash",
+      shHall: "2D/3D Zal",
+      shMenu: "Menyu",
+      shDlv: "Yetkazib berish",
       cancelPick: "Bekor qilish",
       apTitle: "⏳ Tasdiq kutayotgan restoranlar",
       apNone: "Tasdiq kutayotgan restoran yo‘q.",
@@ -357,6 +362,11 @@
       pass: 'QR-пропуск',
       close: 'Закрыть',
       helpCenter: 'Центр помощи',
+      shBack: "Назад",
+      shTable: "Выбрать стол",
+      shHall: "2D/3D зал",
+      shMenu: "Меню",
+      shDlv: "Доставка",
       cancelPick: "Отмена",
       apTitle: "⏳ Рестораны на проверке",
       apNone: "Ресторанов на проверке нет.",
@@ -647,6 +657,11 @@
       pass: 'QR pass',
       close: 'Close',
       helpCenter: 'Help center',
+      shBack: "Back",
+      shTable: "Pick a table",
+      shHall: "2D/3D hall",
+      shMenu: "Menu",
+      shDlv: "Delivery",
       cancelPick: "Cancel",
       apTitle: "⏳ Restaurants waiting for approval",
       apNone: "No restaurants waiting.",
@@ -1227,6 +1242,39 @@
       stage.innerHTML = `${m.image_url ? `<img src="${h(m.image_url)}" alt="">` : '<span class="mvp-dish-ph" aria-hidden="true">🍽</span>'}<p class="muted">${h(c('fail3d'))}</p>`;
     }
   }
+  /*
+   * 🎨 Restaurant showcase (the owner picks it: "Sahifa ko‘rinishi", app_settings theme:<id>):
+   *  - pizza          yellow; three pizzas peeking from the top, slowly spinning; arched name; chef + courier
+   *  - classic_plate  yellow; a plate spinning between a still fork and knife; waitress + courier
+   *  - cozy_lamp      black; a hanging lamp whose warm light goes off for ~1.5 s every 20 s; waiter + courier
+   * Under the name exactly three round buttons: « back, 🪑 pick a table, 2D/3D hall. The left character opens
+   * the menu, the courier switches to delivery (with dishes already in the cart: straight to the cart's delivery
+   * checkout). Dishes picked anywhere stay in the one cart, for a delivery or as the booking's pre-order.
+   * Pictures: public/showcase/*.webp (scripts/build-showcase.py cut them from the uploaded photos).
+   */
+  const SHOW_THEMES = ['pizza', 'classic_plate', 'cozy_lamp'];
+  const showTheme = (r) => (SHOW_THEMES.includes(r?.visual_theme) ? r.visual_theme : '');
+  const IMG = (n, cls, extra = '') => `<img class="${cls}" src="/showcase/${n}.webp" alt="" decoding="async" ${extra}>`;
+  function showcase(r) {
+    const theme = showTheme(r);
+    if (!theme) return '';
+    const name = h(r.name);
+    const top =
+      theme === 'pizza'
+        ? `${IMG('pizza-pepperoni', 'sh-pz sh-pz-l')}${IMG('pizza-veggie', 'sh-pz sh-pz-c')}${IMG('pizza-pepperoni-2', 'sh-pz sh-pz-r')}`
+        : theme === 'classic_plate'
+          ? `${IMG('fork', 'sh-fork')}${IMG('plate', 'sh-plate')}${IMG('knife', 'sh-knife')}`
+          : `<span class="sh-cord" aria-hidden="true"></span>${IMG('lamp', 'sh-lamp')}<span class="sh-cone" aria-hidden="true"></span><span class="sh-bulb" aria-hidden="true"></span>`;
+    // The pizzeria's name on an arc under the centre pizza (SVG text on a path; the size follows the length).
+    const size = Math.max(22, Math.min(46, Math.round(560 / Math.max(6, r.name.length))));
+    const title =
+      theme === 'pizza'
+        ? `<h2 class="sh-title sh-arc"><svg viewBox="0 0 400 110" role="img" aria-label="${name}"><path id="shArc" d="M20,100 Q200,0 380,100" fill="none"/><text font-size="${size}" text-anchor="middle"><textPath href="#shArc" startOffset="50%">${name}</textPath></text></svg></h2>`
+        : `<h2 class="sh-title">${name}</h2>`;
+    const who = theme === 'pizza' ? 'chef' : theme === 'classic_plate' ? 'waitress' : 'waiter';
+    const tableIco = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 9h18M5 9l-1 10M19 9l1 10M8 9v6h8V9M12 9V5"/></svg>';
+    return `<section class="rf-show show-${theme}" data-show-theme="${theme}"><div class="sh-top">${top}</div>${title}<nav class="sh-circles" aria-label="${name}"><button type="button" data-sh="back"><span class="sh-ring" aria-hidden="true">«</span><small>${h(c('shBack'))}</small></button><button type="button" data-sh="table"><span class="sh-ring" aria-hidden="true">${tableIco}</span><small>${h(c('shTable'))}</small></button><button type="button" data-sh="hall"><span class="sh-ring sh-ring-txt" aria-hidden="true">2D<br>3D</span><small>${h(c('shHall'))}</small></button></nav><div class="sh-chars"><button type="button" class="sh-char sh-left" data-sh="menu">${IMG(who, 'sh-who')}<span class="sh-pill">🍽 ${h(c('shMenu'))}</span></button><button type="button" class="sh-char sh-right" data-sh="delivery">${IMG('courier', 'sh-who')}<span class="sh-pill">🛵 ${h(c('shDlv'))}</span></button></div></section>`;
+  }
   let shown = null; // the restaurant page on screen: { r, menu } (for relabel)
   let lastCheckout = null; // the open checkout: { form, ctx }
   async function restaurant(r, menu, seq) {
@@ -1234,7 +1282,7 @@
     menus.set(r.id, menu);
     const sel = picked(r.id);
     const place = [r.cuisine, r.address].filter(Boolean).join(' · ');
-    page(r.name, `<a class="link back" href="#/discover">${h(c('back'))}</a>${isDemo(r) ? `<p class="notice mvp-demo-note">${h(c('demo'))}</p>` : ''}${modeSwitch(r, getMode(r), true)}<p class="mvp-place">${h(place)}</p><p class="notice mvp-dlv-hint" data-dlv-hint hidden>🛵 ${h(c('deliveryHint'))}${Number(r.delivery_fee) >= 0 ? ` · ${h(c('deliveryFee'))}: <b>${money(r.delivery_fee)}</b>` : ''}${r.delivery_minutes ? ` · ~${Number(r.delivery_minutes)} ${h(c('min'))}` : ''}</p><section class="panel mvp-step" id="mvpHall"><h2>${h(c('hall'))}</h2><p class="muted">${h(c('hallHint'))}</p><div class="booking-panel" id="bookingPlan"><p>…</p></div></section><section class="panel mvp-step" id="mvpMenu">${menuInner(r, menu, sel)}</section>`);
+    page(r.name, `${showcase(r)}<a class="link back" href="#/discover">${h(c('back'))}</a>${isDemo(r) ? `<p class="notice mvp-demo-note">${h(c('demo'))}</p>` : ''}${modeSwitch(r, getMode(r), true)}<p class="mvp-place">${h(place)}</p><p class="notice mvp-dlv-hint" data-dlv-hint hidden>🛵 ${h(c('deliveryHint'))}${Number(r.delivery_fee) >= 0 ? ` · ${h(c('deliveryFee'))}: <b>${money(r.delivery_fee)}</b>` : ''}${r.delivery_minutes ? ` · ~${Number(r.delivery_minutes)} ${h(c('min'))}` : ''}</p><section class="panel mvp-step" id="mvpHall"><h2>${h(c('hall'))}</h2><p class="muted">${h(c('hallHint'))}</p><div class="booking-panel" id="bookingPlan"><p>…</p></div></section><section class="panel mvp-step" id="mvpMenu">${menuInner(r, menu, sel)}</section>`);
     const box = document.getElementById('mvpMenu');
     // Delivery: no hall — the menu list opens and the dishes go to the cart (address and payment there).
     const applyMode = (mode) => {
@@ -1254,6 +1302,37 @@
       applyMode(b.dataset.mode);
     });
     applyMode(getMode(r));
+    // 🎨 Showcase buttons and characters.
+    document.querySelector('#content .rf-show')?.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-sh]');
+      if (!b) return;
+      const go = (el) => el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const act = b.dataset.sh;
+      if (act === 'back') return history.length > 1 ? history.back() : (location.hash = '#/discover');
+      if (act === 'table' || act === 'hall') {
+        setMode('dinein');
+        applyMode('dinein');
+        go(document.getElementById(act === 'hall' ? 'clientFloorPlan' : 'mvpHall') || document.getElementById('mvpHall'));
+        // 2D ↔ 3D when the restaurant has a 3D hall.
+        if (act === 'hall') setTimeout(() => document.getElementById('view3dBtn')?.click(), 450);
+        return;
+      }
+      if (act === 'menu') {
+        if (!menuListOpen) {
+          menuListOpen = true;
+          box.innerHTML = menuInner(r, menu, picked(r.id));
+        }
+        return go(box);
+      }
+      if (act === 'delivery') {
+        if (!canDeliver(r)) return alert(c('dlvOff'));
+        setMode('delivery');
+        // Dishes already chosen go straight to the delivery checkout; otherwise the menu opens for delivery.
+        if (picked(r.id).size) return (location.hash = '#/cart');
+        applyMode('delivery');
+        go(box);
+      }
+    });
     // The 3D menu's code is downloaded (not run) once the menu section is near the screen.
     if (webgl() && window.RF3DPrefetch && 'IntersectionObserver' in window) {
       const io = new IntersectionObserver((entries) => {

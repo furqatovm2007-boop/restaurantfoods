@@ -6933,5 +6933,30 @@
     "uz": "Restoran tasdiqlandi.",
     "ru": "Ресторан одобрен.",
     "en": "Restaurant approved."
+  },
+  "SAHIFA KO‘RINISHI": {
+    "uz": "SAHIFA KO‘RINISHI",
+    "ru": "ВИД СТРАНИЦЫ",
+    "en": "PAGE LOOK"
+  },
+  "Oddiy": {
+    "uz": "Oddiy",
+    "ru": "Обычный",
+    "en": "Standard"
+  },
+  "🍕 Pitsa": {
+    "uz": "🍕 Pitsa",
+    "ru": "🍕 Пиццерия",
+    "en": "🍕 Pizzeria"
+  },
+  "🍽 Klassik restoran": {
+    "uz": "🍽 Klassik restoran",
+    "ru": "🍽 Классический ресторан",
+    "en": "🍽 Classic restaurant"
+  },
+  "💡 Shinam kafe (kechki)": {
+    "uz": "💡 Shinam kafe (kechki)",
+    "ru": "💡 Уютное кафе (вечер)",
+    "en": "💡 Cozy evening café"
   }
 }

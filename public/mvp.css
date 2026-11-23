@@ -542,3 +542,64 @@ body[data-theme=light] .wz-top,body[data-theme=light] .wz-step{background:#fff;b
 @media(max-width:520px){.plan-toolbar>#refreshPlan{flex:0 0 auto;min-height:40px;padding:6px 14px;font-size:.88rem}.plan-status{font-size:.82rem}.plan-legend{line-height:1.9}}
 .hall3d-form .hall3d-cta{justify-self:start;width:auto;min-width:240px;max-width:100%}
 @media(max-width:520px){.hall3d-form .hall3d-cta{justify-self:stretch;width:100%}}
+
+/* ===== 🎨 Restaurant showcase (pizza / classic_plate / cozy_lamp) ===== */
+#content:has(.rf-show) .page-head,#content:has(.rf-show)>.link.back{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rf-show{position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;align-items:center;margin:0 0 16px;padding:0 12px 10px;border-radius:26px;min-height:520px;color:#1f1300}
+.show-pizza,.show-classic_plate{background:#f8d22e;box-shadow:inset 0 -30px 60px rgba(180,120,0,.18),0 10px 30px rgba(0,0,0,.25)}
+.show-cozy_lamp{background:#0a0a0a;color:#fde68a;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.sh-top{position:relative;width:100%;height:clamp(150px,40vw,230px);flex:none}
+/* pizzas peek from the top edge and spin slowly */
+.sh-pz{position:absolute;border-radius:50%;object-fit:cover;animation:shSpin 25s linear infinite;filter:drop-shadow(0 8px 14px rgba(120,60,0,.35))}
+.sh-pz-c{width:clamp(200px,58vw,300px);left:50%;top:clamp(-130px,-30vw,-80px);margin-left:calc(clamp(200px,58vw,300px) / -2)}
+.sh-pz-l,.sh-pz-r{width:clamp(130px,36vw,190px);top:clamp(-90px,-20vw,-50px)}
+.sh-pz-l{left:clamp(-70px,-14vw,-20px);animation-duration:30s;animation-direction:reverse}
+.sh-pz-r{right:clamp(-70px,-14vw,-20px);animation-duration:28s}
+@keyframes shSpin{to{transform:rotate(360deg)}}
+/* plate between a still fork and knife */
+.sh-plate{position:absolute;width:clamp(180px,52vw,270px);left:50%;top:clamp(-70px,-14vw,-30px);margin-left:calc(clamp(180px,52vw,270px) / -2);border-radius:50%;animation:shSpin 30s linear infinite;filter:drop-shadow(0 10px 16px rgba(120,60,0,.35))}
+.sh-fork,.sh-knife{position:absolute;height:clamp(130px,36vw,200px);top:clamp(-6px,-2vw,6px);filter:drop-shadow(0 6px 8px rgba(120,60,0,.3))}
+.sh-fork{left:calc(50% - clamp(150px,41vw,215px))}
+.sh-knife{right:calc(50% - clamp(150px,41vw,215px))}
+/* the hanging lamp and its warm light; every 20 s it goes off for ~1.5 s and flickers back on */
+.sh-cord{position:absolute;left:50%;top:0;width:2px;height:clamp(20px,6vw,40px);margin-left:-1px;background:#3a3a3a}
+.sh-lamp{position:absolute;left:50%;top:clamp(18px,5vw,38px);width:clamp(140px,40vw,210px);margin-left:calc(clamp(140px,40vw,210px) / -2);z-index:2}
+.sh-cone{position:absolute;left:50%;top:clamp(90px,24vw,140px);width:min(560px,130%);height:420px;transform:translateX(-50%);background:radial-gradient(60% 75% at 50% 0,rgba(255,214,120,.55),rgba(255,190,90,.22) 45%,rgba(255,170,60,0) 75%);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);z-index:-1;animation:shLamp 20s infinite;pointer-events:none}
+.sh-bulb{position:absolute;left:50%;top:clamp(84px,22vw,128px);width:70px;height:40px;margin-left:-35px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,240,190,.95),rgba(255,210,120,.35),transparent);filter:blur(4px);z-index:3;animation:shLamp 20s infinite;pointer-events:none}
+@keyframes shLamp{0%,86%{opacity:1}87.5%,93.5%{opacity:.06}94.5%{opacity:.8}95.5%{opacity:.15}96.5%,100%{opacity:1}}
+/* title */
+.sh-title{position:relative;z-index:2;margin:6px 0 4px;text-align:center;font-weight:900;line-height:1.1;font-size:clamp(1.6rem,7vw,2.4rem);letter-spacing:.01em}
+.show-cozy_lamp .sh-title{color:#fff3c4;text-shadow:0 0 18px rgba(255,200,100,.55),0 2px 2px #000}
+.sh-arc{width:min(420px,100%);margin-top:-4px}
+.sh-arc svg{display:block;width:100%;height:auto;overflow:visible}
+.sh-arc text{fill:#2a1700;font-weight:900;letter-spacing:1px;font-family:inherit}
+/* exactly three round buttons */
+.sh-circles{position:relative;z-index:2;display:flex;justify-content:center;gap:clamp(18px,6vw,34px);margin:8px 0 6px}
+.sh-circles button{display:grid;justify-items:center;gap:6px;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
+.sh-ring{display:grid;place-items:center;width:clamp(58px,16vw,70px);height:clamp(58px,16vw,70px);border-radius:50%;font-size:1.6rem;font-weight:900;line-height:1;transition:all .2s ease}
+.show-pizza .sh-ring,.show-classic_plate .sh-ring{background:#f8d22e;color:#2a1700;box-shadow:6px 6px 14px rgba(170,120,0,.55),-6px -6px 14px rgba(255,240,150,.9)}
+.show-pizza .sh-circles button:active .sh-ring,.show-classic_plate .sh-circles button:active .sh-ring{box-shadow:inset 4px 4px 9px rgba(170,120,0,.55),inset -4px -4px 9px rgba(255,240,150,.9)}
+.show-cozy_lamp .sh-ring{background:#141414;color:#fde68a;border:1px solid rgba(253,230,138,.25);box-shadow:6px 6px 14px rgba(0,0,0,.8),-4px -4px 10px rgba(255,255,255,.05),0 0 14px rgba(253,200,90,.18)}
+.show-cozy_lamp .sh-circles button:active .sh-ring{box-shadow:inset 4px 4px 9px rgba(0,0,0,.8),inset -3px -3px 7px rgba(255,255,255,.05)}
+.sh-ring-txt{font-size:.82rem;font-weight:900;text-align:center;line-height:1.05}
+.sh-circles small{font-size:.78rem;font-weight:800;white-space:nowrap}
+.sh-circles button:hover .sh-ring{transform:translateY(-2px)}
+/* characters at the bottom corners, inside the showcase (never over the bottom bar) */
+.sh-chars{position:relative;z-index:2;width:100%;display:flex;justify-content:space-between;align-items:flex-end;margin-top:auto;gap:8px}
+.sh-char{position:relative;display:grid;justify-items:center;background:none;border:0;padding:0;cursor:pointer;width:min(44%,230px);transition:transform .2s ease}
+.sh-char:hover,.sh-char:focus-visible{transform:translateY(-4px)}
+.sh-char:active{animation:shBounce .45s ease}
+@keyframes shBounce{0%{transform:scale(1)}40%{transform:scale(1.06) translateY(-6px)}100%{transform:scale(1)}}
+.sh-who{display:block;max-width:100%;max-height:clamp(140px,38vw,210px);width:auto;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(0,0,0,.25))}
+.show-cozy_lamp .sh-who{filter:drop-shadow(0 8px 14px rgba(0,0,0,.8)) brightness(.95)}
+.sh-pill{margin-top:-10px;padding:5px 12px;border-radius:999px;font-weight:900;font-size:.82rem;white-space:nowrap;background:#1f1300;color:#f8d22e;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.show-cozy_lamp .sh-pill{background:#fde68a;color:#1a1200}
+@media(min-width:900px){.rf-show{min-height:560px}}
+@media (prefers-reduced-motion:reduce){.sh-pz,.sh-plate,.sh-cone,.sh-bulb{animation:none!important}}
+/* Showcase: readable labels on yellow, less empty space */
+.show-pizza .sh-circles small,.show-classic_plate .sh-circles small{color:#2a1700!important;opacity:1}
+.show-cozy_lamp .sh-circles small{color:#fde68a!important;opacity:1}
+.rf-show{min-height:0}
+.sh-chars{margin-top:14px}
+.show-pizza .sh-top{height:clamp(130px,34vw,190px)}
+.show-pizza .sh-arc{margin-top:-14px}
