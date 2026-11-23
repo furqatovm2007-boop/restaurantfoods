@@ -4,7 +4,7 @@
  *                    cards — Boshqaruv, AI va Telegram Bot, Arizalar va Restoranlar, Gullar savdosi va Hisobotlar.
  * #/admin/<view>     each opens its own screen with "← Orqaga" back to the hub:
  *   stats     full platform statistics and restaurant ranking (RFMvp.platformStats)
- *   manage    restaurants, blog, business plan (PDF), investors, users
+ *   manage    blog, business plan (PDF), investors, users (restaurants are in the bottom bar)
  *   bot       AI status and key (aiAdmin) + Telegram bot (telegramAdmin)
  *   apps      restaurants waiting for approval, access requests, 3D hall requests
  *   flowers   flower sales and the money report by period
@@ -229,7 +229,7 @@
       return window.RFMvp?.platformStats?.(document.getElementById('platformStats'));
     }
     if (v === 'manage') {
-      page(c('mg'), `<div class="adm-root adm-sub">${subHead(c('mg'), 'sliders', 'violet')}<nav class="adm-list">${linkRow('#/manage', 'store', 'violet', c('rest'))}${linkRow('#/blog-admin', 'news', 'cyan', c('blog'))}${linkRow('/business-plan?lang=' + langQ(), 'file', 'violet', c('pdf'), true)}${linkRow('/investors?lang=' + langQ(), 'brief', 'cyan', c('inv'), true)}${linkRow('#/users', 'users', 'violet', c('users'))}</nav></div>`);
+      page(c('mg'), `<div class="adm-root adm-sub">${subHead(c('mg'), 'sliders', 'violet')}<nav class="adm-list">${linkRow('#/blog-admin', 'news', 'cyan', c('blog'))}${linkRow('/business-plan?lang=' + langQ(), 'file', 'violet', c('pdf'), true)}${linkRow('/investors?lang=' + langQ(), 'brief', 'cyan', c('inv'), true)}${linkRow('#/users', 'users', 'violet', c('users'))}</nav></div>`);
       return mark();
     }
     if (v === 'bot') {

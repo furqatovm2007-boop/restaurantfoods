@@ -544,3 +544,24 @@ html.rf-mvp body .adm-head {
   font-size: 1.15rem;
   margin: 0 0 12px;
 }
+
+/* Restoranlar (#/manage) for the administrator: the vertical menu and the section screens (public/cabinet-hub.js) */
+.cabinet-page.cab-hubbed > .cabinet-tabs,
+.cabinet-page.cab-menu > :not(.cab-hub),
+.cabinet-page.cab-view .cab-off {
+  display: none !important;
+}
+.cab-hub.adm-root,
+.cab-head.adm-root {
+  max-width: none;
+  margin: 0 0 16px;
+  padding: 16px 14px;
+  border-radius: 26px;
+}
+.cab-head .adm-title {
+  margin: 0;
+}
+.cab-head .cab-none {
+  margin: 12px 0 0;
+  color: var(--adm-muted);
+}
