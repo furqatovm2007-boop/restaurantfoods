@@ -247,3 +247,140 @@ html.rf-mvp body .rf-ai-launch {
 html.rf-mvp body .rf-ai-launch:active {
   box-shadow: var(--neu-in) !important;
 }
+
+/* ===== Bottom bar and tabs in the same Soft UI ===== */
+/* Bottom bar: a soft raised strip; each tab a soft key, the current one pressed in with the accent colour */
+html.rf-mvp body .mobile-nav:not([hidden]) {
+  background: var(--neu-surface) !important;
+  border-top: 1px solid var(--neu-border) !important;
+  box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.28), 0 -1px 0 rgba(255, 255, 255, 0.03) !important;
+  gap: 6px;
+  padding-top: 6px;
+  padding-bottom: max(6px, env(safe-area-inset-bottom));
+}
+html.rf-mvp body[data-theme='light'] .mobile-nav:not([hidden]) {
+  box-shadow: 0 -6px 16px rgba(163, 177, 198, 0.4), 0 -1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+html.rf-mvp body .mobile-nav a {
+  margin: 0 2px;
+  border-radius: 16px !important;
+  background: transparent !important;
+  color: var(--neu-text) !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  opacity: 0.8;
+  transition: all 0.2s ease;
+}
+html.rf-mvp body .mobile-nav a:hover {
+  opacity: 1;
+  box-shadow: var(--neu-out) !important;
+}
+html.rf-mvp body .mobile-nav a[aria-current='page'] {
+  opacity: 1;
+  color: var(--neu-accent) !important;
+  background: var(--neu-surface) !important;
+  border-color: var(--neu-border) !important;
+  box-shadow: var(--neu-in) !important;
+}
+html.rf-mvp body .mobile-nav a[aria-current='page']::before,
+html.rf-mvp body .mobile-nav a[aria-current='page']::after {
+  display: none !important;
+}
+html.rf-mvp body .mobile-nav a:active {
+  box-shadow: var(--neu-in) !important;
+}
+
+/* Tab rows (owner / admin dashboard sections) and the hall plan's zone and floor chips */
+html.rf-mvp body .cabinet-tabs {
+  background: var(--neu-surface) !important;
+  border-bottom: 1px solid var(--neu-border) !important;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25) !important;
+  padding: 10px 8px !important;
+  gap: 10px !important;
+}
+html.rf-mvp body[data-theme='light'] .cabinet-tabs {
+  box-shadow: 0 6px 14px rgba(163, 177, 198, 0.35) !important;
+}
+html.rf-mvp body .cabinet-tabs button,
+html.rf-mvp body #content .hp2d-filters button,
+html.rf-mvp body #content .floor-tabs button {
+  background: var(--neu-surface) !important;
+  color: var(--neu-text) !important;
+  border: 1px solid var(--neu-border) !important;
+  box-shadow: var(--neu-out) !important;
+  border-radius: 999px !important;
+  font-weight: 700;
+  transition: all 0.2s ease;
+  padding: 8px 16px !important;
+  min-height: 42px;
+}
+html.rf-mvp body .cabinet-tabs button[aria-current='true'],
+html.rf-mvp body #content .hp2d-filters button[aria-pressed='true'],
+html.rf-mvp body #content .floor-tabs button[aria-pressed='true'] {
+  color: var(--neu-accent) !important;
+  box-shadow: var(--neu-in) !important;
+}
+html.rf-mvp body .cabinet-tabs button:active,
+html.rf-mvp body #content .hp2d-filters button:active,
+html.rf-mvp body #content .floor-tabs button:active {
+  box-shadow: var(--neu-in) !important;
+}
+
+/* Segmented choices: the track is recessed, the chosen option rises out of it */
+html.rf-mvp body .mvp-stats-periods,
+html.rf-mvp body .mvp-modeswitch:not(.big) {
+  background: var(--neu-field) !important;
+  border: 1px solid var(--neu-border) !important;
+  box-shadow: var(--neu-in) !important;
+  padding: 6px !important;
+  border-radius: 18px !important;
+}
+html.rf-mvp body .mvp-stats-periods button,
+html.rf-mvp body .mvp-modeswitch button {
+  background: transparent !important;
+  color: var(--neu-text) !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  border-radius: 14px !important;
+  transition: all 0.2s ease;
+}
+html.rf-mvp body .mvp-stats-periods button[aria-pressed='true'],
+html.rf-mvp body .mvp-modeswitch:not(.big) button[aria-pressed='true'] {
+  background: var(--neu-surface) !important;
+  color: var(--neu-accent) !important;
+  border-color: var(--neu-border) !important;
+  box-shadow: var(--neu-out) !important;
+}
+/* The big "dine in / delivery" cards: raised keys, the chosen one pressed in with a green glow */
+html.rf-mvp body .mvp-modeswitch.big {
+  background: var(--neu-surface) !important;
+  border: 1px solid var(--neu-border) !important;
+  box-shadow: var(--neu-out) !important;
+}
+html.rf-mvp body .mvp-modeswitch.big button {
+  background: var(--neu-surface) !important;
+  border: 1px solid var(--neu-border) !important;
+  box-shadow: var(--neu-out) !important;
+}
+html.rf-mvp body .mvp-modeswitch.big button[aria-pressed='true'] {
+  color: var(--neu-accent) !important;
+  box-shadow: var(--neu-in), 0 0 16px rgba(34, 197, 94, 0.25) !important;
+}
+html.rf-mvp body .mvp-modeswitch.big button[aria-pressed='true'] small {
+  color: var(--neu-text) !important;
+}
+/* The language switch in the top bar */
+html.rf-mvp body .mvp-lang {
+  background: var(--neu-field) !important;
+  box-shadow: var(--neu-in) !important;
+  border: 1px solid var(--neu-border) !important;
+}
+html.rf-mvp body .mvp-lang button[aria-pressed='true'],
+html.rf-mvp body .mvp-lang button.active {
+  box-shadow: var(--neu-out) !important;
+}
+/* Progress track: recessed, light in light mode */
+html.rf-mvp body .wz-bar {
+  background: var(--neu-field) !important;
+  box-shadow: var(--neu-in);
+}

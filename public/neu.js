@@ -7,7 +7,7 @@
 (() => {
   if (!window.SIMPLE_MVP_MODE) return;
   const BLUE = /telegram|click|yubor|send|отправ|оплат|to[‘'ʻ]?la|pay|✈|💳/i;
-  const SKIP = '.mobile-nav,.mvp-modeswitch,.mvp-stats-periods,.cabinet-tabs,.wz-head,[data-table],.hall3d-pkg,.rf-map,.mvp-lang';
+  const SKIP = '.floor-tabs,.mobile-nav,.mvp-modeswitch,.mvp-stats-periods,.cabinet-tabs,.wz-head,[data-table],.hall3d-pkg,.rf-map,.mvp-lang';
   const EMOJI = /^\s*((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:️|‍(?:\p{Extended_Pictographic}))*)\s*/u;
   function badge(btn) {
     if (btn.querySelector(':scope > .neu-ico') || btn.closest(SKIP) || btn.children.length > 1) return;
