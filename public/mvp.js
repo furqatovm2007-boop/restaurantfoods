@@ -1247,7 +1247,7 @@
    *  - pizza          yellow; three pizzas peeking from the top, slowly spinning; arched name; chef + courier
    *  - classic_plate  yellow; a plate spinning between a still fork and knife; waitress + courier
    *  - cozy_lamp      black; a hanging lamp whose warm light goes off for ~1.5 s every 20 s; waiter + courier
-   * Under the name exactly three round buttons: « back, 🪑 pick a table, 2D/3D hall. The left character opens
+   * Under the name exactly three round buttons: ← back, table-and-chairs pick a table, cube 2D/3D hall. The left character opens
    * the menu, the courier switches to delivery (with dishes already in the cart: straight to the cart's delivery
    * checkout). Dishes picked anywhere stay in the one cart, for a delivery or as the booking's pre-order.
    * Pictures: public/showcase/*.webp (scripts/build-showcase.py cut them from the uploaded photos).
@@ -1282,8 +1282,13 @@
         ? `<h2 class="sh-title sh-arc"><svg viewBox="0 0 400 110" role="img" aria-label="${name}"><path id="shArc" d="M20,100 Q200,0 380,100" fill="none"/><text font-size="${size}" text-anchor="middle"><textPath href="#shArc" startOffset="50%">${name}</textPath></text></svg></h2>`
         : `<h2 class="sh-title">${name}</h2>`;
     const who = theme === 'pizza' ? 'chef' : theme === 'classic_plate' ? 'waitress' : 'waiter';
-    const tableIco = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 9h18M5 9l-1 10M19 9l1 10M8 9v6h8V9M12 9V5"/></svg>';
-    return `<section class="rf-show show-${theme}" data-show-theme="${theme}"><div class="sh-top">${top}</div>${title}<nav class="sh-circles" aria-label="${name}"><button type="button" data-sh="back"><span class="sh-ring" aria-hidden="true">«</span><small>${h(c('shBack'))}</small></button><button type="button" data-sh="table"><span class="sh-ring" aria-hidden="true">${tableIco}</span><small>${h(c('shTable'))}</small></button><button type="button" data-sh="hall"><span class="sh-ring sh-ring-txt" aria-hidden="true">2D<br>3D</span><small>${h(c('shHall'))}</small></button></nav><div class="sh-chars"><button type="button" class="sh-char sh-left" data-sh="menu">${IMG(who, 'sh-who')}<span class="sh-pill">🍽 ${h(c('shMenu'))}</span></button><button type="button" class="sh-char sh-right" data-sh="delivery">${IMG('courier', 'sh-who')}<span class="sh-pill">🛵 ${h(c('shDlv'))}</span></button></div></section>`;
+    // Line icons (Lucide style: 24-grid, stroke 2.2, 28 px) in the theme's ink colour (currentColor).
+    const ICO = (d) => `<svg class="sh-ico" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    const backIco = ICO('<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>');
+    // A table seen from above with a chair on each side.
+    const tableIco = ICO('<rect x="7" y="7" width="10" height="10" rx="2.5"/><path d="M9.5 3.2h5"/><path d="M9.5 20.8h5"/><path d="M3.2 9.5v5"/><path d="M20.8 9.5v5"/>');
+    const hallIco = ICO('<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>');
+    return `<section class="rf-show show-${theme}" data-show-theme="${theme}"><div class="sh-top">${top}</div>${title}<nav class="sh-circles" aria-label="${name}"><button type="button" data-sh="back"><span class="sh-ring" aria-hidden="true">${backIco}</span><small>${h(c('shBack'))}</small></button><button type="button" data-sh="table"><span class="sh-ring" aria-hidden="true">${tableIco}</span><small>${h(c('shTable'))}</small></button><button type="button" data-sh="hall"><span class="sh-ring" aria-hidden="true">${hallIco}</span><small>${h(c('shHall'))}</small></button></nav><div class="sh-chars"><button type="button" class="sh-char sh-left" data-sh="menu">${IMG(who, 'sh-who')}<span class="sh-pill">🍽 ${h(c('shMenu'))}</span></button><button type="button" class="sh-char sh-right" data-sh="delivery">${IMG('courier', 'sh-who')}<span class="sh-pill">🛵 ${h(c('shDlv'))}</span></button></div></section>`;
   }
   let shown = null; // the restaurant page on screen: { r, menu } (for relabel)
   let lastCheckout = null; // the open checkout: { form, ctx }

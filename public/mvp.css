@@ -619,3 +619,8 @@ body[data-theme=light] .rf-loader-overlay{background:rgba(241,247,246,.6)}
 .rf-loader-overlay .rf-dots{--rf-r:24px;--rf-d:8px}
 .rf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.rf-dots i{animation-duration:2.4s}}
+
+/* Showcase circle icons: crisp line icons, dark ink on yellow, warm white-gold on the dark Cozy Lamp page. */
+.sh-ico{width:28px;height:28px;display:block}
+.show-pizza .sh-ico,.show-classic_plate .sh-ico{color:#1f1300}
+.show-cozy_lamp .sh-ico{color:#ffeab0;filter:drop-shadow(0 0 4px rgba(253,200,90,.45))}
