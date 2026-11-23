@@ -2024,8 +2024,12 @@
    * Full pages (inside #content, with the top bar and the bottom bar): Profile = the info card, then Help center
    * and Log out; My reservations = the booking list. openProfile (the old dialog) is kept for other callers.
    */
+  const PF_ICO = (d, s = 22) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   async function profilePage(seq) {
-    page(c('profTitle'), `<section class="mvp-page"><div class="panel mvp-prof-card" data-prof><p class="muted">…</p></div><div class="mvp-prof-links"><span data-prof-roles></span><a class="mvp-prof-help" href="#/help">❓ ${h(c('helpCenter'))}</a><button type="button" class="mvp-prof-logout" data-logout hidden>🚪 ${h(c('logout'))}</button></div></section>`);
+    // The same hub as the admin pages (public/admin-hub.css, theme.css): a profile hero card, then the role's own
+    // links (owner cabinet, courier online switch, partner links), then two cards — Yordam markazi and Chiqish.
+    const chev = PF_ICO('<path d="m9 18 6-6-6-6"/>', 18);
+    page(c('profTitle'), `<section class="mvp-page pf-page"><div class="adm-root cab-hub pf-hub"><header class="adm-head"><div><p class="adm-eyebrow">RESTAURANTFOODS</p><h1><span>${h(c('profTitle'))}</span></h1></div></header><section class="adm-hero pf-hero" data-prof><p class="muted">…</p></section><div class="mvp-prof-links pf-roles"><span data-prof-roles></span></div><div class="adm-grid pf-grid"><a class="adm-card pf-help" href="#/help"><div class="adm-card-top"><span class="adm-ico cyan">${PF_ICO('<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/>')}</span><span class="adm-arrow">${chev}</span></div><h2>${h(c('helpCenter'))}</h2></a><button type="button" class="adm-card pf-logout" data-logout hidden><div class="adm-card-top"><span class="adm-ico rose">${PF_ICO('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>')}</span><span class="adm-arrow">${chev}</span></div><h2>${h(c('logout'))}</h2></button></div></div></section>`);
     const root = document.querySelector('#content .mvp-page');
     const u = me() || (await refreshMe().catch(() => null), me());
     if (!root.isConnected || (seq && typeof state !== 'undefined' && seq !== state.seq)) return;
@@ -2034,12 +2038,11 @@
     out.onclick = () => document.getElementById('logout')?.click();
     // Restaurant owners / managers: their dashboard; the admin: the admin panel; everyone else: the owners' way in.
     const roles = root.querySelector('[data-prof-roles]');
-    const lng = lang();
     if (roles)
       roles.outerHTML = isOwner(u)
         ? `<a class="mvp-prof-help mvp-prof-owner" href="#/manage">${h(c('ownerTab'))}</a>`
         : u?.role === 'admin'
-          ? `<p class="mvp-prof-group">${h(c('adLinks'))}</p><a class="mvp-prof-help" href="#/blog-admin">${h(c('adBlog'))}</a><a class="mvp-prof-help" href="/business-plan?lang=${lng}" target="_blank" rel="noopener">${h(c('adPdf'))}</a><a class="mvp-prof-help" href="/investors?lang=${lng}" target="_blank" rel="noopener">${h(c('adInv'))}</a><a class="mvp-prof-help" href="#/admin?ai=1">${h(c('adAi'))}</a>`
+          ? ''
           : u?.role === 'courier'
             ? '<div data-courier-online></div>'
             : u?.role === 'florist'
@@ -2564,7 +2567,12 @@
   }
   function renderProfile(dlg, u) {
     const box = dlg.querySelector('[data-prof]');
-    if (u) {
+    if (u && box.classList.contains('pf-hero')) {
+      const linked = u.telegram?.linked;
+      const role = String((c('usRoles') || {})[u.role] || u.role || '').replace(/\s*\(.*\)$/, '');
+      const ico = (d) => PF_ICO(d, 16);
+      box.innerHTML = `<div class="pf-top"><span class="pf-avatar">${PF_ICO('<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>', 34)}</span><div class="pf-who"><b class="pf-name">${h(u.name || '—')}</b><span class="pf-phone">${ico('<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>')}${h(u.contactPhone || '—')}</span></div></div><div class="pf-badges">${role ? `<span class="pf-badge role">${ico('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>')}${h(role)}</span>` : ''}<span class="pf-badge tg ${linked ? 'on' : ''}">${ico(linked ? '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>' : '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>')}${h(c(linked ? 'tgLinked' : 'tgNotLinked').replace(/^[^\p{L}]+/u, ''))}</span></div>${linked ? '' : `<button type="button" class="primary mvp-tg mvp-prof-tg" data-tg>${h(c('tgConnect'))}</button>`}<p class="form-message" data-prof-msg></p>`;
+    } else if (u) {
       const linked = u.telegram?.linked;
       box.innerHTML = `<dl class="mvp-prof-dl"><dt>${h(c('profName'))}</dt><dd>${h(u.name || '—')}</dd><dt>${h(c('profPhone'))}</dt><dd>${h(u.contactPhone || '—')}</dd></dl><p class="mvp-tg-state ${linked ? 'on' : ''}">${h(c(linked ? 'tgLinked' : 'tgNotLinked'))}</p>${linked ? '' : `<button type="button" class="primary mvp-tg mvp-prof-tg" data-tg>${h(c('tgConnect'))}</button>`}<p class="form-message" data-prof-msg></p>`;
     } else {

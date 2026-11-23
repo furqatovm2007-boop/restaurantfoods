@@ -737,3 +737,104 @@ html.rf-mvp body .adm-head {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+/* Profilim (#/account): the profile hero and two cards (public/mvp.js profilePage) */
+#content:has(.pf-hub) .page-head {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.pf-hero {
+  cursor: default;
+  display: grid;
+  gap: 14px;
+}
+.pf-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.pf-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  color: #c084fc;
+  background: var(--adm-well);
+  box-shadow: var(--adm-in), 0 0 26px rgba(147, 51, 234, 0.3);
+}
+.pf-who {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.pf-name {
+  font-size: 1.35rem;
+  line-height: 1.2;
+  color: var(--adm-text);
+  overflow-wrap: anywhere;
+}
+.pf-phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--adm-muted);
+  font-weight: 700;
+}
+.pf-badges {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pf-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: var(--adm-well);
+  box-shadow: var(--adm-in);
+  color: var(--adm-muted);
+}
+.pf-badge.role {
+  color: #c084fc;
+}
+.pf-badge.tg.on {
+  color: #6ee7b7;
+}
+.pf-hero .form-message:empty {
+  display: none;
+}
+.pf-roles:empty,
+.pf-roles:not(:has(*)) {
+  display: none;
+}
+.pf-roles {
+  margin: 14px 0 0;
+}
+.pf-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+html.rf-mvp body .pf-grid .adm-card {
+  min-height: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pf-grid .pf-logout {
+  border-color: rgba(244, 63, 94, 0.25) !important;
+}
+.pf-grid .pf-logout h2 {
+  color: #fb7185;
+}
+.pf-grid .adm-card[hidden] {
+  display: none;
+}

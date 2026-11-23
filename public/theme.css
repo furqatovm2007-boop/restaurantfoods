@@ -233,3 +233,13 @@ html:root body[data-theme='light'] .adm-ico.rose {
   color: #e11d48;
   box-shadow: var(--adm-in), 0 0 14px rgba(225, 29, 72, 0.16);
 }
+html:root body[data-theme='light'] .pf-avatar,
+html:root body[data-theme='light'] .pf-badge.role {
+  color: #9333ea;
+}
+html:root body[data-theme='light'] .pf-badge.tg.on {
+  color: #047857;
+}
+html:root body[data-theme='light'] .pf-grid .pf-logout h2 {
+  color: #e11d48;
+}
