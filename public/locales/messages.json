@@ -6918,5 +6918,20 @@
     "uz": "Nusxalandi",
     "ru": "Скопировано",
     "en": "Copied"
+  },
+  "Ariza": {
+    "uz": "Ariza",
+    "ru": "Заявка",
+    "en": "Application"
+  },
+  "Restoranni tasdiqlash": {
+    "uz": "Restoranni tasdiqlash",
+    "ru": "Одобрить ресторан",
+    "en": "Approve the restaurant"
+  },
+  "Restoran tasdiqlandi.": {
+    "uz": "Restoran tasdiqlandi.",
+    "ru": "Ресторан одобрен.",
+    "en": "Restaurant approved."
   }
 }

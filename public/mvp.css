@@ -495,3 +495,6 @@ body[data-theme=light] .wz-top,body[data-theme=light] .wz-step{background:#fff;b
 .wz-status.pending{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.45)}
 .wz-status.active{background:rgba(16,185,129,.1);border-color:rgba(16,185,129,.4)}
 .wz-status.paused,.wz-status.rejected{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.35)}
+
+.req-rests{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.req-rests li{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
