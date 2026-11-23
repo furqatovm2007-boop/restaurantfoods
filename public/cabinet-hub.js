@@ -567,11 +567,150 @@ ${r ? `<div class="own-status"><span class="cab-st st-${h(r.status)}">${h(o('st'
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
+
+  /*
+   * Restaurant staff (public/growth.js staffPanel, GET /api/manage/growth?view=staff — the server cuts the data
+   * to the role): the same hub look.
+   *   hostess  #/zakazlar "Bronlar" — today's and the next 7 days' bookings, QR in the bar, "Yakunlandi"
+   *   waiter   #/zakazlar "Zakazlar" — bookings + orders; #/stollar — the hall's tables, free / booked / now
+   *   manager  #/zakazlar as the waiter plus money; #/manage "Boshqaruv" — Kassa, Zal xaritasi (tables),
+   *            Menyu (stop-list), Tug'ilgan kun CRM. Tariffs, staff, deleting the restaurant stay with the owner.
+   */
+  const SC = {
+    uz: { bk: 'Bronlar', zk: 'Zakazlar', tables: 'Stollar', hall: 'Zal xaritasi', manage: 'Boshqaruv', pos: 'Kassa', posSub: 'To‘lovlar va kunlik savdo', menu: 'Menyu', menuSub: 'Stop-list: sotuvda / tugadi', bday: 'Tug‘ilgan kun CRM', bdaySub: 'Avto tabrik va sovg‘a', hallSub: 'Stollar holati', role: { hostess: 'Hostess', waiter: 'Ofitsiant', manager: 'Menejer' }, free: 'Bo‘sh', booked: 'Bron', now: 'Band', at: 'soat', none: 'Stollar hali kiritilmagan.', onSale: 'Sotuvda', out: 'Tugadi', noMenu: 'Menyu hali kiritilmagan.', legend: 'Har 30 soniyada yangilanadi.', back: 'Orqaga', seats: 'kishi' },
+    ru: { bk: 'Брони', zk: 'Заказы', tables: 'Столы', hall: 'Схема зала', manage: 'Управление', pos: 'Касса', posSub: 'Оплаты и продажи за день', menu: 'Меню', menuSub: 'Стоп-лист: в продаже / закончилось', bday: 'CRM дней рождения', bdaySub: 'Авто-поздравление и подарок', hallSub: 'Состояние столов', role: { hostess: 'Хостес', waiter: 'Официант', manager: 'Менеджер' }, free: 'Свободен', booked: 'Бронь', now: 'Занят', at: 'в', none: 'Столы ещё не добавлены.', onSale: 'В продаже', out: 'Закончилось', noMenu: 'Меню ещё не добавлено.', legend: 'Обновляется каждые 30 секунд.', back: 'Назад', seats: 'чел.' },
+    en: { bk: 'Bookings', zk: 'Orders', tables: 'Tables', hall: 'Hall map', manage: 'Manage', pos: 'Till', posSub: 'Payments and daily sales', menu: 'Menu', menuSub: 'Stop-list: on sale / sold out', bday: 'Birthday CRM', bdaySub: 'Auto greeting and gift', hallSub: 'Table status', role: { hostess: 'Host', waiter: 'Waiter', manager: 'Manager' }, free: 'Free', booked: 'Booked', now: 'Busy', at: 'at', none: 'No tables yet.', onSale: 'On sale', out: 'Sold out', noMenu: 'No menu yet.', legend: 'Refreshes every 30 seconds.', back: 'Back', seats: 'seats' },
+  };
+  const sc = (k) => (SC[lang()] || SC.uz)[k];
+  const staffOf = () => (typeof state !== 'undefined' ? state.user?.staff || [] : []);
+  const staffLevel = () => (typeof staffRole === 'function' ? staffRole() : '');
+  // The restaurant the staff member works in now (the first one where they have their highest role).
+  const staffPlace = () => {
+    const list = staffOf(),
+      lvl = staffLevel();
+    let id = '';
+    try {
+      id = localStorage.getItem('rf-staff-restaurant') || '';
+    } catch {}
+    return list.find((m) => m.restaurantId === id) || list.find((m) => m.role === lvl) || list[0] || null;
+  };
+  const staffHead = (title, icon, tone, place, back) =>
+    `<div class="adm-root cab-head st-head">${back ? `<div class="adm-subhead"><a class="adm-back" href="${back}">${I('back', 20)}${h(sc('back'))}</a></div>` : `<p class="adm-eyebrow">RESTAURANTFOODS</p>`}<h1 class="adm-title">${glow(icon, tone)}<span>${h(title)}</span></h1>${place ? `<p class="st-hint st-name"><span class="st-rest">${h(place.name)}</span> <span class="st-rest">${h(sc('role')[staffLevel()] || '')}</span></p>` : ''}</div>`;
+  const qv = () => new URLSearchParams(location.hash.split('?')[1] || '').get('v') || '';
+
+  async function staffPage(seq) {
+    const lvl = staffLevel(),
+      place = staffPlace(),
+      route = (location.hash.replace(/^#\/?/, '').split(/[/?]/)[0] || '').toLowerCase();
+    if (!place || typeof page !== 'function') return;
+    const live = () => typeof state === 'undefined' || seq === state.seq;
+    // Manager: Boshqaruv hub and its screens.
+    if (lvl === 'manager' && route === 'manage') return managerHub(seq, place, live);
+    const title = lvl === 'hostess' ? sc('bk') : sc('zk');
+    page(title, `${staffHead(title, lvl === 'hostess' ? 'bookings' : 'clip', lvl === 'hostess' ? 'cyan' : 'violet', place)}<div id="staffRoot" class="staff-root st-staff"><p class="muted">…</p></div>`);
+    const root = document.getElementById('staffRoot');
+    const list = staffOf();
+    // The chosen restaurant first, so the panel opens on it.
+    const ordered = [place, ...list.filter((m) => m !== place)];
+    await window.RFGrowth?.staffPanel?.(root, ordered, { seq: live });
+    root.addEventListener('change', (e) => {
+      if (e.target.matches('[data-pick]'))
+        try {
+          localStorage.setItem('rf-staff-restaurant', e.target.value);
+        } catch {}
+    });
+  }
+
+  async function managerHub(seq, place, live) {
+    const v = qv();
+    if (!v) {
+      page(sc('manage'), `${staffHead(sc('manage'), 'settings', 'violet', place)}<div class="adm-root cab-hub own-hub"><div class="adm-grid own-grid">
+<a class="adm-card" href="#/pos"><div class="adm-card-top">${glow('pos', 'teal')}${arrow()}</div><h2>${h(sc('pos'))}</h2><p class="cab-card-sub">${h(sc('posSub'))}</p></a>
+<a class="adm-card" href="#/stollar"><div class="adm-card-top">${glow('hall', 'cyan')}${arrow()}</div><h2>${h(sc('hall'))}</h2><p class="cab-card-sub">${h(sc('hallSub'))}</p></a>
+<a class="adm-card" href="#/manage?v=menu"><div class="adm-card-top">${glow('menu', 'violet')}${arrow()}</div><h2>${h(sc('menu'))}</h2><p class="cab-card-sub">${h(sc('menuSub'))}</p></a>
+<a class="adm-card" href="#/manage?v=bday"><div class="adm-card-top">${glow('bday', 'pink')}${arrow()}</div><h2>${h(sc('bday'))}</h2><p class="cab-card-sub">${h(sc('bdaySub'))}</p></a>
+</div></div>`);
+      return;
+    }
+    if (v === 'bday') {
+      page(sc('bday'), `${staffHead(sc('bday'), 'bday', 'pink', place, '#/manage')}<section id="growthPanel" class="panel st-bday"><p class="muted">…</p></section>`);
+      await window.RFGrowth?.ownerPanel?.(document.getElementById('growthPanel'), place.restaurantId);
+      return;
+    }
+    if (v === 'menu') {
+      page(sc('menu'), `${staffHead(sc('menu'), 'menu', 'violet', place, '#/manage')}<section class="panel st-menu" data-st-menu><p class="muted">…</p></section>`);
+      const box = document.querySelector('[data-st-menu]');
+      const draw = async (fresh) => {
+        if (typeof loadCatalog === 'function') await loadCatalog(fresh).catch(() => null);
+        if (!live() || !box.isConnected) return;
+        const dishes = (state.menu || []).filter((m) => m.restaurant_id === place.restaurantId);
+        box.innerHTML = dishes.length
+          ? `<ul class="growth-list st-stock">${dishes.map((m) => `<li><span><b>${h(m.name)}</b></span><button type="button" class="${m.available ? 'quiet' : 'danger'}" data-stock="${h(m.id)}" data-on="${m.available ? '0' : '1'}" aria-pressed="${!m.available}">${h(m.available ? sc('onSale') : sc('out'))}</button></li>`).join('')}</ul>`
+          : `<p class="muted">${h(sc('noMenu'))}</p>`;
+      };
+      box.onclick = async (e) => {
+        const b = e.target.closest('[data-stock]');
+        if (!b) return;
+        b.disabled = true;
+        try {
+          await api('/api/manage', 'POST', { action: 'menu_stock', restaurantId: place.restaurantId, id: b.dataset.stock, available: b.dataset.on === '1' });
+          if (typeof state !== 'undefined') state.catalogAt = 0;
+          await draw(true);
+        } catch (err) {
+          b.disabled = false;
+          toast(err.message);
+        }
+      };
+      return draw();
+    }
+    location.replace('#/manage');
+  }
+
+  // #/stollar — every table of the hall: free, booked later today (with the time) or busy now; live states
+  // from the cameras / staff (Premium) win. Read-only; refreshes every 30 s while the screen is open.
+  async function tablesPage(seq) {
+    const place = staffPlace();
+    if (!place || typeof page !== 'function') return;
+    const lvl = staffLevel();
+    page(sc('tables'), `${staffHead(lvl === 'manager' ? sc('hall') : sc('tables'), 'hall', 'cyan', place, lvl === 'manager' ? '#/manage' : '')}<section class="panel st-tables"><div class="st-legend"><span class="tb free">${h(sc('free'))}</span><span class="tb booked">${h(sc('booked'))}</span><span class="tb now">${h(sc('now'))}</span></div><div class="st-grid" data-st-grid><p class="muted">…</p></div><p class="muted st-note">${h(sc('legend'))}</p></section>`);
+    const grid = document.querySelector('[data-st-grid]');
+    const tick = async () => {
+      if (!grid.isConnected || (typeof state !== 'undefined' && seq !== state.seq)) return clearInterval(timer);
+      const t = new Date(Date.now() + 5 * 3600000).toISOString(),
+        date = t.slice(0, 10),
+        now = t.slice(11, 16);
+      let d;
+      try {
+        d = await api('/api/tables?restaurantId=' + encodeURIComponent(place.restaurantId) + '&date=' + date);
+      } catch (e) {
+        grid.innerHTML = `<p class="notice">${h(e.message)}</p>`;
+        return;
+      }
+      if (!grid.isConnected) return;
+      const liveBy = new Map((d.live || []).map((x) => [Number(x.table_number), x.status]));
+      const tables = d.tables || [];
+      if (!tables.length) return (grid.innerHTML = `<p class="muted">${h(sc('none'))}</p>`);
+      grid.innerHTML = tables
+        .map((tb) => {
+          const n = Number(tb.number),
+            bk = (d.bookings || []).filter((b) => Number(b.table_number) === n),
+            nowB = bk.find((b) => String(b.slot).slice(0, 5) <= now && now < String(b.end_slot).slice(0, 5)),
+            next = bk.filter((b) => String(b.slot).slice(0, 5) > now).sort((a, b) => String(a.slot).localeCompare(String(b.slot)))[0],
+            lv = liveBy.get(n);
+          const st = lv === 'occupied' || nowB ? 'now' : lv === 'booked' || next ? 'booked' : 'free';
+          const sub = st === 'now' ? sc('now') : st === 'booked' ? `${sc('booked')} ${next ? String(next.slot).slice(0, 5) : ''}` : sc('free');
+          return `<div class="st-table ${st}"><b>${n}</b><small>${h(sub)}</small><small class="muted">${Number(tb.seats) || ''} ${h(sc('seats'))}${tb.floor > 1 ? ' · ' + tb.floor + '-qavat' : ''}</small></div>`;
+        })
+        .join('');
+    };
+    const timer = setInterval(tick, 30000);
+    await tick();
+  }
   // #/qr — the owner's centre button in the bottom bar: the door check-in scanner (public/checkin.js) on a
   // screen of its own; the camera dialog opens at once and can be opened again from here.
   function qrPage() {
     if (typeof page !== 'function') return;
-    page(o('qrT'), `<div class="adm-root cab-head qr-page"><div class="adm-subhead"><a class="adm-back" href="#/stats" data-qr-back>${I('back', 20)}${h(o('back'))}</a></div><h1 class="adm-title">${glow('qr', 'teal')}<span>${h(o('qrT'))}</span></h1><p class="muted">${h(o('qrHint'))}</p><button type="button" class="primary qr-open" data-qr-open>${h(o('qrOpen'))}</button></div>`);
+    page(o('qrT'), `<div class="adm-root cab-head qr-page"><div class="adm-subhead"><a class="adm-back" href="#/${typeof roleHome === 'function' ? roleHome() || 'stats' : 'stats'}" data-qr-back>${I('back', 20)}${h(o('back'))}</a></div><h1 class="adm-title">${glow('qr', 'teal')}<span>${h(o('qrT'))}</span></h1><p class="muted">${h(o('qrHint'))}</p><button type="button" class="primary qr-open" data-qr-open>${h(o('qrOpen'))}</button></div>`);
     const box = document.querySelector('#content .qr-page');
     box.querySelector('[data-qr-back]').onclick = (e) => {
       if (history.length > 1) {
@@ -597,5 +736,5 @@ ${r ? `<div class="own-status"><span class="cab-st st-${h(r.status)}">${h(o('st'
     const content = document.getElementById('content');
     if (content) new MutationObserver(posBack).observe(content, { childList: true });
   });
-  window.RFCabinetHub = { apply, qrPage };
+  window.RFCabinetHub = { apply, qrPage, staffPage, tablesPage };
 })();

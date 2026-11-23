@@ -1068,3 +1068,83 @@ html.rf-mvp body .mobile-nav a[href='#/qr'][aria-current='page'] > span {
   gap: 8px;
   margin: 0;
 }
+/* Restaurant staff workspaces (public/cabinet-hub.js staffPage / tablesPage) */
+.st-staff .manage-tools {
+  display: none;
+}
+#content:has(.st-head) .page-head {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.st-head .adm-title {
+  margin-bottom: 6px;
+}
+.st-head .st-name {
+  text-align: left;
+  margin: 0;
+}
+.st-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.st-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 10px;
+}
+.st-table {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 12px 6px;
+  border-radius: 18px;
+  background: var(--neu-field, #15161e);
+  box-shadow: var(--neu-in, inset 4px 4px 8px rgba(0, 0, 0, 0.55));
+  border: 1px solid transparent;
+}
+.st-table b {
+  font-size: 1.4rem;
+}
+.st-table small {
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.tb {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+.st-table.free,
+.tb.free {
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.35);
+}
+.st-table.booked,
+.tb.booked {
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.4);
+}
+.st-table.now,
+.tb.now {
+  color: #fb7185;
+  border-color: rgba(251, 113, 133, 0.45);
+}
+.tb {
+  border: 1px solid;
+}
+.st-note {
+  margin: 12px 0 0;
+}
+.st-stock li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}

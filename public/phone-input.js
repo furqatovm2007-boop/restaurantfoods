@@ -76,7 +76,8 @@
    */
   let seq = 0;
   api.html = (value, countryId, lang, label, opts = {}) => {
-    const p = parse(value || '', countryId || 'uz'),
+    // An empty field always starts on Uzbekistan (+998); a saved number opens on its own country.
+    const p = parse(value || '', String(value || '').replace(/\D/g, '') ? countryId || 'uz' : 'uz'),
       c = byId(p.country),
       L = lang || 'uz',
       uid = 'rfPhone' + ++seq,

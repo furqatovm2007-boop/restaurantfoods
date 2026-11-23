@@ -96,7 +96,7 @@ const fri=(()=>{let d=new Date(NOW+3*86400000);while(d.getUTCDay()!==5)d=new Dat
  user={userId:'owner',role:'restaurant_owner'};assert.equal((await g({action:'staff_add',restaurantId:'biz',email:'HOST@x',role:'hostess'})).status,200);assert.equal((await g({action:'staff_add',restaurantId:'biz',email:'waiter@x',role:'waiter'})).status,200);assert.equal((await g({action:'staff_add',restaurantId:'biz',email:'man@x',role:'manager'})).status,200);
  assert.equal((await g({action:'staff_add',restaurantId:'biz',email:'nobody@x',role:'waiter'})).status,404);
  user={userId:'h1',role:'customer'};let sv=await (await growthRoute.GET(new Request('https://test/api/manage/growth?view=staff&restaurantId=biz'))).json();assert.equal(sv.level,'hostess');assert.ok(sv.bookings.length>0);assert.ok(sv.bookings.every(b=>!('preorder_total' in b)&&!('penalty_amount' in b)),'no money for hostess');assert.deepEqual(sv.orders,[]);assert.equal(sv.finance,null);
- assert.equal((await manage.POST(request('/api/manage',{action:'status',kind:'booking',id:peakBooking,status:'completed'}))).status,403,'hostess cannot change bookings');
+ assert.equal((await manage.POST(request('/api/manage',{action:'status',kind:'booking',id:peakBooking,status:'confirmed'}))).status,403,'hostess cannot confirm bookings (completing one is allowed)');
  assert.equal((await growthRoute.GET(new Request('https://test/api/manage/growth?view=staff&restaurantId=pre'))).status,403,'other restaurant');
  assert.equal((await g({action:'settings',restaurantId:'biz',birthdayPercent:5})).status,403,'hostess: no settings');
  // Hostess checks a guest in by QR.

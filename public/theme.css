@@ -300,3 +300,15 @@ html:root body[data-theme='light'] .mobile-nav a[href='#/qr'] > span {
     transform: none;
   }
 }
+html:root body[data-theme='light'] .st-table.free,
+html:root body[data-theme='light'] .tb.free {
+  color: #047857;
+}
+html:root body[data-theme='light'] .st-table.booked,
+html:root body[data-theme='light'] .tb.booked {
+  color: #b45309;
+}
+html:root body[data-theme='light'] .st-table.now,
+html:root body[data-theme='light'] .tb.now {
+  color: #be123c;
+}

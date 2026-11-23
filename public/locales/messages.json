@@ -6978,5 +6978,15 @@
     "uz": "YOKI TELEGRAM ID",
     "ru": "ИЛИ TELEGRAM ID",
     "en": "OR TELEGRAM ID"
+  },
+  "Stollar": {
+    "uz": "Stollar",
+    "ru": "Столы",
+    "en": "Tables"
+  },
+  "Boshqaruv": {
+    "uz": "Boshqaruv",
+    "ru": "Управление",
+    "en": "Manage"
   }
 }
