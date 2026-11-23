@@ -14,6 +14,9 @@
     { id: 'ae', flag: '🇦🇪', dial: '971', len: [9], mask: 'XX XXX XXXX', name: { uz: 'BAA', ru: 'ОАЭ', en: 'UAE' } },
     { id: 'de', flag: '🇩🇪', dial: '49', len: [10, 11], mask: 'XXX XXXX XXXX', name: { uz: 'Germaniya', ru: 'Германия', en: 'Germany' } },
     { id: 'kr', flag: '🇰🇷', dial: '82', len: [9, 10], mask: 'XX XXXX XXXX', name: { uz: 'Janubiy Koreya', ru: 'Южная Корея', en: 'South Korea' } },
+    { id: 'tj', flag: '🇹🇯', dial: '992', len: [9], mask: 'XX XXX XXXX', name: { uz: 'Tojikiston', ru: 'Таджикистан', en: 'Tajikistan' } },
+    { id: 'kg', flag: '🇰🇬', dial: '996', len: [9], mask: 'XXX XXX XXX', name: { uz: 'Qirg‘iziston', ru: 'Киргизия', en: 'Kyrgyzstan' } },
+    { id: 'cn', flag: '🇨🇳', dial: '86', len: [11], mask: 'XXX XXXX XXXX', name: { uz: 'Xitoy', ru: 'Китай', en: 'China' } },
   ];
   const byId = (id) => COUNTRIES.find((c) => c.id === id) || COUNTRIES[0];
   const max = (c) => Math.max(...c.len);
@@ -71,12 +74,17 @@
    * The input group's HTML. `value` may be a saved E.164 number (the profile's phone) — it opens on its country.
    * The hidden input "phone" always holds the E.164 value (empty until the number is complete).
    */
-  api.html = (value, countryId, lang, label) => {
+  let seq = 0;
+  api.html = (value, countryId, lang, label, opts = {}) => {
     const p = parse(value || '', countryId || 'uz'),
       c = byId(p.country),
-      L = lang || 'uz';
+      L = lang || 'uz',
+      uid = 'rfPhone' + ++seq,
+      name = opts.name || 'phone',
+      required = opts.required !== false,
+      hiddenId = opts.id ? ` id="${esc(opts.id)}"` : '';
     const list = COUNTRIES.map((x) => `<li role="option" tabindex="-1" data-country="${x.id}" aria-selected="${x.id === c.id}"><span class="rf-phone-flag">${x.flag}</span><span>${esc(x.name[L] || x.name.en)}</span><b>+${x.dial}</b></li>`).join('');
-    return `<div class="rf-phone" data-rf-phone data-country="${c.id}"><label class="rf-phone-label" for="rfPhoneLocal">${esc(label)}</label><div class="rf-phone-group"><button type="button" class="rf-phone-cc" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(label)}: ${esc(c.name[L] || c.name.en)}"><span class="rf-phone-flag">${c.flag}</span><span data-dial>+${c.dial}</span><span class="rf-phone-caret" aria-hidden="true">▾</span></button><input class="rf-phone-local" id="rfPhoneLocal" name="phoneLocal" type="tel" inputmode="tel" autocomplete="tel-national" aria-label="${esc(label)}" placeholder="${esc(c.mask.replace(/X/g, '0'))}" value="${esc(format(p.digits, c.id))}" required></div><ul class="rf-phone-list" role="listbox" hidden>${list}</ul><input type="hidden" name="phone" value="${esc(e164(p.digits, c.id))}"></div>`;
+    return `<div class="rf-phone" data-rf-phone data-country="${c.id}">${label ? `<label class="rf-phone-label" for="${uid}">${esc(label)}</label>` : ''}<div class="rf-phone-group"><button type="button" class="rf-phone-cc" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(label)}: ${esc(c.name[L] || c.name.en)}"><span class="rf-phone-flag">${c.flag}</span><span data-dial>+${c.dial}</span><span class="rf-phone-caret" aria-hidden="true">▾</span></button><input class="rf-phone-local" id="${uid}" name="${esc(name)}Local" type="tel" inputmode="numeric" autocomplete="tel-national" aria-label="${esc(label || '+' + c.dial)}" placeholder="${esc(c.mask.replace(/X/g, c.id === 'uz' ? '9' : '0').replace(/^99 999 99 99$/, '99 888 88 88'))}" value="${esc(format(p.digits, c.id))}"${required ? ' required' : ''}></div><ul class="rf-phone-list" role="listbox" hidden>${list}</ul><input type="hidden" name="${esc(name)}"${hiddenId} value="${esc(e164(p.digits, c.id))}"></div>`;
   };
   /** Wires a group made by html(): typing, pasting, the country list. onChange(e164, country) after each change. */
   api.bind = (root, onChange) => {
@@ -93,7 +101,7 @@
         caret = input.selectionStart ?? before.length,
         nDigitsBeforeCaret = before.slice(0, caret).replace(/\D/g, '').length;
       input.value = format(digits, c.id);
-      input.placeholder = c.mask.replace(/X/g, '0');
+      input.placeholder = c.id === 'uz' ? '99 888 88 88' : c.mask.replace(/X/g, '0');
       hidden.value = e164(digits, c.id);
       if (keepCaret && document.activeElement === input) {
         // Keep the caret after the same digit, whatever spaces were added in front of it.
@@ -122,6 +130,32 @@
       }
       if (p.country !== box.dataset.country) setCountry(p.country);
       sync(p.digits, true);
+    });
+    input.addEventListener('keydown', (e) => {
+      if ((e.key !== 'Backspace' && e.key !== 'Delete') || input.selectionStart !== input.selectionEnd) return;
+      const v = input.value,
+        at = input.selectionStart ?? v.length,
+        back = e.key === 'Backspace',
+        i = back ? at - 1 : at;
+      if (i < 0 || i >= v.length || /\d/.test(v[i])) return;
+      // The caret is next to a space: drop the nearest digit on that side instead of the space.
+      let j = i;
+      while (j >= 0 && j < v.length && !/\d/.test(v[j])) j += back ? -1 : 1;
+      if (j < 0 || j >= v.length) return;
+      e.preventDefault();
+      const digitsBefore = v.slice(0, j).replace(/\D/g, '').length;
+      const d = v.replace(/\D/g, '');
+      const next = d.slice(0, digitsBefore) + d.slice(digitsBefore + 1);
+      const c = byId(box.dataset.country);
+      input.value = format(next, c.id);
+      hidden.value = e164(next, c.id);
+      let pos = 0,
+        seen = 0;
+      while (pos < input.value.length && seen < digitsBefore) if (/\d/.test(input.value[pos++])) seen++;
+      try {
+        input.setSelectionRange(pos, pos);
+      } catch {}
+      onChange?.(hidden.value, c.id);
     });
     input.addEventListener('paste', (e) => {
       const text = e.clipboardData?.getData('text');
@@ -174,4 +208,38 @@
       if (!list.hidden && !box.contains(e.target)) close(false);
     });
   };
+
+  /*
+   * One phone field for the whole site: every <input type="tel"> (table booking, delivery, profile, login, 3D
+   * hall request, flowers, queue, partner invite…) is turned into this component when it appears — the hidden
+   * input keeps the field's name and id, so the page's own code reads the E.164 value as before. A field marked
+   * data-rf-plain stays as it is.
+   */
+  api.enhance = (root = document) => {
+    root.querySelectorAll?.('input[type=tel]:not(.rf-phone-local):not([data-rf-plain])').forEach((el) => {
+      if (el.closest('[data-rf-phone]') || !el.parentNode) return;
+      const holder = document.createElement('div');
+      const L = (document.documentElement.lang || 'uz').slice(0, 2);
+      holder.innerHTML = api.html(el.value || el.getAttribute('value') || '', 'uz', L, '', { name: el.name || 'phone', id: el.id || '', required: el.required });
+      const group = holder.firstElementChild;
+      group.classList.add('rf-phone-auto');
+      el.replaceWith(group);
+      api.bind(group);
+    });
+    root.querySelectorAll?.('[data-rf-phone]:not([data-bound])').forEach((g) => api.bind(g));
+  };
+  const start = () => {
+    api.enhance(document);
+    let queued = false;
+    new MutationObserver(() => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        api.enhance(document);
+      });
+    }).observe(document.body, { childList: true, subtree: true });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+  else start();
 })();

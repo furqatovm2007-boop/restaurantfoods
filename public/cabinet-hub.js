@@ -213,7 +213,7 @@
             .map(
               (r) => `<article class="cab-item" data-rid="${h(r.id)}"><div class="cab-item-top"><div><b>${h(r.name)}</b>${isDemo(r) ? ' <span class="sh-demo">DEMO</span>' : ''}<small>${h([r.address, r.cuisine].filter(Boolean).join(' · '))}</small><small>${r.owner_id ? `${h(c('ownerT'))}: ${h(r.owner_name || '—')}${r.owner_phone ? ' · ' + h(r.owner_phone) : ''}` : h(c('noOwner'))}</small></div><span class="cab-st st-${h(r.status)}">${h(statusText(r.status))}</span></div>
 <div class="row-actions"><button type="button" class="quiet" data-act="edit">${h(c('edit'))}</button>${r.status === 'pending' ? `<button type="button" class="primary" data-act="active">${h(c('approve'))}</button><button type="button" class="quiet" data-act="rejected">${h(c('reject'))}</button>` : r.status === 'active' ? `<button type="button" class="quiet" data-act="paused">${h(c('hide'))}</button>` : `<button type="button" class="quiet" data-act="active">${h(c('show'))}</button>`}<button type="button" class="quiet" data-act="owner">${h(c('owner'))}</button></div>
-<form class="cab-owner form" data-owner hidden><label>${h(c('ownerPh'))}<input name="contact" required maxlength="120" autocomplete="off" placeholder="+998 90 123 45 67"></label><button class="primary">${h(c('save'))}</button></form></article>`,
+<form class="cab-owner form" data-owner hidden><label>${h(c('ownerPh'))}<input name="contact" type="tel"></label><label>Telegram ID<input name="tgId" inputmode="numeric" maxlength="15" autocomplete="off" placeholder="123456789"></label><button class="primary">${h(c('save'))}</button></form></article>`,
             )
             .join('')
         : `<p class="muted">${h(c('none'))}</p>`;
@@ -243,7 +243,7 @@
       if (act === 'owner') {
         const f = item.querySelector('[data-owner]');
         f.hidden = !f.hidden;
-        if (!f.hidden) f.querySelector('input').focus();
+        if (!f.hidden) f.querySelector('input:not([type=hidden])')?.focus();
         return;
       }
       b.disabled = true;
@@ -264,7 +264,12 @@
       const btn = f.querySelector('button');
       btn.disabled = true;
       try {
-        await api('/api/manage', 'POST', { action: 'restaurant_owner', id: f.closest('[data-rid]').dataset.rid, contact: f.elements.contact.value });
+        const contact = f.elements.contact.value.trim() || f.elements.tgId.value.trim();
+        if (!contact) {
+          btn.disabled = false;
+          return toast(c('ownerPh'));
+        }
+        await api('/api/manage', 'POST', { action: 'restaurant_owner', id: f.closest('[data-rid]').dataset.rid, contact });
         await load(true);
         draw();
         toast(c('saved'));

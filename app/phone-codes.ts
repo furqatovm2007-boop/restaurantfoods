@@ -13,6 +13,9 @@ export const PHONE_COUNTRIES: { id: string; dial: string; len: number[] }[] = [
   { id: 'ae', dial: '971', len: [9] },
   { id: 'de', dial: '49', len: [10, 11] },
   { id: 'kr', dial: '82', len: [9, 10] },
+  { id: 'tj', dial: '992', len: [9] },
+  { id: 'kg', dial: '996', len: [9] },
+  { id: 'cn', dial: '86', len: [11] },
 ];
 
 /** An E.164 phone ("+998993847384", "+15551234567") from one of PHONE_COUNTRIES; anything else is a 400. */

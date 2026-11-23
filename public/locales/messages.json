@@ -6968,5 +6968,15 @@
     "uz": "QR",
     "ru": "QR",
     "en": "QR"
+  },
+  "KIMGA (TELEFON, IXTIYORIY)": {
+    "uz": "KIMGA (TELEFON, IXTIYORIY)",
+    "ru": "КОМУ (ТЕЛЕФОН, НЕОБЯЗАТЕЛЬНО)",
+    "en": "FOR WHOM (PHONE, OPTIONAL)"
+  },
+  "YOKI TELEGRAM ID": {
+    "uz": "YOKI TELEGRAM ID",
+    "ru": "ИЛИ TELEGRAM ID",
+    "en": "OR TELEGRAM ID"
   }
 }
