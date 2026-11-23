@@ -251,3 +251,7 @@ html:root body[data-theme='light'] .adm-ico.orange {
   color: #ea580c;
   box-shadow: var(--adm-in), 0 0 14px rgba(234, 88, 12, 0.16);
 }
+html:root body[data-theme='light'] .adm-ico.teal {
+  color: #0d9488;
+  box-shadow: var(--adm-in), 0 0 14px rgba(13, 148, 136, 0.16);
+}

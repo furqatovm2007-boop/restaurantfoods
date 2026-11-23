@@ -55,7 +55,13 @@
       wizT: 'Add a restaurant', wizEdit: 'Edit restaurant', sum: 'UZS', fail: 'Could not load', aiNone: 'Choose or save a restaurant first.',
     },
   };
+  const OWN_COPY = {
+    uz: { orders: 'Zakazlar', active: 'Jami faol zakazlar', bk: 'Bronlar', od: 'Buyurtmalar', noBk: 'Hali bronlar yo‘q', noOd: 'Hali buyurtmalar yo‘q', faol: 'faol', wait: 'tasdiq kutmoqda', cab: 'Restoran kabineti', hall: 'Zal xaritasi', menu: 'Menyu', set: 'Sozlamalar', qr: 'QR skaner', qrSub: 'Mehmon chiptasini tekshirish', hallSub: 'Qavatlar va stollar', menuSub: 'Taomlar va 3D', setSub: 'Ish vaqti, to‘lov, ko‘rinish', st: { active: 'Faol', pending: 'Tasdiq kutmoqda', paused: 'Yashirin', rejected: 'Rad etilgan' }, wiz: 'Restoranni sozlash', none: 'Avval restoraningizni qo‘shing.' },
+    ru: { orders: 'Заказы', active: 'Активные заказы', bk: 'Брони', od: 'Доставки', noBk: 'Броней пока нет', noOd: 'Заказов пока нет', faol: 'активных', wait: 'ждут подтверждения', cab: 'Кабинет ресторана', hall: 'Схема зала', menu: 'Меню', set: 'Настройки', qr: 'QR-сканер', qrSub: 'Проверить билет гостя', hallSub: 'Этажи и столы', menuSub: 'Блюда и 3D', setSub: 'Часы, оплата, вид', st: { active: 'Активен', pending: 'Ждёт подтверждения', paused: 'Скрыт', rejected: 'Отклонён' }, wiz: 'Настройка ресторана', none: 'Сначала добавьте ресторан.' },
+    en: { orders: 'Orders', active: 'Active orders', bk: 'Bookings', od: 'Deliveries', noBk: 'No bookings yet', noOd: 'No orders yet', faol: 'active', wait: 'awaiting', cab: 'Restaurant cabinet', hall: 'Hall map', menu: 'Menu', set: 'Settings', qr: 'QR scanner', qrSub: 'Check a guest ticket', hallSub: 'Floors and tables', menuSub: 'Dishes and 3D', setSub: 'Hours, payment, look', st: { active: 'Active', pending: 'Awaiting approval', paused: 'Hidden', rejected: 'Rejected' }, wiz: 'Restaurant setup', none: 'Add your restaurant first.' },
+  };
   const lang = () => (typeof RF_I18N !== 'undefined' ? RF_I18N.lang : document.documentElement.lang || 'uz').slice(0, 2);
+  const o = (k) => (OWN_COPY[lang()] || OWN_COPY.uz)[k];
   const c = (k) => (COPY[lang()] || COPY.uz)[k] ?? COPY.uz[k];
   const tr = (s) => (typeof t === 'function' ? t(s) : s);
   const h = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
@@ -78,6 +84,8 @@
     store: '<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2 2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/>',
     add: '<circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/>',
     list: '<path d="M3 12h.01M3 18h.01M3 6h.01M8 12h13M8 18h13M8 6h13"/>',
+    clip: '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M12 11h4M12 16h4M8 11h.01M8 16h.01"/>',
+    qr: '<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1"/>',
     chev: '<path d="m9 18 6-6-6-6"/>',
     back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
   };
@@ -368,8 +376,128 @@
     if (none) none.hidden = [...targets].some((el) => !el.closest('[hidden]'));
   }
 
+  /*
+   * Restaurant owners (and managers): #/zakazlar and #/manage (Restoranim) as hubs too.
+   *   #/zakazlar               hero "Zakazlar" (active total ring, bookings, orders) + Bronlar | Buyurtmalar cards
+   *   #/zakazlar?v=bookings|orders   that list only, with all its cards and actions
+   *   #/manage                 hero "Restoran kabineti" (name, setup progress, status) + Zal xaritasi | Menyu |
+   *                            Sozlamalar | QR skaner
+   *   #/manage?v=wizard|hall|menu|settings   the 4-step setup, or one of its steps
+   * The page is still drawn by manage(); the cards only show its own parts (the QR card opens the scanner).
+   */
+  const ownerMode = () => {
+    if (typeof state === 'undefined' || !globalThis.SIMPLE_MVP_MODE || typeof isOwnerUser !== 'function' || !isOwnerUser()) return '';
+    return /^#\/zakazlar\b/.test(location.hash) ? 'orders' : /^#\/manage\b/.test(location.hash) ? 'rest' : '';
+  };
+  const live = (x) => ['pending', 'confirmed'].includes(x.status);
+  function ownerHub(page, box, mode) {
+    const d = data;
+    const r = (d?.restaurants || []).find((x) => x.id === state.managedRestaurant) || d?.restaurants?.[0];
+    const badge = r ? `<span class="st-rest">${h(r.name)}</span>` : '';
+    if (mode === 'orders') {
+      const bk = (d?.bookings || []).filter(live),
+        od = (d?.orders || []).filter(live),
+        wait = (list) => list.filter((x) => x.status === 'pending').length;
+      const sub = (list, none) => (list.length ? `${list.length} ${h(o('faol'))}${wait(list) ? ` · ${wait(list)} ${h(o('wait'))}` : ''}` : h(none));
+      const total = bk.length + od.length;
+      box.innerHTML = `<header class="adm-head"><div><p class="adm-eyebrow">RESTAURANTFOODS</p><h1><span>${h(o('orders'))}</span></h1></div></header>
+<section class="adm-hero own-hero"><div class="adm-hero-top"><span class="adm-hero-t">${glow('clip', 'violet')}<b>${h(o('orders'))}</b>${badge}</span></div>
+<div class="adm-hero-body"><div class="adm-kpi" data-k="dlv"><small>${h(o('bk'))}</small><strong>${d ? bk.length : '…'}</strong></div><div class="adm-ring">${ring(total ? Math.min(1, 0.25 + total / 20) : 0)}<div class="adm-ring-in"><small>${h(o('active'))}</small><strong>${d ? total : '…'}</strong></div></div><div class="adm-kpi" data-k="bk"><small>${h(o('od'))}</small><strong>${d ? od.length : '…'}</strong></div></div></section>
+<div class="adm-grid own-grid"><a class="adm-card" href="#/zakazlar?v=bookings"><div class="adm-card-top">${glow('bookings', 'cyan')}${arrow()}</div><h2>${h(o('bk'))}</h2><p class="cab-card-sub">${d ? sub(bk, o('noBk')) : '…'}</p></a><a class="adm-card" href="#/zakazlar?v=orders"><div class="adm-card-top">${glow('orders', 'violet')}${arrow()}</div><h2>${h(o('od'))}</h2><p class="cab-card-sub">${d ? sub(od, o('noOd')) : '…'}</p></a></div>`;
+      return;
+    }
+    // Restoranim: the setup progress is read from the setup steps on the page (public/mvp.js restaurantWizard).
+    const prog = page.querySelector('.wz [data-wz-progress]')?.textContent || '';
+    const bar = page.querySelector('.wz [data-wz-bar]')?.style.width || '0%';
+    box.innerHTML = `<header class="adm-head"><div><p class="adm-eyebrow">RESTAURANTFOODS</p><h1><span>${h(o('cab'))}</span></h1></div></header>
+<section class="adm-hero own-hero own-rest" role="link" tabindex="0"><div class="adm-hero-top"><span class="adm-hero-t">${glow('store', 'violet')}<b>${h(r ? r.name : o('cab'))}</b></span>${arrow()}</div>
+${r ? `<div class="own-status"><span class="cab-st st-${h(r.status)}">${h(o('st')[r.status] || r.status)}</span></div>` : `<p class="st-hint">${h(o('none'))}</p>`}
+<p class="own-prog-t"><span>${h(o('wiz'))}</span><b data-own-prog>${h(prog)}</b></p><div class="own-bar"><i data-own-bar style="width:${h(bar)}"></i></div></section>
+<div class="adm-grid own-grid"><a class="adm-card" href="#/manage?v=hall"><div class="adm-card-top">${glow('hall', 'cyan')}${arrow()}</div><h2>${h(o('hall'))}</h2><p class="cab-card-sub">${h(o('hallSub'))}</p></a><a class="adm-card" href="#/manage?v=menu"><div class="adm-card-top">${glow('menu', 'violet')}${arrow()}</div><h2>${h(o('menu'))}</h2><p class="cab-card-sub">${h(o('menuSub'))}</p></a><a class="adm-card" href="#/manage?v=settings"><div class="adm-card-top">${glow('settings', 'amber')}${arrow()}</div><h2>${h(o('set'))}</h2><p class="cab-card-sub">${h(o('setSub'))}</p></a><a class="adm-card" href="#/manage" data-own-qr><div class="adm-card-top">${glow('qr', 'teal')}${arrow()}</div><h2>${h(o('qr'))}</h2><p class="cab-card-sub">${h(o('qrSub'))}</p></a></div>`;
+  }
+  function applyOwner(mode) {
+    const page = document.querySelector('#content .cabinet-page');
+    if (!page) return;
+    const v = param('v');
+    const views = mode === 'orders' ? ['bookings', 'orders'] : ['wizard', 'hall', 'menu', 'settings'];
+    const view = views.includes(v) ? v : '';
+    const key = mode + ':' + (view || 'hub');
+    if (page.dataset.cab === key) {
+      if (view) filter(page, view);
+      else {
+        // The setup steps arrive after the page: keep the hero's progress in step.
+        const t = page.querySelector('.wz [data-wz-progress]')?.textContent,
+          w = page.querySelector('.wz [data-wz-bar]')?.style.width;
+        const pt = page.querySelector('[data-own-prog]'),
+          pb = page.querySelector('[data-own-bar]');
+        if (pt && t && pt.textContent !== t) pt.textContent = t;
+        if (pb && w && pb.style.width !== w) pb.style.width = w;
+      }
+      return;
+    }
+    page.dataset.cab = key;
+    page.classList.add('cab-hubbed', 'cab-owner');
+    page.classList.toggle('cab-menu', !view);
+    page.classList.toggle('cab-view', !!view);
+    page.querySelectorAll(':scope > .cab-hub, :scope > .cab-head').forEach((el) => el.remove());
+    const hubHref = mode === 'orders' ? '#/zakazlar' : '#/manage';
+    if (!view) {
+      page.insertAdjacentHTML('afterbegin', '<div class="adm-root cab-hub own-hub"></div>');
+      const box = page.querySelector(':scope > .cab-hub');
+      ownerHub(page, box, mode);
+      load(true).then(() => box.isConnected && ownerHub(page, box, mode));
+      box.onclick = (e) => {
+        if (e.target.closest('[data-own-qr]')) {
+          e.preventDefault();
+          return window.RFCheckin?.open ? window.RFCheckin.open() : page.querySelector('#openCheckin')?.click();
+        }
+        if (mode === 'rest' && e.target.closest('.own-rest')) location.hash = '#/manage?v=wizard';
+      };
+      box.onkeydown = (e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.own-rest')) {
+          e.preventDefault();
+          location.hash = '#/manage?v=wizard';
+        }
+      };
+    } else {
+      const meta = { bookings: [o('bk'), 'bookings', 'cyan'], orders: [o('od'), 'orders', 'violet'], wizard: [o('wiz'), 'store', 'violet'], hall: [o('hall'), 'hall', 'cyan'], menu: [o('menu'), 'menu', 'violet'], settings: [o('set'), 'settings', 'amber'] }[view];
+      page.insertAdjacentHTML('afterbegin', `<div class="adm-root cab-head">${head(meta[0], meta[1], meta[2], hubHref)}<p class="muted cab-none" hidden>${h(o('none'))}</p></div>`);
+      // A setup step opens through its own (hidden) tab, so the step's own rules still apply.
+      if (['hall', 'menu', 'settings'].includes(view))
+        setTimeout(() => {
+          page.querySelector(`.cabinet-tabs [data-tab="${view}"]`)?.click();
+          // The tab also scrolls to its section; this screen starts at the top (with "← Orqaga").
+          scrollTo({ top: 0, behavior: 'instant' });
+        }, 60);
+      filter(page, view);
+    }
+    scrollTo(0, 0);
+    watch(page);
+  }
+  function watch(page) {
+    if (observer && observer.page === page) return;
+    observer?.disconnect();
+    let queued = false;
+    observer = new MutationObserver(() => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        if (!page.isConnected) return observer.disconnect();
+        const om = ownerMode();
+        if (om) return applyOwner(om);
+        const view = viewOf();
+        if (view && PARTS[view] && page.dataset.cab === view) filter(page, view);
+      });
+    });
+    observer.page = page;
+    observer.observe(page, { childList: true, subtree: true });
+  }
+
   let observer = null;
   function apply() {
+    const om = ownerMode();
+    if (om) return applyOwner(om);
     if (!active()) return;
     const page = document.querySelector('#content .cabinet-page');
     if (!page) return;

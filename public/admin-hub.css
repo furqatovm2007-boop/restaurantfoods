@@ -917,3 +917,56 @@ html.rf-mvp body .pf-grid .adm-card {
 .st-hub .adm-hero .st-periods {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+/* Owner Zakazlar and Restoranim hubs (public/cabinet-hub.js) */
+.cabinet-page.cab-hubbed.view-orders > .cab-hub,
+.cabinet-page.cab-hubbed.view-orders > .cab-head {
+  display: block !important;
+}
+.own-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.own-hero .adm-hero-t {
+  flex-wrap: wrap;
+}
+.own-rest {
+  cursor: pointer;
+}
+.own-status {
+  position: relative;
+  margin: 12px 0 0;
+}
+.own-prog-t {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 14px 0 8px;
+  font-size: 0.84rem;
+  color: var(--adm-muted);
+}
+.own-prog-t b {
+  color: var(--adm-text);
+}
+.own-bar {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--adm-well);
+  box-shadow: var(--adm-in);
+  overflow: hidden;
+}
+.own-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #a855f7, #22d3ee);
+  box-shadow: 0 0 10px rgba(168, 85, 247, 0.6);
+  transition: width 0.4s ease;
+}
+.adm-ico.teal {
+  color: #2dd4bf;
+  box-shadow: var(--adm-in), 0 0 18px rgba(20, 184, 166, 0.3);
+}
+.adm-ico.teal svg {
+  filter: drop-shadow(0 0 6px rgba(20, 184, 166, 0.8));
+}
