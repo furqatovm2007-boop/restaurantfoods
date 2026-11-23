@@ -603,3 +603,19 @@ body[data-theme=light] .wz-top,body[data-theme=light] .wz-step{background:#fff;b
 .sh-chars{margin-top:14px}
 .show-pizza .sh-top{height:clamp(130px,34vw,190px)}
 .show-pizza .sh-arc{margin-top:-14px}
+
+/* ===== One loading indicator: 12 dots on a circle, centred (public/loader.js) ===== */
+.rf-dots{--rf-r:17px;--rf-d:6px;position:relative;display:inline-block;width:calc(var(--rf-r) * 2 + var(--rf-d));height:calc(var(--rf-r) * 2 + var(--rf-d));color:#34d399}
+body[data-theme=light] .rf-dots{color:#059669}
+.rf-dots-lg{--rf-r:26px;--rf-d:8px}
+.rf-dots i{position:absolute;left:50%;top:50%;width:var(--rf-d);height:var(--rf-d);margin:calc(var(--rf-d) / -2);border-radius:50%;background:currentColor;opacity:.15;animation:rfDot 1.2s linear infinite}
+.rf-dots i:nth-child(1){transform:rotate(0deg) translateY(calc(var(--rf-r) * -1));animation-delay:-1.2s}.rf-dots i:nth-child(2){transform:rotate(30deg) translateY(calc(var(--rf-r) * -1));animation-delay:-1.1s}.rf-dots i:nth-child(3){transform:rotate(60deg) translateY(calc(var(--rf-r) * -1));animation-delay:-1.0s}.rf-dots i:nth-child(4){transform:rotate(90deg) translateY(calc(var(--rf-r) * -1));animation-delay:-0.9s}.rf-dots i:nth-child(5){transform:rotate(120deg) translateY(calc(var(--rf-r) * -1));animation-delay:-0.8s}.rf-dots i:nth-child(6){transform:rotate(150deg) translateY(calc(var(--rf-r) * -1));animation-delay:-0.7s}.rf-dots i:nth-child(7){transform:rotate(180deg) translateY(calc(var(--rf-r) * -1));animation-delay:-0.6s}.rf-dots i:nth-child(8){transform:rotate(210deg) translateY(calc(var(--rf-r) * -1));animation-delay:-0.5s}.rf-dots i:nth-child(9){transform:rotate(240deg) translateY(calc(var(--rf-r) * -1));animation-delay:-0.4s}.rf-dots i:nth-child(10){transform:rotate(270deg) translateY(calc(var(--rf-r) * -1));animation-delay:-0.3s}.rf-dots i:nth-child(11){transform:rotate(300deg) translateY(calc(var(--rf-r) * -1));animation-delay:-0.2s}.rf-dots i:nth-child(12){transform:rotate(330deg) translateY(calc(var(--rf-r) * -1));animation-delay:-0.1s}
+@keyframes rfDot{0%{opacity:1}100%{opacity:.15}}
+.rf-loader{display:flex;align-items:center;justify-content:center;min-height:200px;width:100%}
+.rf-loader-overlay{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(8,21,33,.55);backdrop-filter:blur(2px)}
+body[data-theme=light] .rf-loader-overlay{background:rgba(241,247,246,.6)}
+.rf-loader-overlay[hidden]{display:none}
+.rf-loader-overlay .rf-loader{min-height:0}
+.rf-loader-overlay .rf-dots{--rf-r:24px;--rf-d:8px}
+.rf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.rf-dots i{animation-duration:2.4s}}

@@ -1253,7 +1253,17 @@
    * Pictures: public/showcase/*.webp (scripts/build-showcase.py cut them from the uploaded photos).
    */
   const SHOW_THEMES = ['pizza', 'classic_plate', 'cozy_lamp'];
-  const showTheme = (r) => (SHOW_THEMES.includes(r?.visual_theme) ? r.visual_theme : '');
+  // A restaurant that never picked a look (demo and existing ones) gets one by its kind: Amanda → classic plate,
+  // pizza / Italian → pizza, café / bakery / coffee / lounge → cozy lamp, everyone else → classic plate.
+  // Only an explicit "Oddiy" (default) keeps the plain page.
+  const fallbackTheme = (r) => {
+    const text = `${r?.name || ''} ${r?.cuisine || ''}`.toLowerCase();
+    if (r?.id === AMANDA) return 'classic_plate';
+    if (/pizz|pitsa|пицц|ital|pasta/.test(text)) return 'pizza';
+    if (/caf[eé]|kafe|кафе|coffee|kofe|qahva|bakery|nonvoy|lounge|choyxona|чайхан|tea/.test(text)) return 'cozy_lamp';
+    return 'classic_plate';
+  };
+  const showTheme = (r) => (SHOW_THEMES.includes(r?.visual_theme) ? r.visual_theme : r?.visual_theme === 'default' ? '' : fallbackTheme(r));
   const IMG = (n, cls, extra = '') => `<img class="${cls}" src="/showcase/${n}.webp" alt="" decoding="async" ${extra}>`;
   function showcase(r) {
     const theme = showTheme(r);
