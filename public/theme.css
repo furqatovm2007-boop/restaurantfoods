@@ -1,0 +1,231 @@
+/*
+ * One look for the whole site, loaded last (scripts/build-css.cjs):
+ *  - no background picture any more (glass.css drew a blurred restaurant photo behind every page): a solid matte
+ *    page colour instead — dark: obsidian #12131A; light: warm cream #F4F0E8;
+ *  - light mode is warm cream / ivory Soft UI, never pure white: surfaces (cards, top bar, bottom bar) #FAF7F2
+ *    with a #E6E0D4 border and soft warm shadows, recessed pills and fields #EDE8DC, text #1E1F26 / #6B665B;
+ *  - dark mode surfaces are obsidian charcoal (#1B1D26) to match the admin dashboards.
+ * Only colours change here: no layout, no button behaviour; the bottom bar keeps its structure.
+ */
+html.rf-mvp,
+html {
+  background: #12131a;
+}
+html:has(body[data-theme='light']) {
+  background: #f4f0e8;
+}
+body:before,
+body[data-theme='light']:before {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+}
+
+/* ---------- Dark ---------- */
+html:root body:not([data-theme='light']) {
+  --bg: #12131a;
+  --panel: #1b1d26;
+  --line: rgba(255, 255, 255, 0.07);
+  --glass: #1b1d26;
+  --glass-strong: #171821;
+  --glass-line: rgba(255, 255, 255, 0.06);
+  --glass-shine: rgba(255, 255, 255, 0.04);
+  background: #12131a !important;
+}
+html.rf-mvp body:not([data-theme='light']) {
+  --neu-surface: #1b1d26;
+  --neu-field: #15161e;
+  --neu-border: rgba(255, 255, 255, 0.06);
+  --neu-out: 6px 6px 14px rgba(0, 0, 0, 0.55), -4px -4px 10px rgba(255, 255, 255, 0.03);
+  --neu-in: inset 4px 4px 8px rgba(0, 0, 0, 0.55), inset -3px -3px 7px rgba(255, 255, 255, 0.03);
+}
+html:root body:not([data-theme='light']) #topbar,
+html:root body:not([data-theme='light']) .mobile-nav,
+html:root body:not([data-theme='light']) .cabinet-tabs {
+  background: #171821 !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* ---------- Light: warm cream / ivory ---------- */
+html:root body[data-theme='light'] {
+  --bg: #f4f0e8;
+  --panel: #faf7f2;
+  --line: #e6e0d4;
+  --text: #1e1f26;
+  --muted: #6b665b;
+  --glass: #faf7f2;
+  --glass-strong: #faf7f2;
+  --glass-line: #e6e0d4;
+  --glass-shine: rgba(255, 255, 255, 0.6);
+  --cream-surface: #faf7f2;
+  --cream-well: #ede8dc;
+  --cream-line: #e6e0d4;
+  --cream-text: #1e1f26;
+  --cream-muted: #6b665b;
+  --cream-out: 6px 6px 16px rgba(180, 170, 152, 0.28), -6px -6px 16px rgba(255, 255, 255, 0.8);
+  --cream-in: inset 4px 4px 8px rgba(180, 170, 152, 0.32), inset -4px -4px 8px rgba(255, 255, 255, 0.75);
+  background: #f4f0e8 !important;
+  color: #1e1f26;
+}
+html.rf-mvp body[data-theme='light'] {
+  --neu-surface: #faf7f2;
+  --neu-text: #1e1f26;
+  --neu-border: #e6e0d4;
+  --neu-field: #ede8dc;
+  --neu-out: 6px 6px 16px rgba(180, 170, 152, 0.28), -6px -6px 16px rgba(255, 255, 255, 0.8);
+  --neu-in: inset 4px 4px 8px rgba(180, 170, 152, 0.32), inset -4px -4px 8px rgba(255, 255, 255, 0.75);
+}
+/* Surfaces */
+html:root body[data-theme='light'] #topbar,
+html:root body[data-theme='light'] .rf-app-bar,
+html:root body[data-theme='light'] #topbar::after,
+html:root body[data-theme='light'] .mobile-nav,
+html:root body[data-theme='light'] .mobile-nav:not([hidden]),
+html:root body[data-theme='light'] .cabinet-tabs {
+  background: #faf7f2 !important;
+  border-color: #e6e0d4 !important;
+}
+html:root body[data-theme='light'] .card,
+html:root body[data-theme='light'] .panel,
+html:root body[data-theme='light'] .mvp-kpi,
+html:root body[data-theme='light'] .wz-top,
+html:root body[data-theme='light'] .wz-step,
+html:root body[data-theme='light'] .mvp-modeswitch.big button,
+html:root body[data-theme='light'] .room-grid .table-detail,
+html:root body[data-theme='light'] .site-footer,
+html:root body[data-theme='light'] #siteFooter {
+  background: #faf7f2 !important;
+  border-color: #e6e0d4 !important;
+  color: #1e1f26;
+}
+html:root body[data-theme='light'] .card,
+html:root body[data-theme='light'] .panel {
+  box-shadow: 6px 6px 16px rgba(180, 170, 152, 0.28), -6px -6px 16px rgba(255, 255, 255, 0.8) !important;
+}
+/* Recessed pills and fields */
+html:root body[data-theme='light'] .mvp-stats-periods,
+html:root body[data-theme='light'] .mvp-search,
+html:root body[data-theme='light'] .rf-phone-group,
+html:root body[data-theme='light'] #content input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']),
+html:root body[data-theme='light'] #content select,
+html:root body[data-theme='light'] #content textarea {
+  background: #ede8dc !important;
+  border-color: #e6e0d4 !important;
+  color: #1e1f26 !important;
+}
+html:root body[data-theme='light'] .muted,
+html:root body[data-theme='light'] small {
+  color: #6b665b;
+}
+html:root body[data-theme='light'] .mobile-nav .mvp-nav-cart-ico b {
+  box-shadow: 0 0 0 2px #faf7f2;
+}
+html:root body[data-theme='light'] .mvp-3d-stage {
+  background: radial-gradient(circle at 50% 40%, #faf7f2, #ede8dc);
+}
+
+/* ---------- Admin dashboards (public/admin-hub.css) in light mode: the same cards in cream / ivory ---------- */
+html.rf-mvp body[data-theme='light'] .adm-root {
+  --adm-bg: #f4f0e8;
+  --adm-card: linear-gradient(145deg, #fcfaf6, #f6f2ea);
+  --adm-card-flat: #faf7f2;
+  --adm-well: #ede8dc;
+  --adm-text: #1e1f26;
+  --adm-muted: #6b665b;
+  --adm-violet: #9333ea;
+  --adm-violet-d: #7e22ce;
+  --adm-cyan: #0e9fb8;
+  --adm-out: 6px 6px 16px rgba(180, 170, 152, 0.28), -6px -6px 16px rgba(255, 255, 255, 0.8);
+  --adm-in: inset 4px 4px 8px rgba(180, 170, 152, 0.32), inset -4px -4px 8px rgba(255, 255, 255, 0.75);
+  background: #f4f0e8;
+}
+html.rf-mvp body.rf-adm,
+html.rf-mvp body.rf-adm[data-theme] {
+  background: #12131a !important;
+}
+html.rf-mvp body.rf-adm[data-theme='light'] {
+  background: #f4f0e8 !important;
+}
+html:root body[data-theme='light'] .adm-hero,
+html:root body[data-theme='light'] .adm-card,
+html:root body[data-theme='light'] .adm-row,
+html:root body[data-theme='light'] .adm-back,
+html:root body[data-theme='light'] .adm-bell,
+html:root body[data-theme='light'] .cab-item {
+  border-color: #e6e0d4 !important;
+}
+html:root body[data-theme='light'] .adm-head h1 span {
+  text-shadow: none;
+}
+html:root body[data-theme='light'] .adm-ring-track {
+  stroke: rgba(107, 102, 91, 0.14);
+}
+html:root body[data-theme='light'] .adm-ring-in strong {
+  color: #1e1f26;
+}
+html:root body[data-theme='light'] .adm-ring {
+  box-shadow: var(--adm-in), 0 0 24px rgba(147, 51, 234, 0.12);
+}
+html:root body[data-theme='light'] .adm-ring-bar {
+  filter: drop-shadow(0 0 3px rgba(147, 51, 234, 0.35));
+}
+html:root body[data-theme='light'] .adm-kpi[data-k='bk'] strong {
+  color: #9333ea;
+  text-shadow: none;
+}
+html:root body[data-theme='light'] .adm-kpi[data-k='dlv'] strong {
+  color: #0e9fb8;
+  text-shadow: none;
+}
+html:root body[data-theme='light'] .adm-ico.violet {
+  color: #9333ea;
+  box-shadow: var(--adm-in), 0 0 14px rgba(147, 51, 234, 0.18);
+}
+html:root body[data-theme='light'] .adm-ico.cyan {
+  color: #0e9fb8;
+  box-shadow: var(--adm-in), 0 0 14px rgba(14, 159, 184, 0.18);
+}
+html:root body[data-theme='light'] .adm-ico.pink {
+  color: #c026d3;
+  box-shadow: var(--adm-in), 0 0 14px rgba(192, 38, 211, 0.16);
+}
+html:root body[data-theme='light'] .adm-ico svg {
+  filter: none;
+}
+html:root body[data-theme='light'] .adm-pills span {
+  color: #7e22ce;
+}
+html:root body[data-theme='light'] .adm-pills span:hover {
+  color: #581c87;
+}
+html:root body[data-theme='light'] .adm-bell i {
+  box-shadow: 0 0 0 2px #faf7f2, 0 0 8px 1px rgba(147, 51, 234, 0.6);
+}
+html:root body[data-theme='light'] .adm-status {
+  color: #047857;
+}
+html:root body[data-theme='light'] .adm-status.bad {
+  color: #b45309;
+}
+html:root body[data-theme='light'] .adm-lines li i {
+  box-shadow: 0 0 5px #34d399;
+}
+html:root body[data-theme='light'] .cab-st.st-active,
+html:root body[data-theme='light'] .cab-st.pl-active {
+  color: #047857;
+}
+html:root body[data-theme='light'] .cab-st.st-pending,
+html:root body[data-theme='light'] .cab-st.pl-trial {
+  color: #7e22ce;
+}
+html:root body[data-theme='light'] .cab-st.st-paused,
+html:root body[data-theme='light'] .cab-st.st-rejected,
+html:root body[data-theme='light'] .cab-st.pl-payment_required {
+  color: #b45309;
+}
+html:root body[data-theme='light'] .adm-req,
+html:root body[data-theme='light'] .adm-panel table,
+html:root body[data-theme='light'] .adm-panel td,
+html:root body[data-theme='light'] .adm-panel th {
+  border-color: #e6e0d4 !important;
+}
