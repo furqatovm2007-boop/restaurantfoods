@@ -56,9 +56,9 @@
     },
   };
   const OWN_COPY = {
-    uz: { orders: 'Zakazlar', active: 'Jami faol zakazlar', bk: 'Bronlar', od: 'Buyurtmalar', noBk: 'Hali bronlar yo‘q', noOd: 'Hali buyurtmalar yo‘q', faol: 'faol', wait: 'tasdiq kutmoqda', cab: 'Restoran kabineti', hall: 'Zal xaritasi', menu: 'Menyu', set: 'Sozlamalar', qr: 'QR skaner', qrSub: 'Mehmon chiptasini tekshirish', hallSub: 'Qavatlar va stollar', menuSub: 'Taomlar va 3D', setSub: 'Ish vaqti, to‘lov, ko‘rinish', st: { active: 'Faol', pending: 'Tasdiq kutmoqda', paused: 'Yashirin', rejected: 'Rad etilgan' }, wiz: 'Restoranni sozlash', none: 'Avval restoraningizni qo‘shing.' },
-    ru: { orders: 'Заказы', active: 'Активные заказы', bk: 'Брони', od: 'Доставки', noBk: 'Броней пока нет', noOd: 'Заказов пока нет', faol: 'активных', wait: 'ждут подтверждения', cab: 'Кабинет ресторана', hall: 'Схема зала', menu: 'Меню', set: 'Настройки', qr: 'QR-сканер', qrSub: 'Проверить билет гостя', hallSub: 'Этажи и столы', menuSub: 'Блюда и 3D', setSub: 'Часы, оплата, вид', st: { active: 'Активен', pending: 'Ждёт подтверждения', paused: 'Скрыт', rejected: 'Отклонён' }, wiz: 'Настройка ресторана', none: 'Сначала добавьте ресторан.' },
-    en: { orders: 'Orders', active: 'Active orders', bk: 'Bookings', od: 'Deliveries', noBk: 'No bookings yet', noOd: 'No orders yet', faol: 'active', wait: 'awaiting', cab: 'Restaurant cabinet', hall: 'Hall map', menu: 'Menu', set: 'Settings', qr: 'QR scanner', qrSub: 'Check a guest ticket', hallSub: 'Floors and tables', menuSub: 'Dishes and 3D', setSub: 'Hours, payment, look', st: { active: 'Active', pending: 'Awaiting approval', paused: 'Hidden', rejected: 'Rejected' }, wiz: 'Restaurant setup', none: 'Add your restaurant first.' },
+    uz: { staff: 'Xodimlar', staffSub: 'Hostes, ofitsiant, menejer', pos: 'Kassa', posSub: 'To‘lovlar va kunlik savdo', bday: 'Tug‘ilgan kun CRM', bdaySub: 'Avto tabrik va sovg‘a', plans: 'Tariflar', plansSub: 'Obuna va to‘lov', qrT: 'QR skaner', qrHint: 'Mehmonning bron chiptasidagi QR kodni kameraga tuting yoki kodni kiriting.', qrOpen: 'Kamerani ochish', back: 'Orqaga', lockedHint: 'Bu bo‘lim tarifingizda yoqilmagan yoki restoran hali saqlanmagan.', orders: 'Zakazlar', active: 'Jami faol zakazlar', bk: 'Bronlar', od: 'Buyurtmalar', noBk: 'Hali bronlar yo‘q', noOd: 'Hali buyurtmalar yo‘q', faol: 'faol', wait: 'tasdiq kutmoqda', cab: 'Restoran kabineti', hall: 'Zal xaritasi', menu: 'Menyu', set: 'Sozlamalar', qr: 'QR skaner', qrSub: 'Mehmon chiptasini tekshirish', hallSub: 'Qavatlar va stollar', menuSub: 'Taomlar va 3D', setSub: 'Ish vaqti, to‘lov, ko‘rinish', st: { active: 'Faol', pending: 'Tasdiq kutmoqda', paused: 'Yashirin', rejected: 'Rad etilgan' }, wiz: 'Restoranni sozlash', none: 'Avval restoraningizni qo‘shing.' },
+    ru: { staff: 'Сотрудники', staffSub: 'Хостес, официант, менеджер', pos: 'Касса', posSub: 'Оплаты и продажи за день', bday: 'CRM дней рождения', bdaySub: 'Авто-поздравление и подарок', plans: 'Тарифы', plansSub: 'Подписка и оплата', qrT: 'QR-сканер', qrHint: 'Наведите камеру на QR-код билета гостя или введите код.', qrOpen: 'Открыть камеру', back: 'Назад', lockedHint: 'Раздел не включён в тариф или ресторан ещё не сохранён.', orders: 'Заказы', active: 'Активные заказы', bk: 'Брони', od: 'Доставки', noBk: 'Броней пока нет', noOd: 'Заказов пока нет', faol: 'активных', wait: 'ждут подтверждения', cab: 'Кабинет ресторана', hall: 'Схема зала', menu: 'Меню', set: 'Настройки', qr: 'QR-сканер', qrSub: 'Проверить билет гостя', hallSub: 'Этажи и столы', menuSub: 'Блюда и 3D', setSub: 'Часы, оплата, вид', st: { active: 'Активен', pending: 'Ждёт подтверждения', paused: 'Скрыт', rejected: 'Отклонён' }, wiz: 'Настройка ресторана', none: 'Сначала добавьте ресторан.' },
+    en: { staff: 'Staff', staffSub: 'Host, waiter, manager', pos: 'Till', posSub: 'Payments and daily sales', bday: 'Birthday CRM', bdaySub: 'Auto greeting and gift', plans: 'Plans', plansSub: 'Subscription and billing', qrT: 'QR scanner', qrHint: 'Point the camera at the guest’s booking pass or type the code.', qrOpen: 'Open camera', back: 'Back', lockedHint: 'This section is not in your plan or the restaurant is not saved yet.', orders: 'Orders', active: 'Active orders', bk: 'Bookings', od: 'Deliveries', noBk: 'No bookings yet', noOd: 'No orders yet', faol: 'active', wait: 'awaiting', cab: 'Restaurant cabinet', hall: 'Hall map', menu: 'Menu', set: 'Settings', qr: 'QR scanner', qrSub: 'Check a guest ticket', hallSub: 'Floors and tables', menuSub: 'Dishes and 3D', setSub: 'Hours, payment, look', st: { active: 'Active', pending: 'Awaiting approval', paused: 'Hidden', rejected: 'Rejected' }, wiz: 'Restaurant setup', none: 'Add your restaurant first.' },
   };
   const lang = () => (typeof RF_I18N !== 'undefined' ? RF_I18N.lang : document.documentElement.lang || 'uz').slice(0, 2);
   const o = (k) => (OWN_COPY[lang()] || OWN_COPY.uz)[k];
@@ -86,6 +86,7 @@
     list: '<path d="M3 12h.01M3 18h.01M3 6h.01M8 12h13M8 18h13M8 6h13"/>',
     clip: '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M12 11h4M12 16h4M8 11h.01M8 16h.01"/>',
     qr: '<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1"/>',
+    pos: '<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8M16 14v4M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/>',
     chev: '<path d="m9 18 6-6-6-6"/>',
     back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
   };
@@ -110,6 +111,7 @@
     bday: ['#growthBday'],
     ai: ['#growthReport'],
     wizard: ['.cabinet-page > .wz'],
+    plans: ['#planPanel'],
   };
   const OWN = ['list', 'plans', 'insights'];
   const active = () => typeof state !== 'undefined' && state.user?.role === 'admin' && !!globalThis.SIMPLE_MVP_MODE && /^#\/manage\b/.test(location.hash);
@@ -413,13 +415,13 @@
 <section class="adm-hero own-hero own-rest" role="link" tabindex="0"><div class="adm-hero-top"><span class="adm-hero-t">${glow('store', 'violet')}<b>${h(r ? r.name : o('cab'))}</b></span>${arrow()}</div>
 ${r ? `<div class="own-status"><span class="cab-st st-${h(r.status)}">${h(o('st')[r.status] || r.status)}</span></div>` : `<p class="st-hint">${h(o('none'))}</p>`}
 <p class="own-prog-t"><span>${h(o('wiz'))}</span><b data-own-prog>${h(prog)}</b></p><div class="own-bar"><i data-own-bar style="width:${h(bar)}"></i></div></section>
-<div class="adm-grid own-grid"><a class="adm-card" href="#/manage?v=hall"><div class="adm-card-top">${glow('hall', 'cyan')}${arrow()}</div><h2>${h(o('hall'))}</h2><p class="cab-card-sub">${h(o('hallSub'))}</p></a><a class="adm-card" href="#/manage?v=menu"><div class="adm-card-top">${glow('menu', 'violet')}${arrow()}</div><h2>${h(o('menu'))}</h2><p class="cab-card-sub">${h(o('menuSub'))}</p></a><a class="adm-card" href="#/manage?v=settings"><div class="adm-card-top">${glow('settings', 'amber')}${arrow()}</div><h2>${h(o('set'))}</h2><p class="cab-card-sub">${h(o('setSub'))}</p></a><a class="adm-card" href="#/manage" data-own-qr><div class="adm-card-top">${glow('qr', 'teal')}${arrow()}</div><h2>${h(o('qr'))}</h2><p class="cab-card-sub">${h(o('qrSub'))}</p></a></div>`;
+<div class="adm-grid own-grid"><a class="adm-card" href="#/manage?v=staff"><div class="adm-card-top">${glow('staff', 'cyan')}${arrow()}</div><h2>${h(o('staff'))}</h2><p class="cab-card-sub">${h(o('staffSub'))}</p></a><a class="adm-card" href="#/pos"><div class="adm-card-top">${glow('pos', 'teal')}${arrow()}</div><h2>${h(o('pos'))}</h2><p class="cab-card-sub">${h(o('posSub'))}</p></a><a class="adm-card" href="#/manage?v=bday"><div class="adm-card-top">${glow('bday', 'pink')}${arrow()}</div><h2>${h(o('bday'))}</h2><p class="cab-card-sub">${h(o('bdaySub'))}</p></a><a class="adm-card" href="#/manage?v=plans"><div class="adm-card-top">${glow('plans', 'amber')}${arrow()}</div><h2>${h(o('plans'))}</h2><p class="cab-card-sub">${h(o('plansSub'))}</p></a></div>`;
   }
   function applyOwner(mode) {
     const page = document.querySelector('#content .cabinet-page');
     if (!page) return;
     const v = param('v');
-    const views = mode === 'orders' ? ['bookings', 'orders'] : ['wizard', 'hall', 'menu', 'settings'];
+    const views = mode === 'orders' ? ['bookings', 'orders'] : ['wizard', 'hall', 'menu', 'settings', 'staff', 'bday', 'plans'];
     const view = views.includes(v) ? v : '';
     const key = mode + ':' + (view || 'hub');
     if (page.dataset.cab === key) {
@@ -460,8 +462,8 @@ ${r ? `<div class="own-status"><span class="cab-st st-${h(r.status)}">${h(o('st'
         }
       };
     } else {
-      const meta = { bookings: [o('bk'), 'bookings', 'cyan'], orders: [o('od'), 'orders', 'violet'], wizard: [o('wiz'), 'store', 'violet'], hall: [o('hall'), 'hall', 'cyan'], menu: [o('menu'), 'menu', 'violet'], settings: [o('set'), 'settings', 'amber'] }[view];
-      page.insertAdjacentHTML('afterbegin', `<div class="adm-root cab-head">${head(meta[0], meta[1], meta[2], hubHref)}<p class="muted cab-none" hidden>${h(o('none'))}</p></div>`);
+      const meta = { bookings: [o('bk'), 'bookings', 'cyan'], orders: [o('od'), 'orders', 'violet'], wizard: [o('wiz'), 'store', 'violet'], hall: [o('hall'), 'hall', 'cyan'], menu: [o('menu'), 'menu', 'violet'], settings: [o('set'), 'settings', 'amber'], staff: [o('staff'), 'staff', 'cyan'], bday: [o('bday'), 'bday', 'pink'], plans: [o('plans'), 'plans', 'amber'] }[view];
+      page.insertAdjacentHTML('afterbegin', `<div class="adm-root cab-head">${head(meta[0], meta[1], meta[2], hubHref)}<p class="muted cab-none" hidden>${h(['staff', 'bday', 'plans'].includes(view) ? o('lockedHint') : o('none'))}</p></div>`);
       // A setup step opens through its own (hidden) tab, so the step's own rules still apply.
       if (['hall', 'menu', 'settings'].includes(view))
         setTimeout(() => {
@@ -558,5 +560,35 @@ ${r ? `<div class="own-status"><span class="cab-st st-${h(r.status)}">${h(o('st'
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
-  window.RFCabinetHub = { apply };
+  // #/qr — the owner's centre button in the bottom bar: the door check-in scanner (public/checkin.js) on a
+  // screen of its own; the camera dialog opens at once and can be opened again from here.
+  function qrPage() {
+    if (typeof page !== 'function') return;
+    page(o('qrT'), `<div class="adm-root cab-head qr-page"><div class="adm-subhead"><a class="adm-back" href="#/stats" data-qr-back>${I('back', 20)}${h(o('back'))}</a></div><h1 class="adm-title">${glow('qr', 'teal')}<span>${h(o('qrT'))}</span></h1><p class="muted">${h(o('qrHint'))}</p><button type="button" class="primary qr-open" data-qr-open>${h(o('qrOpen'))}</button></div>`);
+    const box = document.querySelector('#content .qr-page');
+    box.querySelector('[data-qr-back]').onclick = (e) => {
+      if (history.length > 1) {
+        e.preventDefault();
+        history.back();
+      }
+    };
+    const openScanner = () => (window.RFCheckin?.open ? window.RFCheckin.open() : null);
+    box.querySelector('[data-qr-open]').onclick = openScanner;
+    openScanner();
+  }
+  // Kassa (#/pos) opened from Restoranim: a back button to the hub above the till.
+  function posBack() {
+    if (typeof state === 'undefined' || !globalThis.SIMPLE_MVP_MODE || typeof isOwnerUser !== 'function' || !isOwnerUser() || !/^#\/pos\b/.test(location.hash)) return;
+    const content = document.getElementById('content');
+    if (!content || content.querySelector(':scope > .pos-back')) return;
+    const head0 = content.querySelector(':scope > .page-head');
+    if (!head0) return;
+    head0.insertAdjacentHTML('afterend', `<div class="adm-root cab-head pos-back">${head(o('pos'), 'pos', 'teal', '#/manage')}</div>`);
+  }
+  window.addEventListener('hashchange', () => setTimeout(posBack, 400));
+  document.addEventListener('DOMContentLoaded', () => {
+    const content = document.getElementById('content');
+    if (content) new MutationObserver(posBack).observe(content, { childList: true });
+  });
+  window.RFCabinetHub = { apply, qrPage };
 })();

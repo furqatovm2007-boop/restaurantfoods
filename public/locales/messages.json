@@ -6963,5 +6963,10 @@
     "uz": "EGASINI BIRIKTIRISH (TELEFON YOKI TELEGRAM ID)",
     "ru": "НАЗНАЧИТЬ ВЛАДЕЛЬЦА (ТЕЛЕФОН ИЛИ TELEGRAM ID)",
     "en": "ASSIGN OWNER (PHONE OR TELEGRAM ID)"
+  },
+  "QR": {
+    "uz": "QR",
+    "ru": "QR",
+    "en": "QR"
   }
 }
