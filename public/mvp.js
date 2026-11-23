@@ -67,6 +67,19 @@
       pass: 'QR chipta',
       close: 'Yopish',
       helpCenter: 'Yordam markazi',
+      wzTitle: "Restoranni sozlash bosqichlari",
+      wzProgress: "{n} / {t} bajarildi",
+      wzSteps: ["Restoran ma’lumotlari", "Qavatlar va stollar", "Menyu", "To‘lov sozlamalari (ixtiyoriy)"],
+      wzDone: "✅ Bajarildi",
+      wzNow: "👉 Hozirgi qadam",
+      wzLocked: "🔒 Avval oldingi qadam",
+      wzNext: "Keyingi qadam →",
+      wzFinish: "✅ Tayyor",
+      wzEdit: "Tahrirlash",
+      wzNeedTable: "Avval kamida 1 ta stol qo‘shing va saqlang.",
+      wzNeedMenu: "Avval menyuga kamida 1 ta taom qo‘shing va saqlang.",
+      wzAll: "🎉 Restoran to‘liq sozlandi! Admin tasdiqlagach katalogda ko‘rinadi.",
+      wzLockedHint: "Bu qadam oldingi qadam bajarilgach ochiladi.",
       usCourierOff: "🛵 Yetkazib berishni to‘xtatish",
       usCourierOn: "🛵 Yetkazib berishga ruxsat",
       usBirth: "🎂 Tug‘ilgan sanani tiklash",
@@ -330,6 +343,19 @@
       pass: 'QR-пропуск',
       close: 'Закрыть',
       helpCenter: 'Центр помощи',
+      wzTitle: "Шаги настройки ресторана",
+      wzProgress: "Выполнено: {n} из {t}",
+      wzSteps: ["Данные ресторана", "Этажи и столы", "Меню", "Настройки оплаты (необязательно)"],
+      wzDone: "✅ Выполнено",
+      wzNow: "👉 Текущий шаг",
+      wzLocked: "🔒 Сначала предыдущий шаг",
+      wzNext: "Следующий шаг →",
+      wzFinish: "✅ Готово",
+      wzEdit: "Изменить",
+      wzNeedTable: "Сначала добавьте и сохраните хотя бы 1 стол.",
+      wzNeedMenu: "Сначала добавьте в меню хотя бы 1 блюдо и сохраните.",
+      wzAll: "🎉 Ресторан полностью настроен! После одобрения админом он появится в каталоге.",
+      wzLockedHint: "Этот шаг откроется после предыдущего.",
       usCourierOff: "🛵 Запретить доставку",
       usCourierOn: "🛵 Разрешить доставку",
       usBirth: "🎂 Сбросить дату рождения",
@@ -593,6 +619,19 @@
       pass: 'QR pass',
       close: 'Close',
       helpCenter: 'Help center',
+      wzTitle: "Restaurant setup steps",
+      wzProgress: "{n} of {t} done",
+      wzSteps: ["Restaurant details", "Floors and tables", "Menu", "Payment settings (optional)"],
+      wzDone: "✅ Done",
+      wzNow: "👉 Current step",
+      wzLocked: "🔒 Finish the previous step",
+      wzNext: "Next step →",
+      wzFinish: "✅ Finish",
+      wzEdit: "Edit",
+      wzNeedTable: "Add and save at least 1 table first.",
+      wzNeedMenu: "Add and save at least 1 dish to the menu first.",
+      wzAll: "🎉 The restaurant is fully set up! It appears in the catalogue once the admin approves it.",
+      wzLockedHint: "This step opens after the previous one.",
       usCourierOff: "🛵 Stop deliveries",
       usCourierOn: "🛵 Allow deliveries",
       usBirth: "🎂 Reset birthday",
@@ -2013,6 +2052,130 @@
     };
     if (d.approved) draw(!!d.online);
   }
+  /*
+   * 🏪 Adding / editing a restaurant step by step (owner "Restoranim", admin "Restoranlar"):
+   *   1. details (name, address, photo, hours…) → 2. floors and tables → 3. menu → 4. payment (optional).
+   * The first step not done yet is open; finished steps fold up as "✅ Bajarildi" (tap to edit again); later
+   * steps stay locked. Step 1 is done once the restaurant is saved, 2 when it has a table, 3 when it has a
+   * dish (checked again on "Keyingi qadam"), 4 when "Tayyor" is pressed (remembered per restaurant).
+   * The page's own sections are only wrapped and moved, nothing else changes.
+   */
+  async function restaurantWizard(d) {
+    const page = document.querySelector('#content .cabinet-page');
+    const editor = document.getElementById('restaurantEditor');
+    if (!page || !editor || page.classList.contains('view-orders')) return;
+    const parts = [editor.closest('.panel'), document.getElementById('tableEditor'), document.getElementById('menuEditor')?.closest('.panel'), document.getElementById('payPanel')];
+    if (parts.some((x) => !x)) return;
+    let box = page.querySelector('.wz');
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'wz';
+      parts[0].before(box);
+      box.innerHTML = `<div class="wz-top"><b>🏪 ${h(c('wzTitle'))}</b><span data-wz-progress></span><div class="wz-bar"><i data-wz-bar></i></div></div><p class="notice wz-all" data-wz-all hidden>${h(c('wzAll'))}</p>`;
+      parts.forEach((el, i) => {
+        const step = document.createElement('section');
+        step.className = 'wz-step';
+        step.dataset.step = String(i + 1);
+        step.innerHTML = `<button type="button" class="wz-head" data-wz-head><span class="wz-num">${i + 1}</span><b>${h(c('wzSteps')[i])}</b><span class="wz-state" data-wz-state></span></button><div class="wz-body"></div>${i ? `<div class="wz-foot"><p class="wz-msg" role="status" data-wz-msg></p><button type="button" class="primary" data-wz-next>${h(i === 3 ? c('wzFinish') : c('wzNext'))}</button></div>` : ''}`;
+        box.append(step);
+        step.querySelector('.wz-body').append(el);
+        el.hidden = false;
+      });
+      // The 3D hall offer and the rest stay below the steps.
+      const h3 = document.getElementById('hall3dPanel');
+      if (h3) box.after(h3);
+    }
+    const rid = document.getElementById('managedRestaurant')?.value || '';
+    const key = 'rf-wz-pay:' + rid;
+    const check = async (n, fresh = false) => {
+      if (!rid) return false;
+      if (n === 1) return true;
+      if (n === 2) {
+        try {
+          return ((await api('/api/tables?edit=1&restaurantId=' + encodeURIComponent(rid))).tables || []).length > 0;
+        } catch {
+          return false;
+        }
+      }
+      if (n === 3) {
+        if (!fresh) return (d.menu || []).some((m) => m.restaurant_id === rid);
+        try {
+          const nd = await api('/api/manage');
+          d.menu = nd.menu;
+          return (nd.menu || []).some((m) => m.restaurant_id === rid);
+        } catch {
+          return false;
+        }
+      }
+      try {
+        return localStorage.getItem(key) === '1';
+      } catch {
+        return false;
+      }
+    };
+    const done = [];
+    for (let n = 1; n <= 4; n++) done[n] = await check(n);
+    let open = [1, 2, 3, 4].find((n) => !done[n]) || 0;
+    const paint = () => {
+      const count = done.filter(Boolean).length;
+      box.querySelector('[data-wz-progress]').textContent = fill(c('wzProgress'), { n: count, t: 4 });
+      box.querySelector('[data-wz-bar]').style.width = (count / 4) * 100 + '%';
+      box.querySelector('[data-wz-all]').hidden = count < 4;
+      const first = [1, 2, 3, 4].find((n) => !done[n]) || 5;
+      box.querySelectorAll('.wz-step').forEach((step) => {
+        const n = Number(step.dataset.step),
+          locked = !done[n] && n > first;
+        step.classList.toggle('done', !!done[n]);
+        step.classList.toggle('locked', locked);
+        step.classList.toggle('open', n === open);
+        step.querySelector('[data-wz-state]').textContent = done[n] ? (n === open ? c('wzEdit') + ' ▾' : c('wzDone')) : locked ? c('wzLocked') : c('wzNow');
+      });
+    };
+    // The dashboard tabs (Zal xaritasi / Menyu / Sozlamalar) open their step, unless it is still locked.
+    const bar = page.querySelector('.cabinet-tabs');
+    if (bar && !bar.dataset.wz) {
+      bar.dataset.wz = '1';
+      bar.addEventListener('click', (e) => {
+        const n = { settings: 1, hall: 2, menu: 3 }[e.target.closest('[data-tab]')?.dataset.tab];
+        const step = n && box.querySelector(`.wz-step[data-step="${n}"]`);
+        if (!step || step.classList.contains('locked')) return;
+        open = n;
+        paint();
+      }, true);
+    }
+    box.onclick = async (e) => {
+      const head = e.target.closest('[data-wz-head]');
+      if (head) {
+        const n = Number(head.closest('.wz-step').dataset.step);
+        if (head.closest('.wz-step').classList.contains('locked')) return alert(c('wzLockedHint'));
+        open = open === n ? 0 : n;
+        paint();
+        return;
+      }
+      const next = e.target.closest('[data-wz-next]');
+      if (!next) return;
+      const step = next.closest('.wz-step'),
+        n = Number(step.dataset.step),
+        msg = step.querySelector('[data-wz-msg]');
+      next.disabled = true;
+      msg.textContent = '';
+      if (n === 4)
+        try {
+          localStorage.setItem(key, '1');
+        } catch {}
+      const ok = await check(n, true);
+      next.disabled = false;
+      if (!ok) {
+        msg.textContent = n === 2 ? c('wzNeedTable') : c('wzNeedMenu');
+        return;
+      }
+      done[n] = true;
+      open = [1, 2, 3, 4].find((x) => !done[x]) || 0;
+      paint();
+      box.querySelector(`.wz-step[data-step="${open || 4}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    paint();
+  }
   async function bookingsPage(seq) {
     page(c('bkTitle'), `<section class="mvp-page"><div data-pay-return></div><div data-orders></div><div data-bk><p class="muted">…</p></div></section>`);
     const root = document.querySelector('#content .mvp-page');
@@ -2242,5 +2405,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', cartBar, { once: true });
   else cartBar();
 
-  window.RFMvp = { home, restaurant, checkout, card, normPhone, syncLang, relabel, profilePage, bookingsPage, openProfile, cartPage, cartBar, ownerStats, platformStats, usersPage, courierToggle };
+  window.RFMvp = { home, restaurant, checkout, card, normPhone, syncLang, relabel, profilePage, bookingsPage, openProfile, cartPage, cartBar, ownerStats, platformStats, usersPage, courierToggle, restaurantWizard };
 })();

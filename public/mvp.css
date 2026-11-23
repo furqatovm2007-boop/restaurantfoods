@@ -461,3 +461,26 @@ body[data-theme=light] .mvp-kpi,body[data-theme=light] .mvp-stats-periods{backgr
 /* 3D hall quote */
 .hall3d-quote{font-size:1.1rem;padding:10px 12px;border-radius:12px;background:rgba(250,204,21,.1);border:1px solid rgba(250,204,21,.4)}
 .hall3d-quote b{font-size:1.5rem;color:#facc15}
+
+/* 🏪 Restaurant setup steps */
+.wz{display:grid;gap:10px;margin:0 0 14px}
+.wz-top{display:grid;gap:6px;padding:12px 14px;border-radius:16px;border:1px solid #1e293b;background:rgba(15,23,42,.72)}
+.wz-top span{font-size:.9rem;opacity:.85}
+.wz-bar{height:6px;border-radius:99px;background:#1e293b;overflow:hidden}
+.wz-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#00c9a7,#0ea5e9);transition:width .4s}
+.wz-step{border-radius:18px;border:1px solid #1e293b;background:rgba(15,23,42,.55);overflow:hidden}
+.wz-head{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;width:100%;min-height:58px;padding:10px 14px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.wz-num{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#1e293b;font-weight:800}
+.wz-step.done .wz-num{background:#00c9a7;color:#04121f}
+.wz-step.open:not(.done) .wz-num{background:#0ea5e9;color:#04121f}
+.wz-state{font-size:.82rem;font-weight:700;opacity:.9;white-space:nowrap}
+.wz-step.done .wz-state{color:#34d399}
+.wz-step.locked{opacity:.55}
+.wz-step:not(.open) .wz-body,.wz-step:not(.open) .wz-foot{display:none}
+.wz-body>.panel,.wz-body>section{margin:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.wz-foot{display:grid;gap:6px;padding:0 14px 14px}
+.wz-foot .primary{width:100%}
+.wz-msg:empty{display:none}
+.wz-msg{color:#f87171;font-weight:600;margin:0}
+.wz-all{margin:0}
+body[data-theme=light] .wz-top,body[data-theme=light] .wz-step{background:#fff;border-color:#e2e8f0}
