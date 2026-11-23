@@ -682,3 +682,15 @@ html.rf-mvp body .adm-head {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+/* Hero quick filters: all four on one row */
+.cab-hub .adm-hero .adm-periods {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.cab-hub .adm-hero .adm-periods button {
+  padding: 0 4px;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+.cab-tabs2[hidden] {
+  display: none;
+}

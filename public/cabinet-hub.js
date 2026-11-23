@@ -5,9 +5,10 @@
  *   #/manage?v=wizard[&new=1]   Restoran qo‘shish: the cabinet's own 4-step setup (info + owner, hall, menu,
  *                               payment — public/mvp.js restaurantWizard) on one screen
  *   #/manage?v=list[&f=…]       Restoranlar ro‘yxati: search, filter, edit (the same 4 steps), approve,
- *                               active / hidden, assign the owner by phone or Telegram ID
+ *                               active / hidden, assign the owner by phone or Telegram ID — opened by the hero card
  *   #/manage?v=plans            Tariflar va obunalar: each restaurant's plan, status, expiry; change / confirm payment
- *   #/manage?v=insights         AI Analitika | Smart Vision
+ *   #/manage?v=insights&t=ai     AI Analitika (its own card)
+ *   #/manage?v=insights&t=vision Smart Vision (its own card)
  * Every screen has "← Orqaga" back to the hub. The daily work of a restaurant (bookings, orders, till, staff,
  * birthday CRM) stays in the owner's cabinet; the old section screens (#/manage?v=dashboard … ) still open by link.
  *
@@ -156,9 +157,9 @@
 <div class="mvp-stats-periods adm-periods" role="group" aria-label="${h(c('list'))}">${[['', c('all')], ['active', c('active')], ['pending', c('fPending')], ['demo', c('demo')]].map(([f, l]) => `<button type="button" data-filter="${f}">${h(l)}</button>`).join('')}</div></section>
 <div class="adm-grid">
 <a class="adm-card" href="#/manage?v=wizard&new=1" data-new><div class="adm-card-top">${glow('add', 'violet')}${arrow()}</div><h2>${h(c('add'))}</h2><p class="cab-card-sub">${h(c('addSub'))}</p></a>
-<a class="adm-card" href="#/manage?v=list"><div class="adm-card-top">${glow('list', 'cyan')}${arrow()}</div><h2>${h(c('list'))}</h2><ul class="adm-lines adm-counts"><li><span>${h(c('active'))}</span><b>${v(k?.active)}</b></li><li><span>${h(c('fPending'))}</span><b>${v(k?.pending)}</b></li></ul></a>
+<a class="adm-card" href="#/manage?v=insights&t=ai"><div class="adm-card-top">${glow('ai', 'cyan')}${arrow()}</div><h2>${h(c('aiTab'))}</h2><ul class="adm-lines adm-counts"><li><span>${h(c('aiN'))}</span><b>${v(k?.ai)}</b></li><li><span>${h(c('topN'))}</span><b>${v(k?.top)}</b></li></ul></a>
 <a class="adm-card" href="#/manage?v=plans"><div class="adm-card-top">${glow('plans', 'pink')}${arrow()}</div><h2>${h(c('plans'))}</h2><ul class="adm-lines adm-counts"><li><span>${h(c('paidN'))}</span><b>${v(k?.paid)}</b></li><li><span>${h(c('soon'))}</span><b>${v(k?.soon)}</b></li></ul></a>
-<a class="adm-card" href="#/manage?v=insights"><div class="adm-card-top">${glow('ai', 'cyan')}${arrow()}</div><h2>${h(c('ins'))}</h2><ul class="adm-lines adm-counts"><li><span>${h(c('aiN'))}</span><b>${v(k?.ai)}</b></li><li><span>${h(c('camN'))}</span><b>${v(k?.cam)}</b></li><li><span>${h(c('topN'))}</span><b>${v(k?.top)}</b></li></ul></a>
+<a class="adm-card" href="#/manage?v=insights&t=vision"><div class="adm-card-top">${glow('vision', 'violet')}${arrow()}</div><h2>${h(c('visTab'))}</h2><ul class="adm-lines adm-counts"><li><span>${h(c('camN'))}</span><b>${v(k?.cam)}</b></li></ul></a>
 </div>`;
     };
     draw(null);
@@ -307,8 +308,10 @@
 
   // ---------- AI Analitika | Smart Vision ----------
   async function insights(box) {
+    // AI Analitika and Smart Vision are separate cards on the hub: each opens its own screen (no inner tabs).
     let tab = param('t') === 'vision' ? 'vision' : 'ai';
-    box.innerHTML = `${head(c('ins'), 'ai', 'cyan')}<div class="mvp-stats-periods adm-periods cab-tabs2" role="tablist">${[['ai', c('aiTab')], ['vision', c('visTab')]].map(([k, l]) => `<button type="button" role="tab" data-tab2="${k}" aria-pressed="${k === tab}">${h(l)}</button>`).join('')}</div><div class="cab-list" data-list><p class="muted">…</p></div>`;
+    const one = !!param('t');
+    box.innerHTML = `${one ? (tab === 'ai' ? head(c('aiTab'), 'ai', 'cyan') : head(c('visTab'), 'vision', 'violet')) : head(c('ins'), 'ai', 'cyan')}<div class="mvp-stats-periods adm-periods cab-tabs2" role="tablist"${one ? ' hidden' : ''}>${[['ai', c('aiTab')], ['vision', c('visTab')]].map(([k, l]) => `<button type="button" role="tab" data-tab2="${k}" aria-pressed="${k === tab}">${h(l)}</button>`).join('')}</div><div class="cab-list" data-list><p class="muted">…</p></div>`;
     const out = box.querySelector('[data-list]');
     const draw = () => {
       const all = data?.restaurants || [];
@@ -394,7 +397,7 @@
     } else {
       const title = v === 'wizard' ? (param('new') ? c('wizT') : c('wizEdit')) : tabLabel(v);
       const icon = v === 'wizard' ? (param('new') ? 'add' : 'settings') : v;
-      const backTo = v === 'ai' ? '#/manage?v=insights' : v === 'wizard' && !param('new') ? '#/manage?v=list' : '#/manage';
+      const backTo = v === 'ai' ? '#/manage?v=insights&t=ai' : v === 'wizard' && !param('new') ? '#/manage?v=list' : '#/manage';
       page.insertAdjacentHTML('afterbegin', `<div class="adm-root cab-head">${head(title, icon, TONE[icon] || 'violet', backTo)}<p class="muted cab-none" hidden>${h(c('aiNone'))}</p></div>`);
       filter(page, v);
     }
