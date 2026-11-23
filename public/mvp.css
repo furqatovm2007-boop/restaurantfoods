@@ -484,3 +484,14 @@ body[data-theme=light] .mvp-kpi,body[data-theme=light] .mvp-stats-periods{backgr
 .wz-msg{color:#f87171;font-weight:600;margin:0}
 .wz-all{margin:0}
 body[data-theme=light] .wz-top,body[data-theme=light] .wz-step{background:#fff;border-color:#e2e8f0}
+
+/* Admin: restaurants waiting for approval */
+.mvp-pending h2{font-size:1.15rem;display:flex;align-items:center;gap:8px}
+.mvp-pend{display:grid;gap:8px;padding:10px 0;border-top:1px solid #1e293b}
+.mvp-pend>div:first-child{display:grid;gap:2px}
+.mvp-pend-acts{display:flex;flex-wrap:wrap;gap:8px}
+.wz-status{display:grid;gap:8px;padding:12px 14px;margin:0 0 10px;border-radius:16px;border:1px solid}
+.wz-status>div{display:flex;flex-wrap:wrap;gap:8px}
+.wz-status.pending{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.45)}
+.wz-status.active{background:rgba(16,185,129,.1);border-color:rgba(16,185,129,.4)}
+.wz-status.paused,.wz-status.rejected{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.35)}

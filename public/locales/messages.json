@@ -6878,5 +6878,45 @@
     "uz": "Zal maydonini kiriting — narx shu yerda chiqadi.",
     "ru": "Введите площадь зала — цена появится здесь.",
     "en": "Enter the hall area — the price appears here."
+  },
+  "KIMGA (TELEFON YOKI ISM, IXTIYORIY)": {
+    "uz": "KIMGA (TELEFON YOKI ISM, IXTIYORIY)",
+    "ru": "КОМУ (ТЕЛЕФОН ИЛИ ИМЯ, НЕОБЯЗАТЕЛЬНО)",
+    "en": "FOR WHOM (PHONE OR NAME, OPTIONAL)"
+  },
+  "Telegram havolasini yaratish": {
+    "uz": "Telegram havolasini yaratish",
+    "ru": "Создать ссылку в Telegram",
+    "en": "Create a Telegram link"
+  },
+  "Havola bir martalik va 7 kun amal qiladi. Uni kerakli kishiga Telegram’da yuboring: u havolani ochsa, Telegram akkauntiga shu rol beriladi.": {
+    "uz": "Havola bir martalik va 7 kun amal qiladi. Uni kerakli kishiga Telegram’da yuboring: u havolani ochsa, Telegram akkauntiga shu rol beriladi.",
+    "ru": "Ссылка одноразовая и действует 7 дней. Отправьте её нужному человеку в Telegram: открыв её, он получит эту роль на свой Telegram-аккаунт.",
+    "en": "The link works once, for 7 days. Send it to the person in Telegram: opening it gives their Telegram account this role."
+  },
+  "Telegram havola": {
+    "uz": "Telegram havola",
+    "ru": "Ссылка Telegram",
+    "en": "Telegram link"
+  },
+  "Nusxalash": {
+    "uz": "Nusxalash",
+    "ru": "Копировать",
+    "en": "Copy"
+  },
+  "Telegram’da yuborish": {
+    "uz": "Telegram’da yuborish",
+    "ru": "Отправить в Telegram",
+    "en": "Send in Telegram"
+  },
+  "RestaurantFoods hamkori bo‘lish uchun havolani oching": {
+    "uz": "RestaurantFoods hamkori bo‘lish uchun havolani oching",
+    "ru": "Откройте ссылку, чтобы стать партнёром RestaurantFoods",
+    "en": "Open the link to become a RestaurantFoods partner"
+  },
+  "Nusxalandi": {
+    "uz": "Nusxalandi",
+    "ru": "Скопировано",
+    "en": "Copied"
   }
 }

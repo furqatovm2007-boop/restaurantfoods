@@ -67,6 +67,19 @@
       pass: 'QR chipta',
       close: 'Yopish',
       helpCenter: 'Yordam markazi',
+      apTitle: "⏳ Tasdiq kutayotgan restoranlar",
+      apNone: "Tasdiq kutayotgan restoran yo‘q.",
+      apApprove: "✅ Tasdiqlash",
+      apReject: "❌ Rad etish",
+      apOpen: "Ko‘rish",
+      apDone: "Saqlandi.",
+      apBanner: "Bu restoran tasdiq kutmoqda.",
+      apActive: "✅ Faol — katalogda ko‘rinadi",
+      apPaused: "⏸ Vaqtincha yopiq",
+      apRejected: "❌ Rad etilgan",
+      apPause: "⏸ Vaqtincha yopish",
+      apActivate: "✅ Faollashtirish",
+      apOwner: "Egasi",
       wzTitle: "Restoranni sozlash bosqichlari",
       wzProgress: "{n} / {t} bajarildi",
       wzSteps: ["Restoran ma’lumotlari", "Qavatlar va stollar", "Menyu", "To‘lov sozlamalari (ixtiyoriy)"],
@@ -343,6 +356,19 @@
       pass: 'QR-пропуск',
       close: 'Закрыть',
       helpCenter: 'Центр помощи',
+      apTitle: "⏳ Рестораны на проверке",
+      apNone: "Ресторанов на проверке нет.",
+      apApprove: "✅ Одобрить",
+      apReject: "❌ Отклонить",
+      apOpen: "Открыть",
+      apDone: "Сохранено.",
+      apBanner: "Этот ресторан ждёт одобрения.",
+      apActive: "✅ Активен — виден в каталоге",
+      apPaused: "⏸ Временно закрыт",
+      apRejected: "❌ Отклонён",
+      apPause: "⏸ Временно закрыть",
+      apActivate: "✅ Активировать",
+      apOwner: "Владелец",
       wzTitle: "Шаги настройки ресторана",
       wzProgress: "Выполнено: {n} из {t}",
       wzSteps: ["Данные ресторана", "Этажи и столы", "Меню", "Настройки оплаты (необязательно)"],
@@ -619,6 +645,19 @@
       pass: 'QR pass',
       close: 'Close',
       helpCenter: 'Help center',
+      apTitle: "⏳ Restaurants waiting for approval",
+      apNone: "No restaurants waiting.",
+      apApprove: "✅ Approve",
+      apReject: "❌ Reject",
+      apOpen: "Open",
+      apDone: "Saved.",
+      apBanner: "This restaurant is waiting for approval.",
+      apActive: "✅ Active — listed in the catalogue",
+      apPaused: "⏸ Temporarily closed",
+      apRejected: "❌ Rejected",
+      apPause: "⏸ Close temporarily",
+      apActivate: "✅ Activate",
+      apOwner: "Owner",
       wzTitle: "Restaurant setup steps",
       wzProgress: "{n} of {t} done",
       wzSteps: ["Restaurant details", "Floors and tables", "Menu", "Payment settings (optional)"],
@@ -2060,6 +2099,70 @@
    * dish (checked again on "Keyingi qadam"), 4 when "Tayyor" is pressed (remembered per restaurant).
    * The page's own sections are only wrapped and moved, nothing else changes.
    */
+  // ⏳ Admin dashboard: restaurants waiting for approval, approved or rejected in one tap.
+  async function pendingRestaurants(box) {
+    if (!box) return;
+    let d;
+    try {
+      d = await api('/api/manage');
+    } catch {
+      box.hidden = true;
+      return;
+    }
+    const list = (d.restaurants || []).filter((r) => r.status === 'pending');
+    box.hidden = false;
+    box.innerHTML = `<h2>${h(c('apTitle'))} ${list.length ? `<span class="badge warn">${list.length}</span>` : ''}</h2>${list.length ? list.map((r) => `<article class="mvp-pend" data-rid="${h(r.id)}"><div><b>${h(r.name)}</b><small class="muted">${h([r.address, r.phone].filter(Boolean).join(' · '))}</small></div><div class="mvp-pend-acts"><button type="button" class="primary" data-ap="active">${h(c('apApprove'))}</button><button type="button" class="quiet" data-ap="rejected">${h(c('apReject'))}</button><a class="quiet" href="#/manage" data-ap-open>${h(c('apOpen'))}</a></div></article>`).join('') : `<p class="muted">${h(c('apNone'))}</p>`}`;
+    box.onclick = async (e) => {
+      const open = e.target.closest('[data-ap-open]');
+      if (open) {
+        try {
+          if (typeof state !== 'undefined') state.managedRestaurant = open.closest('[data-rid]').dataset.rid;
+        } catch {}
+        return;
+      }
+      const b = e.target.closest('[data-ap]');
+      if (!b) return;
+      b.disabled = true;
+      try {
+        await api('/api/manage', 'POST', { action: 'restaurant_status', id: b.closest('[data-rid]').dataset.rid, status: b.dataset.ap });
+        if (typeof notify === 'function') notify(c('apDone'));
+        pendingRestaurants(box);
+      } catch (err) {
+        alert(err.message);
+        b.disabled = false;
+      }
+    };
+  }
+  // Admin, "Restoranlar": the selected restaurant's status with one-tap buttons above the steps.
+  function statusBar(page, d, rid) {
+    let bar = page.querySelector('.wz-status');
+    const r = (d.restaurants || []).find((x) => x.id === rid);
+    if (me()?.role !== 'admin' || !r) return bar?.remove();
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.className = 'wz-status';
+      page.querySelector('.wz')?.before(bar);
+    }
+    const label = { pending: c('apBanner'), active: c('apActive'), paused: c('apPaused'), rejected: c('apRejected') }[r.status] || r.status;
+    const acts = r.status === 'active' ? [['paused', c('apPause')]] : r.status === 'pending' ? [['active', c('apApprove')], ['rejected', c('apReject')]] : [['active', c('apActivate')]];
+    bar.className = 'wz-status ' + r.status;
+    bar.innerHTML = `<b>${h(label)}</b><div>${acts.map(([s, t], i) => `<button type="button" class="${i ? 'quiet' : 'primary'}" data-st="${s}">${h(t)}</button>`).join('')}</div>`;
+    bar.onclick = async (e) => {
+      const b = e.target.closest('[data-st]');
+      if (!b) return;
+      b.disabled = true;
+      try {
+        await api('/api/manage', 'POST', { action: 'restaurant_status', id: rid, status: b.dataset.st });
+        r.status = b.dataset.st;
+        const sel = page.querySelector('#restaurantForm select[name=status]');
+        if (sel) sel.value = r.status;
+        statusBar(page, d, rid);
+      } catch (err) {
+        alert(err.message);
+        b.disabled = false;
+      }
+    };
+  }
   async function restaurantWizard(d) {
     const page = document.querySelector('#content .cabinet-page');
     const editor = document.getElementById('restaurantEditor');
@@ -2086,6 +2189,7 @@
       if (h3) box.after(h3);
     }
     const rid = document.getElementById('managedRestaurant')?.value || '';
+    statusBar(page, d, rid);
     const key = 'rf-wz-pay:' + rid;
     const check = async (n, fresh = false) => {
       if (!rid) return false;
@@ -2405,5 +2509,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', cartBar, { once: true });
   else cartBar();
 
-  window.RFMvp = { home, restaurant, checkout, card, normPhone, syncLang, relabel, profilePage, bookingsPage, openProfile, cartPage, cartBar, ownerStats, platformStats, usersPage, courierToggle, restaurantWizard };
+  window.RFMvp = { home, restaurant, checkout, card, normPhone, syncLang, relabel, profilePage, bookingsPage, openProfile, cartPage, cartBar, ownerStats, platformStats, usersPage, courierToggle, restaurantWizard, pendingRestaurants };
 })();
