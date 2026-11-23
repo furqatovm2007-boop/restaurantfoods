@@ -118,6 +118,8 @@
   const param = (k) => new URLSearchParams(location.hash.split('?')[1] || '').get(k) || '';
   const viewOf = () => {
     const v = param('v');
+    // Staff management lives only in the owner's Restoranim → Xodimlar screen.
+    if (v === 'staff') return '';
     return PARTS[v] || OWN.includes(v) ? v : '';
   };
   const isDemo = (r) => !!r.is_demo || String(r.id).startsWith('rf-demo-');

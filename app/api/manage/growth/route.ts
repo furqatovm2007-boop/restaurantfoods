@@ -5,6 +5,7 @@ import { ApiError, json, failure, body, text, integer, throttle } from '../../..
 import { planState, BUSINESS_AI_REPORTS_DAILY, BUSINESS_ADVISOR_DAILY, PREMIUM_ADVISOR_DAILY, type Feature } from '../../../plans';
 import { readSse } from '../../../sse';
 import { restaurantAccess, staffMemberships, STAFF_ROLES, atLeast } from '../../../staff';
+import { accountByContact, createStaffInvite, MAX_STAFF } from '../../../staff-invite';
 import { guestDossier, weeklyStats, vipUsers, happyNow } from '../../../growth';
 import { birthdayOffer, DEFAULT_PERCENT } from '../../../birthday';
 import { aiHeaders, cloudflareOnly } from '../../../ai-key';
@@ -16,7 +17,7 @@ export const dynamic = 'force-dynamic';
  *   GET  view=settings (owner/manager) · view=alerts (waiter+) · view=guest (hostess+, Premium)
  *        view=staff (the staff panel: bookings without money for hostesses, + orders for waiters,
  *        + finance for managers) · view=memberships (restaurants where I work)
- *   POST peak_save / peak_delete · staff_add / staff_remove · settings · alert_resolve · report
+ *   POST peak_save / peak_delete · staff_add (phone / Telegram ID / email) / staff_invite (one-time link) / staff_remove · settings · alert_resolve · report
  */
 const need = (r: any, feature: Feature) => {
   if (!planState(r).features[feature]) throw new ApiError(402, 'PLAN_UPGRADE_REQUIRED');
@@ -146,14 +147,23 @@ export async function POST(request: Request) {
       need(r, 'staffAccounts');
       const role = text(b.role);
       if (!(STAFF_ROLES as readonly string[]).includes(role)) throw new ApiError(400, 'Rol noto‘g‘ri.');
-      const email = text(b.email, 3, 254).toLowerCase();
-      const a = await env.DB!.prepare("SELECT id,role FROM accounts WHERE lower(email)=? AND status='active'").bind(email).first<{ id: string; role: string }>();
-      if (!a) throw new ApiError(404, 'Bu email bilan akkaunt topilmadi. Xodim avval saytda ro‘yxatdan o‘tsin.');
+      // By phone number or Telegram ID (b.contact); the email form still works for older clients.
+      const a =
+        typeof b.contact === 'string'
+          ? await accountByContact(b.contact)
+          : await env.DB!.prepare("SELECT id,role FROM accounts WHERE lower(email)=? AND status='active'").bind(text(b.email, 3, 254).toLowerCase()).first<{ id: string; role: string }>();
+      if (!a) throw new ApiError(404, typeof b.contact === 'string' ? 'Bu raqam yoki Telegram ID bilan akkaunt topilmadi. Xodimga taklif havolasini yuboring.' : 'Bu email bilan akkaunt topilmadi. Xodim avval saytda ro‘yxatdan o‘tsin.');
       if (a.id === r.owner_id || a.role === 'admin') throw new ApiError(400, 'Restoran egasi yoki administratorni xodim qilib bo‘lmaydi.');
       const count = (await env.DB!.prepare('SELECT COUNT(*) AS n FROM restaurant_staff WHERE restaurant_id=?').bind(restaurantId).first<{ n: number }>())?.n ?? 0;
       if (count >= 30) throw new ApiError(409, 'Ko‘pi bilan 30 ta xodim.');
       await env.DB!.prepare('INSERT INTO restaurant_staff (restaurant_id,user_id,role,created_by,created_at) VALUES (?,?,?,?,?) ON CONFLICT(restaurant_id,user_id) DO UPDATE SET role=excluded.role').bind(restaurantId, a.id, role, u.userId, new Date().toISOString()).run();
       return json({ ok: true });
+    }
+    if (b.action === 'staff_invite') {
+      need(r, 'staffAccounts');
+      const count = (await env.DB!.prepare('SELECT COUNT(*) AS n FROM restaurant_staff WHERE restaurant_id=?').bind(restaurantId).first<{ n: number }>())?.n ?? 0;
+      if (count >= MAX_STAFF) throw new ApiError(409, 'Ko‘pi bilan 30 ta xodim.');
+      return json(await createStaffInvite(u.userId, restaurantId, b.role));
     }
     if (b.action === 'staff_remove') {
       await env.DB!.prepare('DELETE FROM restaurant_staff WHERE restaurant_id=? AND user_id=?').bind(restaurantId, text(b.userId)).run();

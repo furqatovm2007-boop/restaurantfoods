@@ -1024,3 +1024,47 @@ html.rf-mvp body .mobile-nav a[href='#/qr'][aria-current='page'] > span {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+/* Owner Xodimlar (public/growth.js): Users icon in the heading, the one-time invite link */
+.growth-staff-h {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.growth-staff-h .adm-ico {
+  --adm-well: var(--neu-field, #15161e);
+  --adm-in: var(--neu-in, inset 4px 4px 8px rgba(0, 0, 0, 0.55));
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+}
+.growth-invite {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--neu-border, rgba(255, 255, 255, 0.06));
+}
+.growth-invite h5 {
+  margin: 0;
+  font-size: 1rem;
+}
+.growth-invite p {
+  margin: 0;
+}
+.growth-invite-out {
+  display: grid;
+  gap: 10px;
+}
+.growth-invite-out[hidden] {
+  display: none;
+}
+.growth-invite-out input {
+  width: 100%;
+  font-size: 0.85rem;
+}
+.growth-invite .row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
