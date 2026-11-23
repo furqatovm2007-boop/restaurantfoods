@@ -67,6 +67,7 @@
       pass: 'QR chipta',
       close: 'Yopish',
       helpCenter: 'Yordam markazi',
+      cancelPick: "Bekor qilish",
       apTitle: "⏳ Tasdiq kutayotgan restoranlar",
       apNone: "Tasdiq kutayotgan restoran yo‘q.",
       apApprove: "✅ Tasdiqlash",
@@ -356,6 +357,7 @@
       pass: 'QR-пропуск',
       close: 'Закрыть',
       helpCenter: 'Центр помощи',
+      cancelPick: "Отмена",
       apTitle: "⏳ Рестораны на проверке",
       apNone: "Ресторанов на проверке нет.",
       apApprove: "✅ Одобрить",
@@ -645,6 +647,7 @@
       pass: 'QR pass',
       close: 'Close',
       helpCenter: 'Help center',
+      cancelPick: "Cancel",
       apTitle: "⏳ Restaurants waiting for approval",
       apNone: "No restaurants waiting.",
       apApprove: "✅ Approve",
@@ -1528,7 +1531,7 @@
     const label = tg && u ? '✅ ' + c('bookNow') : '✈️ ' + c('tgBook');
     form.className = 'form mvp-checkout';
     form.noValidate = true;
-    form.innerHTML = `${tablesPill}<p class="mvp-slot">${many ? '' : `🪑 <b>${tb.number}-${h(c('table'))}</b> · ${tb.seats} ${h(c('seats'))} · `}📅 ${h(date)} · 🕒 ${h(start?.value || '')}–${h(end)}</p><p class="mvp-add-hint">➕ ${h(c('addMore'))}</p>${who}<div class="mvp-row"><label>${h(c('time'))}<select name="slot">${options}</select></label><label>${h(c('guests'))}<input name="guests" type="number" inputmode="numeric" min="1" max="${max}" value="${guests}" required></label></div><div data-mvp-form-picked>${pickedSummary(r, menu)}</div><button class="primary mvp-confirm${tg && u ? '' : ' mvp-tg'}" type="button">${h(label)}</button><p class="form-message" role="status" data-mvp-msg></p>`;
+    form.innerHTML = `${tablesPill}<p class="mvp-slot">${many ? '' : `🪑 <b>${tb.number}-${h(c('table'))}</b> · ${tb.seats} ${h(c('seats'))} · `}📅 ${h(date)} · 🕒 ${h(start?.value || '')}–${h(end)}</p><p class="mvp-add-hint">➕ ${h(c('addMore'))}</p>${who}<label>${h(c('guests'))}<input name="guests" type="number" inputmode="numeric" min="1" max="${max}" value="${guests}" required></label><div data-mvp-form-picked>${pickedSummary(r, menu)}</div><div class="mvp-confirm-row"><button class="primary mvp-confirm${tg && u ? '' : ' mvp-tg'}" type="button">${h(label)}</button><button class="quiet mvp-cancel" type="button" data-mvp-cancel>✕ ${h(c('cancelPick'))}</button></div><p class="form-message" role="status" data-mvp-msg></p>`;
     form.querySelectorAll('[data-untable]').forEach((b) => (b.onclick = () => ctx.onRemove?.(b.dataset.untable)));
     const remember = () => {
       if (form.elements.name) typed.name = form.elements.name.value;
@@ -1539,11 +1542,12 @@
     };
     form.addEventListener('input', remember);
     if (window.RFPhone && form.querySelector('[data-rf-phone]')) window.RFPhone.bind(form, () => remember());
-    form.elements.slot.onchange = () => {
+    // The time is the one chosen above the hall plan (start – end); no second picker here.
+    // ✕ Bekor qilish: the table choice is dropped and the hall is shown again.
+    form.querySelector('[data-mvp-cancel]').onclick = () => {
       remember();
-      if (!start) return;
-      start.value = form.elements.slot.value;
-      start.dispatchEvent(new Event('change'));
+      ctx.onCancel?.();
+      document.getElementById('mvpHall')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
     // Never a real form submit: the page must not reload and the chosen dishes must stay.
     form.onsubmit = (e) => {
@@ -2219,7 +2223,8 @@
     };
     const done = [];
     for (let n = 1; n <= 4; n++) done[n] = await check(n);
-    let open = [1, 2, 3, 4].find((n) => !done[n]) || 0;
+    // The payment step is optional: once 1–3 are done nothing opens by itself (no jump to the Click settings).
+    let open = [1, 2, 3].find((n) => !done[n]) || 0;
     const paint = () => {
       const count = done.filter(Boolean).length;
       box.querySelector('[data-wz-progress]').textContent = fill(c('wzProgress'), { n: count, t: 4 });
@@ -2274,7 +2279,7 @@
         return;
       }
       done[n] = true;
-      open = [1, 2, 3, 4].find((x) => !done[x]) || 0;
+      open = n < 3 ? [1, 2, 3].find((x) => !done[x]) || 0 : n === 3 ? 4 : 0;
       paint();
       box.querySelector(`.wz-step[data-step="${open || 4}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };

@@ -498,3 +498,10 @@ body[data-theme=light] .wz-top,body[data-theme=light] .wz-step{background:#fff;b
 
 .req-rests{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
 .req-rests li{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+
+/* Checkout: book + cancel side by side */
+.mvp-confirm-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:stretch}
+.mvp-confirm-row .mvp-cancel{min-height:48px;padding:0 14px}
+/* Bottom bar on wide screens: icon above the label, evenly spaced, like on phones */
+.rf-mvp .mobile-nav a,.rf-mvp .mobile-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px;text-align:center;font-size:.78rem;line-height:1.1}
+@media(min-width:769px){.rf-mvp .mobile-nav:not([hidden]){grid-template-columns:repeat(var(--nav-cols,4),minmax(0,140px));justify-content:center;gap:8px;padding-top:6px;padding-bottom:6px}.rf-mvp .mobile-nav a{border-radius:14px;font-size:.85rem}.rf-mvp .mobile-nav a:hover{background:rgba(255,255,255,.05)}}
