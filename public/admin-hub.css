@@ -838,3 +838,82 @@ html.rf-mvp body .pf-grid .adm-card {
 .pf-grid .adm-card[hidden] {
   display: none;
 }
+/* Owner Statistika (#/stats) hub (public/mvp.js ownerStats) */
+#content:has(.st-hub) .page-head {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.st-hub .adm-hero-t {
+  flex-wrap: wrap;
+}
+.st-rest {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--adm-muted);
+  background: var(--adm-well);
+  box-shadow: var(--adm-in);
+}
+.st-hub .adm-hero .mvp-stats-rest {
+  max-width: 100%;
+  min-height: 34px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+.st-hint {
+  position: relative;
+  margin: 0 0 10px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--adm-muted);
+}
+.st-periods {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 0 14px;
+}
+.st-hero .st-periods {
+  margin: 0;
+}
+.st-periods button {
+  padding: 0 4px;
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+.st-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.st-grid .st-wide {
+  grid-column: 1 / -1;
+}
+.st-grid .cab-card-sub b {
+  color: var(--adm-text);
+}
+.st-hub .adm-hero-sub .mvp-kpi-link {
+  width: 100%;
+  text-align: center;
+}
+.st-sub > .panel > h2:first-child {
+  display: none;
+}
+.adm-ico.amber {
+  color: #fbbf24;
+  box-shadow: var(--adm-in), 0 0 18px rgba(245, 158, 11, 0.3);
+}
+.adm-ico.amber svg {
+  filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.8));
+}
+.adm-ico.orange {
+  color: #fb923c;
+  box-shadow: var(--adm-in), 0 0 18px rgba(249, 115, 22, 0.3);
+}
+.adm-ico.orange svg {
+  filter: drop-shadow(0 0 6px rgba(249, 115, 22, 0.8));
+}
+.st-hub .adm-hero .st-periods {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}

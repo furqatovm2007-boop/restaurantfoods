@@ -2087,7 +2087,27 @@
       period = ['today', 'week', 'month'].includes(localStorage.getItem('rf-stats-period')) ? localStorage.getItem('rf-stats-period') : 'today';
       rid = localStorage.getItem('rf-stats-restaurant') || '';
     } catch {}
-    page(c('stTitle'), `<section class="mvp-stats" data-stats><div class="mvp-stats-periods" role="group">${['today', 'week', 'month'].map((p) => `<button type="button" data-period="${p}" aria-pressed="${p === period}">${h(c({ today: 'stToday', week: 'stWeek', month: 'stMonth' }[p]))}</button>`).join('')}</div><div data-stats-body><p class="muted">…</p></div></section>`);
+    /*
+     * The same hub as the admin pages (public/admin-hub.css, theme.css): #/stats is a hero card (revenue ring,
+     * orders, rating, period switch) and three cards; each opens its own screen with "← Orqaga":
+     * #/stats?v=kpi (the full figures), v=top (Top-3 of the platform), v=dishes (best sellers), v=reviews.
+     * The figures are the same (GET /api/manage/stats); only the layout changed.
+     */
+    const view = ['kpi', 'top', 'dishes', 'reviews'].includes(new URLSearchParams(location.hash.split('?')[1] || '').get('v')) ? new URLSearchParams(location.hash.split('?')[1]).get('v') : '';
+    const periods = () => `<div class="mvp-stats-periods adm-periods st-periods" role="group">${['today', 'week', 'month'].map((p) => `<button type="button" data-period="${p}" aria-pressed="${p === period}">${h(c({ today: 'stToday', week: 'stWeek', month: 'stMonth' }[p]))}</button>`).join('')}</div>`;
+    const noEmoji = (t) => String(t).replace(/^[^\p{L}\p{N}]+/u, '');
+    const I = PF_ICO;
+    const chev = `<span class="adm-arrow">${I('<path d="m9 18 6-6-6-6"/>', 18)}</span>`;
+    const ICO = {
+      chart: '<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',
+      trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+      flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+      msg: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="m12 7 .9 1.9 2.1.3-1.5 1.5.4 2.1-1.9-1-1.9 1 .4-2.1-1.5-1.5 2.1-.3z"/>',
+      back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+    };
+    const glow = (n, tone) => `<span class="adm-ico ${tone}">${I(ICO[n])}</span>`;
+    const subHead = (title, icon, tone) => `<div class="adm-subhead"><a class="adm-back" href="#/stats">${I(ICO.back, 20)}${h(c('shBack'))}</a></div><h1 class="adm-title">${glow(icon, tone)}<span>${h(noEmoji(title))}</span></h1>`;
+    page(noEmoji(c('stTitle')), `<section class="mvp-stats st-page" data-stats><div class="adm-root cab-hub st-hub" data-stats-body><p class="muted">…</p></div></section>`);
     const root = document.querySelector('#content [data-stats]');
     const load = async () => {
       const body = root.querySelector('[data-stats-body]');
@@ -2108,6 +2128,48 @@
       const stars = (n) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
       const pick = d.restaurants.length > 1 ? `<select class="mvp-stats-rest" data-stats-rest aria-label="${h(d.restaurant.name)}">${d.restaurants.map((x) => `<option value="${h(x.id)}" ${x.id === d.restaurant.id ? 'selected' : ''}>${h(x.name)}</option>`).join('')}</select>` : `<p class="mvp-stats-name">🏪 <b>${h(d.restaurant.name)}</b></p>`;
       const empty = !d.count.total && !d.revenue.total;
+      const kpis = `<div class="mvp-kpis">
+          <article class="mvp-kpi rev"><small>${h(c('stRevenue'))}</small><strong>${money(d.revenue.total)}</strong><span>${h(fill(c('stRevenueSub'), { a: money(d.revenue.deposits), o: money(d.revenue.orders) }))}</span></article>
+          <article class="mvp-kpi cnt"><small>${h(c('stCount'))}</small><strong>${d.count.total}</strong><span>${h(fill(c('stCountSub'), { b: d.count.bookings, o: d.count.orders }))}</span>${d.count.pending ? `<a href="#/zakazlar" class="mvp-kpi-link">${h(fill(c('stPending'), { n: d.count.pending }))}</a>` : ''}</article>
+          <article class="mvp-kpi rat"><small>${h(c('stRating'))}</small><strong>${d.rating.average != null ? '★ ' + d.rating.average.toFixed(1) : '—'}</strong><span>${h(d.rating.count ? fill(c('stReviewsN'), { n: d.rating.count }) : c('stNoRating'))}</span></article>
+        </div>`;
+      const topList = `<section class="panel mvp-top"><h2>${h(c('stTop'))}</h2>${d.top.length ? `<ol>${d.top.map((x, i) => `<li><span class="mvp-top-n">${i + 1}</span><b>${h(x.name)}</b><span class="mvp-top-q">${h(fill(c('stQty'), { n: x.quantity }))}</span><span class="mvp-top-s">${money(x.revenue)}</span></li>`).join('')}</ol>` : `<p class="muted">${h(c('stTopEmpty'))}</p>`}</section>`;
+      const reviews = `<section class="panel mvp-revs"><h2>${h(c('stReviews'))}</h2>${d.reviews.length ? d.reviews.map((x) => `<article><span class="mvp-stars" aria-label="${x.stars}/5">${stars(x.stars)}</span>${x.name ? ` <b>${h(x.name)}</b>` : ''} <small class="muted">${h(new Date(x.at).toLocaleDateString(lang() === 'en' ? 'en-GB' : 'ru-RU', { timeZone: 'Asia/Tashkent' }))}</small>${x.comment ? `<p>${h(x.comment)}</p>` : ''}</article>`).join('') : `<p class="muted">${h(c('stReviewsEmpty'))}</p>`}</section>`;
+      const note = `<p class="muted mvp-stats-note">${h(c('stNote'))}</p>`;
+      const lb = d.leaderboard;
+      if (view) {
+        const screen = { kpi: [c('stTitle'), 'chart', 'violet', kpis + note], top: [c('lbTitle'), 'trophy', 'amber', leaderboard(lb)], dishes: [c('stTop'), 'flame', 'orange', topList], reviews: [c('stReviews'), 'msg', 'violet', reviews] }[view];
+        body.innerHTML = `${subHead(screen[0], screen[1], screen[2])}${view === 'top' ? '' : periods()}${d.restaurants.length > 1 ? pick : `<p class="st-hint st-name"><span class="st-rest">${h(d.restaurant.name)}</span></p>`}<div class="st-sub">${screen[3]}</div>`;
+      } else {
+        const name = d.restaurants.length > 1 ? pick : `<span class="st-rest">${h(d.restaurant.name)}</span>`;
+        const ring = (() => {
+          const R = 54,
+            len = 2 * Math.PI * R,
+            f = d.revenue.total > 0 ? Math.max(0.08, Math.min(1, (Number(d.revenue.orders) || 0) / d.revenue.total + 0.3)) : 0.04;
+          return `<svg class="adm-ring-svg" viewBox="0 0 128 128" aria-hidden="true"><defs><linearGradient id="stRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A855F7"/><stop offset="1" stop-color="#22D3EE"/></linearGradient></defs><circle cx="64" cy="64" r="${R}" class="adm-ring-track"/><circle cx="64" cy="64" r="${R}" class="adm-ring-bar" style="stroke:url(#stRing)" stroke-dasharray="${(len * f).toFixed(1)} ${len.toFixed(1)}" transform="rotate(-90 64 64)"/></svg>`;
+        })();
+        const lbPrev = lb?.top?.length ? `#1 ${h(lb.top[0].name)}` : h(c('lbEmpty') || '—');
+        const mine = lb?.mine ? `#${lb.mine}${lb.total ? ' / ' + lb.total : ''}` : '—';
+        body.innerHTML = `<header class="adm-head"><div><p class="adm-eyebrow">RESTAURANTFOODS</p><h1><span>${h(noEmoji(c('stTitle')))}</span></h1></div></header>
+<section class="adm-hero st-hero" data-go="kpi" role="link" tabindex="0"><div class="adm-hero-top"><span class="adm-hero-t">${glow('chart', 'violet')}<b>${h(noEmoji(c('stTitle')))}</b>${name}</span>${chev}</div>
+${d.restaurant.demo ? `<p class="st-hint">${h(c('demo'))}</p>` : ''}
+<div class="adm-hero-body"><div class="adm-kpi" data-k="bk"><small>${h(c('stCount'))}</small><strong>${d.count.total}</strong></div><div class="adm-ring">${ring}<div class="adm-ring-in"><small>${h(c('stRevenue'))}</small><strong>${money(d.revenue.total)}</strong></div></div><div class="adm-kpi" data-k="dlv"><small>${h(c('stRating'))}</small><strong>${d.rating.average != null ? '★ ' + d.rating.average.toFixed(1) : '—'}</strong></div></div>
+<p class="adm-hero-sub"><span>${h(fill(c('stRevenueSub'), { a: money(d.revenue.deposits), o: money(d.revenue.orders) }))}</span>${d.count.pending ? `<a href="#/zakazlar" class="mvp-kpi-link">${h(fill(c('stPending'), { n: d.count.pending }))}</a>` : ''}</p>
+${empty ? `<p class="st-hint">${h(c('stEmpty')[period])}</p>` : ''}${periods()}</section>
+<div class="adm-grid st-grid">
+<a class="adm-card" href="#/stats?v=top"><div class="adm-card-top">${glow('trophy', 'amber')}${chev}</div><h2>${h(noEmoji(c('lbTitle')))}</h2><ul class="adm-lines adm-counts"><li><span>${lbPrev}</span></li><li><span>${h({ ru: 'Ваше место', en: 'Your place' }[lang()] || 'Sizning o‘rningiz')}</span><b>${h(mine)}</b></li></ul></a>
+<a class="adm-card" href="#/stats?v=dishes"><div class="adm-card-top">${glow('flame', 'orange')}${chev}</div><h2>${h(noEmoji(c('stTop')))}</h2><p class="cab-card-sub">${d.top.length ? `#1 <b>${h(d.top[0].name)}</b> · ${h(fill(c('stQty'), { n: d.top[0].quantity }))}` : h(c('stTopEmpty'))}</p></a>
+<a class="adm-card st-wide" href="#/stats?v=reviews"><div class="adm-card-top">${glow('msg', 'violet')}${chev}</div><h2>${h(noEmoji(c('stReviews')))}</h2><p class="cab-card-sub">${d.rating.count ? h(fill(c('stReviewsN'), { n: d.rating.count })) : h(c('stReviewsEmpty'))}</p></a>
+</div>`;
+      }
+      return void body.querySelector('[data-stats-rest]')?.addEventListener('change', (e) => {
+        rid = e.target.value;
+        try {
+          localStorage.setItem('rf-stats-restaurant', rid);
+        } catch {}
+        load();
+      });
+      // The previous one-page layout (kept, not used).
       body.innerHTML = `${pick}${d.restaurant.demo ? `<p class="notice">${h(c('demo'))}</p>` : ''}${empty ? `<div class="mvp-stats-empty-line"><b>${h(c('stEmpty')[period])}</b><span class="muted">${h(c('stEmptySub'))}</span></div>` : ''}
         <div class="mvp-kpis">
           <article class="mvp-kpi rev"><small>💰 ${h(c('stRevenue'))}</small><strong>${money(d.revenue.total)}</strong><span>${h(fill(c('stRevenueSub'), { a: money(d.revenue.deposits), o: money(d.revenue.orders) }))}</span></article>
@@ -2126,9 +2188,13 @@
         load();
       });
     };
-    root.querySelector('.mvp-stats-periods').onclick = (e) => {
+    root.onclick = (e) => {
       const b = e.target.closest('[data-period]');
-      if (!b || b.dataset.period === period) return;
+      if (!b) {
+        if (e.target.closest('.st-hero') && !e.target.closest('a,select,button')) location.hash = '#/stats?v=kpi';
+        return;
+      }
+      if (b.dataset.period === period) return;
       period = b.dataset.period;
       try {
         localStorage.setItem('rf-stats-period', period);

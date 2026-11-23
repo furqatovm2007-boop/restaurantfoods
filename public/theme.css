@@ -243,3 +243,11 @@ html:root body[data-theme='light'] .pf-badge.tg.on {
 html:root body[data-theme='light'] .pf-grid .pf-logout h2 {
   color: #e11d48;
 }
+html:root body[data-theme='light'] .adm-ico.amber {
+  color: #d97706;
+  box-shadow: var(--adm-in), 0 0 14px rgba(217, 119, 6, 0.16);
+}
+html:root body[data-theme='light'] .adm-ico.orange {
+  color: #ea580c;
+  box-shadow: var(--adm-in), 0 0 14px rgba(234, 88, 12, 0.16);
+}
