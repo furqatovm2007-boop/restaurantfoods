@@ -7,6 +7,7 @@ import { securityTxt } from "../app/security-txt";
 import { recordServerError, runHealthCheck } from "../app/health";
 import { runBotSync } from "../app/telegram-menu";
 import { runHourPing } from "../app/hour-ping";
+import { runReviewPing } from "../app/review-ping";
 import { sweepP2P } from "../app/p2p";
 import { ensureDemoAmanda } from "../app/mvp";
 import { advanceOffers } from "../app/courier-dispatch";
@@ -51,6 +52,8 @@ export default {
     // Central-card prepayment: a table held 30 minutes for a transfer that never came is released.
     ctx.waitUntil(sweepP2P().catch(() => console.error(JSON.stringify({ event: "p2p_sweep_failed" }))));
     ctx.waitUntil(runHourPing().catch(() => console.error(JSON.stringify({ event: "hour_ping_failed" }))));
+    // 2 hours after the QR check-in: "Tashrifingiz qanday o'tdi?" with 1–5 stars in the guest's Telegram.
+    ctx.waitUntil(runReviewPing().catch(() => console.error(JSON.stringify({ event: "review_ping_failed" }))));
     ctx.waitUntil(runBirthdays().catch(() => console.error(JSON.stringify({ event: "birthday_failed" }))));
     // Health watch: Telegram webhook and API error bursts → a Telegram message to the administrator.
     ctx.waitUntil(runHealthCheck().catch(() => console.error(JSON.stringify({ event: "health_check_failed" }))));

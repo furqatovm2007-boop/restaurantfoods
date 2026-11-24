@@ -2,6 +2,7 @@ import { env } from 'cloudflare:workers';
 import { telegram, html, restaurantChats, customerLines } from './telegram';
 import { chatLang, type Lang } from './bot-i18n';
 import { addStrike, guestKeys } from './guest-policy';
+import { bookingFreed } from './full-waitlist';
 
 /*
  * One hour before the table (every restaurant, no SMS): the bot asks the guest in Telegram "Kelasizmi?" with
@@ -120,6 +121,7 @@ export async function handleHourPing(update: any): Promise<string | null> {
     await env.DB!.prepare("UPDATE deposits SET state='cancelled' WHERE booking_id=? AND state='pending'").bind(b.id).run();
     // Counts like any other own cancellation (app/guest-policy.ts strikes).
     await addStrike(guestKeys(b.phone, [b.customer_chat]));
+    await bookingFreed(b.id);
   }
   await telegram('editMessageReplyMarkup', { chat_id: chatId, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [] } });
   await telegram('sendMessage', { chat_id: chatId, text: op === 'y' ? t.thanks : t.cancelled });

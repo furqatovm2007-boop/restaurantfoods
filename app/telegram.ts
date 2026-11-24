@@ -458,6 +458,8 @@ export async function handleUpdate(update: Update) {
     }
     if (next === 'cancelled') await env.DB!.prepare("UPDATE deposits SET state='cancelled' WHERE booking_id=? AND state='pending'").bind(b.id).run();
     if (next === 'cancelled' && b.deposit_status === 'pending') await env.DB!.prepare("UPDATE bookings SET deposit_status='cancelled' WHERE id=?").bind(b.id).run();
+    // The freed table: the first guest waiting for that time is told (loaded lazily: app/full-waitlist.ts uses this module).
+    if (next === 'cancelled') await import('./full-waitlist').then((m) => m.bookingFreed(b.id)).catch(() => null);
     await telegram('editMessageText', { chat_id: cb.message.chat.id, message_id: cb.message.message_id, text: bookingText({ ...b, status: next, deposit_status: next === 'cancelled' && b.deposit_status === 'pending' ? 'cancelled' : b.deposit_status }), parse_mode: 'HTML' });
     await answer(next === 'confirmed' ? 'Tasdiqlandi' : 'Bekor qilindi');
     await notifyCustomer(b.id, next === 'cancelled' ? 'rejected' : 'confirmed');

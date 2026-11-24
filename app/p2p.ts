@@ -6,6 +6,7 @@ import { CENTRAL_PAYMENT_CARD, CENTRAL_PAYMENT_HOLDER, SUPER_ADMIN_TG_ID } from 
 import { imageContent } from './image-content';
 import { groupLine, parseGroup } from './table-group';
 import { getRestaurantPay } from './restaurant-pay';
+import { bookingFreed } from './full-waitlist';
 import { ban, guestKeys, loadGuestBooking, type GuestBooking } from './guest-policy';
 
 /*
@@ -278,6 +279,8 @@ export async function sweepP2P(now = Date.now()) {
     if (until && until < now) {
       const res = await env.DB!.prepare("UPDATE bookings SET status='cancelled',deposit_status='cancelled' WHERE id=? AND status='pending' AND deposit_status='p2p_wait'").bind(r.id).run();
       released += res.meta.changes ? 1 : 0;
+      // The released table: the first guest waiting for that time is told (app/full-waitlist.ts).
+      if (res.meta.changes) await bookingFreed(r.id);
     }
   }
   return { released };
