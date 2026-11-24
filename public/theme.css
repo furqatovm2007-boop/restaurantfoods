@@ -313,85 +313,216 @@ html:root body[data-theme='light'] .tb.now {
   color: #be123c;
 }
 
-/* ---------- AI assistant: a bottom sheet with a glowing orb (public/ai-chat.js, public/ai-orb.js) ---------- */
-html.rf-ai-lock,
-html.rf-ai-lock body {
-  overflow: hidden !important;
-  overscroll-behavior: none;
-}
+/* ---------- AI assistant: a small floating widget with a glowing orb (public/ai-chat.js, public/ai-orb.js) ----------
+ * No box behind the orb (only its glow); the page stays usable around it. Tapping the orb opens a translucent pill
+ * with the controls (and the text input in text mode); CC shows a small caption bubble. Draggable; settles at a
+ * side edge. Bottom right above the bottom bar by default. */
 .rf-ai-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 2147482000;
-  background: rgba(8, 9, 14, 0.42);
-  opacity: 0;
-  transition: opacity 0.26s ease-out;
-  -webkit-tap-highlight-color: transparent;
-}
-html:root body[data-theme='light'] .rf-ai-backdrop {
-  background: rgba(60, 52, 38, 0.22);
-}
-.rf-ai-backdrop.rf-ai-open {
-  opacity: 1;
-}
-.rf-ai-backdrop[hidden] {
   display: none !important;
 }
-html:root body .rf-robot-panel.rf-ai-sheet.rf-ai-sheet {
+html:root body .rf-robot-panel.rf-ai-mini.rf-ai-mini {
   position: fixed;
-  left: 0 !important;
-  right: 0 !important;
-  top: auto !important;
-  bottom: var(--rf-kb, 0px) !important;
+  left: auto;
+  top: auto;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(96px + env(safe-area-inset-bottom) + var(--rf-kb, 0px));
   z-index: 2147482001;
-  width: min(560px, 100vw) !important;
-  max-height: calc(100dvh - var(--rf-kb, 0px) - 12px);
-  margin: 0 auto;
-  padding: 10px 18px calc(16px + env(safe-area-inset-bottom)) !important;
-  border-radius: 28px 28px 0 0 !important;
-  border: 1px solid rgba(255, 255, 255, 0.07) !important;
-  border-bottom: 0 !important;
-  background: linear-gradient(160deg, #1d1f29, #16171f) !important;
-  color: #eceaf6 !important;
-  box-shadow: 0 -18px 48px rgba(0, 0, 0, 0.55) !important;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  text-align: center;
-  transform: translate3d(0, 104%, 0);
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.15s ease-out;
-  will-change: transform;
+  width: auto !important;
+  max-width: min(260px, calc(100vw - 24px));
+  padding: 0 !important;
+  margin: 0;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #eceaf6;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  text-align: right;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.85);
+  transform-origin: bottom right;
+  transition: opacity 0.22s ease-out, transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
   visibility: visible !important;
+  overflow: visible;
 }
-html:root body .rf-robot-panel.rf-ai-sheet.rf-ai-open {
-  transform: translate3d(0, 0, 0);
+html:root body .rf-robot-panel.rf-ai-mini.rf-ai-open {
+  opacity: 1;
+  transform: none;
 }
-html:root body[data-theme='light'] .rf-robot-panel.rf-ai-sheet.rf-ai-sheet {
-  background: linear-gradient(160deg, #fcfaf6, #f6f2ea) !important;
-  color: #1e1f26 !important;
-  border-color: #e6e0d4 !important;
-  box-shadow: 0 -14px 40px rgba(120, 108, 84, 0.25) !important;
+html:root body .rf-robot-panel.rf-ai-mini.rf-ai-left {
+  align-items: flex-start;
+  text-align: left;
+  transform-origin: bottom left;
 }
-.rf-ai-sheet .rf-ai-grab {
-  width: 42px;
-  height: 5px;
-  margin: 0 auto 6px;
+html:root body .rf-robot-panel.rf-ai-mini.rf-ai-drag {
+  transition: none;
+}
+.rf-ai-mini.rf-ai-open > * {
+  pointer-events: auto;
+}
+.rf-ai-mini [data-model-status] {
+  display: none !important;
+}
+.rf-ai-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.rf-ai-mini .rf-orb-wrap {
+  width: 64px;
+  height: 64px;
+  margin: 0;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: 50%;
+  outline-offset: 4px;
+}
+.rf-ai-mini.rf-ai-drag .rf-orb-wrap {
+  cursor: grabbing;
+}
+.rf-ai-mini .rf-orb {
+  width: 56px;
+  height: 56px;
+  margin: 4px;
+}
+.rf-ai-mini .rf-orb-glow {
+  inset: -40%;
+  filter: blur(10px);
+}
+.rf-ai-mini [data-status] {
+  margin: 0;
+  padding: 1px 8px;
   border-radius: 999px;
-  background: rgba(127, 127, 140, 0.35);
+  font: 700 0.66rem/1.4 system-ui, sans-serif;
+  white-space: nowrap;
+  color: #eceaf6;
+  background: rgba(10, 11, 16, 0.45);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
-.rf-ai-sheet .rf-robot-controls {
+.rf-ai-pill {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 18px;
+  background: rgba(0, 0, 0, 0.4);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+.rf-ai-mini.rf-ai-tools .rf-ai-pill {
+  display: flex;
+}
+.rf-ai-mini .rf-robot-controls {
+  display: flex;
+  gap: 4px;
+  margin: 0;
   justify-content: center;
 }
-.rf-ai-sheet .rf-robot-typed input {
-  background: var(--neu-field, #15161e) !important;
-  color: inherit !important;
-  border-color: var(--neu-border, rgba(255, 255, 255, 0.06)) !important;
+html:root body .rf-ai-mini .rf-robot-controls button {
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 0.85rem;
 }
-.rf-ai-sheet [data-model-status] {
+.rf-ai-mini .rf-robot-typed {
+  margin: 0;
+  width: 220px;
+}
+.rf-ai-mini .rf-robot-typed input {
+  min-height: 38px;
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: inherit !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+.rf-ai-mini .rf-voice-disclosure,
+.rf-ai-mini .rf-robot-privacy {
+  display: block;
+  margin: 0;
+  max-height: none;
+  font-size: 0.6rem;
+  line-height: 1.3;
+  opacity: 0.75;
+  text-align: center;
+}
+.rf-ai-mini .rf-robot-privacy[hidden] {
   display: none !important;
 }
+.rf-ai-mini .rf-robot-privacy {
+  max-width: 220px;
+}
+.rf-ai-mini [data-caption] {
+  max-width: 230px;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 14px;
+  font-size: 0.76rem;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #f4f4f8;
+}
+.rf-ai-mini [data-caption][hidden] {
+  display: none !important;
+}
+.rf-ai-mini [data-login] {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  font-size: 0.75rem;
+}
+html:root body[data-theme='light'] .rf-ai-mini [data-status],
+html:root body[data-theme='light'] .rf-ai-mini [data-caption],
+html:root body[data-theme='light'] .rf-ai-mini [data-login],
+html:root body[data-theme='light'] .rf-ai-pill {
+  background: rgba(250, 247, 242, 0.75);
+  color: #1e1f26;
+  border-color: #e6e0d4;
+}
+html:root body[data-theme='light'] .rf-ai-pill {
+  box-shadow: 0 8px 20px rgba(180, 170, 152, 0.4);
+}
+html:root body[data-theme='light'] .rf-ai-mini .rf-robot-typed input {
+  background: #ede8dc !important;
+  border-color: #e6e0d4 !important;
+}
+/* Listening / speaking: an extra soft halo ring that pulses around the orb. */
+.rf-ai-mini .rf-orb::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 2px solid rgba(52, 211, 153, 0.5);
+  opacity: 0;
+  pointer-events: none;
+}
+.rf-ai-mini .rf-orb[data-mode='listening']::after,
+.rf-ai-mini .rf-orb[data-mode='speaking']::after {
+  animation: rfOrbHalo 1.6s ease-out infinite;
+  transform: scale(calc(1 + var(--lvl) * 0.25));
+}
+@keyframes rfOrbHalo {
+  0% { opacity: 0.7; inset: -4px; }
+  100% { opacity: 0; inset: -18px; }
+}
 @media (prefers-reduced-motion: reduce) {
-  html:root body .rf-robot-panel.rf-ai-sheet.rf-ai-sheet,
-  .rf-ai-backdrop {
+  html:root body .rf-robot-panel.rf-ai-mini.rf-ai-mini {
     transition: none;
   }
 }
@@ -538,6 +669,23 @@ html:root body[data-theme='light'] .rf-orb-glow {
   }
 }
 .rf-ai-backdrop:not(.rf-ai-open),
-html:root body .rf-robot-panel.rf-ai-sheet:not(.rf-ai-open) {
+html:root body .rf-robot-panel.rf-ai-mini:not(.rf-ai-open) {
   pointer-events: none;
+}
+/* The orb stays put at the bottom: the pill and the caption open above it. */
+.rf-ai-mini .rf-ai-pill {
+  order: -1;
+}
+.rf-ai-mini [data-caption] {
+  order: -2;
+}
+/* Exactly two lines in the caption bubble: no vertical padding (the clamp cuts at the padding box), the padding is
+   drawn by a same-colour ring instead. */
+.rf-ai-mini [data-caption] {
+  padding: 0 10px;
+  margin: 6px;
+  box-shadow: 0 0 0 6px rgba(0, 0, 0, 0.45);
+}
+html:root body[data-theme='light'] .rf-ai-mini [data-caption] {
+  box-shadow: 0 0 0 6px rgba(250, 247, 242, 0.75);
 }
