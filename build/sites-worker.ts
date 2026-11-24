@@ -8,6 +8,7 @@ import { recordServerError, runHealthCheck } from "../app/health";
 import { runBotSync } from "../app/telegram-menu";
 import { runHourPing } from "../app/hour-ping";
 import { runReviewPing } from "../app/review-ping";
+import { runDailyReports, REPORT_CRON } from "../app/daily-report";
 import { sweepP2P } from "../app/p2p";
 import { ensureDemoAmanda } from "../app/mvp";
 import { advanceOffers } from "../app/courier-dispatch";
@@ -46,7 +47,12 @@ export default {
   },
   // Cron trigger (vite.config.ts): Call AI confirmation calls 2 hours before bookings, the daily
   // birthday promos (10:00 Tashkent) and the health watch.
-  scheduled(_controller: ScheduledController, _env: Cloudflare.Env, ctx: ExecutionContext) {
+  scheduled(controller: ScheduledController, _env: Cloudflare.Env, ctx: ExecutionContext) {
+    // 23:30 Tashkent ("30 18 * * *"): only the owners' daily report; every other job runs on the 5-minute cron.
+    if (controller?.cron === REPORT_CRON) {
+      ctx.waitUntil(runDailyReports().catch(() => console.error(JSON.stringify({ event: "daily_report_failed" }))));
+      return;
+    }
     ctx.waitUntil(runCallAi().catch(() => console.error(JSON.stringify({ event: "call_ai_failed" }))));
     // 1 hour before every booking: "Kelasizmi?" in the guest's Telegram, the answer to the restaurant.
     // Central-card prepayment: a table held 30 minutes for a transfer that never came is released.

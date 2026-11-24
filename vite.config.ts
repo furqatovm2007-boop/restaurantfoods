@@ -32,7 +32,8 @@ const localBindingConfig = {
   // Workers Logs: SMS/payment failures (no codes or phone numbers) are readable in the dashboard.
   observability: { enabled: true },
   // Call AI: every 5 minutes, confirmation calls for bookings starting within 2 hours.
-  triggers: { crons: ["*/5 * * * *"] },
+  // "*/5": reminders, health, dispatch…; "30 18 * * *": the owners' daily report at 23:30 Tashkent (app/daily-report.ts).
+  triggers: { crons: ["*/5 * * * *", "30 18 * * *"] },
   // Smart Placement: the Worker runs next to its database (D1 in Frankfurt) instead of next to each
   // visitor, so the several queries behind one click no longer each cross the distance.
   placement: { mode: "smart" as const },

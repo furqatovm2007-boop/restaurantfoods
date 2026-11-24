@@ -2422,3 +2422,17 @@ html:root body[data-theme='light'] .rf-stop-row.off .rf-stop-state{color:#DC2626
 html:root body[data-theme='light'] .rf-stop-sw{background:#D6D0C4}
 html:root body[data-theme='light'] .rf-stop-sw[aria-checked="true"]{background:#059669}
 #content:has(.rf-stop) .page-head{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- 📊 Kunlik Telegram hisoboti (public/daily-report.js) in Restoranim ---------- */
+.own-report{display:grid;gap:10px;margin-top:12px}
+.own-report-top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px}
+.own-report-l{display:grid;gap:2px;min-width:0}
+.own-report-l b{font-size:15px}
+.own-report-l small{opacity:.72;font-size:12px;line-height:1.4}
+html:root body .own-report-test{justify-self:start;min-height:42px;padding:0 16px;border-radius:12px}
+.own-report-msg{margin:0;font-size:13px;font-weight:700}
+.own-report-msg:empty{display:none}
+.own-report-msg.ok{color:#34D399}
+.own-report-msg.err{color:#F87171}
+html:root body[data-theme='light'] .own-report-msg.ok{color:#047857}
+html:root body[data-theme='light'] .own-report-msg.err{color:#DC2626}
