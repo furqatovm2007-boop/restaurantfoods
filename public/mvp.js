@@ -999,7 +999,7 @@
       const items = [...super.entries()].map(([id, quantity]) => {
         const m = menu.find((x) => x.id === id),
           o = was.get(id) || {};
-        return { id, quantity, name: m?.name ?? o.name ?? '', price: Number(m?.price ?? o.price) || 0, image: m?.image_url ?? o.image ?? '' };
+        return { id, quantity, name: m?.name ?? o.name ?? '', price: Number(m?.price ?? o.price) || 0, image: m?.image_url ?? o.image ?? '', ...(o.note ? { note: o.note } : {}) };
       });
       if (!items.length && old && old.restaurantId !== this.rid) return cartBar();
       cartWrite({ restaurantId: this.rid, fulfillment: old?.fulfillment || 'pickup', items });
@@ -1039,7 +1039,8 @@
     try {
       q = sessionStorage.getItem('rf-mvp-q') || '';
     } catch {}
-    page(c('hero'), `<p class="mvp-sub">${h(c('sub'))}</p><label class="mvp-search"><span aria-hidden="true">🔍</span><input type="search" id="mvpSearch" value="${h(q)}" placeholder="${h(c('search'))}" aria-label="${h(c('search'))}" autocomplete="off" enterkeyhint="search"></label><div id="mvpTabs">${tabs()}</div><section id="mvpGrid">${grid(q)}</section>`);
+    page(c('hero'), `<p class="mvp-sub">${h(c('sub'))}</p><div class="mm-repeat-home" data-mm-repeat></div><label class="mvp-search"><span aria-hidden="true">🔍</span><input type="search" id="mvpSearch" value="${h(q)}" placeholder="${h(c('search'))}" aria-label="${h(c('search'))}" autocomplete="off" enterkeyhint="search"></label><div id="mvpTabs">${tabs()}</div><section id="mvpGrid">${grid(q)}</section>`);
+    repeatCard(document.querySelector('#content [data-mm-repeat]'));
     const input = document.getElementById('mvpSearch');
     input.oninput = () => {
       try {
@@ -1072,7 +1073,7 @@
     let bar = document.getElementById('mvpCartBar');
     const x = cartRead(),
       n = cartCount(x),
-      onCart = /^#\/cart\b/.test(location.hash);
+      onCart = /^#\/cart\b|^#\/restaurant\/[^/]+\/delivery\b/.test(location.hash);
     if (!bar) {
       if (!n) return;
       bar = document.createElement('a');
@@ -1083,13 +1084,13 @@
     }
     // Phones: the bottom bar's 🛒 Korzinka tab (with its count) takes over; the floating bar stays for wide
     // screens, where the bottom bar is not shown.
-    const nav = document.getElementById('mobileNav'),
-      tab = !!nav && !nav.hidden && getComputedStyle(nav).display !== 'none' && !!nav.querySelector('[data-nav-cart-count]');
-    bar.hidden = !n || onCart || tab;
+    // Shown on phones too ("Savatda 2 ta taom · 85 000 so'm →"), above the bottom bar; not on the cart page itself
+    // nor over the restaurant's showcase hub, which fills the screen with its own buttons.
+    bar.hidden = !n || onCart || document.body.classList.contains('rf-hub-on');
     if (!n) return;
-    const label = `${c('cartBar')} · ${n} ${c('pcs')} · ${money(cartSum(x))}`;
-    bar.setAttribute('aria-label', '🛒 ' + label);
-    bar.innerHTML = `<span class="mvp-cartbar-ico" data-cart-target aria-hidden="true">🛒<b>${n}</b></span><span class="mvp-cartbar-text">${h(c('cartBar'))} · ${n} ${h(c('pcs'))} · <b>${h(money(cartSum(x)))}</b></span><span class="mvp-cartbar-go" aria-hidden="true">›</span>`;
+    const label = mm('bar')(n, money(cartSum(x)));
+    bar.setAttribute('aria-label', label);
+    bar.innerHTML = `<span class="mvp-cartbar-ico" data-cart-target aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg><b>${n}</b></span><span class="mvp-cartbar-text">${h(label)}</span><span class="mvp-cartbar-go" aria-hidden="true">→</span>`;
   }
   /** The flight to the cart (RFCartFX): from the tapped "+" (with the dish photo), or back when one leaves. */
   function flyToCart(at, photo, back) {
@@ -1102,6 +1103,16 @@
     return { x: b.left + b.width / 2, y: b.top + b.height / 2 };
   };
   function dishCard(m, sel) {
+    if (globalThis.SIMPLE_MVP_MODE !== false) return mmCard(m, sel);
+    return dishCardClassic(m, sel);
+  }
+  function mmCard(m, sel) {
+    const q = sel.get(m.id) || 0,
+      fav = favs().has(m.id);
+    const media = m.image_url ? `<img src="${h(m.image_url)}" alt="" loading="lazy" decoding="async" width="320" height="240">` : `<span class="mvp-dish-ph mm-ph" aria-hidden="true">${mmIco(mmAuto(m), 34)}</span>`;
+    return `<article class="mvp-dish mm-card${m.available ? '' : ' off'}" data-dish="${h(m.id)}" tabindex="0"><div class="mvp-dish-media">${media}<span class="mm-badges">${m.hit ? '<span class="mm-hit">Hit</span>' : ''}${m.model_3d_url ? `<button type="button" class="mvp-3d mm-3d" data-3d="${h(m.id)}" aria-label="${h(c('view3d'))}: ${h(m.name)}">3D</button>` : ''}</span><button type="button" class="mm-fav" data-fav="${h(m.id)}" aria-pressed="${fav}" aria-label="${h(fav ? mm('favOff') : mm('favOn'))}">${HEART(fav)}</button></div><div class="mm-body"><h3>${h(m.name)}</h3>${m.description ? `<p class="mm-desc">${h(m.description)}</p>` : ''}<div class="mm-foot"><p class="mvp-price">${money(m.price)}</p>${q ? `<span class="mvp-qty"><button type="button" data-step="-1" aria-label="−">−</button><b>${q}</b><button type="button" data-step="1" aria-label="+">+</button></span>` : `<button type="button" class="mvp-add mm-add" data-step="1" aria-label="+ ${h(m.name)}" ${m.available ? '' : 'disabled'}>+</button>`}</div></div></article>`;
+  }
+  function dishCardClassic(m, sel) {
     const q = sel.get(m.id) || 0;
     // Photo (or the food icon), with a "🧊 3D" button when the dish has a 3D model (menu.model_3d_url).
     const media = m.image_url ? `<img src="${h(m.image_url)}" alt="" loading="lazy" decoding="async" width="320" height="240">` : '<span class="mvp-dish-ph" aria-hidden="true">🍽</span>';
@@ -1114,6 +1125,263 @@
     const total = rows.reduce((s, x) => s + x.m.price * x.q, 0);
     return `<p class="mvp-picked">🍽 ${h(c('picked'))}: ${rows.map((x) => h(x.m.name) + ' ×' + x.q).join(', ')} · <b>${money(total)}</b></p>`;
   }
+
+  /*
+   * 🍽 The menu (client): a search field, a strip of round categories made from the dishes themselves (the
+   * owner's category first, else guessed from the name: pizza, burger, lavash / fast food, national, salads,
+   * desserts, drinks, other — only those with a dish), cards in horizontal rows per category ("Barchasini
+   * ko'rish →" opens that category as a 2-column grid), a "Hit" badge on the restaurant's best sellers (catalog
+   * m.hit), 3D badge, a heart for favourites (this device), and a quick view with a note for the kitchen.
+   */
+  const MM = {
+    uz: { search: 'Taom qidirish...', all: 'Barchasi', fav: 'Sevimlilar', see: 'Barchasini ko‘rish →', none: 'Hech narsa topilmadi.', note: 'Taomga izoh', notePh: 'Masalan: piyozsiz, achchiqroq qilib bering', add: 'Savatga qo‘shish', save: 'Saqlash', remove: 'Savatdan olish', ingr: 'Tarkibi', allerg: 'Allergenlar', view3d: '3D ko‘rinish', close: 'Yopish', favOn: 'Sevimlilarga qo‘shish', favOff: 'Sevimlilardan olish', bar: (n, sum) => `Savatda ${n} ta taom · ${sum}`, upsell: 'Bunga yarashadi', repeat: 'Oldingi zakazni takrorlash', repeatSub: (r, n) => `${r} · ${n} ta taom`, repeatDone: 'Oldingi zakaz savatga qo‘shildi', repeatNone: 'Bu taomlar hozir mavjud emas.', noteShort: 'Izoh', cats: { pizza: 'Pitsa', burger: 'Burger', fast: 'Lavash / Fast Food', national: 'Milliy taomlar', salad: 'Salatlar', dessert: 'Shirinliklar', drink: 'Ichimliklar', other: 'Boshqa' } },
+    ru: { search: 'Поиск блюда...', all: 'Все', fav: 'Избранное', see: 'Смотреть все →', none: 'Ничего не найдено.', note: 'Комментарий к блюду', notePh: 'Например: без лука, поострее', add: 'В корзину', save: 'Сохранить', remove: 'Убрать из корзины', ingr: 'Состав', allerg: 'Аллергены', view3d: '3D-вид', close: 'Закрыть', favOn: 'В избранное', favOff: 'Убрать из избранного', bar: (n, sum) => `В корзине ${n} · ${sum}`, upsell: 'К этому подойдёт', repeat: 'Повторить прошлый заказ', repeatSub: (r, n) => `${r} · ${n} блюд`, repeatDone: 'Прошлый заказ добавлен в корзину', repeatNone: 'Этих блюд сейчас нет.', noteShort: 'Комментарий', cats: { pizza: 'Пицца', burger: 'Бургеры', fast: 'Лаваш / Фастфуд', national: 'Национальные блюда', salad: 'Салаты', dessert: 'Десерты', drink: 'Напитки', other: 'Другое' } },
+    en: { search: 'Search dishes...', all: 'All', fav: 'Favourites', see: 'See all →', none: 'Nothing found.', note: 'Note for the kitchen', notePh: 'E.g. no onion, spicier', add: 'Add to cart', save: 'Save', remove: 'Remove from cart', ingr: 'Ingredients', allerg: 'Allergens', view3d: '3D view', close: 'Close', favOn: 'Add to favourites', favOff: 'Remove from favourites', bar: (n, sum) => `${n} in cart · ${sum}`, upsell: 'Goes well with it', repeat: 'Repeat last order', repeatSub: (r, n) => `${r} · ${n} dishes`, repeatDone: 'Last order added to the cart', repeatNone: 'These dishes are not available now.', noteShort: 'Note', cats: { pizza: 'Pizza', burger: 'Burgers', fast: 'Wraps / Fast food', national: 'National dishes', salad: 'Salads', dessert: 'Desserts', drink: 'Drinks', other: 'Other' } },
+  };
+  const mm = (k) => (MM[lang()] || MM.uz)[k];
+  const MM_RULES = [
+    ['drink', /\b(choy|чай|tea|coffee|kofe|qahva|кофе|latte|cappuccino|americano|espresso|cola|kola|pepsi|fanta|sprite|sharbat|сок|juice|limonad|лимонад|suv|water|вода|kompot|компот|ayron|айран|milkshake|kokteyl|smoothie|mojito|mohito|lassi)/i],
+    ['dessert', /(tort|desert|dessert|shirinlik|cake|pirojn|морожен|muzqaymoq|ice cream|чизкейк|cheesecake|медовик|baklava|pahlava|napoleon|tiramisu|brauni|brownie|pishiriq|vafli|waffle|cookie)/i],
+    ['pizza', /(pizz|pitsa|пицц)/i],
+    ['burger', /(burger|бургер)/i],
+    ['fast', /(lavash|лаваш|shaurm|шаурм|shawarma|hot.?dog|хот.?дог|donar|doner|döner|kebab roll|sandwich|сэндвич|клаб|club|fri\b|free\b|nuggets|naggets|наггетс|tortilla|wrap|hamburger)/i],
+    ['salad', /(salat|салат|salad|olivye|оливье|achchiq.?chuchuk|cezar|caesar|цезарь|grek|greek)/i],
+    ['national', /(osh|plov|palov|плов|manti|манты|somsa|samsa|самса|lag['‘’ʻ]?mon|лагман|shashlik|шашлык|kabob|kebab|norin|нарын|chuchvara|чучвара|dimlama|димлама|sho['‘’ʻ]?rva|shurva|шурпа|qozon|казан|mastava|мастава|xonim|ханум|beshbarmoq|non\b|tandir)/i],
+  ];
+  const mmAuto = (m) => (MM_RULES.find(([, re]) => re.test(`${m.name || ''} ${m.description || ''}`)) || ['other'])[0];
+  const mmCatOf = (m) => {
+    const own = String(m.category || '').trim();
+    return own && !/^(asosiy|main|основн)/i.test(own) ? { key: 'c:' + own.toLowerCase(), label: own } : { key: 'a:' + mmAuto(m), label: mm('cats')[mmAuto(m)] };
+  };
+  const FAV_KEY = 'rf-fav-dishes';
+  const favs = () => {
+    try {
+      return new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]'));
+    } catch {
+      return new Set();
+    }
+  };
+  const favToggle = (id) => {
+    const f = favs();
+    f.has(id) ? f.delete(id) : f.add(id);
+    try {
+      localStorage.setItem(FAV_KEY, JSON.stringify([...f].slice(-200)));
+    } catch {}
+    return f.has(id);
+  };
+  const noteOf = (rid, id) => {
+    const x = cartRead();
+    return x?.restaurantId === rid ? x.items.find((i) => i.id === id)?.note || '' : '';
+  };
+  function setNote(rid, id, note) {
+    const x = cartRead();
+    if (x?.restaurantId !== rid) return;
+    const it = x.items.find((i) => i.id === id);
+    if (!it) return;
+    const v = String(note || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    if (v) it.note = v;
+    else delete it.note;
+    cartWrite(x);
+  }
+  const mmState = { rid: '', cat: '', q: '' };
+  const MM_ICO = {
+    pizza: '<path d="M15 11h.01M11 15h.01M16 16h.01M2 16l20 6-6-20A20 20 0 0 0 2 16"/><path d="M5.71 17.11a17.04 17.04 0 0 1 11.4-11.4"/>',
+    burger: '<path d="M4 15h16M4 11a8 6 0 0 1 16 0v0H4ZM5 19h14a1 1 0 0 0 1-1v-1H4v1a1 1 0 0 0 1 1Z"/>',
+    drink: '<path d="M17 8h1a4 4 0 1 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4ZM6 2v2M10 2v2M14 2v2"/>',
+    dessert: '<path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1M2 21h20M7 8v3M12 8v3M17 8v3"/>',
+    salad: '<path d="M7 21h10M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9ZM11.38 12a2.4 2.4 0 0 1-.4-4.77 2.4 2.4 0 0 1 3.2-2.77 2.4 2.4 0 0 1 3.47-.63 2.4 2.4 0 0 1 3.37 3.37 2.4 2.4 0 0 1-1.1 3.7 2.51 2.51 0 0 1 .03 1.1"/>',
+    all: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+    fav: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+    other: '<path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8"/><path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7M2.1 21.8l6.4-6.3M19 5l-7 7"/>',
+  };
+  const mmIco = (k, size = 22) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MM_ICO[k] || MM_ICO.other}</svg>`;
+  const HEART = (on) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MM_ICO.fav}</svg>`;
+  function mmGroups(menu) {
+    const map = new Map();
+    for (const m of menu) {
+      const g = mmCatOf(m);
+      if (!map.has(g.key)) map.set(g.key, { ...g, dishes: [] });
+      map.get(g.key).dishes.push(m);
+    }
+    const order = ['a:national', 'a:pizza', 'a:burger', 'a:fast', 'a:salad', 'a:dessert', 'a:drink', 'a:other'];
+    return [...map.values()].sort((a, b) => {
+      const ia = order.indexOf(a.key),
+        ib = order.indexOf(b.key);
+      return (ia < 0 ? -1 : ia) - (ib < 0 ? -1 : ib) || a.label.localeCompare(b.label);
+    });
+  }
+  function mmCats(menu) {
+    const groups = mmGroups(menu),
+      f = favs(),
+      hasFav = menu.some((m) => f.has(m.id));
+    const item = (key, label, img, ico) => `<button type="button" class="mm-cat" data-mm-cat="${h(key)}" aria-pressed="${mmState.cat === key}"><span class="mm-cat-pic">${img ? `<img src="${h(img)}" alt="" loading="lazy" decoding="async" width="56" height="56">` : mmIco(ico)}</span><span class="mm-cat-name">${h(label)}</span></button>`;
+    return item('', mm('all'), '', 'all') + (hasFav ? item('fav', mm('fav'), '', 'fav') : '') + groups.map((g) => item(g.key, g.label, g.dishes.find((d) => d.image_url)?.image_url || '', g.key.startsWith('a:') ? g.key.slice(2) : 'other')).join('');
+  }
+  function mmList(r, menu, sel) {
+    const q = mmState.q.trim().toLowerCase(),
+      f = favs();
+    const match = (m) => !q || `${m.name} ${m.description || ''} ${m.ingredients || ''}`.toLowerCase().includes(q);
+    if (q || mmState.cat) {
+      const list = menu.filter((m) => match(m) && (!mmState.cat || (mmState.cat === 'fav' ? f.has(m.id) : mmCatOf(m).key === mmState.cat)));
+      return list.length ? `<div class="mm-grid">${list.map((m) => dishCard(m, sel)).join('')}</div>` : `<p class="muted mm-none">${h(mm('none'))}</p>`;
+    }
+    return mmGroups(menu)
+      .map((g) => `<section class="mm-sec"><div class="mm-sec-head"><h3>${h(g.label)}</h3>${g.dishes.length > 1 ? `<button type="button" class="mm-see" data-mm-cat="${h(g.key)}">${h(mm('see'))}</button>` : ''}</div><div class="mm-row">${g.dishes.map((m) => dishCard(m, sel)).join('')}</div></section>`)
+      .join('');
+  }
+  function mmRefresh(box, r, menu) {
+    const sel = picked(r.id);
+    const cats = box.querySelector('[data-mm-cats]'),
+      list = box.querySelector('[data-mm-list]');
+    if (cats) {
+      const left = cats.scrollLeft;
+      cats.innerHTML = mmCats(menu);
+      cats.scrollLeft = left;
+    }
+    if (list) list.innerHTML = mmList(r, menu, sel);
+  }
+  // Search, categories, favourites and the quick view on a menu box (the restaurant page and the hub's menu screen).
+  function menuExtras(box, r, menu) {
+    if (!box || box.dataset.mm) return;
+    box.dataset.mm = '1';
+    box.addEventListener('input', (e) => {
+      if (!e.target.matches('[data-mm-q]')) return;
+      mmState.q = e.target.value;
+      const list = box.querySelector('[data-mm-list]');
+      if (list) list.innerHTML = mmList(r, menu, picked(r.id));
+    });
+    box.addEventListener('click', (e) => {
+      const cat = e.target.closest('[data-mm-cat]');
+      if (cat) {
+        mmState.cat = mmState.cat === cat.dataset.mmCat && cat.classList.contains('mm-cat') ? '' : cat.dataset.mmCat;
+        mmRefresh(box, r, menu);
+        box.querySelector('.mm-tools')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        return;
+      }
+      const fav = e.target.closest('[data-fav]');
+      if (fav) {
+        const on = favToggle(fav.dataset.fav);
+        fav.setAttribute('aria-pressed', String(on));
+        fav.setAttribute('aria-label', on ? mm('favOff') : mm('favOn'));
+        fav.innerHTML = HEART(on);
+        if (mmState.cat === 'fav' || on !== undefined) {
+          const cats = box.querySelector('[data-mm-cats]');
+          if (cats) cats.innerHTML = mmCats(menu);
+          if (mmState.cat === 'fav') box.querySelector('[data-mm-list]').innerHTML = mmList(r, menu, picked(r.id));
+        }
+        return;
+      }
+      if (e.target.closest('button,a,input,select,textarea,label')) return;
+      const card = e.target.closest('[data-dish]');
+      if (card) openDish(r, menu, card.dataset.dish);
+    });
+    box.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[data-dish]')) {
+        e.preventDefault();
+        openDish(r, menu, e.target.dataset.dish);
+      }
+    });
+  }
+  // The quick view: a big photo (or the 3D view), the description, ingredients, the price, a note and the quantity.
+  function openDish(r, menu, id) {
+    const m = menu.find((x) => x.id === id);
+    if (!m) return;
+    document.querySelector('.mm-sheet')?.close();
+    const inCart = picked(r.id).get(id) || 0;
+    let qty = Math.max(1, inCart);
+    const d = document.createElement('dialog');
+    d.className = 'mm-sheet';
+    d.setAttribute('aria-label', m.name);
+    d.innerHTML = `<div class="mm-sheet-media">${m.image_url ? `<img src="${h(m.image_url)}" alt="${h(m.name)}">` : `<span class="mm-sheet-ph">${mmIco('other', 48)}</span>`}${m.hit ? '<span class="mm-hit">Hit</span>' : ''}<button type="button" class="mm-sheet-x" data-x aria-label="${h(mm('close'))}">×</button></div>
+<div class="mm-sheet-body"><h2>${h(m.name)}</h2><p class="mm-sheet-price">${money(m.price)}</p>${m.description ? `<p class="mm-sheet-desc">${h(m.description)}</p>` : ''}${m.ingredients ? `<p class="muted"><b>${h(mm('ingr'))}:</b> ${h(m.ingredients)}</p>` : ''}${m.allergens ? `<p class="muted"><b>${h(mm('allerg'))}:</b> ${h(m.allergens)}</p>` : ''}${m.model_3d_url ? `<button type="button" class="quiet mm-sheet-3d" data-3dv>${h(mm('view3d'))}</button>` : ''}
+<label class="mm-sheet-note">${h(mm('note'))}<textarea data-note rows="2" maxlength="120" placeholder="${h(mm('notePh'))}">${h(noteOf(r.id, id))}</textarea></label>
+<div class="mm-sheet-foot"><span class="mvp-qty"><button type="button" data-q="-1" aria-label="−">−</button><b data-qv>${qty}</b><button type="button" data-q="1" aria-label="+">+</button></span><button type="button" class="primary mm-sheet-add" data-add ${m.available ? '' : 'disabled'}><span data-add-l>${h(inCart ? mm('save') : mm('add'))}</span><b data-sum>${money(m.price * qty)}</b></button></div>
+${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(mm('remove'))}</button>` : ''}</div>`;
+    document.body.append(d);
+    d.addEventListener('close', () => d.remove());
+    d.addEventListener('click', async (e) => {
+      if (e.target === d || e.target.closest('[data-x]')) return d.close();
+      const q = e.target.closest('[data-q]');
+      if (q) {
+        qty = Math.max(1, Math.min(20, qty + Number(q.dataset.q)));
+        d.querySelector('[data-qv]').textContent = qty;
+        d.querySelector('[data-sum]').textContent = money(m.price * qty);
+        return;
+      }
+      if (e.target.closest('[data-3dv]')) {
+        d.close();
+        return open3d(r, menu, id);
+      }
+      if (e.target.closest('[data-remove]')) {
+        stepDish(r, menu, id, -(picked(r.id).get(id) || 0));
+        return d.close();
+      }
+      if (e.target.closest('[data-add]')) {
+        const before = picked(r.id).get(id) || 0,
+          img = d.querySelector('.mm-sheet-media img'),
+          at = centre(img || e.target.closest('[data-add]'));
+        const after = stepDish(r, menu, id, qty - before);
+        if (after) setNote(r.id, id, d.querySelector('[data-note]').value);
+        if (after > before) flyToCart(at, img?.currentSrc || img?.src, false);
+        d.close();
+      }
+    });
+    d.showModal();
+  }
+  // "Bunga yarashadi": up to 3 dishes that go with the cart (drinks, sauces, desserts for mains; the restaurant's
+  // hits / mains for a cart of drinks), never one that is already in it.
+  function upsellHtml(r, menu, cart) {
+    const inCart = new Set(cart.items.map((i) => i.id));
+    const kinds = cart.items.map((i) => mmAuto(menu.find((m) => m.id === i.id) || { name: i.name }));
+    const onlyDrinks = kinds.length && kinds.every((k) => k === 'drink' || k === 'dessert');
+    const sauce = (m) => /(sous|sauce|соус|ketchup|кетчуп|mayonez|майонез|dip)/i.test(m.name);
+    const free = menu.filter((m) => m.available && !inCart.has(m.id));
+    const rank = onlyDrinks
+      ? [(m) => m.hit && !['drink', 'dessert'].includes(mmAuto(m)), (m) => !['drink', 'dessert'].includes(mmAuto(m))]
+      : [(m) => mmAuto(m) === 'drink' && !kinds.includes('drink'), sauce, (m) => mmAuto(m) === 'drink', (m) => mmAuto(m) === 'dessert' && !kinds.includes('dessert')];
+    const pick = [];
+    for (const test of rank) for (const m of free) if (pick.length < 3 && !pick.includes(m) && test(m)) pick.push(m);
+    if (!pick.length) return '';
+    return `<section class="mm-upsell"><h3>${h(mm('upsell'))}</h3><div class="mm-upsell-row">${pick.map((m) => `<div class="mm-up">${m.image_url ? `<img src="${h(m.image_url)}" alt="" width="56" height="56" loading="lazy" decoding="async">` : `<span class="mm-up-ph">${mmIco(mmAuto(m), 22)}</span>`}<div><b>${h(m.name)}</b><small>${money(m.price)}</small></div><button type="button" class="mm-up-add" data-upsell="${h(m.id)}" aria-label="+ ${h(m.name)}">+</button></div>`).join('')}</div></section>`;
+  }
+  // "Oldingi zakazni takrorlash": the account's last order (its dishes that are still on the menu) back in the cart.
+  async function repeatCard(box, onlyRid) {
+    if (!box || !me()) return;
+    let list = [];
+    try {
+      list = await api('/api/orders');
+    } catch {
+      return;
+    }
+    if (!Array.isArray(list) || !box.isConnected) return;
+    if (typeof loadCatalog === 'function') await loadCatalog().catch(() => null);
+    const o = list
+      .filter((x) => x.status !== 'cancelled' && (!onlyRid || x.restaurant_id === onlyRid))
+      .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0];
+    if (!o) return;
+    let items = [];
+    try {
+      items = JSON.parse(o.items || '[]');
+    } catch {}
+    const menu = (state.menu || []).filter((m) => m.restaurant_id === o.restaurant_id && m.available);
+    const ok = items.filter((i) => menu.some((m) => m.id === i.id));
+    const r = (state.catalog || []).find((x) => x.id === o.restaurant_id);
+    if (!ok.length || !r || !box.isConnected) return;
+    box.innerHTML = `<button type="button" class="mm-repeat" data-repeat><span class="mm-repeat-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></span><span><b>${h(mm('repeat'))}</b><small>${h(mm('repeatSub')(r.name, ok.reduce((n, i) => n + (Number(i.quantity) || 1), 0)))}</small></span><span aria-hidden="true">→</span></button>`;
+    box.querySelector('[data-repeat]').onclick = () => {
+      const other = cartRead();
+      if (other && other.restaurantId !== r.id && other.items.length) {
+        if (!confirm(c('cartOther'))) return;
+        cartWrite(null);
+      }
+      menus.set(r.id, menu);
+      const sel = picked(r.id);
+      for (const i of ok) sel.set(i.id, Math.max(1, Math.min(20, (sel.get(i.id) || 0) + (Number(i.quantity) || 1))));
+      for (const i of ok) if (i.note) setNote(r.id, i.id, i.note);
+      if (typeof notify === 'function') notify(mm('repeatDone'));
+      location.hash = '#/cart';
+    };
+  }
   /*
    * The menu section: two buttons on top — "📋 Oddiy menyu" (opens / hides the dish list) and "📖 3D menyu" (the
    * full-screen 3D book). The list is not shown until asked for (no WebGL: the list is shown, no 3D button).
@@ -1123,7 +1391,11 @@
     const gl = webgl(),
       open = menuListOpen || !gl;
     const modes = menu.length ? `<div class="mvp-menu-modes" role="group" aria-label="${h(c('menu'))}"><button type="button" class="mvp-mode" data-menu-list aria-pressed="${open}" aria-expanded="${open}">📋 ${h(c('menuList'))}</button>${gl ? `<button type="button" class="mvp-mode mvp-mode-3d" data-book3d>📖 ${h(c('menu3dBtn'))}</button>` : ''}</div>` : '';
-    return `<h2>${h(c('menu'))}</h2><p class="muted">${h(c('menuHint'))}</p>${modes}${menu.length ? `<div class="mvp-menu" ${open ? '' : 'hidden'}>${menu.map((m) => dishCard(m, sel)).join('')}</div>` : `<p>${h(c('noMenu'))}</p>`}<div data-mvp-picked>${pickedSummary(r, menu)}</div>`;
+    if (mmState.rid !== r.id) Object.assign(mmState, { rid: r.id, cat: '', q: '' });
+    const book = menu.length && gl ? `<div class="mvp-menu-modes mm-modes"><button type="button" class="mvp-mode mvp-mode-3d" data-book3d>📖 ${h(c('menu3dBtn'))}</button></div>` : '';
+    void modes;
+    void open;
+    return `<h2>${h(c('menu'))}</h2><p class="muted">${h(c('menuHint'))}</p><div data-mm-repeat></div>${book}${menu.length ? `<div class="mm-tools"><label class="mm-search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="search" data-mm-q value="${h(mmState.q)}" placeholder="${h(mm('search'))}" aria-label="${h(mm('search'))}" autocomplete="off" enterkeyhint="search"></label><div class="mm-cats" data-mm-cats role="toolbar">${mmCats(menu)}</div></div><div class="mvp-menu mm-list" data-mm-list>${mmList(r, menu, sel)}</div>` : `<p>${h(c('noMenu'))}</p>`}<div data-mvp-picked>${pickedSummary(r, menu)}</div>`;
   };
   /*
    * One place that changes a dish's quantity: the card, the "Selected dishes" bar and the open checkout form follow
@@ -1336,6 +1608,8 @@
     const place = [r.cuisine, r.address].filter(Boolean).join(' · ');
     page(r.name, `${showcase(r)}<a class="link back" href="#/discover">${h(c('back'))}</a>${isDemo(r) ? `<p class="notice mvp-demo-note">${h(c('demo'))}</p>` : ''}${modeSwitch(r, getMode(r), true)}<p class="mvp-place">${h(place)}</p><p class="notice mvp-dlv-hint" data-dlv-hint hidden>🛵 ${h(c('deliveryHint'))}${Number(r.delivery_fee) >= 0 ? ` · ${h(c('deliveryFee'))}: <b>${money(r.delivery_fee)}</b>` : ''}${r.delivery_minutes ? ` · ~${Number(r.delivery_minutes)} ${h(c('min'))}` : ''}</p><section class="panel mvp-step" id="mvpHall"><h2>${h(c('hall'))}</h2><p class="muted">${h(c('hallHint'))}</p><div class="booking-panel" id="bookingPlan"><p>…</p></div></section><section class="panel mvp-step" id="mvpMenu">${menuInner(r, menu, sel)}</section>`);
     const box = document.getElementById('mvpMenu');
+    menuExtras(box, r, menu);
+    repeatCard(box.querySelector('[data-mm-repeat]'), r.id);
     // Delivery: no hall — the menu list opens and the dishes go to the cart (address and payment there).
     const applyMode = (mode) => {
       document.getElementById('mvpHall')?.toggleAttribute('hidden', mode === 'delivery');
@@ -1476,6 +1750,8 @@
       const next = `<div class="rf-sub-next"><a class="quiet" href="${hubHref(r, 'booking')}">🪑 ${h(c('shTable'))}</a>${canDeliver(r) ? `<a class="primary" href="${hubHref(r, 'delivery')}">🛵 ${h(c('shDlv'))}</a>` : ''}</div>`;
       page(r.name, `${subHead(r, c('shMenu'))}<section class="panel mvp-step rf-sub" id="mvpMenu">${menuInner(r, menu, picked(r.id))}</section>${next}`);
       const box = document.getElementById('mvpMenu');
+      menuExtras(box, r, menu);
+      repeatCard(box.querySelector('[data-mm-repeat]'), r.id);
       box.addEventListener('click', (e) => {
         const book = e.target.closest('[data-book3d]');
         if (book) return openBook3d(r, menu, book);
@@ -1566,7 +1842,7 @@
       btn.textContent = c('dlvSending');
       msg.textContent = '';
       try {
-        const res = await api('/api/orders/quick', 'POST', { restaurantId: r.id, name, phone, address, comment: f.elements.comment.value.trim(), lat: dlv.lat, lng: dlv.lng, items: cart.items.map(({ id, quantity }) => ({ id, quantity })) });
+        const res = await api('/api/orders/quick', 'POST', { restaurantId: r.id, name, phone, address, comment: f.elements.comment.value.trim(), lat: dlv.lat, lng: dlv.lng, items: cart.items.map(({ id, quantity, note }) => ({ id, quantity, ...(note ? { note } : {}) })) });
         cartWrite(null);
         try {
           localStorage.setItem('rf-mvp-contact', JSON.stringify({ name, phone }));
@@ -1604,12 +1880,12 @@
         const name = m?.name || i.name || '—',
           price = Number(m?.price ?? i.price) || 0,
           img = m?.image_url || i.image;
-        return `<li class="mvp-cart-row" data-cart-id="${h(i.id)}">${img ? `<img src="${h(img)}" alt="" width="64" height="64" loading="lazy" decoding="async">` : '<span class="mvp-dish-ph" aria-hidden="true">🍽</span>'}<div class="mvp-cart-info"><b>${h(name)}</b><span class="muted">${money(price)} × ${i.quantity} = <b>${money(price * i.quantity)}</b></span></div><span class="mvp-qty"><button type="button" data-cart-step="-1" aria-label="− ${h(name)}">−</button><b>${i.quantity}</b><button type="button" data-cart-step="1" aria-label="+ ${h(name)}">+</button></span><button type="button" class="mvp-cart-del" data-cart-del aria-label="${h(c('cartRemove'))}: ${h(name)}" title="${h(c('cartRemove'))}">✕</button></li>`;
+        return `<li class="mvp-cart-row" data-cart-id="${h(i.id)}">${img ? `<img src="${h(img)}" alt="" width="64" height="64" loading="lazy" decoding="async">` : '<span class="mvp-dish-ph" aria-hidden="true">🍽</span>'}<div class="mvp-cart-info"><b>${h(name)}</b><span class="muted">${money(price)} × ${i.quantity} = <b>${money(price * i.quantity)}</b></span>${i.note ? `<small class="mm-note">${h(mm('noteShort'))}: ${h(i.note)}</small>` : ''}</div><span class="mvp-qty"><button type="button" data-cart-step="-1" aria-label="− ${h(name)}">−</button><b>${i.quantity}</b><button type="button" data-cart-step="1" aria-label="+ ${h(name)}">+</button></span><button type="button" class="mvp-cart-del" data-cart-del aria-label="${h(c('cartRemove'))}: ${h(name)}" title="${h(c('cartRemove'))}">✕</button></li>`;
       };
       if (hub) setMode('delivery');
       page(
         hub ? r.name : `${c('cartTitle')} · ${getMode(r) === 'delivery' ? c('tagDlv') : c('tagDine')}`,
-        `${hub ? subHead(r, c('shDlv')) : `<a class="link back" href="#/restaurant/${encodeURIComponent(r.id)}">${h(c('toMenu'))}</a>`}<section class="panel mvp-cart${hub ? ' rf-sub' : ''}">${hub ? '' : `<h2>${h(r.name)}</h2>`}${isDemo(r) && !hub ? `<p class="notice mvp-demo-note">${h(c('demo'))}</p>` : ''}${note ? `<p class="notice">${h(note)}</p>` : ''}<ul class="mvp-cart-list">${rows.map(line).join('')}</ul>${hub ? '' : modeSwitch(r, getMode(r))}${getMode(r) === 'delivery' ? `<div class="mvp-mode-banner dlv"><b>${h(c('dlvBanner'))}</b><p>${h(c('dlvBannerS'))}</p></div>${deliveryForm(r, total)}` : `<div class="mvp-mode-banner dine"><b>${h(c('dineBanner'))}</b><p>${h(c('dineBannerS'))}</p></div><dl class="mvp-cart-sum"><div><dt>${h(c('cartSubtotal'))}</dt><dd>${money(total)}</dd></div><div class="mvp-cart-total"><dt>${h(c('cartTotal'))}</dt><dd>${money(total)}</dd></div><div><dt>${h(c('cartPaid'))}</dt><dd>${money(0)}</dd></div><div><dt>${h(c('cartLeft'))}</dt><dd>${money(total)}</dd></div></dl><p class="muted mvp-cart-note">💳 ${h(c('cartDepositNote'))}</p><button type="button" class="primary mvp-cart-go" data-cart-go>${h(c('dineGo'))}</button>`}</section>`,
+        `${hub ? subHead(r, c('shDlv')) : `<a class="link back" href="#/restaurant/${encodeURIComponent(r.id)}">${h(c('toMenu'))}</a>`}<section class="panel mvp-cart${hub ? ' rf-sub' : ''}">${hub ? '' : `<h2>${h(r.name)}</h2>`}${isDemo(r) && !hub ? `<p class="notice mvp-demo-note">${h(c('demo'))}</p>` : ''}${note ? `<p class="notice">${h(note)}</p>` : ''}<ul class="mvp-cart-list">${rows.map(line).join('')}</ul>${upsellHtml(r, menu, cart)}${hub ? '' : modeSwitch(r, getMode(r))}${getMode(r) === 'delivery' ? `<div class="mvp-mode-banner dlv"><b>${h(c('dlvBanner'))}</b><p>${h(c('dlvBannerS'))}</p></div>${deliveryForm(r, total)}` : `<div class="mvp-mode-banner dine"><b>${h(c('dineBanner'))}</b><p>${h(c('dineBannerS'))}</p></div><dl class="mvp-cart-sum"><div><dt>${h(c('cartSubtotal'))}</dt><dd>${money(total)}</dd></div><div class="mvp-cart-total"><dt>${h(c('cartTotal'))}</dt><dd>${money(total)}</dd></div><div><dt>${h(c('cartPaid'))}</dt><dd>${money(0)}</dd></div><div><dt>${h(c('cartLeft'))}</dt><dd>${money(total)}</dd></div></dl><p class="muted mvp-cart-note">💳 ${h(c('cartDepositNote'))}</p><button type="button" class="primary mvp-cart-go" data-cart-go>${h(c('dineGo'))}</button>`}</section>`,
       );
       cartBar();
       bindDelivery(r);
@@ -1633,6 +1909,11 @@
       if (sw?.getAttribute('aria-disabled') === 'true') return alert(c('dlvOff'));
       if (sw) {
         setMode(sw.dataset.mode);
+        return draw('');
+      }
+      const up = e.target.closest?.('[data-upsell]');
+      if (up && r) {
+        stepDish(r, menu, up.dataset.upsell, 1);
         return draw('');
       }
       const row = e.target.closest?.('[data-cart-id]');
@@ -1811,7 +2092,7 @@
       btn.disabled = true;
       btn.innerHTML = `<span class="mvp-spin" aria-hidden="true"></span> ${h(c('booking'))}`;
       msg.textContent = '';
-      const body = () => ({ restaurantId: r.id, tableNumber: tb.number, tableId: tb.id, ...(many ? { extraTables: tables.slice(1).map((x) => ({ number: x.number, id: x.id })) } : {}), date, slot: start?.value, endSlot: document.getElementById('planEnd')?.value, guests: Number(form.elements.guests.value), ...(tg ? (activePhone ? { phone: activePhone } : {}) : { name, phone }), preorderItems: [...picked(r.id)].map(([id, quantity]) => ({ id, quantity })) });
+      const body = () => ({ restaurantId: r.id, tableNumber: tb.number, tableId: tb.id, ...(many ? { extraTables: tables.slice(1).map((x) => ({ number: x.number, id: x.id })) } : {}), date, slot: start?.value, endSlot: document.getElementById('planEnd')?.value, guests: Number(form.elements.guests.value), ...(tg ? (activePhone ? { phone: activePhone } : {}) : { name, phone }), preorderItems: [...picked(r.id)].map(([id, quantity]) => ({ id, quantity, ...(noteOf(r.id, id) ? { note: noteOf(r.id, id) } : {}) })) });
       try {
         if (tg && !tgUser() && !(await telegramSignIn(msg, tab))) return;
         let res;

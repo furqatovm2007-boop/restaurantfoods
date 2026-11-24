@@ -49,7 +49,9 @@ export async function POST(request: Request) {
       const m = rows.find((x: any) => x.id === it.id);
       if (!m) throw new ApiError(409, 'Taom mavjud emas. Menyuni yangilang.');
       subtotal += m.price * quantity;
-      return { id: m.id, name: m.name, price: m.price, quantity };
+      // The guest's note for the kitchen ("piyozsiz, achchiqroq"), up to 120 characters.
+      const note = typeof it.note === 'string' ? it.note.replace(/\s+/g, ' ').trim().slice(0, 120) : '';
+      return { id: m.id, name: m.name, price: m.price, quantity, ...(note ? { note } : {}) };
     });
     const fee = Number(r.delivery_fee) || 0,
       total = subtotal + fee;
@@ -72,7 +74,7 @@ export async function POST(request: Request) {
     const money = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' so‘m';
     const textMsg = [
       `🛵 <b>Yangi yetkazib berish buyurtmasi</b> — ${html(r.name)}`,
-      ...items.map((i: any) => `• ${html(i.name)} × ${i.quantity} — ${money(i.price * i.quantity)}`),
+      ...items.map((i: any) => `• ${html(i.name)} × ${i.quantity} — ${money(i.price * i.quantity)}${i.note ? `\n   💬 ${html(i.note)}` : ''}`),
       `Taomlar: ${money(subtotal)} · Yetkazish: ${money(fee)}`,
       `<b>Jami: ${money(total)}</b> (yetkazilganda to‘lanadi)`,
       `👤 ${html(name)} · 📞 ${html(prettyPhone(contact))}`,

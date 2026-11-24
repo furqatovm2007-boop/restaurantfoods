@@ -689,3 +689,590 @@ html:root body .rf-robot-panel.rf-ai-mini:not(.rf-ai-open) {
 html:root body[data-theme='light'] .rf-ai-mini [data-caption] {
   box-shadow: 0 0 0 6px rgba(250, 247, 242, 0.75);
 }
+
+/* ---------- Client menu (public/mvp.js menuInner / mmCard / openDish / upsellHtml / repeatCard) ---------- */
+.mm-tools {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0 6px;
+  scroll-margin-top: calc(var(--rf-topbar-h, 64px) + 8px);
+}
+.mm-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  min-height: 46px;
+  border-radius: 999px;
+  background: var(--neu-field, #15161e);
+  box-shadow: var(--neu-in, inset 4px 4px 8px rgba(0, 0, 0, 0.55));
+  color: var(--neu-text, #e2e8f0);
+}
+html:root body .mm-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  color: inherit !important;
+  font: inherit;
+  outline: none;
+}
+.mm-cats {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 4px 2px 8px;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+.mm-cats::-webkit-scrollbar,
+.mm-row::-webkit-scrollbar {
+  display: none;
+}
+html:root body .mm-cat {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 72px;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  scroll-snap-align: start;
+}
+.mm-cat-pic {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  overflow: hidden;
+  color: #34d399;
+  background: var(--neu-field, #15161e);
+  box-shadow: var(--neu-out, 6px 6px 14px rgba(0, 0, 0, 0.55));
+  border: 2px solid transparent;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.mm-cat-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mm-cat[aria-pressed='true'] .mm-cat-pic {
+  border-color: #34d399;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25), var(--neu-out, 0 0 0 transparent);
+}
+.mm-cat-name {
+  max-width: 72px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mm-cat[aria-pressed='true'] .mm-cat-name {
+  color: #34d399;
+}
+html:root body .mm-modes {
+  display: flex;
+  margin: 10px 0 0;
+}
+.mm-sec {
+  margin: 14px 0 4px;
+}
+.mm-sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 8px;
+}
+.mm-sec-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+html:root body .mm-see {
+  padding: 4px 6px !important;
+  min-height: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #34d399 !important;
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mm-row {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 4px 2px 12px;
+  scrollbar-width: none;
+}
+.mm-row > .mm-card {
+  flex: 0 0 min(64%, 220px);
+  scroll-snap-align: start;
+}
+html:root body .mvp-menu.mm-list {
+  display: block;
+  grid-template-columns: none;
+}
+.mm-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 4px 0 8px;
+}
+@media (min-width: 900px) {
+  .mm-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+html:root body .mm-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--neu-surface, #1b1d26);
+  border: 1px solid var(--neu-border, rgba(255, 255, 255, 0.06));
+  box-shadow: var(--neu-out, 6px 6px 14px rgba(0, 0, 0, 0.55));
+  cursor: pointer;
+  min-width: 0;
+}
+html:root body .mm-card .mvp-dish-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin: 0;
+  border-radius: 0;
+  overflow: hidden;
+}
+html:root body .mm-card .mvp-dish-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+}
+.mm-ph {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: #34d399;
+  background: var(--neu-field, #15161e);
+}
+.mm-badges {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  display: flex;
+  gap: 6px;
+}
+.mm-hit {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: #2a1700;
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.45);
+}
+html:root body .mm-card .mm-3d {
+  position: static;
+  padding: 3px 9px !important;
+  min-height: 0 !important;
+  border-radius: 999px !important;
+  font-size: 0.7rem;
+  font-weight: 900;
+}
+html:root body .mm-fav {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  min-height: 34px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  border: 0 !important;
+  color: #fff !important;
+  background: rgba(10, 11, 16, 0.45) !important;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: none !important;
+}
+html:root body .mm-fav[aria-pressed='true'] {
+  color: #fb7185 !important;
+}
+.mm-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px 12px;
+  flex: 1;
+  min-width: 0;
+}
+.mm-body h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.25;
+}
+.mm-desc {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  opacity: 0.75;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.mm-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+html:root body .mm-foot .mvp-price {
+  margin: 0;
+  font-weight: 900;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+html:root body .mm-card .mm-add {
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  min-height: 36px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  font-size: 1.2rem;
+  font-weight: 900;
+}
+.mm-none {
+  padding: 20px 4px;
+  text-align: center;
+}
+/* Quick view */
+dialog.mm-sheet {
+  width: min(560px, 100vw);
+  max-width: 100vw;
+  max-height: 92dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 28px 28px 0 0;
+  overflow: auto;
+  background: var(--neu-surface, #1b1d26);
+  color: var(--neu-text, #e2e8f0);
+  box-shadow: 0 -16px 44px rgba(0, 0, 0, 0.55);
+  animation: mmSheetIn 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 700px) {
+  dialog.mm-sheet {
+    margin: auto;
+    border-radius: 28px;
+  }
+}
+dialog.mm-sheet::backdrop {
+  background: rgba(8, 9, 14, 0.5);
+}
+@keyframes mmSheetIn {
+  from { transform: translateY(40px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.mm-sheet-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: var(--neu-field, #15161e);
+}
+.mm-sheet-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.mm-sheet-media .mm-hit {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+}
+.mm-sheet-ph {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: #34d399;
+}
+html:root body .mm-sheet-x {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 40px;
+  height: 40px;
+  min-height: 40px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  border: 0 !important;
+  font-size: 1.4rem;
+  color: #fff !important;
+  background: rgba(10, 11, 16, 0.5) !important;
+  box-shadow: none !important;
+}
+.mm-sheet-body {
+  display: grid;
+  gap: 10px;
+  padding: 16px 18px calc(18px + env(safe-area-inset-bottom));
+}
+.mm-sheet-body h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+.mm-sheet-price {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #34d399;
+}
+.mm-sheet-desc,
+.mm-sheet-body p {
+  margin: 0;
+}
+.mm-sheet-note {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.mm-sheet-note textarea {
+  width: 100%;
+  resize: none;
+  border-radius: 14px;
+  padding: 10px 12px;
+  font: inherit;
+}
+.mm-sheet-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mm-sheet-add {
+  flex: 1;
+  min-height: 50px;
+}
+.mm-sheet-remove {
+  justify-self: center;
+}
+/* Cart: notes and "Bunga yarashadi" */
+.mm-note {
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+.mm-upsell {
+  margin: 14px 0;
+}
+.mm-upsell h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+.mm-upsell-row {
+  display: grid;
+  gap: 8px;
+}
+.mm-up {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--neu-field, #15161e);
+  box-shadow: var(--neu-in, inset 4px 4px 8px rgba(0, 0, 0, 0.55));
+}
+.mm-up img,
+.mm-up-ph {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  color: #34d399;
+}
+.mm-up > div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.mm-up b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mm-up small {
+  opacity: 0.8;
+}
+html:root body .mm-up-add {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  min-height: 38px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  font-size: 1.3rem;
+  font-weight: 900;
+}
+/* Repeat last order */
+html:root body .mm-repeat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 8px 0 12px;
+  padding: 12px 16px !important;
+  border-radius: 18px !important;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.mm-repeat > span:nth-child(2) {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+}
+.mm-repeat small {
+  opacity: 0.75;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mm-repeat-ico {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: #34d399;
+  background: var(--neu-field, #15161e);
+}
+[data-mm-repeat]:empty {
+  display: none;
+}
+/* The floating cart bar on phones: above the bottom bar, leaving the right corner to the AI button. */
+@media (max-width: 899px) {
+  html:root body .mvp-cartbar {
+    left: 12px;
+    right: 96px;
+    width: auto;
+    transform: none;
+    bottom: calc(80px + env(safe-area-inset-bottom));
+    padding: 6px 14px 6px 6px;
+    animation: none;
+  }
+}
+html:root body .mvp-cartbar-ico {
+  color: #fff;
+}
+/* Light: the same parts on warm cream */
+html:root body[data-theme='light'] .mm-cat-pic,
+html:root body[data-theme='light'] .mm-repeat-ico,
+html:root body[data-theme='light'] .mm-cat[aria-pressed='true'] .mm-cat-name,
+html:root body[data-theme='light'] .mm-sheet-price,
+html:root body[data-theme='light'] .mm-see {
+  color: #047857 !important;
+}
+html:root body[data-theme='light'] .mm-cat[aria-pressed='true'] .mm-cat-pic {
+  border-color: #059669;
+}
+html:root body[data-theme='light'] dialog.mm-sheet {
+  box-shadow: 0 -14px 40px rgba(120, 108, 84, 0.3);
+}
+html:root body[data-theme='light'] dialog.mm-sheet::backdrop {
+  background: rgba(60, 52, 38, 0.3);
+}
+html:root body #content label.mm-search {
+  display: flex !important;
+  flex-direction: row;
+  align-items: center;
+  margin: 0;
+  font-weight: 400;
+}
+html:root body #content .mm-search input[type='search'] {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  min-height: 44px;
+  margin: 0;
+}
+html:root body .mm-sec-head {
+  position: static;
+  background: none;
+  padding: 0;
+  box-shadow: none;
+  border: 0;
+}
+.mm-sheet-add {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  font-size: 0.92rem;
+}
+.mm-sheet-add [data-sum] {
+  opacity: 0.85;
+  font-weight: 800;
+}
+.mm-sheet-add [data-sum]::before {
+  content: '·';
+  margin-right: 8px;
+}
+html:root body[data-theme] #content .mm-search input[type='search']:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']) {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+dialog.mm-sheet {
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+.mm-sheet-body,
+.mm-sheet-body > * {
+  min-width: 0;
+  box-sizing: border-box;
+}
+.mm-sheet-note textarea {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+.mm-sheet-foot .mvp-qty {
+  flex: none;
+}
+.mm-sheet-add {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+  font-size: 0.86rem;
+}
