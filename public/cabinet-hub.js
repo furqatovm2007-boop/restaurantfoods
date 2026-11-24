@@ -577,9 +577,9 @@ ${r ? `<div class="own-status"><span class="cab-st st-${h(r.status)}">${h(o('st'
    *            Menyu (stop-list), Tug'ilgan kun CRM. Tariffs, staff, deleting the restaurant stay with the owner.
    */
   const SC = {
-    uz: { bk: 'Bronlar', zk: 'Zakazlar', tables: 'Stollar', hall: 'Zal xaritasi', manage: 'Boshqaruv', pos: 'Kassa', posSub: 'To‘lovlar va kunlik savdo', menu: 'Menyu', menuSub: 'Stop-list: sotuvda / tugadi', bday: 'Tug‘ilgan kun CRM', bdaySub: 'Avto tabrik va sovg‘a', hallSub: 'Stollar holati', role: { hostess: 'Hostess', waiter: 'Ofitsiant', manager: 'Menejer' }, free: 'Bo‘sh', booked: 'Bron', now: 'Band', at: 'soat', none: 'Stollar hali kiritilmagan.', onSale: 'Sotuvda', out: 'Tugadi', noMenu: 'Menyu hali kiritilmagan.', legend: 'Har 30 soniyada yangilanadi.', back: 'Orqaga', seats: 'kishi' },
-    ru: { bk: 'Брони', zk: 'Заказы', tables: 'Столы', hall: 'Схема зала', manage: 'Управление', pos: 'Касса', posSub: 'Оплаты и продажи за день', menu: 'Меню', menuSub: 'Стоп-лист: в продаже / закончилось', bday: 'CRM дней рождения', bdaySub: 'Авто-поздравление и подарок', hallSub: 'Состояние столов', role: { hostess: 'Хостес', waiter: 'Официант', manager: 'Менеджер' }, free: 'Свободен', booked: 'Бронь', now: 'Занят', at: 'в', none: 'Столы ещё не добавлены.', onSale: 'В продаже', out: 'Закончилось', noMenu: 'Меню ещё не добавлено.', legend: 'Обновляется каждые 30 секунд.', back: 'Назад', seats: 'чел.' },
-    en: { bk: 'Bookings', zk: 'Orders', tables: 'Tables', hall: 'Hall map', manage: 'Manage', pos: 'Till', posSub: 'Payments and daily sales', menu: 'Menu', menuSub: 'Stop-list: on sale / sold out', bday: 'Birthday CRM', bdaySub: 'Auto greeting and gift', hallSub: 'Table status', role: { hostess: 'Host', waiter: 'Waiter', manager: 'Manager' }, free: 'Free', booked: 'Booked', now: 'Busy', at: 'at', none: 'No tables yet.', onSale: 'On sale', out: 'Sold out', noMenu: 'No menu yet.', legend: 'Refreshes every 30 seconds.', back: 'Back', seats: 'seats' },
+    uz: { qrAll: 'Barchasini chop etish', bk: 'Bronlar', zk: 'Zakazlar', tables: 'Stollar', hall: 'Zal xaritasi', manage: 'Boshqaruv', pos: 'Kassa', posSub: 'To‘lovlar va kunlik savdo', menu: 'Menyu', menuSub: 'Stop-list: sotuvda / tugadi', bday: 'Tug‘ilgan kun CRM', bdaySub: 'Avto tabrik va sovg‘a', hallSub: 'Stollar holati', role: { hostess: 'Hostess', waiter: 'Ofitsiant', manager: 'Menejer' }, free: 'Bo‘sh', booked: 'Bron', now: 'Band', at: 'soat', none: 'Stollar hali kiritilmagan.', onSale: 'Sotuvda', out: 'Tugadi', noMenu: 'Menyu hali kiritilmagan.', legend: 'Har 30 soniyada yangilanadi.', back: 'Orqaga', seats: 'kishi' },
+    ru: { qrAll: 'Распечатать все QR', bk: 'Брони', zk: 'Заказы', tables: 'Столы', hall: 'Схема зала', manage: 'Управление', pos: 'Касса', posSub: 'Оплаты и продажи за день', menu: 'Меню', menuSub: 'Стоп-лист: в продаже / закончилось', bday: 'CRM дней рождения', bdaySub: 'Авто-поздравление и подарок', hallSub: 'Состояние столов', role: { hostess: 'Хостес', waiter: 'Официант', manager: 'Менеджер' }, free: 'Свободен', booked: 'Бронь', now: 'Занят', at: 'в', none: 'Столы ещё не добавлены.', onSale: 'В продаже', out: 'Закончилось', noMenu: 'Меню ещё не добавлено.', legend: 'Обновляется каждые 30 секунд.', back: 'Назад', seats: 'чел.' },
+    en: { qrAll: 'Print all QR codes', bk: 'Bookings', zk: 'Orders', tables: 'Tables', hall: 'Hall map', manage: 'Manage', pos: 'Till', posSub: 'Payments and daily sales', menu: 'Menu', menuSub: 'Stop-list: on sale / sold out', bday: 'Birthday CRM', bdaySub: 'Auto greeting and gift', hallSub: 'Table status', role: { hostess: 'Host', waiter: 'Waiter', manager: 'Manager' }, free: 'Free', booked: 'Booked', now: 'Busy', at: 'at', none: 'No tables yet.', onSale: 'On sale', out: 'Sold out', noMenu: 'No menu yet.', legend: 'Refreshes every 30 seconds.', back: 'Back', seats: 'seats' },
   };
   const sc = (k) => (SC[lang()] || SC.uz)[k];
   const staffOf = () => (typeof state !== 'undefined' ? state.user?.staff || [] : []);
@@ -690,6 +690,17 @@ ${r ? `<div class="own-status"><span class="cab-st st-${h(r.status)}">${h(o('st'
       const liveBy = new Map((d.live || []).map((x) => [Number(x.table_number), x.status]));
       const tables = d.tables || [];
       if (!tables.length) return (grid.innerHTML = `<p class="muted">${h(sc('none'))}</p>`);
+      const qr = lvl === 'manager' && window.RFTableQR;
+      const rr = { id: place.restaurantId, name: place.name };
+      if (qr && !grid.dataset.qr) {
+        grid.dataset.qr = '1';
+        grid.insertAdjacentHTML('beforebegin', `<div class="tqr-row st-qr-all"><button type="button" class="quiet tqr-btn tqr-all" data-qr-all>🖨 ${h(sc('qrAll'))}</button></div>`);
+        grid.parentElement.querySelector('[data-qr-all]').onclick = () => window.RFTableQR.printAll(rr, tables.map((x) => x.number));
+        grid.addEventListener('click', (e) => {
+          const b = e.target.closest('[data-qr-table]');
+          if (b) window.RFTableQR.open(rr, [...grid.querySelectorAll('[data-qr-table]')].map((x) => Number(x.dataset.qrTable)), Number(b.dataset.qrTable));
+        });
+      }
       grid.innerHTML = tables
         .map((tb) => {
           const n = Number(tb.number),
@@ -699,7 +710,7 @@ ${r ? `<div class="own-status"><span class="cab-st st-${h(r.status)}">${h(o('st'
             lv = liveBy.get(n);
           const st = lv === 'occupied' || nowB ? 'now' : lv === 'booked' || next ? 'booked' : 'free';
           const sub = st === 'now' ? sc('now') : st === 'booked' ? `${sc('booked')} ${next ? String(next.slot).slice(0, 5) : ''}` : sc('free');
-          return `<div class="st-table ${st}"><b>${n}</b><small>${h(sub)}</small><small class="muted">${Number(tb.seats) || ''} ${h(sc('seats'))}${tb.floor > 1 ? ' · ' + tb.floor + '-qavat' : ''}</small></div>`;
+          return `<div class="st-table ${st}"><b>${n}</b><small>${h(sub)}</small><small class="muted">${Number(tb.seats) || ''} ${h(sc('seats'))}${tb.floor > 1 ? ' · ' + tb.floor + '-qavat' : ''}</small>${qr ? `<button type="button" class="tqr-mini" data-qr-table="${n}" aria-label="QR · ${n}">QR-kod</button>` : ''}</div>`;
         })
         .join('');
     };

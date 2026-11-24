@@ -36,7 +36,8 @@
     document.body.append(stack);
     return stack;
   }
-  function show(message, type) {
+  // opts: { onClick, duration (ms), priority } — e.g. a new booking alert that opens Zakazlar when tapped.
+  function show(message, type, opts = {}) {
     const text = String(message ?? '').trim();
     if (!text || !document.body) return;
     const kind = ['success', 'error', 'info'].includes(type) ? type : guess(text);
@@ -47,14 +48,18 @@
       el = document.createElement('div');
       el.dataset.text = text;
       el.innerHTML = `${svg(kind)}<span>${esc(text)}</span>`;
-      el.addEventListener('click', () => hide(el));
+      el.addEventListener('click', () => {
+        hide(el);
+        el._go?.();
+      });
       box.append(el);
       while (box.children.length > 3) box.firstElementChild.remove();
       requestAnimationFrame(() => el.classList.add('in'));
     }
-    el.className = `rf-toast ${kind}${el.classList.contains('in') ? ' in' : ''}`;
+    el.className = `rf-toast ${kind}${opts.priority ? ' priority' : ''}${opts.onClick ? ' link' : ''}${el.classList.contains('in') ? ' in' : ''}`;
+    el._go = opts.onClick || null;
     clearTimeout(el._t);
-    el._t = setTimeout(() => hide(el), 2500);
+    el._t = setTimeout(() => hide(el), Number(opts.duration) || 2500);
   }
   function hide(el) {
     clearTimeout(el._t);

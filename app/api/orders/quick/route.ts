@@ -26,7 +26,9 @@ export async function POST(request: Request) {
     const name = text(b.name, 2, 60).replace(/\s+/g, ' ');
     const contact = intlPhone(typeof b.phone === 'string' ? b.phone.replace(/[\s()-]/g, '') : b.phone);
     const restaurantId = text(b.restaurantId);
-    const address = text(b.address, 3, 300);
+    // A guest who scanned a table's QR (#/restaurant/<id>?table=N) orders to that table: no address, no fee.
+    const table = b.table === undefined || b.table === null || b.table === '' ? 0 : integer(b.table, 1, 500);
+    const address = table ? `Stol #${table}` : text(b.address, 3, 300);
     const comment = typeof b.comment === 'string' && b.comment.trim() ? text(b.comment, 1, 300) : '';
     const [lat, lng] = point(b.lat ?? null, b.lng ?? null, false);
     if (!Array.isArray(b.items) || !b.items.length || b.items.length > 30) throw new ApiError(400, 'Kamida bitta taom tanlang.');
@@ -37,7 +39,7 @@ export async function POST(request: Request) {
     if (!r) throw new ApiError(404, 'Restoran topilmadi.');
     const demo = !!r.is_demo || restaurantId.startsWith('rf-demo-');
     // A DEMO restaurant shows the whole delivery flow (nothing is saved or sent); real ones must deliver.
-    if (!r.delivery_enabled && !demo) throw new ApiError(409, 'Bu restoran hozircha yetkazib bermaydi.');
+    if (!table && !r.delivery_enabled && !demo) throw new ApiError(409, 'Bu restoran hozircha yetkazib bermaydi.');
     const rows = (await env.DB!.prepare('SELECT id,name,price FROM menu WHERE restaurant_id=? AND available=1').bind(restaurantId).all<any>()).results;
     const used = new Set<string>();
     let subtotal = 0;
@@ -53,10 +55,10 @@ export async function POST(request: Request) {
       const note = typeof it.note === 'string' ? it.note.replace(/\s+/g, ' ').trim().slice(0, 120) : '';
       return { id: m.id, name: m.name, price: m.price, quantity, ...(note ? { note } : {}) };
     });
-    const fee = Number(r.delivery_fee) || 0,
+    const fee = table ? 0 : Number(r.delivery_fee) || 0,
       total = subtotal + fee;
     if (!Number.isSafeInteger(total) || total > 100000000) throw new ApiError(400, 'Buyurtma summasi juda katta.');
-    const summary = { subtotal, fee, total, minutes: Number(r.delivery_minutes) || 0, payment: 'pay_on_delivery' };
+    const summary = { subtotal, fee, total, minutes: Number(r.delivery_minutes) || 0, payment: table ? 'pay_at_restaurant' : 'pay_on_delivery', ...(table ? { table } : {}) };
     if (demo) return json({ ok: true, demo: true, id: 'demo', ...summary }, 201);
     let userId = u?.userId || '';
     if (!userId) {
@@ -67,18 +69,18 @@ export async function POST(request: Request) {
     }
     const id = crypto.randomUUID();
     const where = comment ? `${address} — ${comment}` : address;
-    await env.DB!.prepare("INSERT INTO orders (id,restaurant_id,user_id,items,total,phone,status,created_at,fulfillment,delivery_address,delivery_lat,delivery_lng,delivery_fee) VALUES (?,?,?,?,?,?,'pending',?,'delivery',?,?,?,?)")
-      .bind(id, restaurantId, userId, JSON.stringify(items), total, contact, new Date().toISOString(), where.slice(0, 300), lat, lng, fee)
+    await env.DB!.prepare("INSERT INTO orders (id,restaurant_id,user_id,items,total,phone,status,created_at,fulfillment,delivery_address,delivery_lat,delivery_lng,delivery_fee) VALUES (?,?,?,?,?,?,'pending',?,?,?,?,?,?)")
+      .bind(id, restaurantId, userId, JSON.stringify(items), total, contact, new Date().toISOString(), table ? 'table' : 'delivery', where.slice(0, 300), table ? null : lat, table ? null : lng, fee)
       .run();
     if (!u) await issueSession(userId);
     const money = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' so‘m';
     const textMsg = [
-      `🛵 <b>Yangi yetkazib berish buyurtmasi</b> — ${html(r.name)}`,
+      table ? `🍽 <b>Stoldan buyurtma — Stol #${table}</b> — ${html(r.name)}` : `🛵 <b>Yangi yetkazib berish buyurtmasi</b> — ${html(r.name)}`,
       ...items.map((i: any) => `• ${html(i.name)} × ${i.quantity} — ${money(i.price * i.quantity)}${i.note ? `\n   💬 ${html(i.note)}` : ''}`),
       `Taomlar: ${money(subtotal)} · Yetkazish: ${money(fee)}`,
-      `<b>Jami: ${money(total)}</b> (yetkazilganda to‘lanadi)`,
+      `<b>Jami: ${money(total)}</b> (${table ? 'restoranda to‘lanadi' : 'yetkazilganda to‘lanadi'})`,
       `👤 ${html(name)} · 📞 ${html(prettyPhone(contact))}`,
-      `📍 ${html(address)}${lat !== null ? ` — https://maps.google.com/?q=${lat},${lng}` : ''}`,
+      `📍 ${html(address)}${!table && lat !== null ? ` — https://maps.google.com/?q=${lat},${lng}` : ''}`,
       ...(comment ? [`💬 ${html(comment)}`] : []),
       `Tasdiqlash / rad etish: ${site()}/#/manage`,
     ].join('\n');

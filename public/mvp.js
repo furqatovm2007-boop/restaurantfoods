@@ -1390,7 +1390,79 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
    * full-screen 3D book). The list is not shown until asked for (no WebGL: the list is shown, no 3D button).
    */
   let menuListOpen = false;
-  const menuInner = (r, menu, sel) => {
+  /*
+   * 🪑 Table QR menu: a guest who scans a table's QR (public/table-qr.js) lands on #/restaurant/<id>?table=<n>.
+   * The table is kept for this browser session; the menu shows "Stol #n — Menyu" and the cart sends the order
+   * to that table (POST /api/orders/quick with table: n — paid at the restaurant, no address, no delivery fee).
+   */
+  const TQ = { uz: ['Stol', 'Menyu', 'Buyurtma shu stolga keladi', '🍽 Stolga buyurtma berish', '✅ Buyurtma stolingizga qabul qilindi!', 'To‘lov restoranda', 'Boshqa stol'], ru: ['Стол', 'Меню', 'Заказ придёт на этот стол', '🍽 Заказать на стол', '✅ Заказ принят на ваш стол!', 'Оплата в ресторане', 'Другой стол'], en: ['Table', 'Menu', 'Your order comes to this table', '🍽 Order to my table', '✅ Your table order is in!', 'Pay at the restaurant', 'Not my table'] };
+  const tq = (i) => (TQ[lang()] || TQ.uz)[i];
+  function tableOf(rid) {
+    try {
+      const x = JSON.parse(sessionStorage.getItem('rf-table') || 'null');
+      return x && x.rid === rid && Number(x.n) > 0 ? Number(x.n) : 0;
+    } catch {
+      return 0;
+    }
+  }
+  // Reads ?table=<n> from the hash (once) and keeps it for this restaurant.
+  function catchTable(r) {
+    const n = Number(new URLSearchParams(location.hash.split('?')[1] || '').get('table'));
+    if (!(Number.isInteger(n) && n >= 1 && n <= 500)) return 0;
+    try {
+      sessionStorage.setItem('rf-table', JSON.stringify({ rid: r.id, n }));
+    } catch {}
+    return n;
+  }
+  function tableBadge(r) {
+    const n = tableOf(r.id);
+    return n ? `<div class="tqr-badge" role="note"><b>${h(tq(0))} #${n} — ${h(tq(1))}</b><small>${h(tq(2))}</small><button type="button" class="tqr-badge-x" data-table-off aria-label="${h(tq(6))}">×</button></div>` : '';
+  }
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest?.('[data-table-off]')) return;
+    try {
+      sessionStorage.removeItem('rf-table');
+    } catch {}
+    e.target.closest('.tqr-badge')?.remove();
+  });
+  function tableForm(r, subtotal, n) {
+    return `<div class="mvp-mode-banner dine tqr-cart"><b>${h(tq(0))} #${n}</b><p>${h(tq(2))} · ${h(tq(5))}</p></div><form class="mvp-dlv form" data-table-order novalidate><label>${h(c('dlvName'))}<input name="name" autocomplete="name" required minlength="2" maxlength="60" value="${h(typed.name || me()?.name || '')}"></label>${phoneField()}<label>${h(c('dlvComment'))}<input name="comment" maxlength="300" placeholder="${h(c('dlvCommentPh'))}"></label><dl class="mvp-cart-sum"><div class="mvp-cart-total"><dt>${h(c('cartTotal'))}</dt><dd>${money(subtotal)}</dd></div></dl><p class="mvp-dlv-msg" role="status" data-dlv-msg></p><button type="submit" class="primary mvp-cart-go">${h(tq(3))}</button></form>`;
+  }
+  function bindTable(r, n) {
+    const f = document.querySelector('#content [data-table-order]');
+    if (!f) return;
+    if (window.RFPhone && f.querySelector('[data-rf-phone]')) window.RFPhone.bind(f);
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const msg = f.querySelector('[data-dlv-msg]'),
+        btn = f.querySelector('[type=submit]');
+      const name = f.elements.name.value.trim(),
+        phone = f.elements.phone?.value || '';
+      typed.name = name;
+      if (!phone) return ((msg.textContent = c('dlvPhoneBad')), f.querySelector('.rf-phone-local, [name=phone]')?.focus());
+      if (!f.reportValidity()) return;
+      const cart = cartRead();
+      if (!cart?.items.length) return;
+      btn.disabled = true;
+      msg.textContent = '';
+      try {
+        const res = await api('/api/orders/quick', 'POST', { restaurantId: r.id, table: n, name, phone, comment: f.elements.comment.value.trim(), items: cart.items.map(({ id, quantity, note }) => ({ id, quantity, ...(note ? { note } : {}) })) });
+        cartWrite(null);
+        try {
+          localStorage.setItem('rf-mvp-contact', JSON.stringify({ name, phone }));
+        } catch {}
+        if (!res.demo && !me()) refreshMe().catch(() => null);
+        say(tq(4), 'success');
+        page(c('cartTitle'), `<section class="panel mvp-cart mvp-dlv-done"><h2>${h(res.demo ? c('dlvDemo') : tq(4))}</h2><p>${h(r.name)} · ${h(tq(0))} #${n}</p><dl class="mvp-cart-sum"><div class="mvp-cart-total"><dt>${h(c('cartTotal'))}</dt><dd>${money(res.total ?? res.subtotal)}</dd></div></dl><p class="muted">${h(tq(5))}</p><a class="primary" href="${hubHref(r, 'menu')}">${h(tq(1))}</a></section>`);
+        cartBar();
+      } catch (err) {
+        msg.textContent = err?.message || String(err);
+        btn.disabled = false;
+      }
+    };
+  }
+  const menuInner = (r, menu, sel) => tableBadge(r) + menuBody(r, menu, sel);
+  const menuBody = (r, menu, sel) => {
     const gl = webgl(),
       open = menuListOpen || !gl;
     const modes = menu.length ? `<div class="mvp-menu-modes" role="group" aria-label="${h(c('menu'))}"><button type="button" class="mvp-mode" data-menu-list aria-pressed="${open}" aria-expanded="${open}">📋 ${h(c('menuList'))}</button>${gl ? `<button type="button" class="mvp-mode mvp-mode-3d" data-book3d>📖 ${h(c('menu3dBtn'))}</button>` : ''}</div>` : '';
@@ -1605,6 +1677,12 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
   async function restaurant(r, menu, seq) {
     shown = { r, menu };
     menus.set(r.id, menu);
+    const atTable = catchTable(r);
+    if (atTable) {
+      setMode('dinein');
+      menuListOpen = true;
+      if (showTheme(r)) return location.replace(hubHref(r, 'menu'));
+    }
     if (showTheme(r)) return restaurantHub(r, menu, seq, subView());
     hubOn(false);
     const sel = picked(r.id);
@@ -1704,6 +1782,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
       sessionStorage.removeItem('rf-cart-go');
     } catch {}
     if (toHall) setTimeout(() => document.getElementById('mvpHall')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60);
+    else if (atTable) setTimeout(() => box.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60);
     cartBar();
     await bookingPlan(r.id, r, seq);
   }
@@ -1882,6 +1961,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
         return cartBar();
       }
       const rows = cart.items.map((i) => ({ i, m: menu.find((y) => y.id === i.id) }));
+      const tb = tableOf(r.id);
       const total = rows.reduce((s, { i, m }) => s + (Number(m?.price ?? i.price) || 0) * i.quantity, 0);
       const line = ({ i, m }) => {
         const name = m?.name || i.name || '—',
@@ -1892,10 +1972,11 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
       if (hub) setMode('delivery');
       page(
         hub ? r.name : `${c('cartTitle')} · ${getMode(r) === 'delivery' ? c('tagDlv') : c('tagDine')}`,
-        `${hub ? subHead(r, c('shDlv')) : `<a class="link back" href="#/restaurant/${encodeURIComponent(r.id)}">${h(c('toMenu'))}</a>`}<section class="panel mvp-cart${hub ? ' rf-sub' : ''}">${hub ? '' : `<h2>${h(r.name)}</h2>`}${isDemo(r) && !hub ? `<p class="notice mvp-demo-note">${h(c('demo'))}</p>` : ''}${note ? `<p class="notice">${h(note)}</p>` : ''}<ul class="mvp-cart-list">${rows.map(line).join('')}</ul>${upsellHtml(r, menu, cart)}${hub ? '' : modeSwitch(r, getMode(r))}${getMode(r) === 'delivery' ? `<div class="mvp-mode-banner dlv"><b>${h(c('dlvBanner'))}</b><p>${h(c('dlvBannerS'))}</p></div>${deliveryForm(r, total)}` : `<div class="mvp-mode-banner dine"><b>${h(c('dineBanner'))}</b><p>${h(c('dineBannerS'))}</p></div><dl class="mvp-cart-sum"><div><dt>${h(c('cartSubtotal'))}</dt><dd>${money(total)}</dd></div><div class="mvp-cart-total"><dt>${h(c('cartTotal'))}</dt><dd>${money(total)}</dd></div><div><dt>${h(c('cartPaid'))}</dt><dd>${money(0)}</dd></div><div><dt>${h(c('cartLeft'))}</dt><dd>${money(total)}</dd></div></dl><p class="muted mvp-cart-note">💳 ${h(c('cartDepositNote'))}</p><button type="button" class="primary mvp-cart-go" data-cart-go>${h(c('dineGo'))}</button>`}</section>`,
+        `${hub ? subHead(r, c('shDlv')) : `<a class="link back" href="#/restaurant/${encodeURIComponent(r.id)}">${h(c('toMenu'))}</a>`}<section class="panel mvp-cart${hub ? ' rf-sub' : ''}">${hub ? '' : `<h2>${h(r.name)}</h2>`}${isDemo(r) && !hub ? `<p class="notice mvp-demo-note">${h(c('demo'))}</p>` : ''}${note ? `<p class="notice">${h(note)}</p>` : ''}<ul class="mvp-cart-list">${rows.map(line).join('')}</ul>${upsellHtml(r, menu, cart)}${tb && !hub ? tableForm(r, total, tb) : `${hub ? '' : modeSwitch(r, getMode(r))}${getMode(r) === 'delivery' ? `<div class="mvp-mode-banner dlv"><b>${h(c('dlvBanner'))}</b><p>${h(c('dlvBannerS'))}</p></div>${deliveryForm(r, total)}` : `<div class="mvp-mode-banner dine"><b>${h(c('dineBanner'))}</b><p>${h(c('dineBannerS'))}</p></div><dl class="mvp-cart-sum"><div><dt>${h(c('cartSubtotal'))}</dt><dd>${money(total)}</dd></div><div class="mvp-cart-total"><dt>${h(c('cartTotal'))}</dt><dd>${money(total)}</dd></div><div><dt>${h(c('cartPaid'))}</dt><dd>${money(0)}</dd></div><div><dt>${h(c('cartLeft'))}</dt><dd>${money(total)}</dd></div></dl><p class="muted mvp-cart-note">💳 ${h(c('cartDepositNote'))}</p><button type="button" class="primary mvp-cart-go" data-cart-go>${h(c('dineGo'))}</button>`}`}</section>`,
       );
       cartBar();
-      bindDelivery(r);
+      if (tb && !hub) bindTable(r, tb);
+      else bindDelivery(r);
     };
     // Prices and names from the menu as it is now; dishes gone or switched off leave the cart.
     let note = '';

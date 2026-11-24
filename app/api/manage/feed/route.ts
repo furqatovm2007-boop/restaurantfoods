@@ -1,0 +1,45 @@
+import { env } from 'cloudflare:workers';
+import { identity } from '../../../access';
+import { ApiError, json, failure } from '../../../http';
+export const dynamic = 'force-dynamic';
+
+/*
+ * New bookings and orders for the people who serve a restaurant: its owner and its staff (hostess, waiter,
+ * manager). public/alerts.js polls this every 15 s and rings a chime + toast for each new one. The data lives in
+ * D1 (Supabase is sign-in only), so this light poll is the "realtime" channel. A hostess gets bookings only (no
+ * orders); nobody gets money here. `since` is clamped to the last 10 minutes.
+ */
+const RANK: Record<string, number> = { hostess: 1, waiter: 2, manager: 3, owner: 4 };
+export async function GET(request: Request) {
+  try {
+    const u = await identity();
+    if (!u) throw new ApiError(401, 'Avval kiring.');
+    const now = new Date();
+    const param = new URL(request.url).searchParams.get('since');
+    const floor = now.getTime() - 10 * 60000;
+    const since = new Date(param && !Number.isNaN(Date.parse(param)) ? Math.max(Date.parse(param), floor) : now.getTime() - 60000).toISOString();
+    const owned = u.role === 'restaurant_owner' ? (await env.DB!.prepare("SELECT id FROM restaurants WHERE owner_id=? AND status<>'deleted'").bind(u.userId).all<{ id: string }>()).results.map((r) => ({ id: r.id, level: 'owner' })) : [];
+    const staff = (await env.DB!.prepare('SELECT restaurant_id AS id,role AS level FROM restaurant_staff WHERE user_id=?').bind(u.userId).all<{ id: string; level: string }>()).results;
+    const places = new Map<string, string>();
+    for (const p of [...staff, ...owned]) if ((RANK[p.level] || 0) > (RANK[places.get(p.id) || ''] || 0)) places.set(p.id, p.level);
+    if (!places.size) return json({ now: now.toISOString(), bookings: [], orders: [] });
+    const all = [...places.keys()],
+      withOrders = all.filter((id) => (RANK[places.get(id)!] || 0) >= RANK.waiter);
+    const marks = (ids: string[]) => ids.map(() => '?').join(',');
+    const bookings = (
+      await env.DB!.prepare(`SELECT b.id,b.restaurant_id,r.name AS restaurant_name,b.table_number,b.date,b.slot,b.guests,b.created_at FROM bookings b JOIN restaurants r ON r.id=b.restaurant_id WHERE b.restaurant_id IN (${marks(all)}) AND b.created_at>? ORDER BY b.created_at LIMIT 20`)
+        .bind(...all, since)
+        .all()
+    ).results;
+    const orders = withOrders.length
+      ? (
+          await env.DB!.prepare(`SELECT o.id,o.restaurant_id,r.name AS restaurant_name,o.fulfillment,o.delivery_address,o.created_at FROM orders o JOIN restaurants r ON r.id=o.restaurant_id WHERE o.restaurant_id IN (${marks(withOrders)}) AND o.created_at>? ORDER BY o.created_at LIMIT 20`)
+            .bind(...withOrders, since)
+            .all()
+        ).results
+      : [];
+    return json({ now: now.toISOString(), bookings, orders });
+  } catch (e) {
+    return failure(e);
+  }
+}
