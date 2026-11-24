@@ -1,0 +1,8 @@
+# Static asset headers (Cloudflare Workers Static Assets). The welcome tour's recorded intro voices
+# (public/welcome-guide.js) get explicit audio types, so every browser (iPhone Safari included) plays them.
+/audio/intro-uz.m4a
+  Content-Type: audio/mp4
+/audio/intro-ru.m4a
+  Content-Type: audio/mp4
+/audio/intro-en.mp3
+  Content-Type: audio/mpeg

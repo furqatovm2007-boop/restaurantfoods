@@ -20,15 +20,18 @@ card.append(h,p,qr,c,s);box.append(card)})})();
 </script></body></html>`;
 /*
  * Fast assets: the site's own static files (scripts, styles, images, fonts, sounds, 3D models — all versioned
- * with ?v=N) are served from a cache and refreshed in the background (stale-while-revalidate). NEVER cached:
+ * with ?v=N; not sounds, see isAsset) are served from a cache and refreshed in the background (stale-while-revalidate). NEVER cached:
  * pages (HTML), /api/* (bookings, orders, menus, prices), any other site (Supabase, maps, Telegram), and
  * anything that is not a plain GET.
  */
 const ASSETS = 'rf-assets-v1';
-const ASSET_RE = /\.(?:js|css|png|jpe?g|webp|avif|gif|svg|ico|woff2?|ttf|mp3|wav|ogg|glb|webmanifest|json)$/i;
+const ASSET_RE = /\.(?:js|css|png|jpe?g|webp|avif|gif|svg|ico|woff2?|ttf|glb|webmanifest|json)$/i;
 const MAX_ASSETS = 250;
 const isAsset = (req) => {
   if (req.method !== 'GET' || req.mode === 'navigate') return false;
+  // Sound files are left to the browser: iPhone Safari plays audio through Range requests, which a cached
+  // full response would break.
+  if (req.headers.has('range')) return false;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return false;
   if (url.pathname.startsWith('/api/') || url.pathname === '/sw.js') return false;

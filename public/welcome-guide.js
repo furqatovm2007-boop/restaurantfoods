@@ -1,8 +1,12 @@
 /*
  * Welcome guide: on a visitor's first visit the AI orb (public/ai-orb.js — the same glowing orb as the AI
  * assistant, bottom right) appears with a small glass bubble and explains the site, pointing at each part.
- *  - Voice: after the language is picked, the owner's own recording /audio/intro-<uz|ru|en>.mp3 plays first when
- *    it has been uploaded; without it the step recordings below (or the typed words) carry the tour.
+ *  - Voice: the language button's tap starts the owner's own recording at once (inside the tap, so phones
+ *    allow the sound): UZ /audio/intro-uz.m4a, RU /audio/intro-ru.m4a, EN /audio/intro-en.mp3. The orb's
+ *    speaking halo follows the <audio> element itself (play / pause / ended). Another language stops the
+ *    current one and starts the new one from 0:00; Mute, "O‘tkazib yuborish", ✕ and Esc pause and rewind it.
+ *    Without the file the step recordings below (or the typed words) carry the tour. No speech synthesis
+ *    (browser or server TTS) is used by the tour.
  *  - SIMPLE_MVP_MODE: three steps that match the simple flow (choose a restaurant → pick a table and, if
  *    wanted, dishes → book with Telegram), each spoken by the owner's recorded voice
  *    /audio/concierge/<uz|ru|en>-step<1|2|3>.mp3 in the site's language. "🔇 Mute" pauses and mutes it; a
@@ -267,7 +271,8 @@
   const clipUrl = (n) => `/audio/concierge/${lang()}-step${n + 1}.mp3`;
   // The owner's single intro recording for the chosen language; null = not tried yet, true = playing / played,
   // false = not uploaded (the step recordings are used).
-  const introUrl = () => `/audio/intro-${lang()}.mp3`;
+  const INTRO = { uz: '/audio/intro-uz.m4a', ru: '/audio/intro-ru.m4a', en: '/audio/intro-en.mp3' };
+  const introUrl = () => INTRO[lang()] || INTRO.uz;
   let intro = null;
   function stopClip() {
     if (player) {
@@ -286,7 +291,14 @@
       player ||= Object.assign(new Audio(), { preload: 'auto' });
       player.muted = false;
       player.src = tryIntro ? introUrl() : clipUrl(n);
-      player.onended = () => {
+      // The orb's halo follows the real playback state.
+      player.onplay = () => {
+        if (!box) return;
+        avatar?.level(null);
+        avatar?.mode('speaking');
+        if (playerAnalyser) avatar?.speak(playerAnalyser);
+      };
+      player.onpause = player.onended = () => {
         avatar?.speak(null);
         avatar?.mode('idle');
       };
@@ -311,9 +323,6 @@
       if (!box || (!tryIntro && step !== n)) return stopClip();
       clearInterval(typing);
       box.querySelector('[data-text]').textContent = stepsOf(COPY[lang()])[n][0];
-      avatar?.level(null);
-      avatar?.mode('speaking');
-      if (playerAnalyser) avatar?.speak(playerAnalyser);
     } catch {
       // No intro recording uploaded (or it cannot play): the step recordings take over from this step.
       if (tryIntro) {
@@ -326,7 +335,7 @@
   function renderMute() {
     const b = box?.querySelector('[data-voice]');
     if (!b) return;
-    const c = labels(COPY[lang()]);
+    const c = COPY[lang()].mvp;
     b.textContent = muted ? c.unmute : c.mute;
     b.setAttribute('aria-pressed', String(!muted));
   }
@@ -340,8 +349,7 @@
     focus(target);
     if (step) avatar?.gesture();
     type(text);
-    if (mvp()) playClip(step);
-    else say(text);
+    playClip(step);
   }
   function close() {
     store.set();
@@ -377,7 +385,7 @@
     box.setAttribute('aria-label', c.title);
     const langBar = mvp() ? `<div class="rf-guide-lang" role="group" aria-label="Til / Язык / Language">${LANGS.map(([k]) => `<button type="button" data-lang="${k}" aria-pressed="${k === lang()}">${k.toUpperCase()}</button>`).join('')}</div>` : '';
     const picker = mvp() ? `<div class="rf-guide-pick" data-pick><p>Tilni tanlang / Выберите язык / Choose language:</p><div>${LANGS.map(([k, label]) => `<button type="button" data-pick-lang="${k}">${label}</button>`).join('')}</div></div>` : '';
-    box.innerHTML = `<button type="button" class="rf-guide-x" data-close aria-label="${c.close}">✕</button>${langBar}<div class="rf-guide-hero" data-avatar></div><div class="rf-guide-body"><p class="rf-guide-name">${c.title}</p>${picker}<p class="rf-guide-text" data-text aria-live="polite"></p><p class="rf-guide-note" data-note hidden></p><div class="rf-guide-dots" data-dots aria-hidden="true"></div><div class="rf-guide-actions"><button type="button" class="rf-guide-skip" data-skip>${l.skip}</button><button type="button" class="rf-guide-voice" data-voice aria-pressed="false">${mvp() ? (muted ? l.unmute : l.mute) : c.voice}</button><button type="button" class="rf-guide-next" data-next>${l.next}</button></div></div>`;
+    box.innerHTML = `<button type="button" class="rf-guide-x" data-close aria-label="${c.close}">✕</button>${langBar}<div class="rf-guide-hero" data-avatar></div><div class="rf-guide-body"><p class="rf-guide-name">${c.title}</p>${picker}<p class="rf-guide-text" data-text aria-live="polite"></p><p class="rf-guide-note" data-note hidden></p><div class="rf-guide-dots" data-dots aria-hidden="true"></div><div class="rf-guide-actions"><button type="button" class="rf-guide-skip" data-skip>${l.skip}</button><button type="button" class="rf-guide-voice" data-voice aria-pressed="false">${muted ? c.mvp.unmute : c.mvp.mute}</button><button type="button" class="rf-guide-next" data-next>${l.next}</button></div></div>`;
     document.body.append(box);
     avatar = (window.RFOrbViewer || window.RFConcierge)?.mount(box.querySelector('[data-avatar]')) || null;
     avatar?.mode('idle');
@@ -385,27 +393,21 @@
     box.querySelector('[data-skip]').onclick = close;
     box.querySelector('[data-next]').onclick = () => (step >= stepsOf(COPY[lang()]).length - 1 ? close() : show(step + 1));
     box.querySelector('[data-voice]').onclick = () => {
-      if (mvp()) {
-        // Mute / unmute the recording; unmuting (a tap) also lets a blocked autoplay start.
-        muted = !muted;
-        try {
-          localStorage.setItem(MUTE_KEY, muted ? '1' : '0');
-        } catch {}
-        renderMute();
-        if (muted) {
-          if (player) player.muted = true;
-          stopClip();
-        } else if (intro === true && player) {
-          // The intro recording starts again from the beginning.
-          player.muted = false;
-          player.play().then(() => avatar?.mode('speaking')).catch(() => {});
-        } else playClip(step);
-        return;
-      }
-      voiceOn = !voiceOn;
-      renderVoice();
-      if (voiceOn) say(stepsOf(COPY[lang()])[step][0]);
-      else stopSound();
+      // Mute / unmute the recording; unmuting (a tap) also lets a blocked autoplay start.
+      muted = !muted;
+      try {
+        localStorage.setItem(MUTE_KEY, muted ? '1' : '0');
+      } catch {}
+      renderMute();
+      if (muted) {
+        if (player) player.muted = true;
+        stopClip();
+      } else if (intro === true && player) {
+        // The intro recording starts again from the beginning.
+        player.muted = false;
+        player.currentTime = 0;
+        player.play().catch(() => {});
+      } else playClip(step);
     };
     document.addEventListener('keydown', onKey);
     // Opening the AI assistant ends the tour (both talk).
