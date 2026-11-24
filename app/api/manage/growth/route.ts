@@ -96,9 +96,11 @@ export async function POST(request: Request) {
     const restaurantId = text(b.restaurantId);
     await throttle('growth:' + u.userId, 120);
     if (b.action === 'request_resolve') {
-      await restaurantAccess(restaurantId, u, 'waiter');
-      await env.DB!.prepare('UPDATE service_requests SET resolved_at=? WHERE id=? AND restaurant_id=? AND resolved_at IS NULL').bind(new Date().toISOString(), text(b.id), restaurantId).run();
-      return json({ ok: true });
+      // "Bajarildi ✓": hostess, waiter, manager and owner; who closed it is kept next to it ('srvby:<id>').
+      await restaurantAccess(restaurantId, u, 'hostess');
+      const done = await env.DB!.prepare('UPDATE service_requests SET resolved_at=? WHERE id=? AND restaurant_id=? AND resolved_at IS NULL').bind(new Date().toISOString(), text(b.id), restaurantId).run();
+      if (done.meta?.changes) await env.DB!.prepare("INSERT INTO app_settings (key,value,updated_at,updated_by) VALUES (?,?,?,?) ON CONFLICT(key) DO NOTHING").bind('srvby:' + text(b.id), u.userId, new Date().toISOString(), u.userId).run();
+      return json({ ok: true, resolved: !!done.meta?.changes });
     }
     // Live tracker: the kitchen step of a confirmed booking's pre-ordered dishes, seen by the customer at once.
     if (b.action === 'prep') {

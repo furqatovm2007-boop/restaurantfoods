@@ -7,7 +7,8 @@ export const dynamic = 'force-dynamic';
  * New bookings and orders for the people who serve a restaurant: its owner and its staff (hostess, waiter,
  * manager). public/alerts.js polls this every 15 s and rings a chime + toast for each new one. The data lives in
  * D1 (Supabase is sign-in only), so this light poll is the "realtime" channel. A hostess gets bookings only (no
- * orders); nobody gets money here. `since` is clamped to the last 10 minutes.
+ * orders); nobody gets money here. `since` is clamped to the last 10 minutes. Plus the open table calls
+ * (`requests`, app/api/table-service).
  */
 const RANK: Record<string, number> = { hostess: 1, waiter: 2, manager: 3, owner: 4 };
 export async function GET(request: Request) {
@@ -22,7 +23,7 @@ export async function GET(request: Request) {
     const staff = (await env.DB!.prepare('SELECT restaurant_id AS id,role AS level FROM restaurant_staff WHERE user_id=?').bind(u.userId).all<{ id: string; level: string }>()).results;
     const places = new Map<string, string>();
     for (const p of [...staff, ...owned]) if ((RANK[p.level] || 0) > (RANK[places.get(p.id) || ''] || 0)) places.set(p.id, p.level);
-    if (!places.size) return json({ now: now.toISOString(), bookings: [], orders: [] });
+    if (!places.size) return json({ now: now.toISOString(), bookings: [], orders: [], requests: [] });
     const all = [...places.keys()],
       withOrders = all.filter((id) => (RANK[places.get(id)!] || 0) >= RANK.waiter);
     const marks = (ids: string[]) => ids.map(() => '?').join(',');
@@ -38,7 +39,15 @@ export async function GET(request: Request) {
             .all()
         ).results
       : [];
-    return json({ now: now.toISOString(), bookings, orders });
+    // Tables calling now (QR "Ofitsiant" / "Hisob" and the booking's call buttons): every open one of the last
+    // 3 hours, for every staff level — the screen rings for the new ones and lists them on Zakazlar.
+    const requests = (
+      await env.DB!.prepare(`SELECT q.id,q.restaurant_id,r.name AS restaurant_name,q.table_number,q.kind,q.created_at FROM service_requests q JOIN restaurants r ON r.id=q.restaurant_id WHERE q.restaurant_id IN (${marks(all)}) AND q.resolved_at IS NULL AND q.created_at>? ORDER BY q.created_at LIMIT 30`)
+        .bind(...all, new Date(now.getTime() - 3 * 3600000).toISOString())
+        .all()
+        .catch(() => ({ results: [] }))
+    ).results;
+    return json({ now: now.toISOString(), bookings, orders, requests });
   } catch (e) {
     return failure(e);
   }

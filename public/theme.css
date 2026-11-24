@@ -2436,3 +2436,36 @@ html:root body .own-report-test{justify-self:start;min-height:42px;padding:0 16p
 .own-report-msg.err{color:#F87171}
 html:root body[data-theme='light'] .own-report-msg.ok{color:#047857}
 html:root body[data-theme='light'] .own-report-msg.err{color:#DC2626}
+
+/* ---------- 🔔 Table service: QR-menu "Ofitsiant" / "Hisob" + the staff queue on Zakazlar (public/table-service.js) ---------- */
+.ts-bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+html:root body .ts-pill{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(52,211,153,.55);background:rgba(16,185,129,.12);color:#6EE7B7;font-weight:800;font-size:13px;box-shadow:none;transform:none}
+html:root body .ts-pill:hover:not(:disabled){background:rgba(16,185,129,.22)}
+html:root body .ts-pill.done,html:root body .ts-pill:disabled{opacity:.7;cursor:default}
+.ts-bill-wrap{position:relative;display:inline-flex}
+.ts-pop{position:absolute;left:0;top:calc(100% + 6px);z-index:30;display:grid;gap:4px;min-width:180px;padding:6px;border-radius:14px;background:#1B1D26;border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.ts-pop[hidden]{display:none}
+html:root body .ts-pop button{justify-content:flex-start;min-height:40px;padding:0 12px;border-radius:10px;border:0;background:transparent;color:inherit;font-weight:700;text-align:left;box-shadow:none;transform:none}
+html:root body .ts-pop button:hover,html:root body .ts-pop button:focus-visible{background:rgba(255,255,255,.08)}
+.tqr-badge{padding-right:44px}
+.ts-queue{display:grid;gap:8px;margin:0 0 14px;padding:12px;border-radius:18px;border:1.5px solid rgba(251,191,36,.55);background:rgba(251,191,36,.08);animation:tsPulse 2.4s ease-in-out infinite}
+@keyframes tsPulse{50%{box-shadow:0 0 0 4px rgba(251,191,36,.12)}}
+@media (prefers-reduced-motion: reduce){.ts-queue{animation:none}}
+.ts-queue-h{display:flex;align-items:center;gap:8px;font-weight:800;color:#FBBF24}
+.ts-queue-h b{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:#FBBF24;color:#1E1F26;font-size:12px}
+.ts-dot{width:9px;height:9px;border-radius:50%;background:#F87171;box-shadow:0 0 0 0 rgba(248,113,113,.6);animation:tsDot 1.4s ease-out infinite}
+@keyframes tsDot{to{box-shadow:0 0 0 10px rgba(248,113,113,0)}}
+.ts-cards{display:grid;gap:8px}
+.ts-card{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#1B1D26;border:1px solid rgba(255,255,255,.08)}
+.ts-card-ico{font-size:24px}
+.ts-card-b{display:grid;min-width:0}
+.ts-card-b b{font-size:16px}
+.ts-card-b span{font-size:13px;font-weight:700}
+.ts-card-b small{opacity:.65;font-size:12px}
+html:root body .ts-resolve{min-height:40px;padding:0 14px;border-radius:12px;white-space:nowrap}
+html:root body[data-theme='light'] .ts-pill{border-color:rgba(5,150,105,.5);background:rgba(5,150,105,.08);color:#047857}
+html:root body[data-theme='light'] .ts-pop{background:#FAF7F2;border-color:#E6E0D4;box-shadow:0 14px 30px rgba(30,31,38,.16)}
+html:root body[data-theme='light'] .ts-pop button:hover,html:root body[data-theme='light'] .ts-pop button:focus-visible{background:#EDE8DC}
+html:root body[data-theme='light'] .ts-queue{border-color:rgba(217,119,6,.45);background:rgba(251,191,36,.1)}
+html:root body[data-theme='light'] .ts-queue-h{color:#B45309}
+html:root body[data-theme='light'] .ts-card{background:#FFFFFF;border-color:#E6E0D4}

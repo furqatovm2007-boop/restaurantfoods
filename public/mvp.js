@@ -1419,7 +1419,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
   }
   function tableBadge(r) {
     const n = tableOf(r.id);
-    return n ? `<div class="tqr-badge" role="note"><b>${h(tq(0))} #${n} — ${h(tq(1))}</b><small>${h(tq(2))}</small><button type="button" class="tqr-badge-x" data-table-off aria-label="${h(tq(6))}">×</button></div>` : '';
+    return n ? `<div class="tqr-badge" role="note"><b>${h(tq(0))} #${n} — ${h(tq(1))}</b><small>${h(tq(2))}</small>${window.RFTableService ? window.RFTableService.clientBar(r.id, n) : ''}<button type="button" class="tqr-badge-x" data-table-off aria-label="${h(tq(6))}">×</button></div>` : '';
   }
   document.addEventListener('click', (e) => {
     if (!e.target.closest?.('[data-table-off]')) return;

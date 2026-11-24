@@ -123,17 +123,27 @@
         const news = [];
         for (const b of d.bookings || []) if (!seen.has('b' + b.id)) news.push(['b', b]);
         for (const o of d.orders || []) if (!seen.has('o' + o.id)) news.push(['o', o]);
+        for (const q of d.requests || []) if (!seen.has('q' + q.id)) news.push(['q', q]);
         for (const [k, x] of news) {
           seen.add(k + x.id);
-          const text = k === 'b' ? w().bk(x.table_number, String(x.slot || '').slice(0, 5)) : w().od(x.fulfillment, (String(x.delivery_address || '').match(/^Stol #\d+/) || [''])[0]);
+          const text = k === 'q' ? callText(x) : k === 'b' ? w().bk(x.table_number, String(x.slot || '').slice(0, 5)) : w().od(x.fulfillment, (String(x.delivery_address || '').match(/^Stol #\d+/) || [''])[0]);
           window.RFToast?.show(text, 'info', { onClick: go, priority: true, duration: 8000 });
         }
         if (news.length) chime();
-        if (news.length && typeof render === 'function' && /^#\/(zakazlar|manage)\b/.test(location.hash) && !document.querySelector('dialog[open],input:focus,textarea:focus,select:focus')) render();
-      } else for (const x of [...(d.bookings || []).map((b) => 'b' + b.id), ...(d.orders || []).map((o) => 'o' + o.id)]) seen.add(x);
+        if (news.some(([k]) => k !== 'q') && typeof render === 'function' && /^#\/(zakazlar|manage)\b/.test(location.hash) && !document.querySelector('dialog[open],input:focus,textarea:focus,select:focus')) render();
+      } else for (const x of [...(d.bookings || []).map((b) => 'b' + b.id), ...(d.orders || []).map((o) => 'o' + o.id), ...(d.requests || []).map((q) => 'q' + q.id)]) seen.add(x);
+      // Open table calls at the top of Zakazlar with "Bajarildi ✓" (public/table-service.js).
+      window.RFTableService?.update(d.requests || []);
     } catch {}
-    timer = setTimeout(poll, 15000);
+    timer = setTimeout(poll, 10000);
   }
+  // A table calling (public/table-service.js, app/api/table-service): "🔔 Stol #5 ofitsiant chaqiryapti".
+  const CALL = {
+    uz: { waiter: (n) => `🔔 Stol #${n} ofitsiant chaqiryapti`, bill: (n) => `🧾 Stol #${n} hisob so‘rayapti`, bill_cash: (n) => `💵 Stol #${n} hisob so‘rayapti (Naqd)`, bill_card: (n) => `💳 Stol #${n} hisob so‘rayapti (Karta)` },
+    ru: { waiter: (n) => `🔔 Стол #${n} зовёт официанта`, bill: (n) => `🧾 Стол #${n} просит счёт`, bill_cash: (n) => `💵 Стол #${n} просит счёт (наличные)`, bill_card: (n) => `💳 Стол #${n} просит счёт (карта)` },
+    en: { waiter: (n) => `🔔 Table #${n} is calling the waiter`, bill: (n) => `🧾 Table #${n} asks for the bill`, bill_cash: (n) => `💵 Table #${n} asks for the bill (cash)`, bill_card: (n) => `💳 Table #${n} asks for the bill (card)` },
+  };
+  const callText = (q) => ((CALL[(document.documentElement.lang || 'uz').slice(0, 2)] || CALL.uz)[q.kind] || CALL.uz.waiter)(q.table_number);
   function check() {
     bell();
     if (eligible() && !timer) timer = setTimeout(poll, 1500);
@@ -148,5 +158,5 @@
   const start = () => setTimeout(check, 1200);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
-  window.RFAlerts = { chime, check };
+  window.RFAlerts = { chime, check, callText };
 })();
