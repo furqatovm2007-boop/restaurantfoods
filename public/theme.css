@@ -1669,3 +1669,209 @@ html:root body .rf-guide-lang button[aria-pressed='true'] {
 html:root body[data-theme='light'] .rf-guide-dots i {
   background: rgba(30, 31, 38, 0.18);
 }
+
+/* ---------- Toasts, offline banner, skeletons (public/ux.js, public/loader.js) ---------- */
+.rf-toasts {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483100;
+  display: grid;
+  gap: 8px;
+  width: min(420px, calc(100vw - 24px));
+  pointer-events: none;
+}
+.rf-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 16px;
+  font: 600 0.9rem/1.35 system-ui, sans-serif;
+  color: #eceaf6;
+  background: rgba(27, 29, 38, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  pointer-events: auto;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-12px) scale(0.98);
+  transition: opacity 0.22s ease-out, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rf-toast.in {
+  opacity: 1;
+  transform: none;
+}
+.rf-toast.out {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+.rf-toast svg {
+  flex: none;
+}
+.rf-toast.success svg {
+  color: #34d399;
+}
+.rf-toast.error svg {
+  color: #fb7185;
+}
+.rf-toast.info svg {
+  color: #22d3ee;
+}
+.rf-toast.success {
+  border-color: rgba(52, 211, 153, 0.35);
+}
+.rf-toast.error {
+  border-color: rgba(251, 113, 133, 0.4);
+}
+.rf-toast.info {
+  border-color: rgba(34, 211, 238, 0.35);
+}
+html:root body[data-theme='light'] .rf-toast {
+  color: #1e1f26;
+  background: rgba(250, 247, 242, 0.97);
+  border-color: #e6e0d4;
+  box-shadow: 0 12px 28px rgba(120, 108, 84, 0.3);
+}
+html:root body[data-theme='light'] .rf-toast.success svg {
+  color: #047857;
+}
+html:root body[data-theme='light'] .rf-toast.error svg {
+  color: #e11d48;
+}
+html:root body[data-theme='light'] .rf-toast.info svg {
+  color: #0e7490;
+}
+/* The old toast element stays hidden: notify() uses the new toasts. */
+html:root body #toast {
+  display: none !important;
+}
+.rf-offline {
+  position: fixed;
+  top: calc(var(--rf-topbar-h, 62px) + 8px);
+  left: 50%;
+  transform: translate(-50%, -10px);
+  z-index: 2147483050;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font: 700 0.82rem/1.2 system-ui, sans-serif;
+  color: #fff;
+  background: #be123c;
+  box-shadow: 0 8px 22px rgba(190, 18, 60, 0.4);
+  opacity: 0;
+  transition: opacity 0.22s ease-out, transform 0.22s ease-out;
+  white-space: nowrap;
+}
+.rf-offline.in {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+@keyframes rfSk {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+.rf-sk i,
+.rf-sk-hero {
+  display: block;
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 25%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.04) 75%);
+  background-size: 200% 100%;
+  animation: rfSk 1.4s ease-in-out infinite;
+}
+html:root body[data-theme='light'] .rf-sk i,
+html:root body[data-theme='light'] .rf-sk-hero {
+  background-image: linear-gradient(90deg, rgba(30, 31, 38, 0.05) 25%, rgba(30, 31, 38, 0.11) 50%, rgba(30, 31, 38, 0.05) 75%);
+}
+.rf-sk-line {
+  height: 12px;
+  margin: 8px 0;
+}
+.rf-sk-line.h {
+  height: 26px;
+  margin-bottom: 18px;
+}
+.rf-sk-line.w70 {
+  width: 70%;
+}
+.rf-sk-line.w40 {
+  width: 40%;
+}
+.rf-sk-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+.rf-sk-card,
+.rf-sk-tile,
+.rf-sk-row {
+  padding: 12px;
+  border-radius: 20px;
+  background: var(--neu-surface, #1b1d26);
+  border: 1px solid var(--neu-border, rgba(255, 255, 255, 0.06));
+}
+.rf-sk-pic {
+  height: 150px;
+  margin-bottom: 10px;
+  border-radius: 14px !important;
+}
+.rf-sk-hub {
+  max-width: 760px;
+  margin: 8px auto 0;
+}
+.rf-sk-hero {
+  display: grid !important;
+  place-items: center;
+  height: 230px;
+  border-radius: 26px !important;
+  margin-bottom: 14px;
+}
+.rf-sk-ring {
+  width: 130px;
+  height: 130px;
+  border-radius: 50% !important;
+}
+.rf-sk-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.rf-sk-ico {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 8px;
+}
+.rf-sk-rows {
+  display: grid;
+  gap: 10px;
+}
+.rf-sk-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rf-sk-row > div {
+  flex: 1;
+}
+.rf-sk-dot {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50% !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rf-sk i,
+  .rf-sk-hero {
+    animation: none;
+  }
+  .rf-toast,
+  .rf-offline {
+    transition: none;
+  }
+}

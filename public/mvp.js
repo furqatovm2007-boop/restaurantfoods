@@ -1134,11 +1134,13 @@
    * m.hit), 3D badge, a heart for favourites (this device), and a quick view with a note for the kitchen.
    */
   const MM = {
-    uz: { search: 'Taom qidirish...', all: 'Barchasi', fav: 'Sevimlilar', see: 'Barchasini ko‘rish →', none: 'Hech narsa topilmadi.', note: 'Taomga izoh', notePh: 'Masalan: piyozsiz, achchiqroq qilib bering', add: 'Savatga qo‘shish', save: 'Saqlash', remove: 'Savatdan olish', ingr: 'Tarkibi', allerg: 'Allergenlar', view3d: '3D ko‘rinish', close: 'Yopish', favOn: 'Sevimlilarga qo‘shish', favOff: 'Sevimlilardan olish', bar: (n, sum) => `Savatda ${n} ta taom · ${sum}`, upsell: 'Bunga yarashadi', repeat: 'Oldingi zakazni takrorlash', repeatSub: (r, n) => `${r} · ${n} ta taom`, repeatDone: 'Oldingi zakaz savatga qo‘shildi', repeatNone: 'Bu taomlar hozir mavjud emas.', noteShort: 'Izoh', cats: { pizza: 'Pitsa', burger: 'Burger', fast: 'Lavash / Fast Food', national: 'Milliy taomlar', salad: 'Salatlar', dessert: 'Shirinliklar', drink: 'Ichimliklar', other: 'Boshqa' } },
-    ru: { search: 'Поиск блюда...', all: 'Все', fav: 'Избранное', see: 'Смотреть все →', none: 'Ничего не найдено.', note: 'Комментарий к блюду', notePh: 'Например: без лука, поострее', add: 'В корзину', save: 'Сохранить', remove: 'Убрать из корзины', ingr: 'Состав', allerg: 'Аллергены', view3d: '3D-вид', close: 'Закрыть', favOn: 'В избранное', favOff: 'Убрать из избранного', bar: (n, sum) => `В корзине ${n} · ${sum}`, upsell: 'К этому подойдёт', repeat: 'Повторить прошлый заказ', repeatSub: (r, n) => `${r} · ${n} блюд`, repeatDone: 'Прошлый заказ добавлен в корзину', repeatNone: 'Этих блюд сейчас нет.', noteShort: 'Комментарий', cats: { pizza: 'Пицца', burger: 'Бургеры', fast: 'Лаваш / Фастфуд', national: 'Национальные блюда', salad: 'Салаты', dessert: 'Десерты', drink: 'Напитки', other: 'Другое' } },
-    en: { search: 'Search dishes...', all: 'All', fav: 'Favourites', see: 'See all →', none: 'Nothing found.', note: 'Note for the kitchen', notePh: 'E.g. no onion, spicier', add: 'Add to cart', save: 'Save', remove: 'Remove from cart', ingr: 'Ingredients', allerg: 'Allergens', view3d: '3D view', close: 'Close', favOn: 'Add to favourites', favOff: 'Remove from favourites', bar: (n, sum) => `${n} in cart · ${sum}`, upsell: 'Goes well with it', repeat: 'Repeat last order', repeatSub: (r, n) => `${r} · ${n} dishes`, repeatDone: 'Last order added to the cart', repeatNone: 'These dishes are not available now.', noteShort: 'Note', cats: { pizza: 'Pizza', burger: 'Burgers', fast: 'Wraps / Fast food', national: 'National dishes', salad: 'Salads', dessert: 'Desserts', drink: 'Drinks', other: 'Other' } },
+    uz: { added: (n) => `${n} savatga qo‘shildi`, search: 'Taom qidirish...', all: 'Barchasi', fav: 'Sevimlilar', see: 'Barchasini ko‘rish →', none: 'Hech narsa topilmadi.', note: 'Taomga izoh', notePh: 'Masalan: piyozsiz, achchiqroq qilib bering', add: 'Savatga qo‘shish', save: 'Saqlash', remove: 'Savatdan olish', ingr: 'Tarkibi', allerg: 'Allergenlar', view3d: '3D ko‘rinish', close: 'Yopish', favOn: 'Sevimlilarga qo‘shish', favOff: 'Sevimlilardan olish', bar: (n, sum) => `Savatda ${n} ta taom · ${sum}`, upsell: 'Bunga yarashadi', repeat: 'Oldingi zakazni takrorlash', repeatSub: (r, n) => `${r} · ${n} ta taom`, repeatDone: 'Oldingi zakaz savatga qo‘shildi', repeatNone: 'Bu taomlar hozir mavjud emas.', noteShort: 'Izoh', cats: { pizza: 'Pitsa', burger: 'Burger', fast: 'Lavash / Fast Food', national: 'Milliy taomlar', salad: 'Salatlar', dessert: 'Shirinliklar', drink: 'Ichimliklar', other: 'Boshqa' } },
+    ru: { added: (n) => `${n} — добавлено в корзину`, search: 'Поиск блюда...', all: 'Все', fav: 'Избранное', see: 'Смотреть все →', none: 'Ничего не найдено.', note: 'Комментарий к блюду', notePh: 'Например: без лука, поострее', add: 'В корзину', save: 'Сохранить', remove: 'Убрать из корзины', ingr: 'Состав', allerg: 'Аллергены', view3d: '3D-вид', close: 'Закрыть', favOn: 'В избранное', favOff: 'Убрать из избранного', bar: (n, sum) => `В корзине ${n} · ${sum}`, upsell: 'К этому подойдёт', repeat: 'Повторить прошлый заказ', repeatSub: (r, n) => `${r} · ${n} блюд`, repeatDone: 'Прошлый заказ добавлен в корзину', repeatNone: 'Этих блюд сейчас нет.', noteShort: 'Комментарий', cats: { pizza: 'Пицца', burger: 'Бургеры', fast: 'Лаваш / Фастфуд', national: 'Национальные блюда', salad: 'Салаты', dessert: 'Десерты', drink: 'Напитки', other: 'Другое' } },
+    en: { added: (n) => `${n} added to cart`, search: 'Search dishes...', all: 'All', fav: 'Favourites', see: 'See all →', none: 'Nothing found.', note: 'Note for the kitchen', notePh: 'E.g. no onion, spicier', add: 'Add to cart', save: 'Save', remove: 'Remove from cart', ingr: 'Ingredients', allerg: 'Allergens', view3d: '3D view', close: 'Close', favOn: 'Add to favourites', favOff: 'Remove from favourites', bar: (n, sum) => `${n} in cart · ${sum}`, upsell: 'Goes well with it', repeat: 'Repeat last order', repeatSub: (r, n) => `${r} · ${n} dishes`, repeatDone: 'Last order added to the cart', repeatNone: 'These dishes are not available now.', noteShort: 'Note', cats: { pizza: 'Pizza', burger: 'Burgers', fast: 'Wraps / Fast food', national: 'National dishes', salad: 'Salads', dessert: 'Desserts', drink: 'Drinks', other: 'Other' } },
   };
   const mm = (k) => (MM[lang()] || MM.uz)[k];
+  // Messages as toasts (public/ux.js), never a blocking alert().
+  const say = (m, type = 'error') => (window.RFToast ? window.RFToast.show(m, type) : alert(m));
   const MM_RULES = [
     ['drink', /\b(choy|чай|tea|coffee|kofe|qahva|кофе|latte|cappuccino|americano|espresso|cola|kola|pepsi|fanta|sprite|sharbat|сок|juice|limonad|лимонад|suv|water|вода|kompot|компот|ayron|айран|milkshake|kokteyl|smoothie|mojito|mohito|lassi)/i],
     ['dessert', /(tort|desert|dessert|shirinlik|cake|pirojn|морожен|muzqaymoq|ice cream|чизкейк|cheesecake|медовик|baklava|pahlava|napoleon|tiramisu|brauni|brownie|pishiriq|vafli|waffle|cookie)/i],
@@ -1323,6 +1325,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
         const after = stepDish(r, menu, id, qty - before);
         if (after) setNote(r.id, id, d.querySelector('[data-note]').value);
         if (after > before) flyToCart(at, img?.currentSrc || img?.src, false);
+        if (after) say(mm('added')(m.name), 'success');
         d.close();
       }
     });
@@ -1467,7 +1470,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
         }),
       )
       .then(() => (unwait(), setTimeout(() => document.documentElement.classList.add('rf-book-open'), 450)))
-      .catch(() => (wait.remove(), done(), alert(c('book3dFail'))))
+      .catch(() => (wait.remove(), done(), say(c('book3dFail'))))
       .finally(() => button.removeAttribute('aria-busy'));
   }
   let viewerLoad = null;
@@ -1623,7 +1626,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
     document.querySelector('#content .mvp-modeswitch')?.addEventListener('click', (e) => {
       const b = e.target.closest('[data-mode]');
       if (!b) return;
-      if (b.getAttribute('aria-disabled') === 'true') return alert(c('dlvOff'));
+      if (b.getAttribute('aria-disabled') === 'true') return say(c('dlvOff'), 'info');
       setMode(b.dataset.mode);
       applyMode(b.dataset.mode);
     });
@@ -1651,7 +1654,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
         return go(box);
       }
       if (act === 'delivery') {
-        if (!canDeliver(r)) return alert(c('dlvOff'));
+        if (!canDeliver(r)) return say(c('dlvOff'), 'info');
         setMode('delivery');
         // Dishes already chosen go straight to the delivery checkout; otherwise the menu opens for delivery.
         if (picked(r.id).size) return (location.hash = '#/cart');
@@ -1690,7 +1693,9 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
         step = Number(b.dataset.step),
         at = centre(img && step > 0 ? img : b),
         before = picked(r.id).get(id) || 0;
-      if (stepDish(r, menu, id, step) !== before) flyToCart(at, img?.currentSrc || img?.src, step < 0);
+      const now = stepDish(r, menu, id, step);
+      if (now !== before) flyToCart(at, img?.currentSrc || img?.src, step < 0);
+      if (!before && now === 1) say(mm('added')(menu.find((m) => m.id === id)?.name || ''), 'success');
     });
     // "Davom etish / Bron qilish" on the cart page: straight to the hall (the dishes are already picked).
     let toHall = false;
@@ -1728,7 +1733,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
         if (act === 'hall') return (location.hash = hubHref(r, 'hall'));
         if (act === 'menu') return (location.hash = hubHref(r, 'menu'));
         if (act === 'delivery') {
-          if (!canDeliver(r)) return alert(c('dlvOff'));
+          if (!canDeliver(r)) return say(c('dlvOff'), 'info');
           setMode('delivery');
           location.hash = hubHref(r, 'delivery');
         }
@@ -1773,7 +1778,9 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
           step = Number(b.dataset.step),
           at = centre(img && step > 0 ? img : b),
           before = picked(r.id).get(id) || 0;
-        if (stepDish(r, menu, id, step) !== before) flyToCart(at, img?.currentSrc || img?.src, step < 0);
+        const now = stepDish(r, menu, id, step);
+      if (now !== before) flyToCart(at, img?.currentSrc || img?.src, step < 0);
+      if (!before && now === 1) say(mm('added')(menu.find((m) => m.id === id)?.name || ''), 'success');
       });
       return cartBar();
     }
@@ -1906,14 +1913,14 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
     const root = document.getElementById('content');
     root.onclick = (e) => {
       const sw = e.target.closest?.('.mvp-modeswitch [data-mode]');
-      if (sw?.getAttribute('aria-disabled') === 'true') return alert(c('dlvOff'));
+      if (sw?.getAttribute('aria-disabled') === 'true') return say(c('dlvOff'), 'info');
       if (sw) {
         setMode(sw.dataset.mode);
         return draw('');
       }
       const up = e.target.closest?.('[data-upsell]');
       if (up && r) {
-        stepDish(r, menu, up.dataset.upsell, 1);
+        if (stepDish(r, menu, up.dataset.upsell, 1)) say(mm('added')(menu.find((m) => m.id === up.dataset.upsell)?.name || ''), 'success');
         return draw('');
       }
       const row = e.target.closest?.('[data-cart-id]');
@@ -2145,7 +2152,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
       try {
         pay = await api('/api/bookings/p2p?id=' + encodeURIComponent(res.id));
       } catch (err) {
-        return alert(err.message);
+        return say(err.message);
       }
     let dlg = document.getElementById('mvpPay');
     if (!dlg) {
@@ -2600,7 +2607,7 @@ ${empty ? `<p class="st-hint">${h(c('stEmpty')[period])}</p>` : ''}${periods()}<
         }
         if (typeof notify === 'function') notify(c('usSaved'));
       } catch (err) {
-        alert(err.message);
+        say(err.message);
       }
       loadUsers(q());
     });
@@ -2619,7 +2626,7 @@ ${empty ? `<p class="st-hint">${h(c('stEmpty')[period])}</p>` : ''}${periods()}<
         if (user) loadUsers(root.querySelector('.mvp-users-q').value.trim());
         else loadBans();
       } catch (err) {
-        alert(err.message);
+        say(err.message);
         b.disabled = false;
       }
     });
@@ -2634,7 +2641,7 @@ ${empty ? `<p class="st-hint">${h(c('stEmpty')[period])}</p>` : ''}${periods()}<
         add.reset();
         loadBans();
       } catch (err) {
-        alert(err.message);
+        say(err.message);
       }
     };
     // "Akkauntlarni boshqarish" (partner invites, access requests, audit) moved here from the dashboard (ui/auth-ui.js adminAccounts).
@@ -2658,7 +2665,7 @@ ${empty ? `<p class="st-hint">${h(c('stEmpty')[period])}</p>` : ''}${periods()}<
           const r = await api('/api/delivery', 'POST', { action: 'online', online: e.currentTarget.dataset.online === '1' });
           draw(r.online);
         } catch (err) {
-          alert(err.message);
+          say(err.message);
           draw(on);
         }
       };
@@ -2702,7 +2709,7 @@ ${empty ? `<p class="st-hint">${h(c('stEmpty')[period])}</p>` : ''}${periods()}<
         if (typeof notify === 'function') notify(c('apDone'));
         pendingRestaurants(box);
       } catch (err) {
-        alert(err.message);
+        say(err.message);
         b.disabled = false;
       }
     };
@@ -2732,7 +2739,7 @@ ${empty ? `<p class="st-hint">${h(c('stEmpty')[period])}</p>` : ''}${periods()}<
         if (sel) sel.value = r.status;
         statusBar(page, d, rid);
       } catch (err) {
-        alert(err.message);
+        say(err.message);
         b.disabled = false;
       }
     };
@@ -2826,7 +2833,7 @@ ${empty ? `<p class="st-hint">${h(c('stEmpty')[period])}</p>` : ''}${periods()}<
       const head = e.target.closest('[data-wz-head]');
       if (head) {
         const n = Number(head.closest('.wz-step').dataset.step);
-        if (head.closest('.wz-step').classList.contains('locked')) return alert(c('wzLockedHint'));
+        if (head.closest('.wz-step').classList.contains('locked')) return say(c('wzLockedHint'), 'info');
         open = open === n ? 0 : n;
         paint();
         return;

@@ -28,12 +28,38 @@
   };
   window.RFLoader = { html, show, hide, dots };
 
-  // Placeholders → dots.
+  /*
+   * Skeletons: pulsing placeholders in the shape of what is coming — restaurant cards on the catalogue and a
+   * restaurant, the hero + cards of the hubs (admin, owner, staff), rows in the lists (bookings, users,
+   * restaurants, plans, statistics). Anything else keeps the dots.
+   */
+  const sk = {
+    cards: () => `<div class="rf-sk rf-sk-cards" aria-hidden="true">${'<div class="rf-sk-card"><i class="rf-sk-pic"></i><i class="rf-sk-line w70"></i><i class="rf-sk-line w40"></i></div>'.repeat(4)}</div>`,
+    hub: () => `<div class="rf-sk rf-sk-hub" aria-hidden="true"><i class="rf-sk-line w40 h"></i><div class="rf-sk-hero"><i class="rf-sk-ring"></i></div><div class="rf-sk-grid">${'<div class="rf-sk-tile"><i class="rf-sk-ico"></i><i class="rf-sk-line w70"></i><i class="rf-sk-line w40"></i></div>'.repeat(4)}</div></div>`,
+    rows: (n = 3) => `<div class="rf-sk rf-sk-rows" aria-hidden="true">${'<div class="rf-sk-row"><i class="rf-sk-dot"></i><div><i class="rf-sk-line w70"></i><i class="rf-sk-line w40"></i></div></div>'.repeat(n)}</div>`,
+  };
+  const routeOf = () => (location.hash.replace(/^#\/?/, '').split(/[/?]/)[0] || 'discover').toLowerCase();
+  const LIST_BOX = '[data-bk],[data-ps],[data-list],[data-users],[data-bans],[data-reqs],[data-fl],[data-rep],[data-stats-body],#staffRoot,.cab-list,.st-sub,#adminReport';
+  function skeleton(el) {
+    // The page-wide placeholder (ui/restaurant.js render) or a hub box: the page's own shape.
+    const pageWide = el.parentElement?.id === 'content' || el.closest('.cab-hub,.st-hub,.adm-root:not(.cab-head)') === el.parentElement;
+    if (el.closest(LIST_BOX)) return sk.rows(3);
+    if (pageWide) {
+      const r = routeOf();
+      if (['discover', 'search', 'restaurant', 'flowers'].includes(r)) return sk.cards();
+      if (['admin', 'manage', 'stats', 'zakazlar', 'users', 'account', 'courier', 'florist', 'stollar'].includes(r)) return sk.hub();
+      if (['bookings', 'orders', 'cart'].includes(r)) return sk.rows(4);
+    }
+    return '';
+  }
+  window.RFLoader.skeleton = sk;
+  // Placeholders → skeletons (or the dots).
   const PLACEHOLDER = /^\s*(…|\.\.\.|Yuklanmoqda…|Загрузка…|Loading…)\s*$/;
   const swap = (root) => {
     (root.querySelectorAll ? root.querySelectorAll('#content p, #content div, dialog p') : []).forEach((el) => {
-      if (el.children.length || el.closest('.rf-loader') || !PLACEHOLDER.test(el.textContent || '')) return;
-      el.outerHTML = html();
+      if (el.children.length || el.closest('.rf-loader,.rf-sk') || !PLACEHOLDER.test(el.textContent || '')) return;
+      const shape = skeleton(el);
+      el.outerHTML = shape ? `<div class="rf-loader-sk" role="status" aria-live="polite"><span class="rf-sr">${label()}</span>${shape}</div>` : html();
     });
   };
   const start = () => {

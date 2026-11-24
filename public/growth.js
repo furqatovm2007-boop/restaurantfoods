@@ -162,6 +162,7 @@ ${d.level === 'owner' ? `<section class="growth-block" id="growthStaff"><h4 clas
         }
         const label = copy.querySelector('[data-inv-label]');
         label.textContent = c.invCopied;
+        window.RFToast?.show(c.invCopied.replace(/\s*✓$/, ''), 'success');
         setTimeout(() => (label.textContent = c.invCopy), 2500);
       };
     }
@@ -372,6 +373,7 @@ ${d.level === 'owner' ? `<section class="growth-block" id="growthStaff"><h4 clas
         b.disabled = true;
         try {
           await api('/api/manage', 'POST', { action: 'status', kind: 'booking', id: b.dataset.id, status: b.dataset.st });
+          window.RFToast?.show(c.status[b.dataset.st] || c.saved, 'success');
           render();
         } catch (e) {
           toast(e.message);
