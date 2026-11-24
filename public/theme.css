@@ -1510,3 +1510,162 @@ html:root body .mm-card .mvp-dish-media .mvp-dish-ph {
   width: 100% !important;
   height: 100% !important;
 }
+
+/* ---------- Welcome guide (public/welcome-guide.js): the AI orb, bottom right, with a small glass bubble ---------- */
+html:root body .rf-guide {
+  left: auto;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  width: min(340px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #eceaf6;
+  z-index: 2147482000;
+}
+@media (max-width: 650px) {
+  html:root body .rf-guide,
+  html:root body:has(.mobile-nav:not([hidden])) .rf-guide {
+    left: auto;
+    right: 12px;
+    width: min(340px, calc(100vw - 24px));
+    bottom: calc(96px + env(safe-area-inset-bottom));
+    padding: 0;
+  }
+}
+html:root body .rf-guide-hero {
+  order: 2;
+  width: 64px;
+  height: 64px;
+  margin: 0;
+  filter: none;
+}
+html:root body .rf-guide-hero .rf-orb {
+  width: 56px;
+  height: 56px;
+  margin: 4px;
+}
+html:root body .rf-guide-hero .rf-orb-glow {
+  inset: -40%;
+  filter: blur(10px);
+}
+html:root body .rf-guide-body {
+  order: 1;
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 14px 12px;
+  border-radius: 20px;
+  background: rgba(27, 29, 38, 0.82);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+html:root body .rf-guide-x {
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  color: inherit;
+  opacity: 0.7;
+}
+html:root body .rf-guide-lang {
+  top: 10px;
+  right: 42px;
+  z-index: 2;
+}
+html:root body .rf-guide-name {
+  color: #c084fc;
+}
+html:root body .rf-guide-text {
+  min-height: 0;
+  color: inherit;
+  font-size: 0.9rem;
+}
+html:root body .rf-guide-note {
+  color: inherit;
+  opacity: 0.8;
+}
+html:root body .rf-guide-pick button {
+  min-height: 42px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+}
+html:root body .rf-guide-pick button:hover,
+html:root body .rf-guide-pick button:focus-visible {
+  border-color: #34d399;
+  background: rgba(52, 211, 153, 0.14);
+}
+html:root body .rf-guide-skip {
+  color: inherit;
+  opacity: 0.7;
+}
+html:root body .rf-guide-voice {
+  color: inherit;
+}
+html:root body .rf-guide-next {
+  color: #04121f;
+  background: linear-gradient(135deg, #34d399, #22d3ee);
+  box-shadow: 0 6px 16px rgba(34, 211, 238, 0.3);
+}
+html:root body .rf-guide-dots i.on {
+  background: linear-gradient(90deg, #a855f7, #22d3ee);
+}
+html:root body .rf-guide-lang button[aria-pressed='true'] {
+  background: #34d399;
+  color: #04121f;
+}
+/* While the guide is on screen its orb stands where the AI button is: the button waits. */
+body:has(.rf-guide) .rf-ai-launch {
+  visibility: hidden;
+}
+html:root body[data-theme='light'] .rf-guide {
+  color: #1e1f26;
+}
+html:root body[data-theme='light'] .rf-guide-body {
+  background: rgba(250, 247, 242, 0.88);
+  border-color: #e6e0d4;
+  box-shadow: 0 14px 32px rgba(120, 108, 84, 0.28);
+}
+html:root body[data-theme='light'] .rf-guide-name {
+  color: #9333ea;
+}
+html:root body[data-theme='light'] .rf-guide-pick button,
+html:root body[data-theme='light'] .rf-guide-voice,
+html:root body[data-theme='light'] .rf-guide-lang {
+  background: #ede8dc;
+  border-color: #e6e0d4;
+}
+html:root body[data-theme='light'] .rf-guide-next {
+  color: #fff;
+  background: linear-gradient(135deg, #059669, #0891b2);
+}
+html:root body .rf-guide-body {
+  background: rgba(27, 29, 38, 0.92);
+}
+html:root body[data-theme='light'] .rf-guide-body {
+  background: rgba(250, 247, 242, 0.95);
+}
+html:root body .rf-guide-name {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  padding-right: 160px !important;
+}
+html:root body .rf-guide-lang button {
+  color: inherit;
+  opacity: 0.75;
+}
+html:root body .rf-guide-lang button[aria-pressed='true'] {
+  opacity: 1;
+}
+html:root body[data-theme='light'] .rf-guide-dots i {
+  background: rgba(30, 31, 38, 0.18);
+}

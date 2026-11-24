@@ -1,6 +1,8 @@
 /*
- * Welcome guide: on a visitor's first visit the AI concierge (concierge-avatar.js) appears in the corner
- * with a short animation and explains the site, pointing at each part.
+ * Welcome guide: on a visitor's first visit the AI orb (public/ai-orb.js — the same glowing orb as the AI
+ * assistant, bottom right) appears with a small glass bubble and explains the site, pointing at each part.
+ *  - Voice: after the language is picked, the owner's own recording /audio/intro-<uz|ru|en>.mp3 plays first when
+ *    it has been uploaded; without it the step recordings below (or the typed words) carry the tour.
  *  - SIMPLE_MVP_MODE: three steps that match the simple flow (choose a restaurant → pick a table and, if
  *    wanted, dishes → book with Telegram), each spoken by the owner's recorded voice
  *    /audio/concierge/<uz|ru|en>-step<1|2|3>.mp3 in the site's language. "🔇 Mute" pauses and mutes it; a
@@ -263,6 +265,10 @@
     player = null,
     playerAnalyser = null;
   const clipUrl = (n) => `/audio/concierge/${lang()}-step${n + 1}.mp3`;
+  // The owner's single intro recording for the chosen language; null = not tried yet, true = playing / played,
+  // false = not uploaded (the step recordings are used).
+  const introUrl = () => `/audio/intro-${lang()}.mp3`;
+  let intro = null;
   function stopClip() {
     if (player) {
       player.pause();
@@ -271,12 +277,15 @@
     avatar?.speak(null);
   }
   async function playClip(n) {
+    // The intro recording speaks for the whole tour: the step clips stay silent while it is used.
+    if (intro === true) return;
     stopClip();
     if (muted) return;
+    const tryIntro = intro === null;
     try {
       player ||= Object.assign(new Audio(), { preload: 'auto' });
       player.muted = false;
-      player.src = clipUrl(n);
+      player.src = tryIntro ? introUrl() : clipUrl(n);
       player.onended = () => {
         avatar?.speak(null);
         avatar?.mode('idle');
@@ -298,13 +307,19 @@
       const playing = player.play();
       ctx?.resume().catch(() => {});
       await playing;
-      if (!box || step !== n) return stopClip();
+      if (tryIntro) intro = true;
+      if (!box || (!tryIntro && step !== n)) return stopClip();
       clearInterval(typing);
       box.querySelector('[data-text]').textContent = stepsOf(COPY[lang()])[n][0];
       avatar?.level(null);
       avatar?.mode('speaking');
       if (playerAnalyser) avatar?.speak(playerAnalyser);
     } catch {
+      // No intro recording uploaded (or it cannot play): the step recordings take over from this step.
+      if (tryIntro) {
+        intro = false;
+        return playClip(n);
+      }
       // Autoplay blocked or no recording: the typed words carry the step; one tap on 🔊 plays it.
     }
   }
@@ -364,7 +379,7 @@
     const picker = mvp() ? `<div class="rf-guide-pick" data-pick><p>Tilni tanlang / Выберите язык / Choose language:</p><div>${LANGS.map(([k, label]) => `<button type="button" data-pick-lang="${k}">${label}</button>`).join('')}</div></div>` : '';
     box.innerHTML = `<button type="button" class="rf-guide-x" data-close aria-label="${c.close}">✕</button>${langBar}<div class="rf-guide-hero" data-avatar></div><div class="rf-guide-body"><p class="rf-guide-name">${c.title}</p>${picker}<p class="rf-guide-text" data-text aria-live="polite"></p><p class="rf-guide-note" data-note hidden></p><div class="rf-guide-dots" data-dots aria-hidden="true"></div><div class="rf-guide-actions"><button type="button" class="rf-guide-skip" data-skip>${l.skip}</button><button type="button" class="rf-guide-voice" data-voice aria-pressed="false">${mvp() ? (muted ? l.unmute : l.mute) : c.voice}</button><button type="button" class="rf-guide-next" data-next>${l.next}</button></div></div>`;
     document.body.append(box);
-    avatar = window.RFConcierge?.mount(box.querySelector('[data-avatar]')) || null;
+    avatar = (window.RFOrbViewer || window.RFConcierge)?.mount(box.querySelector('[data-avatar]')) || null;
     avatar?.mode('idle');
     box.querySelector('[data-close]').onclick = close;
     box.querySelector('[data-skip]').onclick = close;
@@ -380,6 +395,10 @@
         if (muted) {
           if (player) player.muted = true;
           stopClip();
+        } else if (intro === true && player) {
+          // The intro recording starts again from the beginning.
+          player.muted = false;
+          player.play().then(() => avatar?.mode('speaking')).catch(() => {});
         } else playClip(step);
         return;
       }
@@ -437,6 +456,7 @@
     box.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
   }
   function startIn(l) {
+    intro = null;
     setLang(l);
     box.classList.remove('picking');
     box.querySelector('[data-pick]')?.remove();
@@ -445,6 +465,7 @@
   function switchTo(l) {
     // The current clip stops at once (pause + rewind); the new language's clip loads without blocking.
     stopClip();
+    intro = null;
     setLang(l);
     show(step);
   }
