@@ -6988,5 +6988,15 @@
     "uz": "Boshqaruv",
     "ru": "Управление",
     "en": "Manage"
+  },
+  "360° ko‘rish": {
+    "uz": "360° ko‘rish",
+    "ru": "360° обзор",
+    "en": "360° view"
+  },
+  "VIP Kabinka": {
+    "uz": "VIP Kabinka",
+    "ru": "VIP-кабинка",
+    "en": "VIP booth"
   }
 }

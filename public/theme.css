@@ -1999,3 +1999,66 @@ html:root body[data-theme='light'] .tqr-x{background:#EDE8DC}
 html:root body[data-theme='light'] .tqr-code{border:1px solid #E6E0D4}
 html:root body[data-theme='light'] .tqr-badge{background:rgba(5,150,105,.08);border-color:rgba(5,150,105,.3)}
 html:root body[data-theme='light'] .tqr-mini{background:#EDE8DC;border-color:#E6E0D4;color:#1E1F26}
+
+/* ---------- 🔄 360° table view (public/pano360.js; ui/tables.js badge, button and owner field) ---------- */
+.pano360{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#12131A;color:#F2F2F5;overflow:hidden}
+.pano360::backdrop{background:#000}
+.p360-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none;opacity:0;transition:opacity .35s ease}
+.p360-canvas:active{cursor:grabbing}
+.pano360.ready .p360-canvas{opacity:1}
+.p360-loading{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.p360-loading i{width:42px;height:42px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:#34D399;animation:p360spin .9s linear infinite}
+.pano360.ready .p360-loading{display:none}
+@keyframes p360spin{to{transform:rotate(360deg)}}
+.p360-top{position:absolute;top:max(14px,env(safe-area-inset-top));left:14px;right:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}
+.p360-pill{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px 6px 8px;border-radius:999px;background:rgba(18,19,26,.55);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-weight:700;font-size:14px;max-width:calc(100vw - 90px);pointer-events:auto}
+.p360-pill b{padding:3px 8px;border-radius:999px;background:#34D399;color:#062b1f;font-size:12px;letter-spacing:.02em}
+.p360-pill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:root body .p360-x{pointer-events:auto;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(18,19,26,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;font-size:26px;line-height:1;box-shadow:none}
+.p360-hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;padding:10px 16px;border-radius:999px;background:rgba(18,19,26,.55);backdrop-filter:blur(10px);color:#fff;font-size:14px;pointer-events:none;transition:opacity .6s ease}
+.p360-hint b{color:#34D399}
+.p360-hint.gone{opacity:0}
+.p360-bottom{position:absolute;left:16px;right:16px;bottom:max(18px,env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:10px;pointer-events:none}
+html:root body .p360-book{pointer-events:auto;min-height:52px;padding:0 26px;border-radius:999px;font-size:16px;font-weight:800;box-shadow:0 12px 30px rgba(5,150,105,.45)}
+html:root body .p360-gyro{pointer-events:auto;width:52px;height:52px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:rgba(18,19,26,.55);border:1px solid rgba(255,255,255,.16);color:#fff;box-shadow:none}
+html:root body .p360-gyro[aria-pressed="true"]{background:#34D399;color:#062b1f}
+/* the glowing 360° badge on the hall plan and buttons */
+.t360{display:inline-grid;place-items:center;padding:2px 6px;border-radius:999px;font:800 10px/1.2 system-ui,sans-serif;letter-spacing:.02em;background:#34D399;color:#062b1f;box-shadow:0 0 0 2px rgba(52,211,153,.25),0 0 12px rgba(52,211,153,.75)}
+.plan-table .t360{position:absolute;top:-6px;right:-4px;z-index:2;animation:t360glow 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes t360glow{50%{box-shadow:0 0 0 3px rgba(52,211,153,.18),0 0 18px rgba(52,211,153,.95)}}
+@media (prefers-reduced-motion: reduce){.plan-table .t360{animation:none}}
+html:root body .p360-open{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:10px 0}
+html:root body .p360-open .t360{background:#fff;color:#047857;box-shadow:none}
+/* owner: 360° upload field */
+.p360-field{display:grid;gap:8px;margin:6px 0 10px;padding:12px;border-radius:14px;border:1px dashed rgba(52,211,153,.45);background:rgba(52,211,153,.06)}
+.p360-field-t{margin:0;font-weight:800;font-size:13px;letter-spacing:.03em}
+.p360-field-t small{font-weight:600;opacity:.7}
+.p360-thumb{position:relative;border-radius:12px;overflow:hidden}
+.p360-thumb img{display:block;width:100%;height:120px;object-fit:cover}
+.p360-thumb>.t360{position:absolute;top:8px;left:8px}
+.p360-thumb-act{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:rgba(0,0,0,.35)}
+html:root body .p360-thumb-act button{min-height:34px;padding:4px 10px;font-size:12px;border-radius:9px}
+html:root body .p360-thumb-act .danger{color:#F87171}
+.p360-pick{display:grid;gap:6px;font-weight:700}
+.p360-pick[hidden]{display:none}
+html:root body[data-theme='light'] .pano360{background:#F4F0E8;color:#1E1F26}
+html:root body[data-theme='light'] .p360-pill,html:root body[data-theme='light'] .p360-x,html:root body[data-theme='light'] .p360-gyro,html:root body[data-theme='light'] .p360-hint{background:rgba(250,247,242,.72);border-color:#E6E0D4;color:#1E1F26}
+html:root body[data-theme='light'] .p360-pill b,html:root body[data-theme='light'] .t360{background:#059669;color:#fff}
+html:root body[data-theme='light'] .p360-hint b{color:#059669}
+html:root body[data-theme='light'] .p360-gyro[aria-pressed="true"]{background:#059669;color:#fff}
+html:root body[data-theme='light'] .p360-loading i{border-color:#E6E0D4;border-top-color:#059669}
+html:root body[data-theme='light'] .p360-field{background:rgba(5,150,105,.05);border-color:rgba(5,150,105,.35)}
+html:root body[data-theme='light'] .p360-thumb-act{background:rgba(250,247,242,.85)}
+html:root body[data-theme='light'] .p360-thumb-act .danger{color:#DC2626}
+html:root body[data-theme='light'] .p360-open .t360{background:#fff;color:#047857}
+/* 360° badge on the 2D hall plan (public/hall-plan.js) and the table card's button */
+.hp-360 rect{fill:#34D399;filter:drop-shadow(0 0 6px rgba(52,211,153,.9))}
+.hp-360 text{fill:#062b1f;font:800 12px system-ui,sans-serif}
+.hp-360{animation:hp360 2.4s ease-in-out infinite}
+@keyframes hp360{50%{opacity:.82}}
+@media (prefers-reduced-motion: reduce){.hp-360{animation:none}}
+html:root body[data-theme='light'] .hp-360 rect{fill:#059669;filter:drop-shadow(0 0 5px rgba(5,150,105,.6))}
+html:root body[data-theme='light'] .hp-360 text{fill:#fff}
+html:root body .hp2d-card .hp2d-360{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:0 0 10px;border:0;border-radius:14px;background:linear-gradient(135deg,#10B981,#059669);color:#fff;font-weight:800;font-size:15px;box-shadow:0 8px 22px rgba(16,185,129,.35);cursor:pointer}
+html:root body .hp2d-card .hp2d-360 .t360{background:#fff;color:#047857;box-shadow:none}
+.p360-hint{white-space:nowrap}
