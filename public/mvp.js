@@ -307,7 +307,7 @@
       close: 'Yopish',
       tgPhone: 'Telegram botda “📱 Raqamni yuborish” tugmasini bosing, so‘ng qayta urinib ko‘ring.',
       reserved: (t, n, time) => `${t}-stol ${n} uchun soat ${time} ga band qilindi`,
-      tgSent: 'Bron tafsilotlari Telegram’ingizga yuborildi. Restoran tasdiqlaganda Telegram’da xabar olasiz.',
+      tgSent: 'Bron tafsilotlari va QR chipta Telegram’ingizga yuborildi. Restoran tasdiqlaganda Telegram’da xabar olasiz.',
       tgQueued: 'Bron saqlandi. Restoran tasdiqlaganda Telegram’da xabar olasiz.',
     },
     ru: {
@@ -602,7 +602,7 @@
       close: 'Закрыть',
       tgPhone: 'В боте Telegram нажмите «📱 Отправить номер» и попробуйте снова.',
       reserved: (t, n, time) => `Стол №${t} забронирован для ${n} на ${time}`,
-      tgSent: 'Детали брони отправлены вам в Telegram. Когда ресторан подтвердит, придёт сообщение.',
+      tgSent: 'Детали брони и QR-билет отправлены вам в Telegram. Когда ресторан подтвердит, придёт сообщение.',
       tgQueued: 'Бронь сохранена. Когда ресторан подтвердит, придёт сообщение в Telegram.',
     },
     en: {
@@ -897,7 +897,7 @@
       close: 'Close',
       tgPhone: 'In the Telegram bot tap “📱 Share my number”, then try again.',
       reserved: (t, n, time) => `Table #${t} reserved for ${n} at ${time}`,
-      tgSent: 'The booking details were sent to your Telegram. You will get a message when the restaurant confirms.',
+      tgSent: 'The booking details and QR pass were sent to your Telegram. You will get a message when the restaurant confirms.',
       tgQueued: 'Your booking is saved. You will get a Telegram message when the restaurant confirms.',
     },
   };
@@ -2111,6 +2111,18 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
       await window.RFTelegram.signIn?.();
       return refreshMe();
     }
+    // The sign-in / link modal (public/tg-auth.js): the bot button + a QR code for computers, 2-second checks.
+    // The checkout waits here with its table, time and cart untouched, then goes on by itself.
+    if (window.RFTgAuth) {
+      if (tab && !tab.closed) tab.close();
+      const ok = await window.RFTgAuth.open();
+      if (!ok) {
+        if (msg && document.body.contains(msg)) msg.textContent = c('tgFail');
+        return null;
+      }
+      if (msg) msg.textContent = '';
+      return refreshMe();
+    }
     const start = await api('/api/auth/telegram-start', 'POST', {});
     if (tab && !tab.closed) tab.location.href = start.url;
     else window.open(start.url, '_blank', 'noopener');
@@ -2212,8 +2224,8 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
         activePhone = form.querySelector('[data-rf-phone]') ? form.elements.phone.value : normPhone(form.elements.phone.value);
         if (!uzPhone(activePhone)) return (msg.textContent = c('badUzPhone'));
       }
-      // The Telegram tab opens inside the click (before any await) so the phone's browser allows it.
-      const tab = tg && !tgUser() && !window.RFTelegram?.active ? window.open('', '_blank') : null;
+      // Without the sign-in modal (older script): the Telegram tab opens inside the click so the browser allows it.
+      const tab = tg && !tgUser() && !window.RFTelegram?.active && !window.RFTgAuth ? window.open('', '_blank') : null;
       busy = true;
       btn.disabled = true;
       btn.innerHTML = `<span class="mvp-spin" aria-hidden="true"></span> ${h(c('booking'))}`;
@@ -2388,7 +2400,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
     dlg.className = 'mvp-done';
     dlg.setAttribute('aria-labelledby', 'mvpDoneTitle');
     const first = String(res.name || '').split(/\s+/)[0] || res.name;
-    dlg.innerHTML = `<div class="mvp-done-check" aria-hidden="true">✓</div><h2 id="mvpDoneTitle">${h(res.demo ? c('doneDemo') : c('doneOk'))}</h2><div class="mvp-ticket"><span class="mvp-ticket-table">🪑 ${res.tables?.length > 1 ? res.tables.map((n) => "#" + n).join(", ") : res.table}</span>${res.tables?.length > 1 ? `<small>${h(c("tablesSel")(res.tables.map((n) => "#" + n).join(", "), res.seatsTotal))}</small>` : ""}${res.tables?.length > 1 ? '' : `<span class="mvp-ticket-line">${h(c('reserved')(res.table, first, res.slot))}</span>`}<small>${h(res.restaurant)} · 📅 ${h(res.date)} · ${res.guests} ${h(c('guestsShort'))}</small></div>${window.RFInvite && res.restaurantId ? `<div class="rf-invite-row">${window.RFInvite.button({ rid: res.restaurantId, name: res.restaurant, date: res.date, slot: res.slot, end: res.endSlot, table: res.table, tables: res.tables, guests: res.guests })}</div>` : ''}${res.preorderItems?.length ? `<p class="mvp-done-meals">🍽 ${res.preorderItems.map((i) => h(i.name) + ' ×' + i.quantity).join(', ')} · ${money(res.preorderTotal)}</p>` : ''}<p class="${res.demo ? 'notice' : 'muted'}">${h(res.demo ? c('doneDemoText') : telegramMode() ? (res.notified ? c('tgSent') : c('tgQueued')) : res.notified ? c('doneText') : c('doneQueued'))}</p>${res.telegramLink ? `<a class="primary mvp-tg mvp-pass-link" href="${h(res.telegramLink)}" target="_blank" rel="noopener">${h(c('getPass'))}</a><p class="muted mvp-pass-hint">${h(c('passHint'))}</p>` : ''}<button type="button" class="${res.telegramLink ? 'quiet' : 'primary'}" data-close>${h(c('close'))}</button>`;
+    dlg.innerHTML = `<div class="mvp-done-check" aria-hidden="true">✓</div><h2 id="mvpDoneTitle">${h(res.demo ? c('doneDemo') : c('doneOk'))}</h2><div class="mvp-ticket"><span class="mvp-ticket-table">🪑 ${res.tables?.length > 1 ? res.tables.map((n) => "#" + n).join(", ") : res.table}</span>${res.tables?.length > 1 ? `<small>${h(c("tablesSel")(res.tables.map((n) => "#" + n).join(", "), res.seatsTotal))}</small>` : ""}${res.tables?.length > 1 ? '' : `<span class="mvp-ticket-line">${h(c('reserved')(res.table, first, res.slot))}</span>`}<small>${h(res.restaurant)} · 📅 ${h(res.date)} · ${res.guests} ${h(c('guestsShort'))}</small></div>${window.RFInvite && res.restaurantId ? `<div class="rf-invite-row">${window.RFInvite.button({ rid: res.restaurantId, name: res.restaurant, date: res.date, slot: res.slot, end: res.endSlot, table: res.table, tables: res.tables, guests: res.guests })}</div>` : ''}${res.preorderItems?.length ? `<p class="mvp-done-meals">🍽 ${res.preorderItems.map((i) => h(i.name) + ' ×' + i.quantity).join(', ')} · ${money(res.preorderTotal)}</p>` : ''}<p class="${res.demo ? 'notice' : 'muted'}" data-done-note>${h(res.demo ? c('doneDemoText') : res.customerNotified === true ? c('tgSent') : telegramMode() ? c('tgQueued') : res.notified ? c('doneText') : c('doneQueued'))}</p>${!res.demo && telegramMode() && res.customerNotified !== true && res.id ? `<div class="rf-deliv" data-deliv><p class="rf-deliv-t">${h(res.delivery === 'TELEGRAM_NOT_LINKED' ? DELIV[lang()].notLinked : DELIV[lang()].failed)}</p><button type="button" class="primary rf-deliv-btn" data-resend>✈️ ${h(DELIV[lang()].resend)}</button><p class="rf-deliv-msg" data-resend-msg role="status"></p></div>` : ''}${res.telegramLink && !telegramMode() ? `<a class="primary mvp-tg mvp-pass-link" href="${h(res.telegramLink)}" target="_blank" rel="noopener">${h(c('getPass'))}</a><p class="muted mvp-pass-hint">${h(c('passHint'))}</p>` : ''}<button type="button" class="${(res.telegramLink && !telegramMode()) || (telegramMode() && res.customerNotified !== true && !res.demo) ? 'quiet' : 'primary'}" data-close>${h(c('close'))}</button>`;
     document.body.append(dlg);
     const close = () => {
       dlg.close();
@@ -2396,8 +2408,42 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
     };
     dlg.querySelector('[data-close]').onclick = close;
     dlg.addEventListener('cancel', close);
+    // "Telegram’ga qayta yuborish": "sent" only when the server says Telegram really took it.
+    dlg.querySelector('[data-resend]')?.addEventListener('click', async (e) => {
+      const b = e.currentTarget,
+        m = dlg.querySelector('[data-resend-msg]'),
+        t = DELIV[lang()];
+      b.disabled = true;
+      m.className = 'rf-deliv-msg';
+      m.textContent = '';
+      try {
+        let r;
+        try {
+          r = await api('/api/bookings/send-pass', 'POST', { id: res.id });
+        } catch (err) {
+          if (err.status !== 401 && !/TELEGRAM_NOT_LINKED|TELEGRAM_LOGIN/.test(err.message)) throw err;
+          if (!(await telegramSignIn(m, null))) throw new Error(t.notLinked);
+          r = await api('/api/bookings/send-pass', 'POST', { id: res.id });
+        }
+        if (r?.delivered !== true) throw new Error(t.failed);
+        dlg.querySelector('[data-deliv]').innerHTML = `<p class="rf-deliv-ok">✓ ${h(t.sent)}</p>`;
+        const note = dlg.querySelector('[data-done-note]');
+        if (note) note.textContent = c('tgSent');
+        window.RFToast?.show(t.sent, 'success');
+      } catch (err) {
+        m.className = 'rf-deliv-msg err';
+        m.textContent = /DELIVERY_FAILED/.test(err.message) ? t.failed : /TELEGRAM_NOT_LINKED|TELEGRAM_LOGIN/.test(err.message) ? t.notLinked : err.message;
+        b.disabled = false;
+      }
+    });
     dlg.showModal();
   }
+  // Delivery of the QR pass to the guest's own Telegram (the server's answer, never a guess).
+  const DELIV = {
+    uz: { failed: 'Bron saqlandi, lekin chipta Telegram’ga yetib bormadi.', notLinked: 'Bron saqlandi. Chiptani olish uchun Telegram’ni ulang.', resend: 'Telegram’ga yuborish', sent: 'Chipta Telegram’ingizga yuborildi' },
+    ru: { failed: 'Бронь сохранена, но билет не дошёл до Telegram.', notLinked: 'Бронь сохранена. Подключите Telegram, чтобы получить билет.', resend: 'Отправить в Telegram', sent: 'Билет отправлен вам в Telegram' },
+    en: { failed: 'Your booking is saved, but the pass did not reach Telegram.', notLinked: 'Your booking is saved. Connect Telegram to get the pass.', resend: 'Send to Telegram', sent: 'The pass was sent to your Telegram' },
+  };
 
   // ---------- UZ | RU | EN in the top bar (the concierge has the same switch) ----------
   const LANGS = ['uz', 'ru', 'en'];

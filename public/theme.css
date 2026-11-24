@@ -2335,3 +2335,41 @@ html:root body[data-theme='light'] .rf-rev-list li{background:#FFFFFF;border-col
 html:root body[data-theme='light'] .rf-full{border-color:rgba(217,119,6,.4);background:rgba(251,191,36,.1)}
 html:root body[data-theme='light'] .rf-full-t{color:#B45309}
 html:root body[data-theme='light'] .rf-full-leave{border-color:#CFC8BA}
+
+/* ---------- Telegram sign-in / link modal (public/tg-auth.js) + honest delivery on the success screen ---------- */
+.rf-tgauth{width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:0;border:0;border-radius:24px;background:#1B1D26;color:#F2F2F5;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.rf-tgauth::backdrop{background:rgba(8,9,14,.66);backdrop-filter:blur(4px)}
+.rf-tgauth-in{position:relative;display:grid;justify-items:center;gap:10px;padding:26px 20px 20px;text-align:center}
+html:root body .rf-tgauth-x{position:absolute;top:12px;right:12px;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:inherit;font-size:22px;line-height:1;box-shadow:none}
+.rf-tgauth-ico{display:grid;place-items:center;width:58px;height:58px;border-radius:18px;color:#fff;background:linear-gradient(135deg,#2AABEE,#229ED9);box-shadow:0 10px 26px rgba(34,158,217,.45)}
+.rf-tgauth-ico svg{width:30px;height:30px}
+.rf-tgauth h2{margin:4px 0 0;font-size:21px}
+.rf-tgauth-sub{margin:0;font-size:14px;opacity:.78}
+.rf-tgauth [data-body]{display:grid;justify-items:center;gap:10px;width:100%}
+html:root body .rf-tgauth-open{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border:0;border-radius:16px;background:linear-gradient(135deg,#2AABEE,#229ED9);color:#fff;font-weight:800;font-size:16px;text-decoration:none;box-shadow:0 10px 24px rgba(34,158,217,.35)}
+.rf-tgauth-qr{margin:4px 0 0;display:grid;justify-items:center;gap:8px}
+.rf-tgauth-qr svg{width:196px;height:196px;padding:8px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
+.rf-tgauth-qr.small svg{width:140px;height:140px}
+.rf-tgauth-qr figcaption{max-width:260px;font-size:13px;opacity:.78}
+.rf-tgauth-steps{margin:0;font-size:13px;opacity:.7}
+.rf-tgauth-status{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;min-height:22px;font-size:14px;font-weight:700}
+.rf-tgauth-status.ok{color:#34D399}
+.rf-tgauth-status.err{color:#F87171}
+.rf-tgauth-spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.2);border-top-color:#2AABEE;animation:rfTgSpin .8s linear infinite;flex:none}
+@keyframes rfTgSpin{to{transform:rotate(360deg)}}
+html:root body .rf-tgauth-retry{min-height:40px}
+.rf-deliv{display:grid;gap:8px;margin:8px 0;padding:12px;border-radius:14px;border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.08);text-align:left}
+.rf-deliv-t{margin:0;font-weight:700;color:#FBBF24}
+html:root body .rf-deliv-btn{min-height:46px;border-radius:14px;background:linear-gradient(135deg,#2AABEE,#229ED9);color:#fff;border:0}
+.rf-deliv-msg{margin:0;font-size:13px;font-weight:700}
+.rf-deliv-msg:empty{display:none}
+.rf-deliv-msg.err{color:#F87171}
+.rf-deliv-ok{margin:0;font-weight:800;color:#34D399}
+html:root body[data-theme='light'] .rf-tgauth{background:#FAF7F2;color:#1E1F26;box-shadow:0 30px 80px rgba(30,31,38,.22)}
+html:root body[data-theme='light'] .rf-tgauth-x{background:#EDE8DC}
+html:root body[data-theme='light'] .rf-tgauth-qr svg{box-shadow:0 0 0 1px #E6E0D4}
+html:root body[data-theme='light'] .rf-tgauth-status.ok,html:root body[data-theme='light'] .rf-deliv-ok{color:#047857}
+html:root body[data-theme='light'] .rf-tgauth-status.err,html:root body[data-theme='light'] .rf-deliv-msg.err{color:#DC2626}
+html:root body[data-theme='light'] .rf-tgauth-spin{border-color:#E6E0D4;border-top-color:#229ED9}
+html:root body[data-theme='light'] .rf-deliv{border-color:rgba(217,119,6,.4);background:rgba(251,191,36,.1)}
+html:root body[data-theme='light'] .rf-deliv-t{color:#B45309}

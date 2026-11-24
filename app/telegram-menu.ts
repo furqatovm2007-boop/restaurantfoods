@@ -439,6 +439,35 @@ function chunk(type: string, data: Uint8Array) {
   return out;
 }
 
+/*
+ * The booking's QR pass to the guest's own Telegram (the chat of the account that made it, or the chat that
+ * claimed it with the success screen's t.me link). The result is the real delivery: 'sent' only when the Bot API
+ * answered ok (the photo, or the text with the code when the photo failed), 'not_linked' with no chat at all,
+ * 'failed' when Telegram did not take it. Never throws.
+ */
+const PASS_TEXT: Record<Lang, { title: string; show: string; code: string; open: string }> = {
+  uz: { title: '🎫 Bron chiptangiz', show: 'Restoran eshigida shu QR kodni ko‘rsating.', code: 'Kod', open: '🧾 Mening bronlarim' },
+  ru: { title: '🎫 Ваш билет брони', show: 'Покажите этот QR-код у входа в ресторан.', code: 'Код', open: '🧾 Мои брони' },
+  en: { title: '🎫 Your booking pass', show: 'Show this QR code at the restaurant’s door.', code: 'Code', open: '🧾 My bookings' },
+};
+export async function sendBookingPass(bookingId: string): Promise<'sent' | 'not_linked' | 'failed'> {
+  try {
+    const b = await env.DB!.prepare("SELECT b.id,b.date,b.slot,b.end_slot,b.table_number,b.guests,b.pass_code,r.name AS restaurant_name,COALESCE(NULLIF(a.telegram_chat_id,''),c.value) AS chat FROM bookings b JOIN restaurants r ON r.id=b.restaurant_id LEFT JOIN accounts a ON a.id=b.user_id LEFT JOIN app_settings c ON c.key='bookchat:'||b.id WHERE b.id=?").bind(bookingId).first<any>();
+    if (!b) return 'failed';
+    if (!b.chat) return 'not_linked';
+    const l = await chatLang(b.chat),
+      t = PASS_TEXT[l];
+    const code = await ensurePassCode(b.id, b.pass_code);
+    const caption = [`<b>${t.title}</b> · ${receiptNumber(b)}`, `🏠 ${html(b.restaurant_name)}`, `📅 ${html(b.date)} · 🕒 ${html(String(b.slot).slice(0, 5))}${b.end_slot ? '–' + html(String(b.end_slot).slice(0, 5)) : ''}`, `🍽 ${b.table_number}-stol · ${b.guests} 👥`, '', t.show].join('\n');
+    const keyboard = { inline_keyboard: [[{ text: t.open, url: site() + '/#/bookings' }]] };
+    if (code && (await sendPng(b.chat, await qrPng(PASS_PREFIX + code), caption, keyboard))) return 'sent';
+    const ok = await telegram('sendMessage', { chat_id: b.chat, text: caption + (code ? `\n\n${t.code}: <code>${code}</code>` : ''), parse_mode: 'HTML', reply_markup: keyboard });
+    return ok ? 'sent' : 'failed';
+  } catch {
+    return 'failed';
+  }
+}
+
 async function sendPng(chatId: string, png: Uint8Array, caption: string, reply_markup: unknown) {
   const token = env.TELEGRAM_BOT_TOKEN?.trim();
   if (!token) return false;

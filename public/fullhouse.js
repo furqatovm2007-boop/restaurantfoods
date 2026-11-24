@@ -54,8 +54,19 @@
       const b = e.target.closest('[data-full-join]');
       if (!b) return;
       b.disabled = true;
+      const join = () => call('/api/waitlist/full', 'POST', { restaurantId: o.rid, date: o.date, slot: o.slot, endSlot: o.end, guests: o.guests || 2 });
       try {
-        const d = await call('/api/waitlist/full', 'POST', { restaurantId: o.rid, date: o.date, slot: o.slot, endSlot: o.end, guests: o.guests || 2 });
+        let d;
+        try {
+          d = await join();
+        } catch (err) {
+          // Not signed in / no Telegram: the Telegram sign-in modal (public/tg-auth.js), then the same request again.
+          if (!(err.status === 401 || /Telegram/i.test(err.message)) || !window.RFTgAuth || !(await window.RFTgAuth.open())) throw err;
+          try {
+            if (typeof state !== 'undefined') state.user = (await call('/api/me')).user;
+          } catch {}
+          d = await join();
+        }
         places.set(k, { position: d.position, slot: d.slot, end: d.end });
         draw();
         window.RFToast?.show(w().in(d.position, d.slot).split('.')[0], 'success');

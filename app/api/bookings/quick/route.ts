@@ -17,6 +17,7 @@ import { walkinTables, WALKIN_ONLY } from '../../../hall-layout';
 import { ensurePassCode, PASS_PREFIX } from '../../../booking-pass';
 import { SIMPLE_MVP_MODE, MVP_CHECKOUT } from '../../../mvp';
 import { botUsername, issueSession } from '../../../telegram-login';
+import { sendBookingPass } from '../../../telegram-menu';
 export const dynamic = 'force-dynamic';
 
 /*
@@ -177,9 +178,11 @@ export async function POST(request: Request) {
     }
     // The restaurant gets the card with Confirm / Cancel at once; a linked customer gets their own message.
     const notified = await notifyBooking(id);
-    await notifyCustomer(id, 'created').catch(() => false);
-    // One tap to get the booking (and later the restaurant's answer) in Telegram: telegramLink above.
-    return json({ ok: true, demo: false, id, passCode: code, passPayload: code ? PASS_PREFIX + code : '', notified, telegramLink, ...summary }, 201);
+    // The QR pass to the guest's own Telegram. The reply says what really happened (the Bot API answered ok, or
+    // why not) — the site never shows "sent" on a guess. A guest without Telegram gets the t.me link instead.
+    const delivery = await sendBookingPass(id);
+    if (delivery === 'not_linked') await notifyCustomer(id, 'created').catch(() => false);
+    return json({ ok: true, demo: false, id, passCode: code, passPayload: code ? PASS_PREFIX + code : '', notified, customerNotified: delivery === 'sent', delivery: delivery === 'sent' ? 'SENT' : delivery === 'not_linked' ? 'TELEGRAM_NOT_LINKED' : 'DELIVERY_FAILED', telegramLink, ...summary }, 201);
   } catch (e) {
     return failure(e);
   }
