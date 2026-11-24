@@ -14,10 +14,10 @@ import { addStrike, guestKeys } from './guest-policy';
 export const PING_LEAD_MINUTES = 60;
 const WINDOW = [48, 66]; // minutes before the start: the 5-minute cron always lands inside once
 
-const TEXT: Record<Lang, { ask: (r: string) => string; when: (slot: string, n: number) => string; yes: string; no: string; thanks: string; cancelled: string; gone: string }> = {
+const TEXT: Record<Lang, { remind: (r: string, slot: string, n: number, today: boolean) => string; ask: string; yes: string; no: string; thanks: string; cancelled: string; gone: string }> = {
   uz: {
-    ask: (r) => `${r} restoranidagi stolingizga 1 soat qoldi. Kelasizmi?`,
-    when: (slot, n) => `🕒 ${slot} · 🍽 ${n}-stol`,
+    remind: (r, slot, n, today) => `🔔 Eslatma: ${today ? 'Bugun' : 'Ertaga'} soat ${slot} da ${r} restoranida broningiz bor (Stol #${n}). Sizni kutamiz!`,
+    ask: 'Kelasizmi?',
     yes: '✅ Ha, yo‘ldaman',
     no: '❌ Bekor qilish',
     thanks: '✅ Rahmat! Restoranga xabar berdik — sizni kutishmoqda. 🙌',
@@ -25,8 +25,8 @@ const TEXT: Record<Lang, { ask: (r: string) => string; when: (slot: string, n: n
     gone: 'Bu bron endi faol emas.',
   },
   ru: {
-    ask: (r) => `До вашего столика в ресторане ${r} остался 1 час. Вы придёте?`,
-    when: (slot, n) => `🕒 ${slot} · 🍽 стол ${n}`,
+    remind: (r, slot, n, today) => `🔔 Напоминание: ${today ? 'сегодня' : 'завтра'} в ${slot} у вас бронь в ресторане ${r} (стол #${n}). Ждём вас!`,
+    ask: 'Вы придёте?',
     yes: '✅ Да, уже еду',
     no: '❌ Отменить',
     thanks: '✅ Спасибо! Мы сообщили ресторану — вас ждут. 🙌',
@@ -34,8 +34,8 @@ const TEXT: Record<Lang, { ask: (r: string) => string; when: (slot: string, n: n
     gone: 'Эта бронь уже не активна.',
   },
   en: {
-    ask: (r) => `Your table at ${r} is in 1 hour. Are you coming?`,
-    when: (slot, n) => `🕒 ${slot} · 🍽 table ${n}`,
+    remind: (r, slot, n, today) => `🔔 Reminder: ${today ? 'today' : 'tomorrow'} at ${slot} you have a booking at ${r} (Table #${n}). We look forward to seeing you!`,
+    ask: 'Are you coming?',
     yes: '✅ Yes, on my way',
     no: '❌ Cancel',
     thanks: '✅ Thank you! We told the restaurant — they are expecting you. 🙌',
@@ -81,7 +81,7 @@ export async function runHourPing(nowMs = Date.now()) {
     const t = TEXT[await chatLang(b.customer_chat)];
     const ok = await telegram('sendMessage', {
       chat_id: b.customer_chat,
-      text: `⏰ ${t.ask(b.restaurant_name)}\n${t.when(String(b.slot).slice(0, 5), b.table_number)}`,
+      text: `${t.remind(b.restaurant_name, String(b.slot).slice(0, 5), b.table_number, b.date === new Date(nowMs + 5 * 3600000).toISOString().slice(0, 10))}\n${t.ask}`,
       reply_markup: { inline_keyboard: [[{ text: t.yes, callback_data: 'hp:y:' + b.id }, { text: t.no, callback_data: 'hp:n:' + b.id }]] },
     });
     if (ok) sent++;
