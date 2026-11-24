@@ -2115,7 +2115,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
     // The checkout waits here with its table, time and cart untouched, then goes on by itself.
     if (window.RFTgAuth) {
       if (tab && !tab.closed) tab.close();
-      const ok = await window.RFTgAuth.open();
+      const ok = await window.RFTgAuth.open({ reason: 'booking' });
       if (!ok) {
         if (msg && document.body.contains(msg)) msg.textContent = c('tgFail');
         return null;
@@ -2232,7 +2232,9 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
       msg.textContent = '';
       const body = () => ({ restaurantId: r.id, tableNumber: tb.number, tableId: tb.id, ...(many ? { extraTables: tables.slice(1).map((x) => ({ number: x.number, id: x.id })) } : {}), date, slot: start?.value, endSlot: document.getElementById('planEnd')?.value, guests: Number(form.elements.guests.value), ...(tg ? (activePhone ? { phone: activePhone } : {}) : { name, phone }), preorderItems: [...picked(r.id)].map(([id, quantity]) => ({ id, quantity, ...(noteOf(r.id, id) ? { note: noteOf(r.id, id) } : {}) })), ...(window.RFDecor?.payload(r.id) || {}), ...promoBody(r) });
       try {
-        if (tg && !tgUser() && !(await telegramSignIn(msg, tab))) return;
+        // HARD GATE: no booking request at all until this browser is signed in with a verified Telegram account
+        // (the server refuses it anyway: app/booking-auth.ts). The table, time, dishes and decorations stay as they are.
+        if (!tgUser() && !(await telegramSignIn(msg, tab))) return;
         let res;
         try {
           res = await api('/api/bookings/quick', 'POST', body());
@@ -2242,7 +2244,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
             await window.RFTelegram.sharePhone?.();
             await refreshMe();
             res = await api('/api/bookings/quick', 'POST', body());
-          } else if (err.status === 401 && tg) {
+          } else if (err.status === 401) {
             if (!(await telegramSignIn(msg, null))) return;
             res = await api('/api/bookings/quick', 'POST', body());
           } else throw err;
@@ -2262,7 +2264,8 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
         ctx.reload?.();
       } catch (err) {
         tab?.close();
-        msg.textContent = err.status === 428 ? c('tgPhone') : err.message;
+        msg.textContent = err.status === 428 ? c('tgPhone') : bookingError(err);
+        if (err.status === 429 && /ACTIVE_BOOKING_LIMIT/.test(err.message)) window.RFToast?.show(bookingError(err), 'error');
       } finally {
         busy = false;
         btn.disabled = false;
@@ -2400,7 +2403,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
     dlg.className = 'mvp-done';
     dlg.setAttribute('aria-labelledby', 'mvpDoneTitle');
     const first = String(res.name || '').split(/\s+/)[0] || res.name;
-    dlg.innerHTML = `<div class="mvp-done-check" aria-hidden="true">✓</div><h2 id="mvpDoneTitle">${h(res.demo ? c('doneDemo') : c('doneOk'))}</h2><div class="mvp-ticket"><span class="mvp-ticket-table">🪑 ${res.tables?.length > 1 ? res.tables.map((n) => "#" + n).join(", ") : res.table}</span>${res.tables?.length > 1 ? `<small>${h(c("tablesSel")(res.tables.map((n) => "#" + n).join(", "), res.seatsTotal))}</small>` : ""}${res.tables?.length > 1 ? '' : `<span class="mvp-ticket-line">${h(c('reserved')(res.table, first, res.slot))}</span>`}<small>${h(res.restaurant)} · 📅 ${h(res.date)} · ${res.guests} ${h(c('guestsShort'))}</small></div>${window.RFInvite && res.restaurantId ? `<div class="rf-invite-row">${window.RFInvite.button({ rid: res.restaurantId, name: res.restaurant, date: res.date, slot: res.slot, end: res.endSlot, table: res.table, tables: res.tables, guests: res.guests })}</div>` : ''}${res.preorderItems?.length ? `<p class="mvp-done-meals">🍽 ${res.preorderItems.map((i) => h(i.name) + ' ×' + i.quantity).join(', ')} · ${money(res.preorderTotal)}</p>` : ''}<p class="${res.demo ? 'notice' : 'muted'}" data-done-note>${h(res.demo ? c('doneDemoText') : res.customerNotified === true ? c('tgSent') : telegramMode() ? c('tgQueued') : res.notified ? c('doneText') : c('doneQueued'))}</p>${!res.demo && telegramMode() && res.customerNotified !== true && res.id ? `<div class="rf-deliv" data-deliv><p class="rf-deliv-t">${h(res.delivery === 'TELEGRAM_NOT_LINKED' ? DELIV[lang()].notLinked : DELIV[lang()].failed)}</p><button type="button" class="primary rf-deliv-btn" data-resend>✈️ ${h(DELIV[lang()].resend)}</button><p class="rf-deliv-msg" data-resend-msg role="status"></p></div>` : ''}${res.telegramLink && !telegramMode() ? `<a class="primary mvp-tg mvp-pass-link" href="${h(res.telegramLink)}" target="_blank" rel="noopener">${h(c('getPass'))}</a><p class="muted mvp-pass-hint">${h(c('passHint'))}</p>` : ''}<button type="button" class="${(res.telegramLink && !telegramMode()) || (telegramMode() && res.customerNotified !== true && !res.demo) ? 'quiet' : 'primary'}" data-close>${h(c('close'))}</button>`;
+    dlg.innerHTML = `<div class="mvp-done-check" aria-hidden="true">✓</div><h2 id="mvpDoneTitle">${h(res.demo ? c('doneDemo') : c('doneOk'))}</h2><div class="mvp-ticket"><span class="mvp-ticket-table">🪑 ${res.tables?.length > 1 ? res.tables.map((n) => "#" + n).join(", ") : res.table}</span>${res.tables?.length > 1 ? `<small>${h(c("tablesSel")(res.tables.map((n) => "#" + n).join(", "), res.seatsTotal))}</small>` : ""}${res.tables?.length > 1 ? '' : `<span class="mvp-ticket-line">${h(c('reserved')(res.table, first, res.slot))}</span>`}<small>${h(res.restaurant)} · 📅 ${h(res.date)} · ${res.guests} ${h(c('guestsShort'))}</small></div>${window.RFInvite && res.restaurantId ? `<div class="rf-invite-row">${window.RFInvite.button({ rid: res.restaurantId, name: res.restaurant, date: res.date, slot: res.slot, end: res.endSlot, table: res.table, tables: res.tables, guests: res.guests })}</div>` : ''}${res.preorderItems?.length ? `<p class="mvp-done-meals">🍽 ${res.preorderItems.map((i) => h(i.name) + ' ×' + i.quantity).join(', ')} · ${money(res.preorderTotal)}</p>` : ''}<p class="${res.demo ? 'notice' : 'muted'}" data-done-note>${h(res.demo ? c('doneDemoText') : res.customerNotified === true ? c('tgSent') : telegramMode() ? c('tgQueued') : res.notified ? c('doneText') : c('doneQueued'))}</p>${!res.demo && res.delivery === 'DELIVERY_FAILED' && res.id ? `<div class="rf-deliv" data-deliv><p class="rf-deliv-t">${h(DELIV[lang()].failed)}</p><button type="button" class="primary rf-deliv-btn" data-resend>✈️ ${h(DELIV[lang()].resend)}</button><p class="rf-deliv-msg" data-resend-msg role="status"></p></div>` : ''}${res.telegramLink && !telegramMode() ? `<a class="primary mvp-tg mvp-pass-link" href="${h(res.telegramLink)}" target="_blank" rel="noopener">${h(c('getPass'))}</a><p class="muted mvp-pass-hint">${h(c('passHint'))}</p>` : ''}<button type="button" class="${(res.telegramLink && !telegramMode()) || (res.delivery === 'DELIVERY_FAILED' && !res.demo) ? 'quiet' : 'primary'}" data-close>${h(c('close'))}</button>`;
     document.body.append(dlg);
     const close = () => {
       dlg.close();
@@ -2421,7 +2424,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
         try {
           r = await api('/api/bookings/send-pass', 'POST', { id: res.id });
         } catch (err) {
-          if (err.status !== 401 && !/TELEGRAM_NOT_LINKED|TELEGRAM_LOGIN/.test(err.message)) throw err;
+          if (err.status !== 401 && !/TELEGRAM_NOT_LINKED|TELEGRAM_LOGIN|TELEGRAM_AUTH_REQUIRED/.test(err.message)) throw err;
           if (!(await telegramSignIn(m, null))) throw new Error(t.notLinked);
           r = await api('/api/bookings/send-pass', 'POST', { id: res.id });
         }
@@ -2432,12 +2435,19 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
         window.RFToast?.show(t.sent, 'success');
       } catch (err) {
         m.className = 'rf-deliv-msg err';
-        m.textContent = /DELIVERY_FAILED/.test(err.message) ? t.failed : /TELEGRAM_NOT_LINKED|TELEGRAM_LOGIN/.test(err.message) ? t.notLinked : err.message;
+        m.textContent = /DELIVERY_FAILED/.test(err.message) ? t.failed : /TELEGRAM_NOT_LINKED|TELEGRAM_LOGIN|TELEGRAM_AUTH_REQUIRED/.test(err.message) ? t.notLinked : err.message;
         b.disabled = false;
       }
     });
     dlg.showModal();
   }
+  // Server codes of the booking gate (app/booking-auth.ts) in the guest's language.
+  const GATE = {
+    uz: { auth: 'Joy band qilish uchun avval Telegram orqali kiring.', limit: 'Sizda allaqachon 3 ta faol bron bor. Yangi bron uchun avvalgisidan birini bekor qiling yoki tashrifdan so‘ng qayta urinib ko‘ring.' },
+    ru: { auth: 'Чтобы забронировать стол, сначала войдите через Telegram.', limit: 'У вас уже 3 активные брони. Отмените одну из них или забронируйте после визита.' },
+    en: { auth: 'Sign in with Telegram first to book a table.', limit: 'You already have 3 active bookings. Cancel one or book again after your visit.' },
+  };
+  const bookingError = (err) => (/ACTIVE_BOOKING_LIMIT/.test(err?.message) ? GATE[lang()].limit : /TELEGRAM_AUTH_REQUIRED|TELEGRAM_LOGIN/.test(err?.message) ? GATE[lang()].auth : err?.message || String(err));
   // Delivery of the QR pass to the guest's own Telegram (the server's answer, never a guess).
   const DELIV = {
     uz: { failed: 'Bron saqlandi, lekin chipta Telegram’ga yetib bormadi.', notLinked: 'Bron saqlandi. Chiptani olish uchun Telegram’ni ulang.', resend: 'Telegram’ga yuborish', sent: 'Chipta Telegram’ingizga yuborildi' },

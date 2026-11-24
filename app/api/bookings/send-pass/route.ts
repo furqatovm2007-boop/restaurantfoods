@@ -13,7 +13,7 @@ export async function POST(request: Request) {
   try {
     sameOrigin(request);
     const u = await identity();
-    if (!u) throw new ApiError(401, 'TELEGRAM_LOGIN');
+    if (!u) throw new ApiError(401, 'TELEGRAM_AUTH_REQUIRED');
     await throttle('send-pass:' + u.userId, 10);
     const b = await body(request);
     const id = text(b.id);

@@ -10,7 +10,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  const route=load('app/api/bookings/send-pass/route.ts',{...cw,'../../../access':{identity:async()=>user},'../../../http':http,'../../../telegram-menu':{sendBookingPass:async(id)=>(calls.push(id),result)}});
  db.prepare("INSERT INTO bookings (id,restaurant_id,user_id,date,slot,end_slot,table_number,guests,phone,status,created_at) VALUES ('b1','r1','u1','2030-01-01','19:00','21:00',1,2,'+998','pending','now'),('b2','r1','u2','2030-01-01','19:00','21:00',2,2,'+998','pending','now')").run();
  const send=async(id)=>{const r=await route.POST(request('/api/bookings/send-pass',{id}));return {status:r.status,body:await r.json()}};
- let r=await send('b1');assert.equal(r.status,401);assert.equal(r.body.error,'TELEGRAM_LOGIN','not signed in');
+ let r=await send('b1');assert.equal(r.status,401);assert.equal(r.body.error,'TELEGRAM_AUTH_REQUIRED','not signed in');
  user={userId:'u1',role:'customer'};
  r=await send('b2');assert.equal(r.status,404,'another guest’s booking');assert.equal(calls.length,0,'nothing sent for it');
  result='not_linked';r=await send('b1');assert.deepEqual([r.status,r.body.error],[409,'TELEGRAM_NOT_LINKED']);

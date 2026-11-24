@@ -12,9 +12,9 @@
 (() => {
   'use strict';
   const L = {
-    uz: { title: 'Telegram orqali kiring', sub: 'Bron va QR chipta Telegram’ingizga keladi. Tanlagan stol, vaqt va taomlaringiz saqlanib turadi.', open: 'Telegram botni ochish', qr: 'Kompyuterda bo‘lsangiz, telefoningiz kamerasi bilan skaner qiling', steps: 'Botda “Start”, so‘ng kerak bo‘lsa “📱 Raqamni yuborish” tugmasini bosing.', wait: 'Telegram’dan tasdiq kutilmoqda…', contact: 'Botda “📱 Raqamni yuborish” tugmasini bosing.', ok: 'Telegram muvaffaqiyatli ulandi', denied: 'Telegram kirishni rad etdi.', expired: 'Kod muddati tugadi.', retry: 'Yangi kod olish', close: 'Yopish', fail: 'Telegram orqali kirish hozir mavjud emas.' },
-    ru: { title: 'Войдите через Telegram', sub: 'Бронь и QR-билет придут вам в Telegram. Выбранный стол, время и блюда сохранятся.', open: 'Открыть бота в Telegram', qr: 'Если вы за компьютером — отсканируйте камерой телефона', steps: 'В боте нажмите «Start», затем при необходимости «📱 Отправить номер».', wait: 'Ждём подтверждения из Telegram…', contact: 'Нажмите в боте «📱 Отправить номер».', ok: 'Telegram успешно подключён', denied: 'Telegram отклонил вход.', expired: 'Срок кода истёк.', retry: 'Получить новый код', close: 'Закрыть', fail: 'Вход через Telegram сейчас недоступен.' },
-    en: { title: 'Sign in with Telegram', sub: 'Your booking and QR pass come to your Telegram. Your table, time and dishes stay selected.', open: 'Open the Telegram bot', qr: 'On a computer? Scan it with your phone’s camera', steps: 'Tap “Start” in the bot, then “📱 Share my number” if asked.', wait: 'Waiting for Telegram…', contact: 'Tap “📱 Share my number” in the bot.', ok: 'Telegram connected', denied: 'Telegram declined the sign-in.', expired: 'The code expired.', retry: 'Get a new code', close: 'Close', fail: 'Signing in with Telegram is not available right now.' },
+    uz: { bookTitle: 'Joy band qilish uchun avval Telegram orqali kiring', title: 'Telegram orqali kiring', sub: 'Bron va QR chipta Telegram’ingizga keladi. Tanlagan stol, vaqt va taomlaringiz saqlanib turadi.', open: 'Telegram botni ochish', qr: 'Kompyuterda bo‘lsangiz, telefoningiz kamerasi bilan skaner qiling', steps: 'Botda “Start”, so‘ng kerak bo‘lsa “📱 Raqamni yuborish” tugmasini bosing.', wait: 'Telegram’dan tasdiq kutilmoqda…', contact: 'Botda “📱 Raqamni yuborish” tugmasini bosing.', ok: 'Telegram muvaffaqiyatli ulandi', denied: 'Telegram kirishni rad etdi.', expired: 'Kod muddati tugadi.', retry: 'Yangi kod olish', close: 'Yopish', fail: 'Telegram orqali kirish hozir mavjud emas.' },
+    ru: { bookTitle: 'Чтобы забронировать стол, сначала войдите через Telegram', title: 'Войдите через Telegram', sub: 'Бронь и QR-билет придут вам в Telegram. Выбранный стол, время и блюда сохранятся.', open: 'Открыть бота в Telegram', qr: 'Если вы за компьютером — отсканируйте камерой телефона', steps: 'В боте нажмите «Start», затем при необходимости «📱 Отправить номер».', wait: 'Ждём подтверждения из Telegram…', contact: 'Нажмите в боте «📱 Отправить номер».', ok: 'Telegram успешно подключён', denied: 'Telegram отклонил вход.', expired: 'Срок кода истёк.', retry: 'Получить новый код', close: 'Закрыть', fail: 'Вход через Telegram сейчас недоступен.' },
+    en: { bookTitle: 'Sign in with Telegram first to book a table', title: 'Sign in with Telegram', sub: 'Your booking and QR pass come to your Telegram. Your table, time and dishes stay selected.', open: 'Open the Telegram bot', qr: 'On a computer? Scan it with your phone’s camera', steps: 'Tap “Start” in the bot, then “📱 Share my number” if asked.', wait: 'Waiting for Telegram…', contact: 'Tap “📱 Share my number” in the bot.', ok: 'Telegram connected', denied: 'Telegram declined the sign-in.', expired: 'The code expired.', retry: 'Get a new code', close: 'Close', fail: 'Signing in with Telegram is not available right now.' },
   };
   const lang = () => ((typeof RF_I18N !== 'undefined' && RF_I18N.lang) || document.documentElement.lang || 'uz').slice(0, 2);
   const w = () => L[lang()] || L.uz;
@@ -54,7 +54,7 @@
   const coarse = () => matchMedia('(pointer: coarse)').matches;
 
   let current = null;
-  function open() {
+  function open(opts = {}) {
     if (current) return current.promise;
     let resolve;
     const promise = new Promise((r) => (resolve = r));
@@ -62,7 +62,7 @@
     const d = document.createElement('dialog');
     d.className = 'rf-tgauth';
     d.setAttribute('aria-labelledby', 'rfTgAuthT');
-    d.innerHTML = `<div class="rf-tgauth-in"><button type="button" class="rf-tgauth-x" data-x aria-label="${h(t.close)}">×</button><span class="rf-tgauth-ico">${TG}</span><h2 id="rfTgAuthT">${h(t.title)}</h2><p class="rf-tgauth-sub">${h(t.sub)}</p><div data-body><p class="rf-tgauth-status"><span class="rf-tgauth-spin" aria-hidden="true"></span></p></div></div>`;
+    d.innerHTML = `<div class="rf-tgauth-in"><button type="button" class="rf-tgauth-x" data-x aria-label="${h(t.close)}">×</button><span class="rf-tgauth-ico">${TG}</span><h2 id="rfTgAuthT">${h(opts.reason === 'booking' ? t.bookTitle : t.title)}</h2><p class="rf-tgauth-sub">${h(t.sub)}</p><div data-body><p class="rf-tgauth-status"><span class="rf-tgauth-spin" aria-hidden="true"></span></p></div></div>`;
     document.body.append(d);
     let poll = 0,
       done = false;

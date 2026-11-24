@@ -9,6 +9,7 @@ import { addGroupTables, GROUP_MAX_TABLES } from '../../../table-group';
 import { interval, minutes, endMinuteSQL } from '../../../table-rules';
 import { quoteBookingMeals } from '../../../booking-preorder';
 import { decorationsOf, quoteDecorations } from '../../../decorations';
+import { requireBooker } from '../../../booking-auth';
 import { findPromo, claimPromo, quietAt, quietOf } from '../../../promos';
 import { bookingSlot, seatedWindow, SEATED_MESSAGE } from '../../../booking-rules';
 import { notifyBooking, notifyCustomer } from '../../../telegram';
@@ -37,21 +38,24 @@ export async function POST(request: Request) {
     const b = await body(request);
     // Telegram checkout: the signed-in Telegram account gives the name, the phone and the chat.
     const u = await identity().catch(() => null);
+    // HARD GATE (app/booking-auth.ts), before anything is written: a client needs a real account with a Telegram
+    // chat and the phone Telegram vouched for (401 TELEGRAM_AUTH_REQUIRED / 428 TELEGRAM_PHONE); only the
+    // restaurant's staff and the administrator may book a walk-in without one; at most 3 active bookings.
+    // No guest booking with a typed name and phone is ever made, whatever MVP_CHECKOUT says.
+    const booker = await requireBooker(u, text(b.restaurantId));
     let name = '',
       contact = '';
-    if (MVP_CHECKOUT === 'telegram') {
-      const acc = u ? await env.DB!.prepare('SELECT name,telegram_chat_id,contact_phone,contact_phone_verified,telegram_phone FROM accounts WHERE id=?').bind(u.userId).first<any>() : null;
-      if (!acc?.telegram_chat_id) throw new ApiError(401, 'TELEGRAM_LOGIN');
+    if (booker.staff) {
+      name = text(b.name, 2, 60).replace(/\s+/g, ' ');
+      contact = intlPhone(typeof b.phone === 'string' ? b.phone.replace(/[\s()-]/g, '') : b.phone);
+    } else {
       // The number that works now: typed over the Telegram one when that SIM is off (+998 XX XXX XX XX only).
       const typedPhone = typeof b.phone === 'string' && b.phone.trim() ? phone(b.phone.replace(/[\s()-]/g, '')) : '';
-      contact = typedPhone || (acc.contact_phone_verified && acc.contact_phone) || acc.telegram_phone || '';
-      if (!/^\+998\d{9}$/.test(contact)) throw new ApiError(428, 'TELEGRAM_PHONE');
-      name = String(acc.name || 'Mijoz').slice(0, 60);
-    } else {
-      name = text(b.name, 2, 60).replace(/\s+/g, ' ');
-      // E.164 from the checkout's country selector (+998 and the tourists' countries, app/phone-codes.ts).
-      contact = intlPhone(typeof b.phone === 'string' ? b.phone.replace(/[\s()-]/g, '') : b.phone);
+      contact = typedPhone || booker.contactPhone || booker.telegramPhone || '';
+      if (!/^\+\d{9,15}$/.test(contact)) throw new ApiError(428, 'TELEGRAM_PHONE');
+      name = (booker.name || 'Mijoz').slice(0, 60);
     }
+    void MVP_CHECKOUT;
     const restaurantId = text(b.restaurantId),
       date = text(b.date),
       slot = text(b.slot),
