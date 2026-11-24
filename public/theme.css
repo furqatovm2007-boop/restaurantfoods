@@ -255,7 +255,7 @@ html:root body[data-theme='light'] .adm-ico.teal {
   color: #0d9488;
   box-shadow: var(--adm-in), 0 0 14px rgba(13, 148, 136, 0.16);
 }
-html:root body[data-theme='light'] .mobile-nav a[href='#/qr'] > span {
+html:root body[data-theme='light'] .mobile-nav a[href='#/qr'] > span:not(.nav-label) {
   color: #fff;
   background: linear-gradient(135deg, #059669, #0891b2);
   border-color: #faf7f2;
@@ -1180,7 +1180,7 @@ html:root body .mm-repeat {
 @media (max-width: 899px) {
   html:root body .mvp-cartbar {
     left: 12px;
-    right: 96px;
+    right: 112px;
     width: auto;
     transform: none;
     bottom: calc(80px + env(safe-area-inset-bottom));
@@ -1275,4 +1275,238 @@ dialog.mm-sheet {
   padding-left: 12px !important;
   padding-right: 12px !important;
   font-size: 0.86rem;
+}
+
+/* ---------- Navigation: bottom bar on phones, sidebar drawer from ☰ on tablets / desktops (public/sidebar.js) ---------- */
+/* Phones: every label on one line at 10 px, never clipped; room for the raised QR button. */
+html.rf-mvp body .mobile-nav:not([hidden]) {
+  overflow: visible;
+  padding-top: 8px !important;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+}
+html.rf-mvp body .mobile-nav a {
+  flex: 1;
+  min-width: 0;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 2px !important;
+  min-height: 54px;
+  overflow: visible;
+}
+html.rf-mvp body .mobile-nav .nav-label {
+  display: block;
+  max-width: 100%;
+  font-size: 10px;
+  line-height: 1.1;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (min-width: 768px) {
+  html.rf-mvp body .mobile-nav,
+  html.rf-mvp body .mobile-nav:not([hidden]) {
+    display: none !important;
+  }
+  html.rf-mvp body #content {
+    max-width: 1024px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+/* The ☰ button: wide screens only. */
+.rf-side-btn {
+  display: none;
+}
+@media (min-width: 768px) {
+  html:root body .rf-side-btn {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    margin-right: 4px;
+    padding: 0 !important;
+    border-radius: 14px !important;
+    border: 1px solid var(--neu-border, rgba(255, 255, 255, 0.06)) !important;
+    background: var(--neu-surface, #1b1d26) !important;
+    color: var(--neu-text, #e2e8f0) !important;
+    box-shadow: var(--neu-out, none) !important;
+    cursor: pointer;
+  }
+}
+.rf-side-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 2147482500;
+  background: rgba(8, 9, 14, 0.45);
+  opacity: 0;
+  transition: opacity 0.25s ease-out;
+}
+.rf-side-shade.open {
+  opacity: 1;
+}
+.rf-side-shade[hidden],
+.rf-side[hidden] {
+  display: none !important;
+}
+.rf-side {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2147482501;
+  width: min(300px, 86vw);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 14px calc(16px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  background: #1b1d26;
+  color: #eceaf6;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 18px 0 48px rgba(0, 0, 0, 0.5);
+  transform: translateX(-104%);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rf-side.open {
+  transform: none;
+}
+html.rf-side-lock,
+html.rf-side-lock body {
+  overflow: hidden;
+}
+.rf-side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.rf-side-brand img {
+  display: block;
+  height: 40px;
+  width: auto;
+}
+html:root body .rf-side-x {
+  width: 40px;
+  height: 40px;
+  min-height: 40px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+.rf-side-nav {
+  display: grid;
+  gap: 6px;
+}
+.rf-side-nav a,
+.rf-side-qr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  color: inherit;
+  text-decoration: none;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+.rf-side-nav a > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: #15161e;
+  color: #a5b4c3;
+}
+.rf-side-nav a:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.rf-side-nav a[aria-current='page'] {
+  background: rgba(168, 85, 247, 0.12);
+  border-color: rgba(168, 85, 247, 0.35);
+  color: #fff;
+}
+.rf-side-nav a[aria-current='page'] > span:first-child {
+  color: #c084fc;
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.35);
+}
+.rf-side-qr {
+  justify-content: center;
+  color: #04121f;
+  background: linear-gradient(135deg, #34d399, #22d3ee);
+  box-shadow: 0 8px 22px rgba(34, 211, 238, 0.35);
+}
+.rf-side-qr > span {
+  display: grid;
+}
+html:root body[data-theme='light'] .rf-side {
+  background: #faf7f2;
+  color: #1e1f26;
+  border-right-color: #e6e0d4;
+  box-shadow: 14px 0 40px rgba(120, 108, 84, 0.25);
+}
+html:root body[data-theme='light'] .rf-side-nav a > span:first-child {
+  background: #ede8dc;
+  color: #6b665b;
+}
+html:root body[data-theme='light'] .rf-side-nav a:hover {
+  background: rgba(30, 31, 38, 0.04);
+}
+html:root body[data-theme='light'] .rf-side-nav a[aria-current='page'] {
+  background: rgba(147, 51, 234, 0.08);
+  border-color: rgba(147, 51, 234, 0.3);
+  color: #1e1f26;
+}
+html:root body[data-theme='light'] .rf-side-nav a[aria-current='page'] > span:first-child {
+  color: #9333ea;
+}
+html:root body[data-theme='light'] .rf-side-qr {
+  color: #fff;
+  background: linear-gradient(135deg, #059669, #0891b2);
+}
+html:root body[data-theme='light'] .rf-side-shade {
+  background: rgba(60, 52, 38, 0.28);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rf-side,
+  .rf-side-shade {
+    transition: none;
+  }
+}
+/* Long one-word labels ("Foydalanuvchilar") fit at 10 px: tabs use the whole width of their slot. */
+@media (max-width: 767px) {
+  html.rf-mvp body .mobile-nav:not([hidden]) {
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+    gap: 0 !important;
+  }
+  html.rf-mvp body .mobile-nav a {
+    margin: 0 !important;
+    padding: 4px 1px !important;
+  }
+  html.rf-mvp body .mobile-nav .nav-label {
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+}
+html:root body[data-theme='light'] .rf-side-brand img {
+  filter: brightness(0.48);
+}
+/* The menu card's photo always fills the card (the older 96 px thumbnail rule is for the classic list). */
+html:root body .mm-card .mvp-dish-media {
+  width: 100% !important;
+  height: auto !important;
+}
+html:root body .mm-card .mvp-dish-media img,
+html:root body .mm-card .mvp-dish-media .mvp-dish-ph {
+  width: 100% !important;
+  height: 100% !important;
 }

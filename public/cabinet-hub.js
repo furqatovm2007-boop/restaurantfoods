@@ -721,6 +721,12 @@ ${r ? `<div class="own-status"><span class="cab-st st-${h(r.status)}">${h(o('st'
     const openScanner = () => (window.RFCheckin?.open ? window.RFCheckin.open() : null);
     box.querySelector('[data-qr-open]').onclick = openScanner;
     openScanner();
+    // Leaving the QR screen (bottom bar, sidebar, back) closes the camera too.
+    const away = () => {
+      if (/^#\/qr\b/.test(location.hash)) return window.addEventListener('hashchange', away, { once: true });
+      document.querySelector('.rf-checkin-dialog')?.close();
+    };
+    window.addEventListener('hashchange', away, { once: true });
   }
   // Kassa (#/pos) opened from Restoranim: a back button to the hub above the till.
   function posBack() {

@@ -1086,7 +1086,7 @@
     // screens, where the bottom bar is not shown.
     // Shown on phones too ("Savatda 2 ta taom · 85 000 so'm →"), above the bottom bar; not on the cart page itself
     // nor over the restaurant's showcase hub, which fills the screen with its own buttons.
-    bar.hidden = !n || onCart || document.body.classList.contains('rf-hub-on');
+    bar.hidden = !n || onCart || document.body.classList.contains('rf-hub-on') || document.body.dataset.zone === 'b2b';
     if (!n) return;
     const label = mm('bar')(n, money(cartSum(x)));
     bar.setAttribute('aria-label', label);
@@ -2917,7 +2917,9 @@ ${empty ? `<p class="st-hint">${h(c('stEmpty')[period])}</p>` : ''}${periods()}<
     const box = dlg.querySelector('[data-prof]');
     if (u && box.classList.contains('pf-hero')) {
       const linked = u.telegram?.linked;
-      const role = String((c('usRoles') || {})[u.role] || u.role || '').replace(/\s*\(.*\)$/, '');
+      // Restaurant staff: their staff role (their account itself is a customer one).
+      const sr = typeof staffRole === 'function' ? staffRole(u) : '';
+      const role = sr ? { uz: { hostess: 'Hostess', waiter: 'Ofitsiant', manager: 'Menejer' }, ru: { hostess: 'Хостес', waiter: 'Официант', manager: 'Менеджер' }, en: { hostess: 'Host', waiter: 'Waiter', manager: 'Manager' } }[lang()]?.[sr] || sr : String((c('usRoles') || {})[u.role] || u.role || '').replace(/\s*\(.*\)$/, '');
       const ico = (d) => PF_ICO(d, 16);
       box.innerHTML = `<div class="pf-top"><span class="pf-avatar">${PF_ICO('<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>', 34)}</span><div class="pf-who"><b class="pf-name">${h(u.name || '—')}</b><span class="pf-phone">${ico('<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>')}${h(u.contactPhone || '—')}</span></div></div><div class="pf-badges">${role ? `<span class="pf-badge role">${ico('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>')}${h(role)}</span>` : ''}<span class="pf-badge tg ${linked ? 'on' : ''}">${ico(linked ? '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>' : '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>')}${h(c(linked ? 'tgLinked' : 'tgNotLinked').replace(/^[^\p{L}]+/u, ''))}</span></div>${linked ? '' : `<button type="button" class="primary mvp-tg mvp-prof-tg" data-tg>${h(c('tgConnect'))}</button>`}<p class="form-message" data-prof-msg></p>`;
     } else if (u) {
