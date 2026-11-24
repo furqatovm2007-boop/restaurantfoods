@@ -2047,7 +2047,8 @@
             ? '<div data-courier-online></div>'
             : u?.role === 'florist'
               ? ''
-              : `<a class="mvp-prof-help" href="#/login">${h(c('ownerLogin'))}</a><a class="mvp-prof-help" href="#/partner/restaurant">${h(c('partner'))}</a>`;
+              : // Customers: no owner / admin sign-in here; only the partner page for restaurants that want to join.
+                `<a class="mvp-prof-help" href="#/partner/restaurant">${h(c('partner'))}</a>`;
     if (u?.role === 'courier') courierToggle(root.querySelector('[data-courier-online]'));
     renderProfile(root, u);
   }

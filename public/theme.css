@@ -312,3 +312,232 @@ html:root body[data-theme='light'] .st-table.now,
 html:root body[data-theme='light'] .tb.now {
   color: #be123c;
 }
+
+/* ---------- AI assistant: a bottom sheet with a glowing orb (public/ai-chat.js, public/ai-orb.js) ---------- */
+html.rf-ai-lock,
+html.rf-ai-lock body {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+.rf-ai-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2147482000;
+  background: rgba(8, 9, 14, 0.42);
+  opacity: 0;
+  transition: opacity 0.26s ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+html:root body[data-theme='light'] .rf-ai-backdrop {
+  background: rgba(60, 52, 38, 0.22);
+}
+.rf-ai-backdrop.rf-ai-open {
+  opacity: 1;
+}
+.rf-ai-backdrop[hidden] {
+  display: none !important;
+}
+html:root body .rf-robot-panel.rf-ai-sheet.rf-ai-sheet {
+  position: fixed;
+  left: 0 !important;
+  right: 0 !important;
+  top: auto !important;
+  bottom: var(--rf-kb, 0px) !important;
+  z-index: 2147482001;
+  width: min(560px, 100vw) !important;
+  max-height: calc(100dvh - var(--rf-kb, 0px) - 12px);
+  margin: 0 auto;
+  padding: 10px 18px calc(16px + env(safe-area-inset-bottom)) !important;
+  border-radius: 28px 28px 0 0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border-bottom: 0 !important;
+  background: linear-gradient(160deg, #1d1f29, #16171f) !important;
+  color: #eceaf6 !important;
+  box-shadow: 0 -18px 48px rgba(0, 0, 0, 0.55) !important;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  text-align: center;
+  transform: translate3d(0, 104%, 0);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.15s ease-out;
+  will-change: transform;
+  visibility: visible !important;
+}
+html:root body .rf-robot-panel.rf-ai-sheet.rf-ai-open {
+  transform: translate3d(0, 0, 0);
+}
+html:root body[data-theme='light'] .rf-robot-panel.rf-ai-sheet.rf-ai-sheet {
+  background: linear-gradient(160deg, #fcfaf6, #f6f2ea) !important;
+  color: #1e1f26 !important;
+  border-color: #e6e0d4 !important;
+  box-shadow: 0 -14px 40px rgba(120, 108, 84, 0.25) !important;
+}
+.rf-ai-sheet .rf-ai-grab {
+  width: 42px;
+  height: 5px;
+  margin: 0 auto 6px;
+  border-radius: 999px;
+  background: rgba(127, 127, 140, 0.35);
+}
+.rf-ai-sheet .rf-robot-controls {
+  justify-content: center;
+}
+.rf-ai-sheet .rf-robot-typed input {
+  background: var(--neu-field, #15161e) !important;
+  color: inherit !important;
+  border-color: var(--neu-border, rgba(255, 255, 255, 0.06)) !important;
+}
+.rf-ai-sheet [data-model-status] {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:root body .rf-robot-panel.rf-ai-sheet.rf-ai-sheet,
+  .rf-ai-backdrop {
+    transition: none;
+  }
+}
+
+/* The orb: a fluid gradient sphere; idle breathes, listening / thinking / speaking ripple, the voice swells it. */
+.rf-orb-wrap {
+  display: grid;
+  place-items: center;
+  height: 168px;
+  margin: 2px 0 4px;
+}
+.rf-orb {
+  --lvl: 0;
+  position: relative;
+  width: 132px;
+  height: 132px;
+  transform: scale(calc(1 + var(--lvl) * 0.16));
+  transition: transform 0.12s linear;
+}
+.rf-orb-glow {
+  position: absolute;
+  inset: -26%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.45), rgba(168, 85, 247, 0.25) 45%, transparent 70%);
+  filter: blur(14px);
+  opacity: calc(0.55 + var(--lvl) * 0.45);
+  animation: rfOrbBreath 4.2s ease-in-out infinite;
+}
+.rf-orb-core {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 35% 30%, #e0fbff 0, #67e8f9 18%, #22d3ee 34%, #8b5cf6 66%, #6d28d9 100%);
+  box-shadow: inset -10px -14px 30px rgba(49, 10, 101, 0.55), inset 8px 10px 24px rgba(255, 255, 255, 0.35), 0 10px 30px rgba(34, 211, 238, 0.3);
+  animation: rfOrbFloat 5.5s ease-in-out infinite;
+}
+.rf-orb-core i {
+  position: absolute;
+  width: 78%;
+  height: 78%;
+  border-radius: 46% 54% 58% 42% / 50% 44% 56% 50%;
+  mix-blend-mode: screen;
+  filter: blur(10px);
+  opacity: 0.85;
+}
+.rf-orb-core .b1 {
+  left: -18%;
+  top: 30%;
+  background: #34d399;
+  animation: rfOrbSwirl 7s linear infinite;
+}
+.rf-orb-core .b2 {
+  right: -22%;
+  top: -12%;
+  background: #a855f7;
+  animation: rfOrbSwirl 9s linear infinite reverse;
+}
+.rf-orb-core .b3 {
+  left: 14%;
+  bottom: -30%;
+  background: #22d3ee;
+  animation: rfOrbSwirl 11s linear infinite;
+}
+.rf-orb-shine {
+  position: absolute;
+  left: 22%;
+  top: 14%;
+  width: 34%;
+  height: 22%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255, 255, 255, 0.75), transparent 70%);
+  filter: blur(2px);
+  pointer-events: none;
+}
+.rf-orb-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(103, 232, 249, 0.55);
+  opacity: 0;
+}
+.rf-orb:not([data-mode='idle']) .rf-orb-ring {
+  animation: rfOrbRipple 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.rf-orb:not([data-mode='idle']) .rf-orb-ring.r2 {
+  animation-delay: 0.9s;
+  border-color: rgba(168, 85, 247, 0.5);
+}
+.rf-orb[data-mode='listening'] .rf-orb-core {
+  animation: rfOrbListen 1.6s ease-in-out infinite;
+}
+.rf-orb[data-mode='thinking'] .rf-orb-core i {
+  animation-duration: 2.6s;
+}
+.rf-orb[data-mode='speaking'] .rf-orb-core {
+  animation: rfOrbFloat 3s ease-in-out infinite;
+}
+.rf-orb.held .rf-orb-core,
+.rf-orb.held .rf-orb-core i,
+.rf-orb.held .rf-orb-glow {
+  animation-play-state: paused;
+}
+.rf-orb.pop .rf-orb-core {
+  animation: rfOrbPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+html:root body[data-theme='light'] .rf-orb-core {
+  box-shadow: inset -10px -14px 30px rgba(49, 10, 101, 0.4), inset 8px 10px 24px rgba(255, 255, 255, 0.45), 0 12px 28px rgba(109, 40, 217, 0.25);
+}
+html:root body[data-theme='light'] .rf-orb-glow {
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.35), rgba(168, 85, 247, 0.2) 45%, transparent 70%);
+}
+@keyframes rfOrbBreath {
+  0%, 100% { transform: scale(0.94); }
+  50% { transform: scale(1.06); }
+}
+@keyframes rfOrbFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-5px) scale(1.03); }
+}
+@keyframes rfOrbListen {
+  0%, 100% { transform: scale(1); border-radius: 50%; }
+  33% { transform: scale(1.05); border-radius: 48% 52% 50% 50%; }
+  66% { transform: scale(0.98); border-radius: 52% 48% 49% 51%; }
+}
+@keyframes rfOrbSwirl {
+  from { transform: rotate(0deg) translateX(8%) rotate(0deg); }
+  to { transform: rotate(360deg) translateX(8%) rotate(-360deg); }
+}
+@keyframes rfOrbRipple {
+  0% { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+@keyframes rfOrbPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rf-orb *,
+  .rf-orb {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.rf-ai-backdrop:not(.rf-ai-open),
+html:root body .rf-robot-panel.rf-ai-sheet:not(.rf-ai-open) {
+  pointer-events: none;
+}
