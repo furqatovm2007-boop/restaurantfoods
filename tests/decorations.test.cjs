@@ -30,5 +30,26 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  const telegram=deps['../../telegram'];assert.match(telegram.bookingText({...db.prepare('SELECT * FROM bookings WHERE id=?').get(res.id),restaurant_name:'Real'}),/🎀 <b>Dekoratsiya:<\/b> Marry me · 450 000 so‘m/);
  // Removing it: owner only.
  user={userId:'owner',role:'restaurant_owner'};r=await route.POST(request('/api/decorations',{restaurantId:'r',action:'delete',id:marry.id}));assert.deepEqual((await r.json()).decorations.map(d=>d.name),['Tug‘ilgan kun']);
- console.log('PASS decorations: owner-only list (validate, edit, delete), public list, booking line + deposit, restaurant Telegram card');
+ // "Dekoratsiya" section: 4 categories, photo (own uploads only), on/off, preparation time; several picks + one note.
+ assert.equal((await save({name:'Sharlar',price:100000,category:'party'})).status,400,'unknown category');
+ assert.equal((await save({name:'Sharlar',price:100000,image:'https://evil.example/x.jpg'})).status,400,'outside photo refused');
+ assert.equal((await save({name:'Sharlar',price:100000,prepHours:100})).status,400,'prep 0–72 h');
+ r=await save({name:'Sharlar',price:100000,category:'birthday',image:'/api/media?key=photos%2F00000000-0000-4000-8000-000000000001.jpg',prepHours:2});const balloons=(await r.json()).decorations.find(d=>d.name==='Sharlar');
+ assert.deepEqual([balloons.category,balloons.active,balloons.prepHours],['birthday',true,2]);
+ r=await save({name:'Shamlar',price:80000,category:'romantic',prepHours:400*0+48});const candles=(await r.json()).decorations.find(d=>d.name==='Shamlar');
+ const old=(await (await route.GET(new Request('https://t/api/decorations?restaurantId=r'))).json()).decorations.find(d=>d.name==='Tug‘ilgan kun');assert.deepEqual([old.category,old.active,old.image],['vip',true,''],'items saved before categories read as VIP, on, no photo');
+ r=await route.POST(request('/api/decorations',{restaurantId:'r',action:'toggle',id:old.id,active:false}));assert.equal(r.status,200);
+ assert.ok(!(await (await route.GET(new Request('https://t/api/decorations?restaurantId=r'))).json()).decorations.some(d=>d.id===old.id),'switched off: hidden from guests');
+ assert.ok((await (await route.GET(new Request('https://t/api/decorations?restaurantId=r&all=1'))).json()).decorations.some(d=>d.id===old.id),'still listed for the owner');
+ user={userId:'stranger',role:'customer'};assert.equal((await route.GET(new Request('https://t/api/decorations?restaurantId=r&all=1'))).status,403,'the full list is the restaurant’s');
+ const rests=(await (await route.GET(new Request('https://t/api/decorations'))).json()).restaurants;assert.deepEqual(rests.map(x=>[x.id,x.count,x.categories.sort().join()]),[['r',2,'birthday,romantic']],'catalogue of restaurants with decorations');
+ user={userId:'guest',role:'customer'};
+ r=await book({decorations:[{id:old.id,quantity:1}]});assert.equal(r.status,409,'a switched-off decoration cannot be booked');
+ r=await book({decorations:[{id:candles.id,quantity:1}],date:new Date(Date.now()+86400000).toISOString().slice(0,10)});assert.equal(r.status,409,'48 h preparation not met');assert.match((await r.json()).error,/kamida 48 soat oldin/);
+ r=await book({decorations:[{id:balloons.id,quantity:3},{id:candles.id,quantity:1}],decorationNote:'  «Tug‘ilgan kuning bilan!» yozuvi,   pushti  ',slot:'21:00',endSlot:'23:00',tableNumber:1});assert.equal(r.status,201);
+ const row2=db.prepare('SELECT * FROM bookings WHERE id=?').get((await r.json()).id),items2=JSON.parse(row2.preorder_items);
+ assert.deepEqual(items2.map(i=>[i.name,i.price,i.quantity,i.note||'']),[['🎀 Sharlar',100000,3,'«Tug‘ilgan kuning bilan!» yozuvi, pushti'],['🎀 Shamlar',80000,1,'']],'any categories together, quantities, one note');assert.equal(row2.preorder_total,380000,'prices from the restaurant’s list');
+ assert.match(telegram.bookingText({...row2,restaurant_name:'Real'}),/Sharlar × 3 · 300 000 so‘m\n   💬 «Tug‘ilgan kuning bilan!» yozuvi, pushti/);
+ assert.equal((await book({decorations:[{id:balloons.id,quantity:11}],slot:'21:00',endSlot:'22:00'})).status,400,'quantity 1–10');
+ console.log('PASS decorations: owner-only list (validate, edit, delete), public list, booking line + deposit, restaurant Telegram card; 4 categories, own photos, on/off, preparation time, catalogue, several decorations with quantities and a note');
 })().catch(e=>{console.error(e);process.exit(1)});

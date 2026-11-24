@@ -6998,5 +6998,75 @@
     "uz": "VIP Kabinka",
     "ru": "VIP-кабинка",
     "en": "VIP booth"
+  },
+  "Har kuni": {
+    "uz": "Har kuni",
+    "ru": "Ежедневно",
+    "en": "Every day"
+  },
+  "OCHILISH": {
+    "uz": "OCHILISH",
+    "ru": "ОТКРЫТИЕ",
+    "en": "OPENS"
+  },
+  "YOPILISH": {
+    "uz": "YOPILISH",
+    "ru": "ЗАКРЫТИЕ",
+    "en": "CLOSES"
+  },
+  "Ish kunlari": {
+    "uz": "Ish kunlari",
+    "ru": "Рабочие дни",
+    "en": "Working days"
+  },
+  "Hafta kunlari": {
+    "uz": "Hafta kunlari",
+    "ru": "Дни недели",
+    "en": "Weekdays"
+  },
+  "Kamida bitta kunni tanlang.": {
+    "uz": "Kamida bitta kunni tanlang.",
+    "ru": "Выберите хотя бы один день.",
+    "en": "Choose at least one day."
+  },
+  "Du": {
+    "uz": "Du",
+    "ru": "Пн",
+    "en": "Mo"
+  },
+  "Se": {
+    "uz": "Se",
+    "ru": "Вт",
+    "en": "Tu"
+  },
+  "Ch": {
+    "uz": "Ch",
+    "ru": "Ср",
+    "en": "We"
+  },
+  "Pa": {
+    "uz": "Pa",
+    "ru": "Чт",
+    "en": "Th"
+  },
+  "Ju": {
+    "uz": "Ju",
+    "ru": "Пт",
+    "en": "Fr"
+  },
+  "Sh": {
+    "uz": "Sh",
+    "ru": "Сб",
+    "en": "Sa"
+  },
+  "Ya": {
+    "uz": "Ya",
+    "ru": "Вс",
+    "en": "Su"
+  },
+  "Dekoratsiya": {
+    "uz": "Dekoratsiya",
+    "ru": "Декор",
+    "en": "Decor"
   }
 }

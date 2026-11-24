@@ -102,11 +102,11 @@ export function bookingText(b: BookingMessage) {
     `💵 <b>Depozit:</b> ${DEPOSIT_TEXT[b.deposit_status] ?? html(b.deposit_status)}${provider}`,
   ];
   // A paid decoration ("Marry me"…) must be prepared before the guests arrive.
-  let items: { id?: string; name?: string; price?: number }[] = [];
+  let items: { id?: string; name?: string; price?: number; quantity?: number; note?: string }[] = [];
   try {
     items = JSON.parse(b.preorder_items || '[]');
   } catch {}
-  for (const d of Array.isArray(items) ? items.filter((i) => String(i?.id).startsWith('decor:')) : []) lines.push(`🎀 <b>Dekoratsiya:</b> ${html(String(d.name || '').replace(/^🎀\s*/, ''))} · ${Number(d.price || 0).toLocaleString('ru-RU').replace(/[\s,]/g, ' ')} so‘m`);
+  for (const d of Array.isArray(items) ? items.filter((i) => String(i?.id).startsWith('decor:')) : []) lines.push(`🎀 <b>Dekoratsiya:</b> ${html(String(d.name || '').replace(/^🎀\s*/, ''))}${Number(d.quantity) > 1 ? ' × ' + Number(d.quantity) : ''} · ${(Number(d.price || 0) * Math.max(1, Number(d.quantity) || 1)).toLocaleString('ru-RU').replace(/[\s,]/g, ' ')} so‘m${d.note ? `\n   💬 ${html(String(d.note))}` : ''}`);
   // Central-card prepayment: the 3-line balance (total / paid in advance / left to pay in the restaurant).
   if (b.p2p_state)
     try {

@@ -8,6 +8,7 @@ import { DEPOSIT_MIN } from '../../../deposits';
 import { addGroupTables, GROUP_MAX_TABLES } from '../../../table-group';
 import { interval, minutes, endMinuteSQL } from '../../../table-rules';
 import { quoteBookingMeals } from '../../../booking-preorder';
+import { decorationsOf, quoteDecorations } from '../../../decorations';
 import { bookingSlot, seatedWindow, SEATED_MESSAGE } from '../../../booking-rules';
 import { notifyBooking, notifyCustomer } from '../../../telegram';
 import { otherHold, releaseHolds } from '../../../holds';
@@ -80,6 +81,13 @@ export async function POST(request: Request) {
     if (walkins.has(tableNumber) || extras.some((t) => walkins.has(t.number))) throw new ApiError(409, WALKIN_ONLY);
     const meals = Array.isArray(b.preorderItems) && b.preorderItems.length ? (await env.DB!.prepare('SELECT id,name,price,available FROM menu WHERE restaurant_id=? AND available=1').bind(restaurantId).all<any>()).results : [];
     const preorder = quoteBookingMeals(b.preorderItems, meals);
+    // "Dekoratsiya" section: the guest's decorations (any categories, a quantity each, one note) are lines of
+    // the same preorder — in the receipt, the prepayment, the Telegram card and the staff's Zakazlar.
+    if (Array.isArray(b.decorations) && b.decorations.length) {
+      const decor = quoteDecorations(await decorationsOf(restaurantId), b.decorations, b.decorationNote, Date.parse(`${date}T${String(slot).slice(0, 5)}:00+05:00`));
+      preorder.items.push(...(decor.items as any[]));
+      preorder.total += decor.total;
+    }
     const tablesAll = [tableNumber, ...extras.map((t) => t.number)];
     const summary = { restaurant: r.name, table: tableNumber, tables: tablesAll, seatsTotal, date, slot, endSlot, guests, name, phone: contact, preorderItems: preorder.items, preorderTotal: preorder.total };
     // Demo: the whole flow on screen, nothing saved or sent.

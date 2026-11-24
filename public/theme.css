@@ -2062,3 +2062,144 @@ html:root body[data-theme='light'] .hp-360 text{fill:#fff}
 html:root body .hp2d-card .hp2d-360{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:0 0 10px;border:0;border-radius:14px;background:linear-gradient(135deg,#10B981,#059669);color:#fff;font-weight:800;font-size:15px;box-shadow:0 8px 22px rgba(16,185,129,.35);cursor:pointer}
 html:root body .hp2d-card .hp2d-360 .t360{background:#fff;color:#047857;box-shadow:none}
 .p360-hint{white-space:nowrap}
+
+/* ---------- Restaurant form: visible checkmarks + ISH VAQTI picker (ui/restaurant.js) ---------- */
+/* Lucide "check" as a white mark on emerald */
+:root{--rf-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")}
+/* OSHXONA TURI chips: a round indicator on the left, centred text, emerald when chosen */
+html:root body .cuisine-pick .cuisine-chips{gap:8px}
+html:root body .cuisine-pick .cuisine-chip{gap:8px;padding:7px 14px 7px 8px;min-height:38px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.03);color:#F2F2F5;transition:background .18s ease,border-color .18s ease}
+html:root body .cuisine-pick .cuisine-chip span{line-height:1.2}
+html:root body .cuisine-pick .cuisine-chip input[type=checkbox],
+html:root body #restaurantForm input[type=checkbox]:not(.rf-switch){-webkit-appearance:none;appearance:none;flex:none;display:inline-grid;place-items:center;margin:0;cursor:pointer;background:transparent none!important;border:2px solid rgba(255,255,255,.3)!important;box-shadow:none;transition:background-color .15s ease,border-color .15s ease}
+html:root body .cuisine-pick .cuisine-chip input[type=checkbox]{width:20px!important;height:20px!important;border-radius:50%!important}
+html:root body #restaurantForm label.check input[type=checkbox]:not(.rf-switch){width:22px!important;height:22px!important;border-radius:6px!important}
+html:root body .cuisine-pick .cuisine-chip input[type=checkbox]:checked,
+html:root body #restaurantForm input[type=checkbox]:not(.rf-switch):checked{background:#10B981 var(--rf-check) center/72% no-repeat!important;border-color:#10B981!important}
+html:root body .cuisine-pick .cuisine-chip:has(input:checked){border-color:#10B981;background:rgba(16,185,129,.16);color:#6EE7B7}
+html:root body .cuisine-pick .cuisine-chip input:focus-visible,html:root body #restaurantForm input[type=checkbox]:focus-visible{outline:2px solid #34D399;outline-offset:2px}
+html:root body #restaurantForm label.check{display:flex;align-items:center;gap:10px;cursor:pointer}
+html:root body[data-theme='light'] .cuisine-pick .cuisine-chip{border-color:#A3A3A3;background:#FAF7F2;color:#1E1F26}
+html:root body[data-theme='light'] .cuisine-pick .cuisine-chip input[type=checkbox],
+html:root body[data-theme='light'] #restaurantForm input[type=checkbox]:not(.rf-switch){border-color:#A3A3A3!important;background-color:#FFFFFF!important}
+html:root body[data-theme='light'] .cuisine-pick .cuisine-chip input[type=checkbox]:checked,
+html:root body[data-theme='light'] #restaurantForm input[type=checkbox]:not(.rf-switch):checked{background:#059669 var(--rf-check) center/72% no-repeat!important;border-color:#059669!important}
+html:root body[data-theme='light'] .cuisine-pick .cuisine-chip:has(input:checked){border-color:#059669;background:rgba(5,150,105,.1);color:#065F46}
+/* ISH VAQTI: modes, weekday pills, open / close selects */
+.hours-pick{border:0;padding:0;margin:4px 0 12px;display:grid;gap:10px;min-width:0}
+.hours-pick legend{padding:0;margin-bottom:6px;font-weight:800;font-size:13px;letter-spacing:.03em}
+.hours-modes,.hours-days{display:flex;flex-wrap:wrap;gap:8px}
+.hours-days[hidden],.hours-times[hidden]{display:none!important}
+html:root body .hours-pick .hours-chip,html:root body .hours-pick .hours-day{min-height:38px;padding:6px 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.03);color:#F2F2F5;font-weight:700;font-size:14px;box-shadow:none;transform:none}
+html:root body .hours-pick .hours-day{min-width:46px;padding:6px 10px}
+html:root body .hours-pick [aria-pressed="true"]{background:#10B981;border-color:#10B981;color:#fff}
+.hours-preview{margin:0;font-weight:700}
+html:root body[data-theme='light'] .hours-pick .hours-chip,html:root body[data-theme='light'] .hours-pick .hours-day{border-color:#A3A3A3;background:#FAF7F2;color:#1E1F26}
+html:root body[data-theme='light'] .hours-pick [aria-pressed="true"]{background:#059669;border-color:#059669;color:#fff}
+
+/* ---------- 🎀 Dekoratsiya (public/decor.js) ---------- */
+.rf-dec{display:grid;gap:14px;padding-bottom:10px}
+.rf-dec-head{display:flex;align-items:center;gap:12px}
+.rf-dec-head h1{margin:0;font-size:24px}
+.rf-dec-head p{margin:2px 0 0;opacity:.75;font-weight:600}
+.rf-dec-ico{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;flex:none;background:linear-gradient(135deg,rgba(236,72,153,.22),rgba(168,85,247,.22));color:#F472B6;box-shadow:0 0 18px rgba(236,72,153,.25)}
+.rf-dec-sub{margin:0}
+.rf-dec-h2{margin:4px 0 0;font-size:17px}
+.rf-dec-pills{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.rf-dec-pills::-webkit-scrollbar{display:none}
+html:root body .rf-dec-pills button{flex:none;white-space:nowrap;min-height:38px;padding:6px 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.18);background:#1B1D26;color:#F2F2F5;font-weight:700;font-size:14px;box-shadow:none;transform:none}
+html:root body .rf-dec-pills button[aria-pressed="true"]{background:#10B981;border-color:#10B981;color:#fff}
+.rf-dec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.rf-dec-card{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:#1B1D26;border:1.5px solid rgba(255,255,255,.08);transition:border-color .2s ease,box-shadow .2s ease}
+.rf-dec-card.on{border-color:#10B981;box-shadow:0 0 0 1px rgba(16,185,129,.35),0 10px 26px rgba(16,185,129,.18)}
+.rf-dec-media{position:relative;aspect-ratio:16/10;background:linear-gradient(135deg,rgba(236,72,153,.18),rgba(168,85,247,.16));display:grid;place-items:center}
+.rf-dec-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rf-dec-ph{font-size:42px;line-height:1}
+.rf-dec-badge{position:absolute;left:10px;top:10px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;background:rgba(18,19,26,.72);color:#fff;backdrop-filter:blur(6px)}
+.rf-dec-item .rf-dec-badge{position:static;align-self:flex-start}
+.rf-dec-body{display:flex;flex-direction:column;gap:6px;padding:12px 14px 14px;flex:1}
+.rf-dec-body h3{margin:0;font-size:16px}
+.rf-dec-desc{margin:0;font-size:13px;opacity:.78;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rf-dec-prep{margin:0;font-size:12px;font-weight:700;color:#FBBF24}
+.rf-dec-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
+.rf-dec-price{font-size:16px;color:#34D399}
+.rf-dec-step{display:inline-flex;align-items:center;gap:4px;border-radius:999px;border:1.5px solid rgba(16,185,129,.5);padding:2px}
+html:root body .rf-dec-step button{width:32px;height:32px;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(16,185,129,.16);color:#34D399;font-size:18px;font-weight:800;box-shadow:none;transform:none}
+.rf-dec-step span{min-width:22px;text-align:center;font-weight:800}
+html:root body .rf-dec-toggle{width:100%;min-height:42px;border-radius:12px;border:1.5px solid #10B981;background:transparent;color:#34D399;font-weight:800;font-size:14px;box-shadow:none;transform:none}
+html:root body .rf-dec-toggle.on{background:#10B981;color:#fff}
+.rf-dec-note{display:grid;gap:6px;font-weight:700}
+.rf-dec-empty{grid-column:1/-1;text-align:center;padding:24px 8px}
+.rf-dec-bar{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:rgba(27,29,38,.92);border:1px solid rgba(16,185,129,.4);backdrop-filter:blur(12px);box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.rf-dec-bar[hidden]{display:none}
+.rf-dec-bar>div{display:grid;flex:1;min-width:0}
+.rf-dec-bar>div span{font-size:13px;opacity:.8}
+html:root body .rf-dec-bar .rf-dec-clear{min-height:40px;padding:0 12px}
+html:root body .rf-dec-bar .rf-dec-go{min-height:44px;padding:0 16px;border-radius:12px;display:inline-flex;align-items:center;white-space:nowrap;text-decoration:none}
+@media (min-width:768px){.rf-dec-bar{bottom:16px}}
+.rf-dec-rests{display:grid;gap:10px}
+.rf-dec-rest{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px;background:#1B1D26;border:1px solid rgba(255,255,255,.08);color:inherit;text-decoration:none}
+.rf-dec-rest img,.rf-dec-rest .rf-dec-ph{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none;display:grid;place-items:center;font-size:28px;background:rgba(236,72,153,.14)}
+.rf-dec-rest-b{display:grid;flex:1;min-width:0}
+.rf-dec-rest-b small{opacity:.75}
+.rf-dec-entry{display:inline-flex;align-items:center;gap:6px;margin:6px 0;padding:8px 14px;border-radius:999px;border:1.5px solid rgba(236,72,153,.5);color:#F472B6;font-weight:800;text-decoration:none}
+/* in the checkout / cart */
+.rf-dec-sum{margin:10px 0;padding:12px;border-radius:14px;border:1px solid rgba(236,72,153,.35);background:rgba(236,72,153,.07)}
+.rf-dec-sum-t{display:flex;align-items:center;gap:8px;margin:0 0 6px;color:#F472B6}
+.rf-dec-sum-t b{flex:1;color:inherit}
+.rf-dec-sum-t a{font-size:13px;font-weight:700;color:inherit}
+.rf-dec-sum ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.rf-dec-sum li,.rf-dec-sum-total{display:flex;justify-content:space-between;gap:8px;margin:0;font-size:14px}
+.rf-dec-sum-total{margin-top:6px;padding-top:6px;border-top:1px dashed rgba(236,72,153,.35);font-weight:800}
+.rf-dec-sum-note{margin:6px 0 0;font-size:13px;opacity:.85}
+/* staff Zakazlar */
+.bk-decor{margin:8px 0 4px;padding:8px 10px;border-radius:12px;border:1px solid rgba(236,72,153,.4);background:rgba(236,72,153,.08)}
+.bk-decor strong{color:#F472B6}
+.bk-decor ul{margin:4px 0 0;padding-left:18px}
+.bk-decor p{margin:4px 0 0}
+.bk-decor-total{display:block;font-weight:700}
+/* owner / manager */
+.rf-dec-admin-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.rf-dec-admin-top [data-dec-pills]{min-width:0;flex:1 1 100%}
+.rf-dec-items{display:grid;gap:10px;margin-top:12px}
+.rf-dec-item{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:start;padding:12px;border-radius:16px;background:#1B1D26;border:1px solid rgba(255,255,255,.08)}
+.rf-dec-item.off{opacity:.55}
+.rf-dec-item>img,.rf-dec-item>.rf-dec-ph{width:64px;height:64px;border-radius:12px;object-fit:cover;display:grid;place-items:center;font-size:30px;background:rgba(236,72,153,.14)}
+.rf-dec-item-b{display:grid;gap:3px;min-width:0}
+.rf-dec-item-act{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+html:root body .rf-dec-item-act button{min-height:36px;padding:4px 12px;font-size:13px}
+html:root body .rf-dec-item-act .danger{color:#F87171}
+.rf-dec-switch{display:inline-flex;align-items:center;gap:8px;margin-right:auto;font-weight:700;font-size:13px;cursor:pointer}
+.rf-dec-form{display:grid;gap:10px}
+.rf-dec-photo{display:grid;gap:6px}
+.rf-dec-photo-t{font-weight:700;font-size:13px}
+.rf-dec-photo-row{display:flex;align-items:center;gap:12px}
+.rf-dec-photo-row img,.rf-dec-photo-row .rf-dec-ph{width:84px;height:84px;border-radius:14px;object-fit:cover;display:grid;place-items:center;font-size:32px;background:rgba(236,72,153,.12)}
+html:root body .rf-dec-photo-pick{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border-radius:12px;border:1.5px dashed rgba(255,255,255,.3);cursor:pointer;font-weight:700}
+.rf-dec-form-act{display:flex;gap:8px;justify-content:flex-end}
+/* light */
+html:root body[data-theme='light'] .rf-dec-pills button{background:#FAF7F2;border-color:#E6E0D4;color:#1E1F26}
+html:root body[data-theme='light'] .rf-dec-pills button[aria-pressed="true"]{background:#059669;border-color:#059669;color:#fff}
+html:root body[data-theme='light'] .rf-dec-card,html:root body[data-theme='light'] .rf-dec-rest,html:root body[data-theme='light'] .rf-dec-item{background:#FAF7F2;border-color:#E6E0D4;box-shadow:0 2px 10px rgba(30,31,38,.05)}
+html:root body[data-theme='light'] .rf-dec-card.on{border-color:#059669;box-shadow:0 0 0 1px rgba(5,150,105,.3),0 10px 24px rgba(5,150,105,.14)}
+html:root body[data-theme='light'] .rf-dec-price{color:#047857}
+html:root body[data-theme='light'] .rf-dec-prep{color:#B45309}
+html:root body[data-theme='light'] .rf-dec-toggle{border-color:#059669;color:#047857}
+html:root body[data-theme='light'] .rf-dec-toggle.on{background:#059669;color:#fff}
+html:root body[data-theme='light'] .rf-dec-step{border-color:rgba(5,150,105,.45)}
+html:root body[data-theme='light'] .rf-dec-step button{background:rgba(5,150,105,.1);color:#047857}
+html:root body[data-theme='light'] .rf-dec-bar{background:rgba(250,247,242,.95);border-color:rgba(5,150,105,.35);box-shadow:0 12px 28px rgba(30,31,38,.14)}
+html:root body[data-theme='light'] .rf-dec-ico,html:root body[data-theme='light'] .rf-dec-sum-t,html:root body[data-theme='light'] .rf-dec-entry,html:root body[data-theme='light'] .bk-decor strong{color:#DB2777}
+html:root body[data-theme='light'] .rf-dec-photo-pick{border-color:#A3A3A3}
+html:root body[data-theme='light'] .rf-dec-item-act .danger{color:#DC2626}
+/* the decorations bar: summary + clear on one row, the booking button full width below (never wider than the screen) */
+.rf-dec{min-width:0;max-width:100%;overflow-x:clip}
+.rf-dec-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px}
+html:root body .rf-dec-bar .rf-dec-go{grid-column:1/-1;justify-content:center;width:100%}
+.rf-dec-note textarea{width:100%;max-width:100%;box-sizing:border-box}
+.rf-dec-grid{grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))}
+#content:has(.rf-dec) .page-head{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rf-dec>*{min-width:0}
+/* the AI button rises above the decorations bar while it is shown */
+html:root body.rf-dec-has-bar .rf-ai-launch{bottom:calc(250px + env(safe-area-inset-bottom))!important}
+@media (min-width:768px){html:root body.rf-dec-has-bar .rf-ai-launch{bottom:calc(140px + env(safe-area-inset-bottom))!important}}

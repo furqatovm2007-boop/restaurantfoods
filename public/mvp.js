@@ -1612,6 +1612,12 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
   };
   const showTheme = (r) => (SHOW_THEMES.includes(r?.visual_theme) ? r.visual_theme : r?.visual_theme === 'default' ? '' : fallbackTheme(r));
   const IMG = (n, cls, extra = '') => `<img class="${cls}" src="/showcase/${n}.webp" alt="" decoding="async" ${extra}>`;
+  const decorLabel = () => ({ uz: 'Dekoratsiya', ru: 'Декор', en: 'Decor' })[lang()] || 'Dekoratsiya';
+  // 🎀 Dekoratsiya inside a restaurant (public/decor.js): its own screen with a back link to the restaurant.
+  function decorView(r, seq) {
+    hubOn(false);
+    return window.RFDecor.restaurantView(r, seq, { head: subHead(r, decorLabel()), bookHref: showTheme(r) ? hubHref(r, 'booking') : hubHref(r) });
+  }
   function showcase(r) {
     const theme = showTheme(r);
     if (!theme) return '';
@@ -1637,7 +1643,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
     // A table seen from above with a chair on each side.
     const tableIco = ICO('<rect x="7" y="7" width="10" height="10" rx="2.5"/><path d="M9.5 3.2h5"/><path d="M9.5 20.8h5"/><path d="M3.2 9.5v5"/><path d="M20.8 9.5v5"/>');
     const hallIco = ICO('<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>');
-    return `<section class="rf-show show-${theme}" data-show-theme="${theme}"><div class="sh-top">${top}</div>${title}${demo}<nav class="sh-circles" aria-label="${name}"><button type="button" data-sh="back"><span class="sh-ring" aria-hidden="true">${backIco}</span><small>${h(c('shBack'))}</small></button><button type="button" data-sh="table"><span class="sh-ring" aria-hidden="true">${tableIco}</span><small>${h(c('shTable'))}</small></button><button type="button" data-sh="hall"><span class="sh-ring" aria-hidden="true">${hallIco}</span><small>${h(c('shHall'))}</small></button></nav><div class="sh-chars"><button type="button" class="sh-char sh-left" data-sh="menu">${IMG(who, 'sh-who')}<span class="sh-pill">🍽 ${h(c('shMenu'))}</span></button><button type="button" class="sh-char sh-right" data-sh="delivery">${IMG('courier', 'sh-who')}<span class="sh-pill">🛵 ${h(c('shDlv'))}</span></button></div></section>`;
+    return `<section class="rf-show show-${theme}" data-show-theme="${theme}"><div class="sh-top">${top}</div>${title}${demo}<nav class="sh-circles" aria-label="${name}"><button type="button" data-sh="back"><span class="sh-ring" aria-hidden="true">${backIco}</span><small>${h(c('shBack'))}</small></button><button type="button" data-sh="table"><span class="sh-ring" aria-hidden="true">${tableIco}</span><small>${h(c('shTable'))}</small></button><button type="button" data-sh="hall"><span class="sh-ring" aria-hidden="true">${hallIco}</span><small>${h(c('shHall'))}</small></button>${window.RFDecor ? `<button type="button" data-sh="decor"><span class="sh-ring" aria-hidden="true">${ICO('<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4M22 5h-4"/>')}</span><small>${h(decorLabel())}</small></button>` : ''}</nav><div class="sh-chars"><button type="button" class="sh-char sh-left" data-sh="menu">${IMG(who, 'sh-who')}<span class="sh-pill">🍽 ${h(c('shMenu'))}</span></button><button type="button" class="sh-char sh-right" data-sh="delivery">${IMG('courier', 'sh-who')}<span class="sh-pill">🛵 ${h(c('shDlv'))}</span></button></div></section>`;
   }
   let shown = null; // the restaurant page on screen: { r, menu } (for relabel)
   let lastCheckout = null; // the open checkout: { form, ctx }
@@ -1650,7 +1656,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
    *   #/restaurant/<id>/delivery  delivery checkout with the cart's dishes (address, phone, fee, send)
    * The cart (localStorage rf-cart) is shared by all of them. Restaurants set to "Oddiy" keep the one-page layout.
    */
-  const SUBVIEWS = ['booking', 'hall', 'menu', 'delivery'];
+  const SUBVIEWS = ['booking', 'hall', 'menu', 'delivery', 'decor'];
   const hubHref = (r, v = '') => '#/restaurant/' + encodeURIComponent(r.id) + (v ? '/' + v : '');
   const subView = () => {
     const v = (location.hash.split('/')[3] || '').split('?')[0];
@@ -1677,6 +1683,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
   async function restaurant(r, menu, seq) {
     shown = { r, menu };
     menus.set(r.id, menu);
+    if (subView() === 'decor' && window.RFDecor) return decorView(r, seq);
     const atTable = catchTable(r);
     if (atTable) {
       setMode('dinein');
@@ -1687,7 +1694,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
     hubOn(false);
     const sel = picked(r.id);
     const place = [r.cuisine, r.address].filter(Boolean).join(' · ');
-    page(r.name, `${showcase(r)}<a class="link back" href="#/discover">${h(c('back'))}</a>${isDemo(r) ? `<p class="notice mvp-demo-note">${h(c('demo'))}</p>` : ''}${modeSwitch(r, getMode(r), true)}<p class="mvp-place">${h(place)}</p><p class="notice mvp-dlv-hint" data-dlv-hint hidden>🛵 ${h(c('deliveryHint'))}${Number(r.delivery_fee) >= 0 ? ` · ${h(c('deliveryFee'))}: <b>${money(r.delivery_fee)}</b>` : ''}${r.delivery_minutes ? ` · ~${Number(r.delivery_minutes)} ${h(c('min'))}` : ''}</p><section class="panel mvp-step" id="mvpHall"><h2>${h(c('hall'))}</h2><p class="muted">${h(c('hallHint'))}</p><div class="booking-panel" id="bookingPlan"><p>…</p></div></section><section class="panel mvp-step" id="mvpMenu">${menuInner(r, menu, sel)}</section>`);
+    page(r.name, `${showcase(r)}<a class="link back" href="#/discover">${h(c('back'))}</a>${isDemo(r) ? `<p class="notice mvp-demo-note">${h(c('demo'))}</p>` : ''}${modeSwitch(r, getMode(r), true)}${!showTheme(r) && window.RFDecor ? `<a class="rf-dec-entry" href="${hubHref(r, 'decor')}">✨ ${h(decorLabel())}</a>` : ''}<p class="mvp-place">${h(place)}</p><p class="notice mvp-dlv-hint" data-dlv-hint hidden>🛵 ${h(c('deliveryHint'))}${Number(r.delivery_fee) >= 0 ? ` · ${h(c('deliveryFee'))}: <b>${money(r.delivery_fee)}</b>` : ''}${r.delivery_minutes ? ` · ~${Number(r.delivery_minutes)} ${h(c('min'))}` : ''}</p><section class="panel mvp-step" id="mvpHall"><h2>${h(c('hall'))}</h2><p class="muted">${h(c('hallHint'))}</p><div class="booking-panel" id="bookingPlan"><p>…</p></div></section><section class="panel mvp-step" id="mvpMenu">${menuInner(r, menu, sel)}</section>`);
     const box = document.getElementById('mvpMenu');
     menuExtras(box, r, menu);
     repeatCard(box.querySelector('[data-mm-repeat]'), r.id);
@@ -1716,6 +1723,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
       const go = (el) => el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       const act = b.dataset.sh;
       if (act === 'back') return history.length > 1 ? history.back() : (location.hash = '#/discover');
+      if (act === 'decor') return (location.hash = hubHref(r, 'decor'));
       if (act === 'table' || act === 'hall') {
         setMode('dinein');
         applyMode('dinein');
@@ -1808,6 +1816,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
         if (!b) return;
         const act = b.dataset.sh;
         if (act === 'back') return (location.hash = '#/discover');
+        if (act === 'decor') return (location.hash = hubHref(r, 'decor'));
         if (act === 'table') return (location.hash = hubHref(r, 'booking'));
         if (act === 'hall') return (location.hash = hubHref(r, 'hall'));
         if (act === 'menu') return (location.hash = hubHref(r, 'menu'));
@@ -1972,9 +1981,10 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
       if (hub) setMode('delivery');
       page(
         hub ? r.name : `${c('cartTitle')} · ${getMode(r) === 'delivery' ? c('tagDlv') : c('tagDine')}`,
-        `${hub ? subHead(r, c('shDlv')) : `<a class="link back" href="#/restaurant/${encodeURIComponent(r.id)}">${h(c('toMenu'))}</a>`}<section class="panel mvp-cart${hub ? ' rf-sub' : ''}">${hub ? '' : `<h2>${h(r.name)}</h2>`}${isDemo(r) && !hub ? `<p class="notice mvp-demo-note">${h(c('demo'))}</p>` : ''}${note ? `<p class="notice">${h(note)}</p>` : ''}<ul class="mvp-cart-list">${rows.map(line).join('')}</ul>${upsellHtml(r, menu, cart)}${tb && !hub ? tableForm(r, total, tb) : `${hub ? '' : modeSwitch(r, getMode(r))}${getMode(r) === 'delivery' ? `<div class="mvp-mode-banner dlv"><b>${h(c('dlvBanner'))}</b><p>${h(c('dlvBannerS'))}</p></div>${deliveryForm(r, total)}` : `<div class="mvp-mode-banner dine"><b>${h(c('dineBanner'))}</b><p>${h(c('dineBannerS'))}</p></div><dl class="mvp-cart-sum"><div><dt>${h(c('cartSubtotal'))}</dt><dd>${money(total)}</dd></div><div class="mvp-cart-total"><dt>${h(c('cartTotal'))}</dt><dd>${money(total)}</dd></div><div><dt>${h(c('cartPaid'))}</dt><dd>${money(0)}</dd></div><div><dt>${h(c('cartLeft'))}</dt><dd>${money(total)}</dd></div></dl><p class="muted mvp-cart-note">💳 ${h(c('cartDepositNote'))}</p><button type="button" class="primary mvp-cart-go" data-cart-go>${h(c('dineGo'))}</button>`}`}</section>`,
+        `${hub ? subHead(r, c('shDlv')) : `<a class="link back" href="#/restaurant/${encodeURIComponent(r.id)}">${h(c('toMenu'))}</a>`}<section class="panel mvp-cart${hub ? ' rf-sub' : ''}">${hub ? '' : `<h2>${h(r.name)}</h2>`}${isDemo(r) && !hub ? `<p class="notice mvp-demo-note">${h(c('demo'))}</p>` : ''}${note ? `<p class="notice">${h(note)}</p>` : ''}<ul class="mvp-cart-list">${rows.map(line).join('')}</ul>${upsellHtml(r, menu, cart)}${tb && !hub ? tableForm(r, total, tb) : `${hub ? '' : modeSwitch(r, getMode(r))}${getMode(r) === 'delivery' ? `<div class="mvp-mode-banner dlv"><b>${h(c('dlvBanner'))}</b><p>${h(c('dlvBannerS'))}</p></div>${deliveryForm(r, total)}` : `<div class="mvp-mode-banner dine"><b>${h(c('dineBanner'))}</b><p>${h(c('dineBannerS'))}</p></div>${window.RFDecor?.summaryHtml(r.id) || ''}<dl class="mvp-cart-sum"><div><dt>${h(c('cartSubtotal'))}</dt><dd>${money(total)}</dd></div><div class="mvp-cart-total"><dt>${h(c('cartTotal'))}</dt><dd>${money(total)}</dd></div><div><dt>${h(c('cartPaid'))}</dt><dd>${money(0)}</dd></div><div><dt>${h(c('cartLeft'))}</dt><dd>${money(total)}</dd></div></dl><p class="muted mvp-cart-note">💳 ${h(c('cartDepositNote'))}</p><button type="button" class="primary mvp-cart-go" data-cart-go>${h(c('dineGo'))}</button>`}`}</section>`,
       );
       cartBar();
+      window.RFDecor?.hydrateSummary(r.id);
       if (tb && !hub) bindTable(r, tb);
       else bindDelivery(r);
     };
@@ -2119,8 +2129,9 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
     const label = tg && u ? '✅ ' + c('bookNow') : '✈️ ' + c('tgBook');
     form.className = 'form mvp-checkout';
     form.noValidate = true;
-    form.innerHTML = `${tablesPill}<p class="mvp-slot">${many ? '' : `🪑 <b>${tb.number}-${h(c('table'))}</b> · ${tb.seats} ${h(c('seats'))} · `}📅 ${h(date)} · 🕒 ${h(start?.value || '')}–${h(end)}</p><p class="mvp-add-hint">➕ ${h(c('addMore'))}</p>${who}<label>${h(c('guests'))}<input name="guests" type="number" inputmode="numeric" min="1" max="${max}" value="${guests}" required></label><div data-mvp-form-picked>${pickedSummary(r, menu)}</div><div class="mvp-confirm-row"><button class="primary mvp-confirm${tg && u ? '' : ' mvp-tg'}" type="button">${h(label)}</button><button class="quiet mvp-cancel" type="button" data-mvp-cancel>✕ ${h(c('cancelPick'))}</button></div><p class="form-message" role="status" data-mvp-msg></p>`;
+    form.innerHTML = `${tablesPill}<p class="mvp-slot">${many ? '' : `🪑 <b>${tb.number}-${h(c('table'))}</b> · ${tb.seats} ${h(c('seats'))} · `}📅 ${h(date)} · 🕒 ${h(start?.value || '')}–${h(end)}</p><p class="mvp-add-hint">➕ ${h(c('addMore'))}</p>${who}<label>${h(c('guests'))}<input name="guests" type="number" inputmode="numeric" min="1" max="${max}" value="${guests}" required></label><div data-mvp-form-picked>${pickedSummary(r, menu)}</div>${window.RFDecor?.summaryHtml(r.id) || ''}<div class="mvp-confirm-row"><button class="primary mvp-confirm${tg && u ? '' : ' mvp-tg'}" type="button">${h(label)}</button><button class="quiet mvp-cancel" type="button" data-mvp-cancel>✕ ${h(c('cancelPick'))}</button></div><p class="form-message" role="status" data-mvp-msg></p>`;
     form.querySelectorAll('[data-untable]').forEach((b) => (b.onclick = () => ctx.onRemove?.(b.dataset.untable)));
+    window.RFDecor?.hydrateSummary(r.id);
     const remember = () => {
       if (form.elements.name) typed.name = form.elements.name.value;
       if (form.elements.phone) typed.phone = form.elements.phone.value || form.elements.phoneLocal?.value || '';
@@ -2180,7 +2191,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
       btn.disabled = true;
       btn.innerHTML = `<span class="mvp-spin" aria-hidden="true"></span> ${h(c('booking'))}`;
       msg.textContent = '';
-      const body = () => ({ restaurantId: r.id, tableNumber: tb.number, tableId: tb.id, ...(many ? { extraTables: tables.slice(1).map((x) => ({ number: x.number, id: x.id })) } : {}), date, slot: start?.value, endSlot: document.getElementById('planEnd')?.value, guests: Number(form.elements.guests.value), ...(tg ? (activePhone ? { phone: activePhone } : {}) : { name, phone }), preorderItems: [...picked(r.id)].map(([id, quantity]) => ({ id, quantity, ...(noteOf(r.id, id) ? { note: noteOf(r.id, id) } : {}) })) });
+      const body = () => ({ restaurantId: r.id, tableNumber: tb.number, tableId: tb.id, ...(many ? { extraTables: tables.slice(1).map((x) => ({ number: x.number, id: x.id })) } : {}), date, slot: start?.value, endSlot: document.getElementById('planEnd')?.value, guests: Number(form.elements.guests.value), ...(tg ? (activePhone ? { phone: activePhone } : {}) : { name, phone }), preorderItems: [...picked(r.id)].map(([id, quantity]) => ({ id, quantity, ...(noteOf(r.id, id) ? { note: noteOf(r.id, id) } : {}) })), ...(window.RFDecor?.payload(r.id) || {}) });
       try {
         if (tg && !tgUser() && !(await telegramSignIn(msg, tab))) return;
         let res;
@@ -2202,6 +2213,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
             localStorage.setItem('rf-mvp-contact', JSON.stringify({ name, phone }));
           } catch {}
         picks.delete(r.id);
+        window.RFDecor?.clear(r.id);
         // The booking gave this browser a session (guest record): "👤 Profil / Bronlarim" now shows it.
         if (!tg && !me() && !res.demo) refreshMe().catch(() => null);
         // Prepayment to the central card: the payment step instead of the success screen.
