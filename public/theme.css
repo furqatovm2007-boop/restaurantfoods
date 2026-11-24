@@ -1875,3 +1875,59 @@ html:root body[data-theme='light'] .rf-sk-hero {
     transition: none;
   }
 }
+
+/* ---------- Install the app (public/app-install.js): Profil card and the one-time phone banner ---------- */
+.pf-install {
+  position: relative;
+  grid-column: 1 / -1;
+}
+.pf-install[hidden] {
+  display: none;
+}
+html:root body .pf-install-go {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+html:root body .pf-install-x {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  min-height: 32px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: inherit;
+  opacity: 0.6;
+  font-size: 1.2rem;
+}
+html:root body .rf-app-bar {
+  margin: 8px 12px 0;
+  padding: 8px 10px 8px 8px;
+  border-radius: 18px;
+  background: rgba(27, 29, 38, 0.95) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+  color: #eceaf6;
+  font-size: 12.5px;
+}
+html:root body .rf-app-bar img {
+  border-radius: 10px;
+}
+html:root body .rf-app-bar .primary {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+html:root body[data-theme='light'] .rf-app-bar {
+  background: rgba(250, 247, 242, 0.97) !important;
+  border-color: #e6e0d4;
+  color: #1e1f26;
+  box-shadow: 0 10px 24px rgba(120, 108, 84, 0.25);
+}

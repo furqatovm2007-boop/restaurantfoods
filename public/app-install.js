@@ -3,8 +3,9 @@
  *   client      RestaurantFoods          start: #/discover
  *   restaurant  RestaurantFoods Biznes   start: #/manage   (restaurant owners, administrators)
  *   courier     RestaurantFoods Kuryer   start: #/courier
- * The page's manifest follows the signed-in role, a slim "install the app" bar sits at the top
- * of the site (until installed or dismissed for a week), and right after the first sign-in the
+ * The page's manifest follows the signed-in role (the client app is /manifest.json), a slim "install the app"
+ * bar shows once on phones when installing is possible, Profil has an "Ilovani o'rnatish" card, and right
+ * after the first sign-in the
  * matching app is offered once. Android/desktop Chrome use the native install prompt; iPhone
  * gets the Share → "Add to Home Screen" steps, since Safari has no install API.
  */
@@ -59,7 +60,7 @@
       link.rel = 'manifest';
       document.head.append(link);
     }
-    link.href = '/manifest-' + app + '.webmanifest?v=2';
+    link.href = app === 'client' ? '/manifest.json?v=1' : '/manifest-' + app + '.webmanifest?v=2';
   }
 
   function install() {
@@ -98,6 +99,9 @@
     if (standalone() || store.get('rf-app-installed') || document.querySelector('.rf-app-bar')) return;
     const until = Number(store.get('rf-app-bar-hidden') || 0);
     if (until > Date.now()) return;
+    // A subtle banner on phones only, shown once (Profil keeps the "Ilovani o'rnatish" button for later).
+    if (store.get('rf-app-bar-seen') || !matchMedia('(max-width: 767px)').matches) return;
+    store.set('rf-app-bar-seen', '1');
     // Only where installing is possible: the browser offered it, or an iPhone/iPad.
     if (!deferred && !ios) return;
     const w = words();
@@ -111,7 +115,7 @@
     bar.querySelector('[data-close]').setAttribute('aria-label', w.close);
     bar.querySelector('[data-install]').onclick = install;
     bar.querySelector('[data-close]').onclick = () => {
-      store.set('rf-app-bar-hidden', String(Date.now() + 7 * 86400000));
+      store.set('rf-app-bar-hidden', String(Date.now() + 365 * 86400000));
       bar.remove();
     };
     document.body.prepend(bar);
@@ -135,5 +139,8 @@
 
   setManifest(null);
   if (ios) window.addEventListener('load', showBar);
-  window.RFApp = { signedIn, install, setManifest };
+  // Can this device install the app right now (the browser offered it, or an iPhone with "Add to Home Screen")?
+  const available = () => !standalone() && !store.get('rf-app-installed') && (!!deferred || ios);
+  window.addEventListener('beforeinstallprompt', () => document.dispatchEvent(new Event('rf:install-ready')));
+  window.RFApp = { signedIn, install, setManifest, available, standalone };
 })();

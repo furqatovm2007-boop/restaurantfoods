@@ -2313,11 +2313,36 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
    * and Log out; My reservations = the booking list. openProfile (the old dialog) is kept for other callers.
    */
   const PF_ICO = (d, s = 22) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  // "Ilovani o'rnatish" on Profil (public/app-install.js RFApp): only when this device can install the app now;
+  // × hides it on this device. The browser's own install prompt (or the iPhone steps) opens on tap.
+  const PI = { uz: ['Ilovani o‘rnatish', 'Bosh ekranga qo‘shing — tezroq va to‘liq ekranda', 'Yopish'], ru: ['Установить приложение', 'На главный экран — быстрее и на весь экран', 'Закрыть'], en: ['Install the app', 'Add it to your home screen — faster, full screen', 'Close'] };
+  function installCard(box) {
+    if (!box) return;
+    const draw = () => {
+      let hidden = false;
+      try {
+        hidden = localStorage.getItem('rf-install-card-hidden') === '1';
+      } catch {}
+      if (hidden || !window.RFApp?.available?.()) return (box.hidden = true);
+      const [title, sub, close] = PI[lang()] || PI.uz;
+      box.hidden = false;
+      box.innerHTML = `<button type="button" class="adm-card pf-install-go" data-install><div class="adm-card-top"><span class="adm-ico violet">${PF_ICO('<path d="M12 15V3M7 10l5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>')}</span></div><h2>${h(title)}</h2><p class="cab-card-sub">${h(sub)}</p></button><button type="button" class="pf-install-x" data-install-x aria-label="${h(close)}">×</button>`;
+      box.querySelector('[data-install]').onclick = () => window.RFApp.install();
+      box.querySelector('[data-install-x]').onclick = () => {
+        try {
+          localStorage.setItem('rf-install-card-hidden', '1');
+        } catch {}
+        box.hidden = true;
+      };
+    };
+    draw();
+    document.addEventListener('rf:install-ready', draw, { once: true });
+  }
   async function profilePage(seq) {
     // The same hub as the admin pages (public/admin-hub.css, theme.css): a profile hero card, then the role's own
     // links (owner cabinet, courier online switch, partner links), then two cards — Yordam markazi and Chiqish.
     const chev = PF_ICO('<path d="m9 18 6-6-6-6"/>', 18);
-    page(c('profTitle'), `<section class="mvp-page pf-page"><div class="adm-root cab-hub pf-hub"><header class="adm-head"><div><p class="adm-eyebrow">RESTAURANTFOODS</p><h1><span>${h(c('profTitle'))}</span></h1></div></header><section class="adm-hero pf-hero" data-prof><p class="muted">…</p></section><div class="mvp-prof-links pf-roles"><span data-prof-roles></span></div><div class="adm-grid pf-grid"><a class="adm-card pf-help" href="#/help"><div class="adm-card-top"><span class="adm-ico cyan">${PF_ICO('<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/>')}</span><span class="adm-arrow">${chev}</span></div><h2>${h(c('helpCenter'))}</h2></a><button type="button" class="adm-card pf-logout" data-logout hidden><div class="adm-card-top"><span class="adm-ico rose">${PF_ICO('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>')}</span><span class="adm-arrow">${chev}</span></div><h2>${h(c('logout'))}</h2></button></div></div></section>`);
+    page(c('profTitle'), `<section class="mvp-page pf-page"><div class="adm-root cab-hub pf-hub"><header class="adm-head"><div><p class="adm-eyebrow">RESTAURANTFOODS</p><h1><span>${h(c('profTitle'))}</span></h1></div></header><section class="adm-hero pf-hero" data-prof><p class="muted">…</p></section><div class="mvp-prof-links pf-roles"><span data-prof-roles></span></div><div class="adm-grid pf-grid"><div class="pf-install" data-install-card hidden></div><a class="adm-card pf-help" href="#/help"><div class="adm-card-top"><span class="adm-ico cyan">${PF_ICO('<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/>')}</span><span class="adm-arrow">${chev}</span></div><h2>${h(c('helpCenter'))}</h2></a><button type="button" class="adm-card pf-logout" data-logout hidden><div class="adm-card-top"><span class="adm-ico rose">${PF_ICO('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>')}</span><span class="adm-arrow">${chev}</span></div><h2>${h(c('logout'))}</h2></button></div></div></section>`);
     const root = document.querySelector('#content .mvp-page');
     const u = me() || (await refreshMe().catch(() => null), me());
     if (!root.isConnected || (seq && typeof state !== 'undefined' && seq !== state.seq)) return;
@@ -2339,6 +2364,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
                 `<a class="mvp-prof-help" href="#/partner/restaurant">${h(c('partner'))}</a>`;
     if (u?.role === 'courier') courierToggle(root.querySelector('[data-courier-online]'));
     renderProfile(root, u);
+    installCard(root.querySelector('[data-install-card]'));
   }
   // Delivery orders of this account (last 7 days): status, sum and the live tracking page (#/tracking/<id>).
   async function renderOrders(box) {
