@@ -2373,3 +2373,52 @@ html:root body[data-theme='light'] .rf-tgauth-status.err,html:root body[data-the
 html:root body[data-theme='light'] .rf-tgauth-spin{border-color:#E6E0D4;border-top-color:#229ED9}
 html:root body[data-theme='light'] .rf-deliv{border-color:rgba(217,119,6,.4);background:rgba(251,191,36,.1)}
 html:root body[data-theme='light'] .rf-deliv-t{color:#B45309}
+
+/* ---------- ⛔ Stop-list (public/stoplist.js) + "Bugun tugadi" on the client menu ---------- */
+.rf-stop{display:grid;gap:12px}
+.rf-stop-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.rf-stop-pills{display:flex;gap:8px;flex-wrap:wrap}
+html:root body .rf-stop-pills button{min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.18);background:#1B1D26;color:#F2F2F5;font-weight:700;font-size:14px;box-shadow:none;transform:none}
+html:root body .rf-stop-pills button span{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-left:4px;padding:0 6px;border-radius:999px;background:rgba(255,255,255,.1);font-size:12px}
+html:root body .rf-stop-pills button[aria-pressed="true"]{background:#10B981;border-color:#10B981;color:#fff}
+html:root body .rf-stop-pills button[aria-pressed="true"] span{background:rgba(255,255,255,.25)}
+html:root body .rf-stop-allon{min-height:40px;padding:0 16px;border-radius:12px}
+.rf-stop-search{width:100%;box-sizing:border-box}
+.rf-stop-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rf-stop-row{display:grid;grid-template-columns:52px 1fr auto auto;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:#1B1D26;border:1px solid rgba(255,255,255,.08);transition:opacity .2s ease,border-color .2s ease}
+.rf-stop-row.off{border-color:rgba(248,113,113,.45);background:rgba(248,113,113,.07)}
+.rf-stop-row.off .rf-stop-media,.rf-stop-row.off .rf-stop-b{opacity:.55}
+.rf-stop-media{width:52px;height:52px;border-radius:12px;overflow:hidden;display:grid;place-items:center;font-size:24px;background:rgba(255,255,255,.05)}
+.rf-stop-media img{width:100%;height:100%;object-fit:cover}
+.rf-stop-b{display:grid;min-width:0}
+.rf-stop-b b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rf-stop-b small{opacity:.7}
+.rf-stop-state{font-size:12px;font-weight:800;color:#34D399}
+.rf-stop-row.off .rf-stop-state{color:#F87171}
+html:root body .rf-stop-sw{position:relative;width:52px;height:30px;min-height:0;padding:0;border-radius:999px;border:0;background:#4B5563;box-shadow:none;transform:none;cursor:pointer;transition:background .2s ease}
+html:root body .rf-stop-sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .2s ease}
+html:root body .rf-stop-sw[aria-checked="true"]{background:#10B981}
+html:root body .rf-stop-sw[aria-checked="true"] i{transform:translateX(22px)}
+html:root body .rf-stop-sw:focus-visible{outline:2px solid #34D399;outline-offset:2px}
+.rf-stop-empty{text-align:center;padding:24px 8px}
+@media (max-width:420px){.rf-stop-row{grid-template-columns:44px 1fr auto}.rf-stop-media{width:44px;height:44px}.rf-stop-state{display:none}}
+/* client: sold out */
+.mm-soldout{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font:800 11px/1.2 system-ui,sans-serif;letter-spacing:.02em;color:#fff;background:rgba(220,38,38,.92);box-shadow:0 4px 12px rgba(0,0,0,.25);white-space:nowrap}
+.mvp-dish:not(.mm-card)>.mvp-dish-media .mm-soldout{position:absolute;left:8px;top:8px;z-index:2}
+.mvp-dish-media{position:relative}
+.mvp-dish.off{opacity:.62;filter:grayscale(.55)}
+.mvp-dish.off .mvp-add,.mvp-dish.off [data-step]{cursor:not-allowed}
+.mm-sheet-sold{position:absolute;left:14px;bottom:14px;z-index:2}
+.mm-sheet-media{position:relative}
+.mm-sheet-foot.off{opacity:.55}
+html:root body[data-theme='light'] .rf-stop-pills button{background:#FAF7F2;border-color:#E6E0D4;color:#1E1F26}
+html:root body[data-theme='light'] .rf-stop-pills button span{background:#EDE8DC}
+html:root body[data-theme='light'] .rf-stop-pills button[aria-pressed="true"]{background:#059669;border-color:#059669;color:#fff}
+html:root body[data-theme='light'] .rf-stop-row{background:#FAF7F2;border-color:#E6E0D4}
+html:root body[data-theme='light'] .rf-stop-row.off{border-color:rgba(220,38,38,.35);background:rgba(220,38,38,.05)}
+html:root body[data-theme='light'] .rf-stop-media{background:#EDE8DC}
+html:root body[data-theme='light'] .rf-stop-state{color:#047857}
+html:root body[data-theme='light'] .rf-stop-row.off .rf-stop-state{color:#DC2626}
+html:root body[data-theme='light'] .rf-stop-sw{background:#D6D0C4}
+html:root body[data-theme='light'] .rf-stop-sw[aria-checked="true"]{background:#059669}
+#content:has(.rf-stop) .page-head{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

@@ -7068,5 +7068,10 @@
     "uz": "Dekoratsiya",
     "ru": "Декор",
     "en": "Decor"
+  },
+  "Stop-list": {
+    "uz": "Stop-list",
+    "ru": "Стоп-лист",
+    "en": "Stop-list"
   }
 }
