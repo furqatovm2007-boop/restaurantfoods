@@ -2203,3 +2203,68 @@ html:root body .rf-dec-bar .rf-dec-go{grid-column:1/-1;justify-content:center;wi
 /* the AI button rises above the decorations bar while it is shown */
 html:root body.rf-dec-has-bar .rf-ai-launch{bottom:calc(250px + env(safe-area-inset-bottom))!important}
 @media (min-width:768px){html:root body.rf-dec-has-bar .rf-ai-launch{bottom:calc(140px + env(safe-area-inset-bottom))!important}}
+
+/* ---------- 🏷 Aksiya va Promokodlar (public/promos.js) ---------- */
+/* "-15% Sokin soatlar" on restaurant cards */
+.rf-quiet-badge{position:absolute;left:10px;bottom:10px;z-index:2;display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:999px;font:800 12px/1.1 system-ui,sans-serif;color:#062b1f;background:linear-gradient(135deg,#34D399,#22D3EE);box-shadow:0 0 0 2px rgba(52,211,153,.25),0 0 16px rgba(52,211,153,.7);animation:rfQuietGlow 2.6s ease-in-out infinite;white-space:nowrap}
+@keyframes rfQuietGlow{50%{box-shadow:0 0 0 3px rgba(52,211,153,.18),0 0 24px rgba(52,211,153,.95)}}
+@media (prefers-reduced-motion: reduce){.rf-quiet-badge{animation:none}}
+.mvp-card-photo,.restaurant-cover{position:relative}
+/* the promo field */
+.rf-promo{display:grid;gap:8px;margin:10px 0}
+.rf-promo-quiet{margin:0;padding:9px 12px;border-radius:12px;font-weight:700;font-size:13px;color:#6EE7B7;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35)}
+.rf-promo-box{border-radius:14px;border:1px dashed rgba(255,255,255,.22);background:rgba(255,255,255,.03)}
+.rf-promo-box summary{display:flex;align-items:center;gap:8px;padding:11px 14px;cursor:pointer;font-weight:700;list-style:none;color:#FBBF24}
+.rf-promo-box summary::-webkit-details-marker{display:none}
+.rf-promo-box[open] summary{padding-bottom:6px}
+.rf-promo-row{display:flex;gap:8px;padding:0 12px}
+.rf-promo-row input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.06em;font-weight:800}
+html:root body .rf-promo-row button{flex:none;min-height:46px;padding:0 16px;border-radius:12px}
+.rf-promo-msg{margin:6px 12px 12px;min-height:1px;font-size:13px;font-weight:700}
+.rf-promo-msg:empty{margin-top:0;margin-bottom:8px}
+.rf-promo-msg.ok{color:#34D399}
+.rf-promo-msg.err{color:#F87171}
+.mvp-disc dt,.mvp-disc dd{color:#34D399;font-weight:700}
+.mvp-disc[hidden]{display:none!important}
+/* management */
+.rf-promo-admin{display:grid;gap:14px}
+.rf-promo-card{display:grid;gap:12px;padding:16px;border-radius:18px;background:#1B1D26;border:1px solid rgba(255,255,255,.08)}
+.rf-promo-card-h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rf-promo-card-h h2{margin:0;font-size:18px}
+.rf-promo-card-h p{margin:2px 0 0}
+.rf-promo-switch{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13px;cursor:pointer}
+.rf-promo-items{display:grid;gap:10px}
+.rf-promo-item{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.02)}
+.rf-promo-item.off{opacity:.55}
+.rf-promo-item-b{display:grid;gap:3px;flex:1 1 200px;min-width:0}
+.rf-promo-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;letter-spacing:.06em}
+.rf-promo-val{justify-self:start;padding:2px 10px;border-radius:999px;font-weight:800;font-size:13px;color:#062b1f;background:#34D399}
+.rf-promo-item-b small{opacity:.75}
+.rf-promo-item-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+html:root body .rf-promo-item-act button{min-height:36px;padding:4px 12px;font-size:13px}
+html:root body .rf-promo-item-act .danger{color:#F87171}
+.rf-promo-form{display:grid;gap:10px;padding:12px;border-radius:14px;border:1px solid rgba(16,185,129,.35);background:rgba(16,185,129,.05)}
+.rf-promo-form [name=code]{text-transform:uppercase;letter-spacing:.06em;font-weight:800}
+.rf-promo-type{display:flex;gap:8px}
+.rf-promo-type label{flex:1;display:block;cursor:pointer}
+.rf-promo-type input{position:absolute;opacity:0;pointer-events:none}
+.rf-promo-type span{display:grid;place-items:center;min-height:44px;border-radius:12px;border:1.5px solid rgba(255,255,255,.3);font-weight:800}
+.rf-promo-type input:checked+span{background:#10B981;border-color:#10B981;color:#fff}
+.rf-promo-type input:focus-visible+span{outline:2px solid #34D399;outline-offset:2px}
+.rf-promo-form-act{display:flex;gap:8px;justify-content:flex-end}
+.rf-quiet .hours-pick{margin:0}
+/* light */
+html:root body[data-theme='light'] .rf-quiet-badge{color:#fff;background:linear-gradient(135deg,#059669,#0891B2);box-shadow:0 0 0 2px rgba(5,150,105,.2),0 0 14px rgba(5,150,105,.45)}
+html:root body[data-theme='light'] .rf-promo-quiet{color:#065F46;background:rgba(5,150,105,.08);border-color:rgba(5,150,105,.3)}
+html:root body[data-theme='light'] .rf-promo-box{border-color:#CFC8BA;background:#FAF7F2}
+html:root body[data-theme='light'] .rf-promo-box summary{color:#B45309}
+html:root body[data-theme='light'] .rf-promo-msg.ok,html:root body[data-theme='light'] .mvp-disc dt,html:root body[data-theme='light'] .mvp-disc dd{color:#047857}
+html:root body[data-theme='light'] .rf-promo-msg.err{color:#DC2626}
+html:root body[data-theme='light'] .rf-promo-card{background:#FAF7F2;border-color:#E6E0D4;box-shadow:0 2px 10px rgba(30,31,38,.05)}
+html:root body[data-theme='light'] .rf-promo-item{border-color:#E6E0D4;background:#FFFFFF}
+html:root body[data-theme='light'] .rf-promo-val{background:#059669;color:#fff}
+html:root body[data-theme='light'] .rf-promo-item-act .danger{color:#DC2626}
+html:root body[data-theme='light'] .rf-promo-form{border-color:rgba(5,150,105,.3);background:rgba(5,150,105,.04)}
+html:root body[data-theme='light'] .rf-promo-type span{border-color:#A3A3A3}
+html:root body[data-theme='light'] .rf-promo-type input:checked+span{background:#059669;border-color:#059669}
+#content:has(.rf-promo-admin) .page-head{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

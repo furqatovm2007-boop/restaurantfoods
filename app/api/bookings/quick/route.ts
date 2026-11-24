@@ -9,6 +9,7 @@ import { addGroupTables, GROUP_MAX_TABLES } from '../../../table-group';
 import { interval, minutes, endMinuteSQL } from '../../../table-rules';
 import { quoteBookingMeals } from '../../../booking-preorder';
 import { decorationsOf, quoteDecorations } from '../../../decorations';
+import { findPromo, claimPromo, quietAt, quietOf } from '../../../promos';
 import { bookingSlot, seatedWindow, SEATED_MESSAGE } from '../../../booking-rules';
 import { notifyBooking, notifyCustomer } from '../../../telegram';
 import { otherHold, releaseHolds } from '../../../holds';
@@ -88,8 +89,31 @@ export async function POST(request: Request) {
       preorder.items.push(...(decor.items as any[]));
       preorder.total += decor.total;
     }
+    // "Aksiya va Promokodlar" (app/promos.ts): a promo code or Sokin soatlar — recorded on the booking and taken
+    // off the bill (app/booking-pass.ts receiptTotals); a fixed amount keeps its minimum for the bill.
+    let discount = 0,
+      discountAmount = 0,
+      discountMin = 0,
+      discountReason = '',
+      general: Awaited<ReturnType<typeof findPromo>> = null;
+    if (typeof b.promoCode === 'string' && b.promoCode.trim()) {
+      general = await findPromo(restaurantId, b.promoCode, Number.MAX_SAFE_INTEGER);
+      if (!general) throw new ApiError(400, 'Bunday promokod topilmadi.');
+      if (general.type === 'percent' && general.minOrder && preorder.total < general.minOrder) throw new ApiError(400, `Promokod ${general.minOrder.toLocaleString('ru-RU').replace(/[\s,]/g, ' ')} so‘mdan boshlab buyurtmalar uchun.`);
+      discountReason = 'promo';
+      if (general.type === 'amount') {
+        discountAmount = general.value;
+        discountMin = general.minOrder;
+      } else discount = general.value;
+    }
+    const quiet = quietAt(await quietOf(restaurantId), Date.parse(`${date}T${String(slot).slice(0, 5)}:00+05:00`));
+    if (quiet > discount && !discountAmount) {
+      discount = quiet;
+      discountReason = 'sokin';
+      general = null;
+    }
     const tablesAll = [tableNumber, ...extras.map((t) => t.number)];
-    const summary = { restaurant: r.name, table: tableNumber, tables: tablesAll, seatsTotal, date, slot, endSlot, guests, name, phone: contact, preorderItems: preorder.items, preorderTotal: preorder.total };
+    const summary = { restaurant: r.name, table: tableNumber, tables: tablesAll, seatsTotal, date, slot, endSlot, guests, name, phone: contact, preorderItems: preorder.items, preorderTotal: preorder.total, ...(discountReason ? { discount: { percent: discount, amount: discountAmount, minOrder: discountMin, reason: discountReason, ...(general ? { code: general.code } : {}) } } : {}) };
     // Demo: the whole flow on screen, nothing saved or sent.
     if (r.is_demo || restaurantId.startsWith('rf-demo-')) {
       const code = 'DEMO-' + crypto.randomUUID().slice(0, 8).toUpperCase();
@@ -127,11 +151,16 @@ export async function POST(request: Request) {
     if (seatedWindow(date, slot) && (await env.DB!.prepare("SELECT 1 FROM table_live_status WHERE restaurant_id=? AND table_number IN (SELECT value FROM json_each(?)) AND status='occupied' AND updated_at>=strftime('%Y-%m-%dT%H:%M:%fZ','now','-20 minutes')").bind(restaurantId, JSON.stringify(tablesAll)).first())) throw new ApiError(409, SEATED_MESSAGE);
     const id = crypto.randomUUID();
     const result = await env.DB!.prepare(
-      "INSERT INTO bookings (id,restaurant_id,user_id,date,slot,end_slot,table_number,guests,phone,status,created_at,preorder_items,preorder_total,deposit_status,phone_verified,penalty_accepted) SELECT ?,?,?,?,?,?,?,?,?,'pending',?,?,?,?,0,0 WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE restaurant_id=? AND date=? AND (table_number=? OR merged_table=?) AND status IN ('pending','confirmed') AND CAST(substr(slot,1,2) AS INTEGER)*60+CAST(substr(slot,4,2) AS INTEGER)<? AND (" + endMinuteSQL + ')>?)',
+      "INSERT INTO bookings (id,restaurant_id,user_id,date,slot,end_slot,table_number,guests,phone,status,created_at,preorder_items,preorder_total,deposit_status,phone_verified,penalty_accepted,promo_code,discount_percent,discount_reason,discount_amount,discount_min_order) SELECT ?,?,?,?,?,?,?,?,?,'pending',?,?,?,?,0,0,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE restaurant_id=? AND date=? AND (table_number=? OR merged_table=?) AND status IN ('pending','confirmed') AND CAST(substr(slot,1,2) AS INTEGER)*60+CAST(substr(slot,4,2) AS INTEGER)<? AND (" + endMinuteSQL + ')>?)',
     )
-      .bind(id, restaurantId, userId, date, slot, endSlot, tableNumber, guests, contact, new Date().toISOString(), JSON.stringify(preorder.items), preorder.total, amount ? 'p2p_wait' : 'not_required', restaurantId, date, tableNumber, tableNumber, end, start)
+      .bind(id, restaurantId, userId, date, slot, endSlot, tableNumber, guests, contact, new Date().toISOString(), JSON.stringify(preorder.items), preorder.total, amount ? 'p2p_wait' : 'not_required', general ? general.code : null, discount, discountReason, discountAmount, discountMin, restaurantId, date, tableNumber, tableNumber, end, start)
       .run();
     if (!result.meta.changes) throw new ApiError(409, 'Bu stol tanlangan vaqtda band. Boshqa vaqt yoki stol tanlang.');
+    // The promo code's use is counted now; if its limit was reached meanwhile the booking stays, without it.
+    if (general && !(await claimPromo(general.scope, general.code, general.maxUses))) {
+      await env.DB!.prepare("UPDATE bookings SET discount_percent=0,discount_amount=0,discount_min_order=0,discount_reason='',promo_code=NULL WHERE id=?").bind(id).run();
+      delete (summary as any).discount;
+    }
     if (extras.length) {
       const group = await addGroupTables({ id, restaurantId, userId, date, slot, endSlot, guests, phone: contact, status: 'pending', createdAt: new Date().toISOString() }, extras, [{ number: tableNumber, seats: Number(table.seats) || 0 }, ...extras]);
       if (!group) throw new ApiError(409, 'Tanlangan stollardan biri shu vaqtda band bo‘lib qoldi. Zalni yangilab, boshqa stol tanlang.');
