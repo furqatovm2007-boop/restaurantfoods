@@ -2268,3 +2268,26 @@ html:root body[data-theme='light'] .rf-promo-form{border-color:rgba(5,150,105,.3
 html:root body[data-theme='light'] .rf-promo-type span{border-color:#A3A3A3}
 html:root body[data-theme='light'] .rf-promo-type input:checked+span{background:#059669;border-color:#059669}
 #content:has(.rf-promo-admin) .page-head{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- 🤝 Do'stlarni taklif qilish (public/share-invite.js) ---------- */
+.rf-invite-row{display:flex;justify-content:center;margin:10px 0 4px}
+html:root body .rf-invite-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid rgba(16,185,129,.55);background:rgba(16,185,129,.1);color:#34D399;font-weight:800;font-size:14px;box-shadow:none}
+html:root body .mvp-bk .rf-invite-btn{margin:8px 0 2px}
+html:root body .rf-invite-btn:hover{background:rgba(16,185,129,.18)}
+.rf-invite-sheet{width:min(420px,calc(100vw - 24px));margin:auto auto 12px;padding:0;border:0;border-radius:22px;background:#1B1D26;color:#F2F2F5;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.rf-invite-sheet::backdrop{background:rgba(8,9,14,.6);backdrop-filter:blur(3px)}
+@media (min-width:768px){.rf-invite-sheet{margin:auto}}
+.rf-invite-in{display:grid;gap:10px;padding:16px}
+.rf-invite-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rf-invite-head b{display:inline-flex;align-items:center;gap:8px;font-size:16px}
+html:root body .rf-invite-x{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:inherit;font-size:22px;line-height:1;box-shadow:none}
+.rf-invite-preview{margin:0;max-height:38vh;overflow:auto;padding:12px;border-radius:14px;background:#12131A;border:1px solid rgba(255,255,255,.08);font:500 13px/1.5 inherit;white-space:pre-wrap;word-break:break-word}
+html:root body .rf-invite-tg,html:root body .rf-invite-copy{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;font-weight:800;text-decoration:none}
+html:root body .rf-invite-tg{background:linear-gradient(135deg,#2AABEE,#229ED9);color:#fff;border:0}
+html:root body[data-theme='light'] .rf-invite-btn{border-color:rgba(5,150,105,.5);background:rgba(5,150,105,.08);color:#047857}
+html:root body[data-theme='light'] .rf-invite-sheet{background:#FAF7F2;color:#1E1F26;box-shadow:0 24px 60px rgba(30,31,38,.2)}
+html:root body[data-theme='light'] .rf-invite-x{background:#EDE8DC}
+html:root body[data-theme='light'] .rf-invite-preview{background:#FFFFFF;border-color:#E6E0D4}
+.rf-invite-preview{font-family:inherit;font-size:13px;font-weight:500;line-height:1.5}
+html:root body .mvp-bk .rf-invite-btn.quiet,html:root body .rf-invite-row .rf-invite-btn.quiet{border:1.5px solid rgba(16,185,129,.55);background:rgba(16,185,129,.1);color:#34D399}
+html:root body[data-theme='light'] .mvp-bk .rf-invite-btn.quiet,html:root body[data-theme='light'] .rf-invite-row .rf-invite-btn.quiet{border-color:rgba(5,150,105,.5);background:rgba(5,150,105,.08);color:#047857}
