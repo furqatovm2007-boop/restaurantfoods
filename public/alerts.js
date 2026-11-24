@@ -124,9 +124,10 @@
         for (const b of d.bookings || []) if (!seen.has('b' + b.id)) news.push(['b', b]);
         for (const o of d.orders || []) if (!seen.has('o' + o.id)) news.push(['o', o]);
         for (const q of d.requests || []) if (!seen.has('q' + q.id)) news.push(['q', q]);
+        for (const q of d.banquets || []) if (!seen.has('k' + q.id)) news.push(['k', q]);
         for (const [k, x] of news) {
           seen.add(k + x.id);
-          const text = k === 'q' ? callText(x) : k === 'b' ? w().bk(x.table_number, String(x.slot || '').slice(0, 5)) : w().od(x.fulfillment, (String(x.delivery_address || '').match(/^Stol #\d+/) || [''])[0]);
+          const text = k === 'k' ? banquetText(x) : k === 'q' ? callText(x) : k === 'b' ? w().bk(x.table_number, String(x.slot || '').slice(0, 5)) : w().od(x.fulfillment, (String(x.delivery_address || '').match(/^Stol #\d+/) || [''])[0]);
           window.RFToast?.show(text, 'info', { onClick: go, priority: true, duration: 8000 });
         }
         if (news.length) chime();
@@ -134,6 +135,7 @@
       } else for (const x of [...(d.bookings || []).map((b) => 'b' + b.id), ...(d.orders || []).map((o) => 'o' + o.id), ...(d.requests || []).map((q) => 'q' + q.id)]) seen.add(x);
       // Open table calls at the top of Zakazlar with "Bajarildi ✓" (public/table-service.js).
       window.RFTableService?.update(d.requests || []);
+      if ((d.banquets || []).length) window.RFBanquet?.refresh?.();
     } catch {}
     timer = setTimeout(poll, 10000);
   }
@@ -143,6 +145,8 @@
     ru: { waiter: (n) => `🔔 Стол #${n} зовёт официанта`, bill: (n) => `🧾 Стол #${n} просит счёт`, bill_cash: (n) => `💵 Стол #${n} просит счёт (наличные)`, bill_card: (n) => `💳 Стол #${n} просит счёт (карта)` },
     en: { waiter: (n) => `🔔 Table #${n} is calling the waiter`, bill: (n) => `🧾 Table #${n} asks for the bill`, bill_cash: (n) => `💵 Table #${n} asks for the bill (cash)`, bill_card: (n) => `💳 Table #${n} asks for the bill (card)` },
   };
+  const BANQ = { uz: (q) => `🎉 Banket so‘rovi: ${q.guests} kishi · ${q.date} ${q.time}`, ru: (q) => `🎉 Заявка на банкет: ${q.guests} гостей · ${q.date} ${q.time}`, en: (q) => `🎉 Banquet inquiry: ${q.guests} guests · ${q.date} ${q.time}` };
+  const banquetText = (q) => (BANQ[(document.documentElement.lang || 'uz').slice(0, 2)] || BANQ.uz)(q);
   const callText = (q) => ((CALL[(document.documentElement.lang || 'uz').slice(0, 2)] || CALL.uz)[q.kind] || CALL.uz.waiter)(q.table_number);
   function check() {
     bell();

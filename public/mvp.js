@@ -1028,10 +1028,18 @@
   // Basic category tabs: by the restaurant's cuisine and its dishes.
   const TAB_RX = { national: /milliy|o[‘'ʻ`]?zbek|uzbek|национ|узбек|osh|palov|shashlik/i, europe: /yevropa|europe|европ|ital|итал|pasta|pitsa|pizza|steyk|steak/i, fast: /fast|burger|lavash|hot.?dog|фаст|бургер|шаурм|donar|kfc/i };
   let tab = 'all';
+  // "Qulayliklar" pills (public/amenities.js): every chosen one must match; remembered in this tab.
+  let amenOn = (() => {
+    try {
+      return JSON.parse(sessionStorage.getItem('rf-amen') || '[]');
+    } catch {
+      return [];
+    }
+  })();
   const inTab = (r) => tab === 'all' || TAB_RX[tab].test([r.cuisine, r.name, ...(state.menu || []).filter((m) => m.restaurant_id === r.id).map((m) => m.name + ' ' + m.category)].join(' '));
   const tabs = () => `<div class="mvp-tabs" role="tablist">${c('tabs').map(([k, v]) => `<button type="button" role="tab" data-tab="${k}" aria-pressed="${tab === k}">${h(v)}</button>`).join('')}</div>`;
   function grid(q) {
-    const list = sorted().filter((r) => inTab(r) && matches(r, q));
+    const list = sorted().filter((r) => inTab(r) && matches(r, q) && (!window.RFAmen || window.RFAmen.has(r, amenOn)));
     return list.length ? `<div class="mvp-grid">${list.map(card).join('')}</div>` : `<p class="mvp-empty">${h(state.catalog?.length ? c('none') : c('empty'))}</p>`;
   }
   function home() {
@@ -1039,13 +1047,24 @@
     try {
       q = sessionStorage.getItem('rf-mvp-q') || '';
     } catch {}
-    page(c('hero'), `<p class="mvp-sub">${h(c('sub'))}</p><div class="mm-repeat-home" data-mm-repeat></div><label class="mvp-search"><span aria-hidden="true">🔍</span><input type="search" id="mvpSearch" value="${h(q)}" placeholder="${h(c('search'))}" aria-label="${h(c('search'))}" autocomplete="off" enterkeyhint="search"></label><div id="mvpTabs">${tabs()}</div><section id="mvpGrid">${grid(q)}</section>`);
+    page(c('hero'), `<p class="mvp-sub">${h(c('sub'))}</p><div class="mm-repeat-home" data-mm-repeat></div><label class="mvp-search"><span aria-hidden="true">🔍</span><input type="search" id="mvpSearch" value="${h(q)}" placeholder="${h(c('search'))}" aria-label="${h(c('search'))}" autocomplete="off" enterkeyhint="search"></label><div id="mvpTabs">${tabs()}</div><div id="mvpAmen">${window.RFAmen ? window.RFAmen.filters(amenOn) : ''}</div><section id="mvpGrid">${grid(q)}</section>`);
     repeatCard(document.querySelector('#content [data-mm-repeat]'));
     const input = document.getElementById('mvpSearch');
     input.oninput = () => {
       try {
         sessionStorage.setItem('rf-mvp-q', input.value);
       } catch {}
+      document.getElementById('mvpGrid').innerHTML = grid(input.value.trim());
+    };
+    document.getElementById('mvpAmen').onclick = (e) => {
+      const b = e.target.closest('[data-amen-f]');
+      if (!b) return;
+      const k = b.dataset.amenF;
+      amenOn = amenOn.includes(k) ? amenOn.filter((x) => x !== k) : [...amenOn, k];
+      try {
+        sessionStorage.setItem('rf-amen', JSON.stringify(amenOn));
+      } catch {}
+      document.getElementById('mvpAmen').innerHTML = window.RFAmen.filters(amenOn);
       document.getElementById('mvpGrid').innerHTML = grid(input.value.trim());
     };
     document.getElementById('mvpTabs').onclick = (e) => {
@@ -1698,7 +1717,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
     hubOn(false);
     const sel = picked(r.id);
     const place = [r.cuisine, r.address].filter(Boolean).join(' · ');
-    page(r.name, `${showcase(r)}<a class="link back" href="#/discover">${h(c('back'))}</a>${isDemo(r) ? `<p class="notice mvp-demo-note">${h(c('demo'))}</p>` : ''}${modeSwitch(r, getMode(r), true)}${!showTheme(r) && window.RFDecor ? `<a class="rf-dec-entry" href="${hubHref(r, 'decor')}">✨ ${h(decorLabel())}</a>` : ''}<p class="mvp-place">${h(place)}</p><p class="notice mvp-dlv-hint" data-dlv-hint hidden>🛵 ${h(c('deliveryHint'))}${Number(r.delivery_fee) >= 0 ? ` · ${h(c('deliveryFee'))}: <b>${money(r.delivery_fee)}</b>` : ''}${r.delivery_minutes ? ` · ~${Number(r.delivery_minutes)} ${h(c('min'))}` : ''}</p><section class="panel mvp-step" id="mvpHall"><h2>${h(c('hall'))}</h2><p class="muted">${h(c('hallHint'))}</p><div class="booking-panel" id="bookingPlan"><p>…</p></div></section><section class="panel mvp-step" id="mvpMenu">${menuInner(r, menu, sel)}</section>${window.RFReviews ? `<section class="panel rf-rev" data-reviews><p class="muted">…</p></section>` : ''}`);
+    page(r.name, `${showcase(r)}<a class="link back" href="#/discover">${h(c('back'))}</a>${isDemo(r) ? `<p class="notice mvp-demo-note">${h(c('demo'))}</p>` : ''}${modeSwitch(r, getMode(r), true)}${!showTheme(r) && window.RFDecor ? `<a class="rf-dec-entry" href="${hubHref(r, 'decor')}">✨ ${h(decorLabel())}</a>` : ''}<p class="mvp-place">${h(place)}</p>${window.RFAmen ? window.RFAmen.chips(r.amenities) : ''}${window.RFBanquet ? `<div class="bq-row">${window.RFBanquet.button(r)}</div>` : ''}<p class="notice mvp-dlv-hint" data-dlv-hint hidden>🛵 ${h(c('deliveryHint'))}${Number(r.delivery_fee) >= 0 ? ` · ${h(c('deliveryFee'))}: <b>${money(r.delivery_fee)}</b>` : ''}${r.delivery_minutes ? ` · ~${Number(r.delivery_minutes)} ${h(c('min'))}` : ''}</p><section class="panel mvp-step" id="mvpHall"><h2>${h(c('hall'))}</h2><p class="muted">${h(c('hallHint'))}</p><div class="booking-panel" id="bookingPlan"><p>…</p></div></section><section class="panel mvp-step" id="mvpMenu">${menuInner(r, menu, sel)}</section>${window.RFReviews ? `<section class="panel rf-rev" data-reviews><p class="muted">…</p></section>` : ''}`);
     window.RFReviews?.section(document.querySelector('#content [data-reviews]'), r.id);
     const box = document.getElementById('mvpMenu');
     menuExtras(box, r, menu);
@@ -1880,7 +1899,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
     // booking / hall: the hall plan with the time, guests, table choice and the checkout (tables.js bookingPlan).
     setMode('dinein');
     const hall = view === 'hall';
-    page(r.name, `${subHead(r, hall ? c('shHall') : c('shTable'))}<section class="panel mvp-step rf-sub" id="mvpHall"><h2 class="rf-sr">${h(c('hall'))}</h2><p class="muted">${h(c('hallHint'))}</p>${pickedSummary(r, menu) ? `<div data-mvp-picked>${pickedSummary(r, menu)}</div>` : ''}<div class="booking-panel" id="bookingPlan"><p>…</p></div></section>${window.RFReviews ? `<section class="panel rf-rev rf-sub" data-reviews><p class="muted">…</p></section>` : ''}`);
+    page(r.name, `${subHead(r, hall ? c('shHall') : c('shTable'))}${window.RFAmen ? window.RFAmen.chips(r.amenities) : ''}${window.RFBanquet ? `<div class="bq-row">${window.RFBanquet.button(r)}</div>` : ''}<section class="panel mvp-step rf-sub" id="mvpHall"><h2 class="rf-sr">${h(c('hall'))}</h2><p class="muted">${h(c('hallHint'))}</p>${pickedSummary(r, menu) ? `<div data-mvp-picked>${pickedSummary(r, menu)}</div>` : ''}<div class="booking-panel" id="bookingPlan"><p>…</p></div></section>${window.RFReviews ? `<section class="panel rf-rev rf-sub" data-reviews><p class="muted">…</p></section>` : ''}`);
     window.RFReviews?.section(document.querySelector('#content [data-reviews]'), r.id);
     cartBar();
     await bookingPlan(r.id, r, seq);
@@ -2174,6 +2193,16 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
     form.innerHTML = `${tablesPill}<p class="mvp-slot">${many ? '' : `🪑 <b>${tb.number}-${h(c('table'))}</b> · ${tb.seats} ${h(c('seats'))} · `}📅 ${h(date)} · 🕒 ${h(start?.value || '')}–${h(end)}</p><p class="mvp-add-hint">➕ ${h(c('addMore'))}</p>${who}<label>${h(c('guests'))}<input name="guests" type="number" inputmode="numeric" min="1" max="${max}" value="${guests}" required></label><div data-mvp-form-picked>${pickedSummary(r, menu)}</div>${window.RFDecor?.summaryHtml(r.id) || ''}${promoField(r, { booking: true, at: Date.parse(`${date}T${start?.value || '00:00'}:00+05:00`) })}<div class="mvp-confirm-row"><button class="primary mvp-confirm${tg && u ? '' : ' mvp-tg'}" type="button">${h(label)}</button><button class="quiet mvp-cancel" type="button" data-mvp-cancel>✕ ${h(c('cancelPick'))}</button></div><p class="form-message" role="status" data-mvp-msg></p>`;
     form.querySelectorAll('[data-untable]').forEach((b) => (b.onclick = () => ctx.onRemove?.(b.dataset.untable)));
     window.RFDecor?.hydrateSummary(r.id);
+    // 10+ guests: the "Katta davra / Banket" inquiry is suggested (public/banquet.js).
+    const guestsIn = form.elements.guests;
+    const bqHint = () => {
+      const big = Number(guestsIn?.value) >= 10 || (Number(max) < 10 && Number(guestsIn?.value) >= Number(max) && Number(max) >= 6);
+      let el = form.querySelector('.bq-hint');
+      if (big && window.RFBanquet && !el) guestsIn.closest('label').insertAdjacentHTML('afterend', window.RFBanquet.hint(r));
+      else if (!big) el?.remove();
+    };
+    guestsIn?.addEventListener('input', bqHint);
+    bqHint();
     window.RFPromo?.bind(form, r.id, { booking: true, subtotal: () => [...picked(r.id)].reduce((s, [id, q]) => s + (Number(menu.find((m) => m.id === id)?.price) || 0) * q, 0) });
     const remember = () => {
       if (form.elements.name) typed.name = form.elements.name.value;

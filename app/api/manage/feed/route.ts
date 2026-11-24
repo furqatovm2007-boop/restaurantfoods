@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { identity } from '../../../access';
 import { ApiError, json, failure } from '../../../http';
+import { banquetsOf } from '../../../banquets';
 export const dynamic = 'force-dynamic';
 
 /*
@@ -23,7 +24,7 @@ export async function GET(request: Request) {
     const staff = (await env.DB!.prepare('SELECT restaurant_id AS id,role AS level FROM restaurant_staff WHERE user_id=?').bind(u.userId).all<{ id: string; level: string }>()).results;
     const places = new Map<string, string>();
     for (const p of [...staff, ...owned]) if ((RANK[p.level] || 0) > (RANK[places.get(p.id) || ''] || 0)) places.set(p.id, p.level);
-    if (!places.size) return json({ now: now.toISOString(), bookings: [], orders: [], requests: [] });
+    if (!places.size) return json({ now: now.toISOString(), bookings: [], orders: [], requests: [], banquets: [] });
     const all = [...places.keys()],
       withOrders = all.filter((id) => (RANK[places.get(id)!] || 0) >= RANK.waiter);
     const marks = (ids: string[]) => ids.map(() => '?').join(',');
@@ -47,7 +48,11 @@ export async function GET(request: Request) {
         .all()
         .catch(() => ({ results: [] }))
     ).results;
-    return json({ now: now.toISOString(), bookings, orders, requests });
+    // New banquet inquiries (app/banquets.ts) for the owner and managers.
+    const banquets: unknown[] = [];
+    for (const id of all.filter((x) => (RANK[places.get(x)!] || 0) >= RANK.manager))
+      for (const q of await banquetsOf(id).catch(() => [])) if (q.status === 'new' && q.createdAt > since) banquets.push({ id: q.id, restaurant_id: id, date: q.date, time: q.time, guests: q.guests, created_at: q.createdAt });
+    return json({ now: now.toISOString(), bookings, orders, requests, banquets });
   } catch (e) {
     return failure(e);
   }
