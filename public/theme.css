@@ -2727,3 +2727,23 @@ html:root body[data-theme='light'] .v3d-tag.pano{color:#5B21B6;background:rgba(1
 html:root body[data-theme='light'] .v3d-tag.hall{color:#047857;background:rgba(5,150,105,.08)}
 #content:has(.v3d-page) .page-head{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .v3d-page .v3d-head h3{display:none}
+
+/* 3D design partner (3D hall service only, public/hall-plan.js) — below "Ariza yuborish". */
+.v3d-p3d{display:grid;gap:8px;padding:12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1)}
+.v3d-p3d[hidden]{display:none}
+.v3d-p3d-h{display:grid;gap:1px;margin:0}
+.v3d-p3d-h span{font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.6}
+.v3d-p3d-h b{font-size:14px}
+.v3d-p3d-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html:root body .v3d-p3d-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:8px 12px;border-radius:12px;font-weight:800;font-size:14px;text-decoration:none;font-variant-numeric:tabular-nums;white-space:nowrap;border:1px solid transparent;transition:filter .15s,transform .15s}
+html:root body .v3d-p3d-btn span{overflow:hidden;text-overflow:ellipsis}
+html:root body .v3d-p3d-btn:hover{filter:brightness(1.08)}
+html:root body .v3d-p3d-btn:active{transform:scale(.98)}
+html:root body .v3d-p3d-btn:focus-visible{outline:2px solid #34D399;outline-offset:2px}
+html:root body .v3d-p3d-btn.call{color:#6EE7B7;background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.4)}
+html:root body .v3d-p3d-btn.tg{color:#7DD3FC;background:rgba(14,165,233,.12);border-color:rgba(14,165,233,.4)}
+@media (max-width:420px){.v3d-p3d-acts{grid-template-columns:1fr}}
+html:root body[data-theme='light'] .v3d-p3d{background:#FFFFFF;border-color:#E6E0D4}
+html:root body[data-theme='light'] .v3d-p3d-h span{color:#57534E;opacity:1}
+html:root body[data-theme='light'] .v3d-p3d-btn.call{color:#047857;background:rgba(5,150,105,.07);border-color:rgba(5,150,105,.35)}
+html:root body[data-theme='light'] .v3d-p3d-btn.tg{color:#0369A1;background:rgba(2,132,199,.07);border-color:rgba(2,132,199,.35)}

@@ -38,5 +38,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  assert.match(fs.readFileSync('build/sites-worker.ts','utf8'),/path\.startsWith\("\/api\/"\) && !response\.headers\.has\("Cache-Control"\)/);
  // Kassa takings are money: manager / owner only.
  assert.match(fs.readFileSync('app/api/pos/route.ts','utf8'),/today: level === 'manager' \|\| level === 'owner' \? today : null/);
+ // 3D design partner: only with the 3D hall service, below "Ariza yuborish"; never in the 360° pane.
+ {const hp=fs.readFileSync('public/hall-plan.js','utf8');assert.match(hp,/class="v3d-p3d" data-only="hall3d"/);assert.match(hp,/href="tel:\$\{PARTNER_3D\.tel\}"/);assert.match(hp,/tel: '\+998953300700'/);assert.match(hp,/href="https:\/\/t\.me\/\$\{PARTNER_3D\.tg\}" target="_blank" rel="noopener noreferrer"/);
+  const pane=hp.slice(hp.indexOf('data-pane="pano360"'),hp.indexOf('data-pane="hall3d"'));assert.ok(!/Legend|partner3d/.test(pane),'no partner contact in the 360° section');
+  for(const t of ['3D dizayn hamkori — Legend Style Design','Партнёр по 3D-дизайну — Legend Style Design','3D Design Partner — Legend Style Design'])assert.ok(hp.includes(t),t);}
  console.log('PASS pre-launch: /r/<id> Open Graph (escaped, absolute image, DEMO, fallback, redirect), share links, lazy staff scripts, static caching, API no-store, Kassa takings gate');
 })().catch(e=>{console.error(e);process.exitCode=1});
