@@ -2987,3 +2987,6 @@ html:root body[data-theme='light'] .ts-ready-items li{color:#12131A}
 html:root body[data-theme='light'] .ts-ready-items li b{color:#047857}
 html:root body[data-theme='light'] .ts-ready-items li em{color:#B45309}
 html:root body[data-theme='light'] button.ts-served{background:#059669 !important;color:#FFFFFF !important;box-shadow:0 6px 16px rgba(5,150,105,.3) !important}
+
+/* 💤 Customer AI off (public/mvp-mode.js ENABLE_CLIENT_AI = false): nothing of the assistant shows, in any theme. */
+html.rf-no-client-ai .rf-ai-launch,html.rf-no-client-ai .rf-robot,html.rf-no-client-ai .rf-robot-panel,html.rf-no-client-ai .rf-ai-backdrop{display:none!important}

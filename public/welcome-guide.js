@@ -248,7 +248,8 @@
   }
   // SIMPLE_MVP_MODE: the 3-step tour of the simple flow, with the recorded voice.
   const mvp = () => !!window.SIMPLE_MVP_MODE;
-  const stepsOf = (c) => (mvp() ? c.mvp.steps : c.steps);
+  // The full tour's "AI yordamchi" step is skipped while the customer AI is off (public/mvp-mode.js).
+  const stepsOf = (c) => (mvp() ? c.mvp.steps : window.ENABLE_CLIENT_AI === false ? c.steps.filter(([, target]) => target !== '.rf-ai-launch') : c.steps);
   const labels = (c) => (mvp() ? c.mvp : c);
 
   /*

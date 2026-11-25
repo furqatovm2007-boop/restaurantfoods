@@ -1,6 +1,7 @@
 import { identity } from '../../../access';
 import { ApiError, body, failure, json, sameOrigin, text, throttle } from '../../../http';
 import { serviceTts } from '../../../ai-voice';
+import { clientAiDisabled } from '../../../client-ai-flag';
 export const dynamic = 'force-dynamic';
 
 /*
@@ -9,6 +10,9 @@ export const dynamic = 'force-dynamic';
  * unavailable the page shows the text instead — the browser's robotic Uzbek voice is not used.
  */
 export async function POST(request: Request) {
+  // 💤 Customer AI off (app/client-ai-flag.ts): only the customer pages use this route; 503 before anything else.
+  const off = clientAiDisabled();
+  if (off) return off;
   try {
     sameOrigin(request);
     const u = await identity();

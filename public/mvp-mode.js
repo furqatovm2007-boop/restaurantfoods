@@ -5,6 +5,11 @@ window.SIMPLE_MVP_MODE = true;
 if (window.SIMPLE_MVP_MODE) document.documentElement.classList.add('rf-mvp');
 // Who books (app/mvp.ts MVP_CHECKOUT): 'telegram' — sign in with Telegram at checkout; 'guest' — name and phone.
 window.MVP_CHECKOUT = 'telegram';
+// 💤 The customer AI assistant / concierge (chat and voice) — off for the launch (app/client-ai-flag.ts
+// CLIENT_AI_ENABLED, keep equal). Off: public/ai-chat.js builds nothing (no ✦ AI button, robot or panel), the
+// welcome tour skips its AI step and html.rf-no-client-ai hides any leftover. true brings it all back.
+window.ENABLE_CLIENT_AI = false;
+if (!window.ENABLE_CLIENT_AI) document.documentElement.classList.add('rf-no-client-ai');
 // Onboarding the first restaurants (app/plans.ts FREE_ONBOARDING): no paywall, the owner's "Tariflar" screens are hidden.
 window.RF_FREE_ONBOARDING = true;
 // 4G speed: the staff-only scripts (Kassa, hall till, Smart Vision, door check-in, owner / manager / admin hubs,
