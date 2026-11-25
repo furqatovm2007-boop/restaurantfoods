@@ -32,7 +32,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  ord('gone','delivery','confirmed','picked_up',[{id:'m1',name:'Osh',price:1,quantity:1}],30);
  const local=new Date(now+5*3600000).toISOString(),today=local.slice(0,10),hm=m=>{const t=new Date(now+5*3600000+m*60000).toISOString();return t.slice(11,16)};
  const bk=(id,slot,table)=>db.prepare("INSERT INTO bookings(id,restaurant_id,user_id,date,slot,end_slot,table_number,guests,phone,status,created_at,preorder_items) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)").run(id,'r1','c',today,slot,'23:59',table,4,'+998900000000','confirmed','now',JSON.stringify([{id:'m1',name:'Achichuk',quantity:1}]));
- if(Number(local.slice(11,13))<22){bk('b1',hm(60),7);bk('b2',hm(180),8)}
+ if(Number(local.slice(11,13))<22){bk('b1',hm(60),7);if(Number(local.slice(11,13))<20)bk('b2',hm(180),8)}// +3 h must not wrap past midnight
  let r=await get(CHEF);assert.equal(r.status,200);let T=r.body.tickets;
  const d1=T.find(t=>t.id==='d1');assert.deepEqual([d1.type,d1.state,d1.pending,d1.items.map(i=>i.qty+'× '+i.name).join(','),d1.items[0].note],['delivery','new',true,'2× Osh','Piyozsiz'],'discount line hidden, note kept');
  assert.equal(T.find(t=>t.id==='t1').table,5);assert.ok(!T.some(t=>t.id==='gone'),'already with the courier');
@@ -53,9 +53,16 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  // Table order: the waiter is called ("food_ready").
  await post(WAIT,{action:'start',kind:'order',id:'t1',minutes:15});r=await post(WAIT,{action:'ready',kind:'order',id:'t1'});assert.equal(r.body.notified,'waiter');
  assert.deepEqual({...db.prepare("SELECT table_number,kind FROM service_requests WHERE booking_id='t1'").get()},{table_number:5,kind:'food_ready'});
+ // 🍽 The waiter's Zakazlar card: "Tayyor — Stol #5" with the dishes (feed), then "Olib chiqildi ✓" (served).
+ const feed=load('app/api/manage/feed/route.ts',{...cw,'../../../access':{identity:async()=>WAIT},'../../../http':http,'../../../banquets':{banquetsOf:async()=>[]}});
+ const fr=(await (await feed.GET(new Request('https://t/api/manage/feed'))).json()).requests.find(q=>q.kind==='food_ready'&&q.table_number===5);
+ assert.deepEqual(JSON.parse(JSON.stringify(fr.items)),[{name:'Shashlik',qty:3,note:''}],'dishes on the ready card');
+ const grow=fs.readFileSync('app/api/manage/growth/route.ts','utf8');assert.match(grow,/json_set\(value,'\$\.state','served'/,'served is stored on the kitchen ticket');
+ db.prepare("UPDATE app_settings SET value=json_set(value,'$.state','served') WHERE key='kds:t1'").run();assert.ok(!(await get(CHEF)).body.tickets.some(t=>t.id==='t1'),'served stays off the screen');
  // Pre-order: prep_status follows (the guest's tracker shows it).
  if(Number(local.slice(11,13))<22){await post(CHEF,{action:'start',kind:'booking',id:'b1',minutes:30});assert.equal(db.prepare("SELECT prep_status FROM bookings WHERE id='b1'").get().prep_status,'preparing');await post(CHEF,{action:'ready',kind:'booking',id:'b1'});assert.equal(db.prepare("SELECT prep_status FROM bookings WHERE id='b1'").get().prep_status,'ready')}
  // Stop-list from the kitchen.
+ assert.equal((await post(WAIT,{action:'stock',id:'m1',available:false})).status,403,'the waiter opens the screen but not the stop-list');
  assert.equal((await post(CHEF,{action:'stock',id:'m1',available:false})).status,200);assert.equal(db.prepare("SELECT available FROM menu WHERE id='m1'").get().available,0);
  assert.equal((await get(OWN)).status,200,'the owner opens the kitchen screen too');
  console.log('PASS kitchen: chef sees only the kitchen, tickets (live orders + near pre-orders, discounts hidden, notes kept), start confirms + dispatches + estimate, ready → courier Telegram / waiter call, ready leaves the screen, stop-list');

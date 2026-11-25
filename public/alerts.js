@@ -131,6 +131,8 @@
           window.RFToast?.show(text, 'info', { onClick: go, priority: true, duration: 8000 });
         }
         if (news.length) chime();
+        // 🍽 "Tayyor — Stol #5": a second ring, so the waiter hears it over the hall.
+        if (news.some(([k, x]) => k === 'q' && x.kind === 'food_ready')) setTimeout(chime, 450);
         if (news.some(([k]) => k !== 'q') && typeof render === 'function' && /^#\/(zakazlar|manage)\b/.test(location.hash) && !document.querySelector('dialog[open],input:focus,textarea:focus,select:focus')) render();
       } else for (const x of [...(d.bookings || []).map((b) => 'b' + b.id), ...(d.orders || []).map((o) => 'o' + o.id), ...(d.requests || []).map((q) => 'q' + q.id)]) seen.add(x);
       // Open table calls at the top of Zakazlar with "Bajarildi ✓" (public/table-service.js).

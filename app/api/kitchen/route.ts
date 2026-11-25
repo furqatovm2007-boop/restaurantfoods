@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { identity } from '../../access';
 import { ApiError, json, failure, body, text, integer, throttle } from '../../http';
-import { kitchenAccess, tickets, startTicket, readyTicket } from '../../kitchen';
+import { kitchenAccess, stopListAccess, tickets, startTicket, readyTicket } from '../../kitchen';
 export const dynamic = 'force-dynamic';
 
 /*
@@ -33,6 +33,7 @@ export async function POST(request: Request) {
     if (b.action === 'start') return json(await startTicket(restaurantId, kind, text(b.id), integer(b.minutes, 5, 120), u!.userId));
     if (b.action === 'ready') return json(await readyTicket(restaurantId, kind, text(b.id), u!.userId));
     if (b.action === 'stock') {
+      await stopListAccess(restaurantId, u); // the waiter opens the screen but cannot edit the stop-list
       const done = await env.DB!.prepare('UPDATE menu SET available=? WHERE id=? AND restaurant_id=?').bind(b.available === true ? 1 : 0, text(b.id), restaurantId).run();
       if (!done.meta.changes) throw new ApiError(404, 'Taom topilmadi.');
       return json({ ok: true });

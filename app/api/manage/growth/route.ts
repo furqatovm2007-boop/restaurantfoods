@@ -100,7 +100,12 @@ export async function POST(request: Request) {
       await restaurantAccess(restaurantId, u, 'hostess');
       const done = await env.DB!.prepare('UPDATE service_requests SET resolved_at=? WHERE id=? AND restaurant_id=? AND resolved_at IS NULL').bind(new Date().toISOString(), text(b.id), restaurantId).run();
       if (done.meta?.changes) await env.DB!.prepare("INSERT INTO app_settings (key,value,updated_at,updated_by) VALUES (?,?,?,?) ON CONFLICT(key) DO NOTHING").bind('srvby:' + text(b.id), u.userId, new Date().toISOString(), u.userId).run();
-      return json({ ok: true, resolved: !!done.meta?.changes });
+      // 🍽 "Olib chiqildi ✓" on a ready ticket: the kitchen state (app/kitchen.ts 'kds:<order>' / 'kds:b:<booking>') becomes served.
+      if (done.meta?.changes) {
+        const q = await env.DB!.prepare("SELECT booking_id FROM service_requests WHERE id=? AND kind='food_ready'").bind(text(b.id)).first<{ booking_id: string }>();
+        if (q?.booking_id) await env.DB!.prepare("UPDATE app_settings SET value=json_set(value,'$.state','served','$.servedAt',?,'$.servedBy',?) WHERE key IN (?,?) AND json_valid(value)").bind(new Date().toISOString(), u.userId, 'kds:' + q.booking_id, 'kds:b:' + q.booking_id).run();
+      }
+      return json({ ok: true, resolved: !!done.meta?.changes, served: !!done.meta?.changes });
     }
     // Live tracker: the kitchen step of a confirmed booking's pre-ordered dishes, seen by the customer at once.
     if (b.action === 'prep') {

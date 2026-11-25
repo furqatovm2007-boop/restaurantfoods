@@ -11,9 +11,9 @@
 (() => {
   'use strict';
   const L = {
-    uz: { waiter: 'Ofitsiant', bill: 'Hisob', cash: 'Naqd', card: 'Karta / Terminal', done: 'Chaqirildi ✓', sent: 'Ofitsiantga xabar yuborildi', billSent: 'Hisob so‘raldi — ofitsiant keladi', title: 'Stollar chaqiryapti', resolve: 'Bajarildi', resolved: 'Bajarildi', ago: (m) => (m < 1 ? 'hozir' : `${m} daq oldin`), k: { food_ready: 'Taom tayyor — olib boring', waiter: 'Ofitsiant chaqiryapti', bill: 'Hisob so‘rayapti', bill_cash: 'Hisob — Naqd', bill_card: 'Hisob — Karta' } },
-    ru: { waiter: 'Официант', bill: 'Счёт', cash: 'Наличные', card: 'Карта / терминал', done: 'Вызван ✓', sent: 'Официант получил сообщение', billSent: 'Счёт запрошен — официант подойдёт', title: 'Столы зовут', resolve: 'Готово', resolved: 'Готово', ago: (m) => (m < 1 ? 'сейчас' : `${m} мин назад`), k: { food_ready: 'Блюда готовы — отнесите', waiter: 'Зовёт официанта', bill: 'Просит счёт', bill_cash: 'Счёт — наличные', bill_card: 'Счёт — карта' } },
-    en: { waiter: 'Waiter', bill: 'Bill', cash: 'Cash', card: 'Card / terminal', done: 'Called ✓', sent: 'The waiter got your message', billSent: 'Bill requested — the waiter is coming', title: 'Tables calling', resolve: 'Done', resolved: 'Done', ago: (m) => (m < 1 ? 'now' : `${m} min ago`), k: { food_ready: 'Food is ready — serve it', waiter: 'Calling the waiter', bill: 'Asking for the bill', bill_cash: 'Bill — cash', bill_card: 'Bill — card' } },
+    uz: { ready: (n) => (n ? `Tayyor — Stol #${n}` : 'Tayyor — olib chiqing'), served: 'Olib chiqildi ✓', servedOk: 'Stolga olib chiqildi', waiter: 'Ofitsiant', bill: 'Hisob', cash: 'Naqd', card: 'Karta / Terminal', done: 'Chaqirildi ✓', sent: 'Ofitsiantga xabar yuborildi', billSent: 'Hisob so‘raldi — ofitsiant keladi', title: 'Stollar chaqiryapti', resolve: 'Bajarildi', resolved: 'Bajarildi', ago: (m) => (m < 1 ? 'hozir' : `${m} daq oldin`), k: { food_ready: 'Taom tayyor — olib boring', waiter: 'Ofitsiant chaqiryapti', bill: 'Hisob so‘rayapti', bill_cash: 'Hisob — Naqd', bill_card: 'Hisob — Karta' } },
+    ru: { ready: (n) => (n ? `Готово — Стол #${n}` : 'Готово — отнесите'), served: 'Отнесли ✓', servedOk: 'Отнесено к столу', waiter: 'Официант', bill: 'Счёт', cash: 'Наличные', card: 'Карта / терминал', done: 'Вызван ✓', sent: 'Официант получил сообщение', billSent: 'Счёт запрошен — официант подойдёт', title: 'Столы зовут', resolve: 'Готово', resolved: 'Готово', ago: (m) => (m < 1 ? 'сейчас' : `${m} мин назад`), k: { food_ready: 'Блюда готовы — отнесите', waiter: 'Зовёт официанта', bill: 'Просит счёт', bill_cash: 'Счёт — наличные', bill_card: 'Счёт — карта' } },
+    en: { ready: (n) => (n ? `Ready — Table #${n}` : 'Ready — serve it'), served: 'Served ✓', servedOk: 'Served to the table', waiter: 'Waiter', bill: 'Bill', cash: 'Cash', card: 'Card / terminal', done: 'Called ✓', sent: 'The waiter got your message', billSent: 'Bill requested — the waiter is coming', title: 'Tables calling', resolve: 'Done', resolved: 'Done', ago: (m) => (m < 1 ? 'now' : `${m} min ago`), k: { food_ready: 'Food is ready — serve it', waiter: 'Calling the waiter', bill: 'Asking for the bill', bill_cash: 'Bill — cash', bill_card: 'Bill — card' } },
   };
   const lang = () => ((typeof RF_I18N !== 'undefined' && RF_I18N.lang) || document.documentElement.lang || 'uz').slice(0, 2);
   const w = () => L[lang()] || L.uz;
@@ -100,10 +100,17 @@
     const content = document.getElementById('content');
     if (!content) return;
     let q = content.querySelector(':scope > .ts-queue');
-    const list = open.filter((x) => !hidden.has(x.id));
+    // 🍽 Ready food first (it gets cold), then the calls, oldest first.
+    const list = open.filter((x) => !hidden.has(x.id)).sort((a, b) => (b.kind === 'food_ready') - (a.kind === 'food_ready'));
     if (!onZakazlar() || !list.length) return q?.remove();
     const t = w();
+    const ready = (x) => {
+      const mins = Math.floor((Date.now() - Date.parse(x.created_at)) / 60000);
+      const items = Array.isArray(x.items) ? x.items : [];
+      return `<article class="ts-card ts-ready k-food_ready" data-ts-req="${h(x.id)}" data-rid="${h(x.restaurant_id)}"><div class="ts-ready-h"><span class="ts-ready-badge">✅ ${h(t.ready(Number(x.table_number) || 0))}</span><small>${h(t.ago(mins))}</small></div>${items.length ? `<ul class="ts-ready-items">${items.map((i) => `<li><b>${Number(i.qty) || 1}×</b> <span>${h(i.name)}</span>${i.note ? `<em>${h(i.note)}</em>` : ''}</li>`).join('')}</ul>` : ''}<button type="button" class="ts-served" data-ts-resolve data-served>${h(t.served)}</button></article>`;
+    };
     const card = (x) => {
+      if (x.kind === 'food_ready') return ready(x);
       const mins = Math.floor((Date.now() - Date.parse(x.created_at)) / 60000);
       const ico = x.kind === 'food_ready' ? '🍽' : x.kind === 'waiter' ? '🔔' : x.kind === 'bill_card' ? '💳' : x.kind === 'bill_cash' ? '💵' : '🧾';
       return `<article class="ts-card k-${h(x.kind)}" data-ts-req="${h(x.id)}" data-rid="${h(x.restaurant_id)}"><span class="ts-card-ico" aria-hidden="true">${ico}</span><div class="ts-card-b"><b>${Number(x.table_number) ? 'Stol #' + Number(x.table_number) : '🍽'}</b><span>${h(t.k[x.kind] || t.k.waiter)}</span><small>${h(t.ago(mins))}</small></div><button type="button" class="primary ts-resolve" data-ts-resolve>${h(t.resolve)}</button></article>`;
@@ -135,7 +142,7 @@
     paint();
     try {
       await call('/api/manage/growth', 'POST', { action: 'request_resolve', restaurantId: c.dataset.rid, id: c.dataset.tsReq });
-      toast(w().resolved, 'success');
+      toast(b.hasAttribute('data-served') ? w().servedOk : w().resolved, 'success');
     } catch (err) {
       hidden.delete(c.dataset.tsReq);
       paint();

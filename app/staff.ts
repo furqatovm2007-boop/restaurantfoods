@@ -40,6 +40,12 @@ export async function restaurantAccess(restaurantId: string, u: Who | null, need
 }
 
 /** Restaurants where the user works as staff (for the dashboard and navigation). */
+/** ⛔ Stop-list edits: the owner, the manager and the chef only (not the waiter or the hostess). */
+export async function stopListAccess(restaurantId: string, u: Who | null) {
+  const a = await restaurantAccess(restaurantId, u, 'chef');
+  if (a.level !== 'owner' && a.level !== 'manager' && a.level !== 'chef') throw new ApiError(403, 'Stop-list faqat egasi, menejer yoki oshpaz uchun.');
+  return a;
+}
 export async function staffMemberships(userId: string) {
   const rows = (await env.DB!.prepare('SELECT s.restaurant_id,s.role,r.name,r.plan,r.trial_ends_at,r.paid_until FROM restaurant_staff s JOIN restaurants r ON r.id=s.restaurant_id WHERE s.user_id=?').bind(userId).all<any>()).results;
   return rows.filter((r) => planState(r).features.staffAccounts).map((r) => ({ restaurantId: r.restaurant_id as string, role: r.role as Level, name: r.name as string }));

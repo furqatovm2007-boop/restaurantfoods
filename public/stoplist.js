@@ -1,7 +1,7 @@
 /*
- * ⛔ Stop-list (#/stoplist) — 1-tap dish availability for the restaurant's owner, manager and waiter.
+ * ⛔ Stop-list (#/stoplist) — 1-tap dish availability for the restaurant's owner, manager and chef.
  * Each dish has a switch: off = "Bugun tugadi" for guests (dimmed, no "+"), on = back on sale. The change shows at
- * once (optimistic) and is saved with POST /api/manage { action: 'menu_stock' } (owner / manager / waiter; the
+ * once (optimistic) and is saved with POST /api/manage { action: 'menu_stock' } (owner / manager / chef; the
  * server refuses anyone else); a failure flips it back with the reason. "Barchasi / Stop-listdagilar" filters,
  * "Hammasini yoqish" puts every dish back on sale the next morning ({ action: 'menu_stock_all' }).
  * Data: menu.available (no migration).
@@ -30,7 +30,7 @@
       const r = list.find((x) => x.id === state.managedRestaurant) || list[0];
       if (r) return { id: r.id, name: r.name };
     }
-    const staff = (u.staff || []).filter((m) => ['manager', 'waiter'].includes(m.role));
+    const staff = (u.staff || []).filter((m) => ['manager', 'chef'].includes(m.role));
     let saved = '';
     try {
       saved = localStorage.getItem('rf-staff-restaurant') || '';

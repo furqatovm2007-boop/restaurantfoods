@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { ApiError } from './http';
-import { restaurantAccess } from './staff';
+import { restaurantAccess, stopListAccess } from './staff';
+export { stopListAccess };
 import { telegram, telegramConfigured, html } from './telegram';
 import { startDispatch } from './courier-dispatch';
 
@@ -18,7 +19,7 @@ import { startDispatch } from './courier-dispatch';
  *    a table order / pre-order calls the waiter ("Taom tayyor") through the staff queue.
  * The chef level sees nothing else (bookings, phones, money, settings stay closed: rank below hostess).
  */
-export type KitchenState = 'new' | 'preparing' | 'ready';
+export type KitchenState = 'new' | 'preparing' | 'ready' | 'served';
 const KEY = (id: string) => 'kds:' + id;
 const TZ = 5 * 3600000;
 
@@ -61,7 +62,7 @@ export async function tickets(restaurantId: string, now = Date.now()) {
   const out: any[] = [];
   for (const o of orders) {
     const k = st[o.id] || {};
-    if (k.state === 'ready') continue;
+    if (k.state === 'ready' || k.state === 'served') continue;
     const table = o.fulfillment === 'table' ? Number(String(o.delivery_address || '').match(/Stol #(\d+)/)?.[1]) || null : null;
     out.push({ kind: 'order', id: o.id, no: String(o.id).slice(0, 4).toUpperCase(), type: o.fulfillment === 'delivery' ? 'delivery' : o.fulfillment === 'table' ? 'table' : 'pickup', table, items: itemsOf(o.items), at: o.created_at, state: k.state === 'preparing' ? 'preparing' : 'new', eta: k.eta || null, startedAt: k.startedAt || null, pending: o.status === 'pending' });
   }

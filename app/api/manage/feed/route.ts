@@ -2,6 +2,18 @@ import { env } from 'cloudflare:workers';
 import { identity } from '../../../access';
 import { ApiError, json, failure } from '../../../http';
 import { banquetsOf } from '../../../banquets';
+
+// 🍽 "Tayyor — Stol #5": the dishes of a ready ticket (no discount / decoration lines), for the waiter's card.
+function dishes(raw: unknown) {
+  let list: any[] = [];
+  try {
+    list = typeof raw === 'string' ? JSON.parse(raw) : [];
+  } catch {}
+  return (Array.isArray(list) ? list : [])
+    .filter((i) => i && !/^(discount|decor):/.test(String(i.id || '')) && Number(i.quantity) > 0)
+    .slice(0, 30)
+    .map((i) => ({ name: String(i.name || '').slice(0, 80), qty: Number(i.quantity) || 1, note: typeof i.note === 'string' ? i.note.slice(0, 120) : '' }));
+}
 export const dynamic = 'force-dynamic';
 
 /*
@@ -43,11 +55,11 @@ export async function GET(request: Request) {
     // Tables calling now (QR "Ofitsiant" / "Hisob" and the booking's call buttons): every open one of the last
     // 3 hours, for every staff level — the screen rings for the new ones and lists them on Zakazlar.
     const requests = (
-      await env.DB!.prepare(`SELECT q.id,q.restaurant_id,r.name AS restaurant_name,q.table_number,q.kind,q.created_at FROM service_requests q JOIN restaurants r ON r.id=q.restaurant_id WHERE q.restaurant_id IN (${marks(all)}) AND q.resolved_at IS NULL AND q.created_at>? ORDER BY q.created_at LIMIT 30`)
+      await env.DB!.prepare(`SELECT q.id,q.restaurant_id,r.name AS restaurant_name,q.table_number,q.kind,q.created_at,CASE WHEN q.kind='food_ready' THEN COALESCE((SELECT o.items FROM orders o WHERE o.id=q.booking_id AND o.restaurant_id=q.restaurant_id),(SELECT b.preorder_items FROM bookings b WHERE b.id=q.booking_id AND b.restaurant_id=q.restaurant_id)) END AS items FROM service_requests q JOIN restaurants r ON r.id=q.restaurant_id WHERE q.restaurant_id IN (${marks(all)}) AND q.resolved_at IS NULL AND q.created_at>? ORDER BY q.created_at LIMIT 30`)
         .bind(...all, new Date(now.getTime() - 3 * 3600000).toISOString())
         .all()
         .catch(() => ({ results: [] }))
-    ).results;
+    ).results.map((q: any) => ({ ...q, items: q.kind === 'food_ready' ? dishes(q.items) : undefined }));
     // New banquet inquiries (app/banquets.ts) for the owner and managers.
     const banquets: unknown[] = [];
     for (const id of all.filter((x) => (RANK[places.get(x)!] || 0) >= RANK.manager))
