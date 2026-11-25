@@ -5,11 +5,11 @@ import { telegram, html, restaurantChats } from '../../../telegram';
 export const dynamic = 'force-dynamic';
 
 /*
- * A guest at the table calls the waiter or asks for the bill from their active booking. Allowed from
+ * A guest at the table calls the waiter from their active booking (no "Hisob": guests pay at the cashier). Allowed from
  * 30 minutes before the booking until 30 minutes after it ends (or once checked in), at most once a
  * minute per kind. The request appears on the restaurant's staff panel and goes to its Telegram chat.
  */
-const KINDS: Record<string, string> = { waiter: '🔔 Ofitsiantni chaqirmoqda', bill: '🧾 Hisobni so‘ramoqda' };
+const KINDS: Record<string, string> = { waiter: '🔔 Ofitsiantni chaqirmoqda' };
 const minutesOf = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
 
 export async function POST(request: Request) {
@@ -18,7 +18,7 @@ export async function POST(request: Request) {
     const u = await identity();
     if (!u) throw new ApiError(401, 'Avval kiring.');
     const kind = text(b.kind);
-    if (!KINDS[kind]) throw new ApiError(400, 'Noma’lum so‘rov.');
+    if (!Object.hasOwn(KINDS, kind)) throw new ApiError(400, 'Noma’lum so‘rov.');
     const bk = await env.DB!.prepare("SELECT b.id,b.restaurant_id,b.date,b.slot,b.end_slot,b.table_number,b.status,b.checked_in_at,r.name AS restaurant_name,r.telegram_chat_id FROM bookings b JOIN restaurants r ON r.id=b.restaurant_id WHERE b.id=? AND b.user_id=?").bind(text(b.bookingId), u.userId).first<any>();
     if (!bk || !['pending', 'confirmed'].includes(bk.status)) throw new ApiError(404, 'Faol bron topilmadi.');
     const local = new Date(Date.now() + 5 * 3600000).toISOString();

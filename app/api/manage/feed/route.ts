@@ -55,7 +55,7 @@ export async function GET(request: Request) {
     // Tables calling now (QR "Ofitsiant" / "Hisob" and the booking's call buttons): every open one of the last
     // 3 hours, for every staff level — the screen rings for the new ones and lists them on Zakazlar.
     const requests = (
-      await env.DB!.prepare(`SELECT q.id,q.restaurant_id,r.name AS restaurant_name,q.table_number,q.kind,q.created_at,CASE WHEN q.kind='food_ready' THEN COALESCE((SELECT o.items FROM orders o WHERE o.id=q.booking_id AND o.restaurant_id=q.restaurant_id),(SELECT b.preorder_items FROM bookings b WHERE b.id=q.booking_id AND b.restaurant_id=q.restaurant_id)) END AS items FROM service_requests q JOIN restaurants r ON r.id=q.restaurant_id WHERE q.restaurant_id IN (${marks(all)}) AND q.resolved_at IS NULL AND q.created_at>? ORDER BY q.created_at LIMIT 30`)
+      await env.DB!.prepare(`SELECT q.id,q.restaurant_id,r.name AS restaurant_name,q.table_number,q.kind,q.created_at,CASE WHEN q.kind='food_ready' THEN COALESCE((SELECT o.items FROM orders o WHERE o.id=q.booking_id AND o.restaurant_id=q.restaurant_id),(SELECT b.preorder_items FROM bookings b WHERE b.id=q.booking_id AND b.restaurant_id=q.restaurant_id)) END AS items FROM service_requests q JOIN restaurants r ON r.id=q.restaurant_id WHERE q.restaurant_id IN (${marks(all)}) AND q.kind IN ('waiter','food_ready') AND q.resolved_at IS NULL AND q.created_at>? ORDER BY q.created_at LIMIT 30`)
         .bind(...all, new Date(now.getTime() - 3 * 3600000).toISOString())
         .all()
         .catch(() => ({ results: [] }))
