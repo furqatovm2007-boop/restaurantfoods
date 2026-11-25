@@ -2929,7 +2929,10 @@ ${empty ? `<p class="st-hint">${h(c('stEmpty')[period])}</p>` : ''}${periods()}<
       box.querySelector('[data-online]').onclick = async (e) => {
         e.currentTarget.disabled = true;
         try {
-          const r = await api('/api/delivery', 'POST', { action: 'online', online: e.currentTarget.dataset.online === '1' });
+          // The shift switch (public/courier-shift.js): GPS for going online, the active-delivery guard for offline.
+          const next = e.currentTarget.dataset.online === '1';
+          if (window.RFCourierShift) return draw(await window.RFCourierShift.toggle(next));
+          const r = await api('/api/delivery', 'POST', { action: 'online', online: next });
           draw(r.online);
         } catch (err) {
           say(err.message);

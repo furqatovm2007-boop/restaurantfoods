@@ -41,6 +41,25 @@ const swapOffer = async (id: string, from: Offer, to: Offer | null) => {
   return !!r.meta.changes;
 };
 
+/*
+ * Shift (Onlayn / Oflayn, public/courier-shift.js): 'courier_online:<id>' = { lat, lng, at } — the courier's last
+ * GPS fix; updated_at is refreshed by every shift ping. Offline deletes the row (no offers, no Telegram alerts).
+ * Dispatch takes the nearest online courier to the restaurant, and skips a session whose location is older
+ * than STALE_MIN minutes (an abandoned phone never holds an order).
+ */
+export const STALE_MIN = 45;
+export async function setCourierShift(userId: string, online: boolean, lat?: number | null, lng?: number | null) {
+  if (!online) return setCourierOnline(userId, false);
+  const at = new Date().toISOString();
+  const value = JSON.stringify({ lat: lat ?? null, lng: lng ?? null, at });
+  await env.DB!.prepare("INSERT INTO app_settings (key,value,updated_at,updated_by) VALUES (?,?,?,'courier') ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at").bind(ONLINE + userId, value, at).run();
+}
+/** A shift ping: the courier's position while online (refreshes the 45-minute freshness). False when offline. */
+export async function courierPing(userId: string, lat: number, lng: number) {
+  const at = new Date().toISOString();
+  const r = await env.DB!.prepare('UPDATE app_settings SET value=?,updated_at=? WHERE key=?').bind(JSON.stringify({ lat, lng, at }), at, ONLINE + userId).run();
+  return !!r.meta.changes;
+}
 export async function setCourierOnline(userId: string, online: boolean) {
   if (online) await env.DB!.prepare("INSERT INTO app_settings (key,value,updated_at,updated_by) VALUES (?,'1',?,'courier') ON CONFLICT(key) DO UPDATE SET value='1',updated_at=excluded.updated_at").bind(ONLINE + userId, new Date().toISOString()).run();
   else await env.DB!.prepare('DELETE FROM app_settings WHERE key=?').bind(ONLINE + userId).run();
@@ -59,19 +78,41 @@ interface OrderRow {
   restaurant_id: string;
   restaurant_name: string;
   restaurant_address: string;
+  restaurant_lat?: number | null;
+  restaurant_lng?: number | null;
 }
 const loadOrder = (id: string) =>
-  env.DB!.prepare('SELECT o.id,o.status,o.fulfillment,o.delivery_status,o.courier_id,o.total,o.delivery_fee,o.delivery_address,o.restaurant_id,r.name AS restaurant_name,r.address AS restaurant_address FROM orders o JOIN restaurants r ON r.id=o.restaurant_id WHERE o.id=?').bind(id).first<OrderRow>();
+  env.DB!.prepare('SELECT o.id,o.status,o.fulfillment,o.delivery_status,o.courier_id,o.total,o.delivery_fee,o.delivery_address,o.restaurant_id,r.name AS restaurant_name,r.address AS restaurant_address,r.latitude AS restaurant_lat,r.longitude AS restaurant_lng FROM orders o JOIN restaurants r ON r.id=o.restaurant_id WHERE o.id=?').bind(id).first<OrderRow>();
 const open = (o: OrderRow | null) => !!o && o.status === 'confirmed' && o.fulfillment === 'delivery' && !o.courier_id && (o.delivery_status || 'unassigned') === 'unassigned';
 const money = (n: number) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' so‘m';
 
-async function nextCourier(tried: string[]) {
+const km = (a: [number, number], b: [number, number]) => {
+  const R = 6371,
+    r = Math.PI / 180,
+    dLat = (b[0] - a[0]) * r,
+    dLng = (b[1] - a[1]) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+};
+export { km as distanceKm };
+/** The nearest free online courier with a fresh location (others after, nearest first; untried only). */
+async function nextCourier(tried: string[], from?: { lat?: number | null; lng?: number | null }) {
+  const fresh = new Date(Date.now() - STALE_MIN * 60000).toISOString();
   const rows = (
     await env.DB!.prepare(
-      "SELECT a.id,a.telegram_chat_id AS chat FROM accounts a JOIN app_settings s ON s.key='courier_online:'||a.id WHERE a.role='courier' AND a.courier_approved=1 AND a.status='active' AND a.telegram_chat_id IS NOT NULL AND a.telegram_chat_id<>'' AND NOT EXISTS (SELECT 1 FROM orders x WHERE x.courier_id=a.id AND x.status='confirmed') AND NOT EXISTS (SELECT 1 FROM app_settings p WHERE p.key LIKE 'offer:%' AND json_extract(p.value,'$.courier')=a.id) ORDER BY s.updated_at",
-    ).all<{ id: string; chat: string }>()
-  ).results;
-  return rows.find((r) => !tried.includes(r.id)) || null;
+      "SELECT a.id,a.telegram_chat_id AS chat,s.value AS pos FROM accounts a JOIN app_settings s ON s.key='courier_online:'||a.id WHERE a.role='courier' AND a.courier_approved=1 AND a.status='active' AND a.telegram_chat_id IS NOT NULL AND a.telegram_chat_id<>'' AND s.updated_at>=? AND NOT EXISTS (SELECT 1 FROM orders x WHERE x.courier_id=a.id AND x.status='confirmed') AND NOT EXISTS (SELECT 1 FROM app_settings p WHERE p.key LIKE 'offer:%' AND json_extract(p.value,'$.courier')=a.id) ORDER BY s.updated_at",
+    ).bind(fresh).all<{ id: string; chat: string; pos: string }>()
+  ).results.filter((r) => !tried.includes(r.id));
+  const origin = Number.isFinite(Number(from?.lat)) && Number.isFinite(Number(from?.lng)) && (from!.lat || from!.lng) ? ([Number(from!.lat), Number(from!.lng)] as [number, number]) : null;
+  const dist = (r: { pos: string }) => {
+    try {
+      const p = JSON.parse(r.pos);
+      return origin && Number.isFinite(p?.lat) && Number.isFinite(p?.lng) ? km(origin, [p.lat, p.lng]) : Infinity;
+    } catch {
+      return Infinity;
+    }
+  };
+  return rows.map((r) => ({ ...r, d: dist(r) })).sort((x, y) => x.d - y.d)[0] || null;
 }
 
 const offerText = (o: OrderRow) =>
@@ -92,7 +133,7 @@ async function offerNext(id: string, prev: Offer | null): Promise<Offer | null> 
     return null;
   }
   const tried = prev?.tried || [];
-  const c = await nextCourier(tried);
+  const c = await nextCourier(tried, { lat: o!.restaurant_lat, lng: o!.restaurant_lng });
   if (!c) {
     const none: Offer = { courier: null, chat: null, msg: null, expires: 0, tried, none: true };
     if (!prev?.none) {

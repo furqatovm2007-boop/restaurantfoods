@@ -27,7 +27,7 @@ window.RFLazy = (() => {
       return loading;
     },
     needed(u) {
-      return !!u && (u.role === 'admin' || u.role === 'restaurant_owner' || (Array.isArray(u.staff) && u.staff.length > 0));
+      return !!u && (u.role === 'admin' || u.role === 'restaurant_owner' || u.role === 'courier' || (Array.isArray(u.staff) && u.staff.length > 0));
     },
   };
 })();

@@ -28,7 +28,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  // Staff-only scripts are lazy; guest scripts stay.
  const html=fs.readFileSync('app/site-html.ts','utf8');
  const lazy=[...html.matchAll(/rel=\\"rf-lazy\\" href=\\"\/([a-z0-9-]+)\.js/g)].map(m=>m[1]);
- assert.deepEqual(lazy.sort(),['admin-hub','alerts','cabinet-hub','checkin','daily-report','hall-pos','menu-import','no-show','pos','smart-vision','stoplist','users-hub']);
+ assert.deepEqual(lazy.sort(),['admin-hub','alerts','cabinet-hub','checkin','courier-shift','daily-report','hall-pos','menu-import','no-show','pos','smart-vision','stoplist','users-hub']);
  for(const g of ['mvp','restaurant','promos','decor','tables','growth','pano360','share-invite','table-service','tg-auth','amenities','banquet'])assert.match(html,new RegExp(`<script src=\\\\"/${g}\\.js\\?v=\\d+\\\\" defer>`),g+' stays eager for guests');
  const mode=fs.readFileSync('public/mvp-mode.js','utf8');assert.match(mode,/window\.RFLazy/);assert.match(fs.readFileSync('ui/restaurant.js','utf8'),/RFLazy\.needed\(state\.user\)\|\|route==='chek'\)\)await RFLazy\.staff\(\)/);
  // Caching: immutable only for content-named files; the live API is never cached.
