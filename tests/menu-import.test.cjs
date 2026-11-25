@@ -8,6 +8,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  assert.equal(mi.mapCategory('Горячие блюда',['Ikkinchi taomlar']),'Ikkinchi taomlar','the restaurant’s own section name wins');
  assert.equal(mi.readDishes({readable:true,items:[{name:'',price_text:'1'},{name:'•  Osh',category:'Milliy taomlar',price_text:'45 ming',description:'350g'},{name:'Osh',category:'x',price_text:'45 000',description:''},{name:'123',price_text:'1'}]}).length,1,'empty / numeric names and duplicates dropped');
  assert.equal(mi.readDishes({readable:true,items:[]}),null);
+ assert.equal(JSON.stringify(mi.extractJson('```json\n{"readable":true,"items":[]}\n```')),'{"readable":true,"items":[]}','```json fences stripped');
+ assert.equal(JSON.stringify(mi.extractJson('Here it is: {"a":1} thanks')),'{"a":1}');assert.equal(mi.extractJson('no json'),null);
+ assert.equal(JSON.stringify(mi.cleanImage({data:'data:image/jpg;base64,QUJD RA=='})),'{"mimeType":"image/jpeg","data":"QUJDRA=="}','data: prefix dropped, type from it');
+ assert.equal(mi.cleanImage({mimeType:'image/gif',data:'QUJD'}),null);
  const gb=mi.geminiBody([{mimeType:'image/jpeg',data:'QUJD'}],['Ikkinchi taomlar']);assert.equal(gb.generationConfig.responseMimeType,'application/json');assert.equal(gb.generationConfig.responseSchema.type,'OBJECT');assert.equal(gb.contents[0].parts[1].inline_data.mime_type,'image/jpeg');assert.match(gb.contents[0].parts[0].text,/Ikkinchi taomlar/);
 
  const db=new DatabaseSync(':memory:');for(const f of fs.readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())db.exec(fs.readFileSync('drizzle/'+f,'utf8'));db.exec('PRAGMA foreign_keys=OFF');
@@ -15,18 +19,18 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  const env={DB},cw={'cloudflare:workers':{env}},http={...load('app/http.ts',cw),throttle:async()=>{}};
  let user=null;const LEVEL={own:'owner',mgr:'manager',wtr:'waiter',adm:'owner'};
  const staff={restaurantAccess:async(rid,u,need)=>{if(!u)throw new http.ApiError(401,'Avval kiring.');const lv=u.role==='admin'?'owner':LEVEL[u.userId];const rank=['waiter','hostess','manager','owner'];if(!lv||rank.indexOf(lv)<rank.indexOf(need))throw new http.ApiError(403,'Restoranga ruxsat yo‘q.');return {r:{id:rid,is_demo:0},level:lv}}};
- let aiKey='';const route=load('app/api/manage/menu-import/route.ts',{...cw,'../../../access':{identity:async()=>user},'../../../http':http,'../../../staff':staff,'../../../ai-key':{storedOpenAiKey:async()=>aiKey},'../../../menu-import':mi},{fetch:(...a)=>globalThis.fetch(...a),AbortSignal});
+ let aiKey='';const route=load('app/api/manage/menu-import/route.ts',{...cw,'../../../access':{identity:async()=>user},'../../../http':http,'../../../staff':staff,'../../../ai-key':{storedOpenAiKey:async()=>aiKey,aiHeaders:async(h)=>h},'../../../auth-service':{authConfig:()=>({url:env.SUPABASE_URL||'',key:env.SUPABASE_ANON_KEY||'',proxy:env.RF_PROXY_SECRET||''})},'../../../menu-import':mi},{fetch:(...a)=>globalThis.fetch(...a),AbortSignal});
  db.prepare("INSERT INTO menu (id,restaurant_id,name,price,available,category) VALUES ('m0','r1','Osh',45000,1,'Ikkinchi taomlar')").run();
  const calls=[];let reply=null;globalThis.fetch=async(url,init)=>{calls.push({url:String(url),init});return reply()};
  const post=async(b,who)=>{user=who;const r=await route.POST(request('/api/manage/menu-import',{restaurantId:'r1',...b}));return {status:r.status,body:await r.json()}};
  const OWN={userId:'own',role:'restaurant_owner'},MGR={userId:'mgr',role:'customer'},WTR={userId:'wtr',role:'customer'},ADM={userId:'adm',role:'admin'},CUS={userId:'c',role:'customer'};
  const img=[{mimeType:'image/jpeg',data:'QUJDRA=='}];
  assert.equal((await post({action:'parse',images:img},null)).status,401);
- assert.equal((await post({action:'parse',images:img},CUS)).status,403,'customer');
+ {const x=await post({action:'parse',images:img},CUS);assert.deepEqual([x.status,x.body.error],[403,'MENU_ROLE_FORBIDDEN'],'customer: its own code');}
  assert.equal((await post({action:'parse',images:img},WTR)).status,403,'waiter');
  assert.equal((await post({action:'parse',images:[]},OWN)).status,400,'no photo');
  assert.equal((await post({action:'parse',images:Array(6).fill(img[0])},OWN)).status,400,'more than 5');
- assert.equal((await post({action:'parse',images:[{mimeType:'image/gif',data:'QUJD'}]},OWN)).status,400,'gif refused');
+ {const x=await post({action:'parse',images:[{mimeType:'image/gif',data:'QUJD'}]},OWN);assert.deepEqual([x.status,x.body.error],[400,'MENU_BAD_IMAGE'],'gif refused');}
  let r=await post({action:'parse',images:img},OWN);assert.deepEqual([r.status,r.body.error],[503,'AI_NOT_CONFIGURED'],'no key: a clear code, nothing invented');
  // Gemini (Worker secret): structured JSON; the key goes in a header, never to the browser.
  env.GEMINI_API_KEY='AIza-test';
@@ -41,6 +45,14 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  // Without Gemini: the platform's OpenAI key, strict json_schema.
  delete env.GEMINI_API_KEY;aiKey='sk-test';reply=()=>new Response(JSON.stringify({choices:[{message:{content:JSON.stringify({readable:true,items:[{name:'Lag‘mon',category:'Issiq taomlar',price_text:'40 000',description:''}]})}}]}));
  r=await post({action:'parse',images:img},ADM);assert.equal(r.status,200);assert.equal(calls.at(-1).url,'https://api.openai.com/v1/chat/completions');assert.equal(JSON.parse(calls.at(-1).init.body).response_format.type,'json_schema');
+ // The platform's working AI: the Supabase Edge Function (x-rf-service: menu, proxy secret) — no key in the Worker.
+ aiKey='';Object.assign(env,{SUPABASE_URL:'https://x.supabase.co',SUPABASE_ANON_KEY:'anon',RF_PROXY_SECRET:'proxy-secret'});
+ reply=()=>new Response(JSON.stringify({content:'```json\n'+JSON.stringify({readable:true,items:[{name:'Somsa',category:'Pishiriqlar',price_text:'8 ming',description:''}]})+'\n```',engine:'openai',model:'gpt-4o-mini'}),{status:200});
+ r=await post({action:'parse',images:[{data:'data:image/webp;base64,QUJDRA=='}]},OWN);assert.equal(r.status,200,'edge path works');assert.deepEqual(r.body.items.map(i=>[i.name,i.price]),[['Somsa',8000]]);assert.equal(r.body.engine,'openai');
+ const ec=calls.at(-1);assert.equal(ec.url,'https://x.supabase.co/functions/v1/restaurantfoods-ai');assert.equal(ec.init.headers['X-RF-Service'],'menu');assert.equal(ec.init.headers['X-RF-Proxy'],'proxy-secret');
+ const eb=JSON.parse(ec.init.body);assert.equal(eb.images[0].mimeType,'image/webp');assert.equal(eb.images[0].data,'QUJDRA==','prefix stripped before the AI');assert.equal(eb.schema.type,'object');
+ for(const [st,err,code] of [[503,'AI_CONFIGURATION','AI_NOT_CONFIGURED'],[503,'AI_BILLING_REQUIRED','AI_BILLING_REQUIRED'],[429,'AI_LIMIT','AI_LIMIT'],[503,'AI_KEY_INVALID','AI_KEY_INVALID'],[401,'AI_LOGIN_REQUIRED','AI_PROXY_REJECTED'],[404,undefined,'AI_PROXY_MISSING']]){reply=()=>new Response(JSON.stringify(err?{error:err}:{}),{status:st});r=await post({action:'parse',images:img},OWN);assert.equal(r.body.error,code,err+' → '+code)}
+ delete env.SUPABASE_URL;delete env.RF_PROXY_SECRET;
  // Bulk save: one batch, duplicates of the current menu skipped, bad lines named.
  assert.equal((await post({action:'save',items:[{name:'Somsa',category:'x',price:8000}]},WTR)).status,403,'waiter cannot save');
  r=await post({action:'save',items:[{name:'Somsa',category:'Non',price:0}]},OWN);assert.equal(r.status,400);assert.match(r.body.error,/1-qator \(Somsa\): narx/);

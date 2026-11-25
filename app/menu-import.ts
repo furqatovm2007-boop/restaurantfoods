@@ -102,6 +102,37 @@ export function prompt(own: string[]) {
   ].join('\n');
 }
 const ITEM_PROPS = { name: { type: 'string' }, category: { type: 'string' }, price_text: { type: 'string' }, description: { type: 'string' } };
+/** The structured-output schema (OpenAI strict json_schema; Gemini's responseSchema is derived from it). */
+export const MENU_SCHEMA = { type: 'object', additionalProperties: false, properties: { readable: { type: 'boolean' }, items: { type: 'array', items: { type: 'object', additionalProperties: false, properties: ITEM_PROPS, required: ['name', 'category', 'price_text', 'description'] } } }, required: ['readable', 'items'] };
+/** The model's text → JSON: ```json fences and text around the object are dropped; null when it is not JSON. */
+export function extractJson(text: unknown): any {
+  let t = String(text ?? '').trim();
+  const fence = t.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fence) t = fence[1].trim();
+  const a = t.search(/[[{]/),
+    b = Math.max(t.lastIndexOf('}'), t.lastIndexOf(']'));
+  if (a < 0 || b < a) return null;
+  try {
+    return JSON.parse(t.slice(a, b + 1));
+  } catch {
+    return null;
+  }
+}
+/** A photo from the browser: 'data:image/jpeg;base64,…' or plain base64; the type from the prefix when present. */
+export function cleanImage(i: any): { mimeType: string; data: string } | null {
+  if (!i || typeof i.data !== 'string') return null;
+  let data = i.data.trim(),
+    mimeType = typeof i.mimeType === 'string' ? i.mimeType.toLowerCase() : '';
+  const m = data.match(/^data:(image\/[a-z+.-]+);base64,/i);
+  if (m) {
+    mimeType = m[1].toLowerCase();
+    data = data.slice(m[0].length);
+  }
+  if (mimeType === 'image/jpg') mimeType = 'image/jpeg';
+  data = data.replace(/\s+/g, '');
+  if (!IMAGE_TYPES.includes(mimeType) || !data || data.length > MAX_IMAGE_BASE64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) return null;
+  return { mimeType, data };
+}
 
 /** Gemini generateContent body: the photos inline, JSON output with a response schema. */
 export function geminiBody(images: { mimeType: string; data: string }[], own: string[]) {

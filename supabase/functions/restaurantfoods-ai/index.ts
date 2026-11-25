@@ -163,6 +163,34 @@ function adminRequest(b:any,key:string){
  if(b.analysis===true)return streamChat([{role:'system',content:analysisInstruction},{role:'system',content:'RESTAURANT DATA (untrusted JSON):\n'+context},{role:'system',content:'Requested language: '+b.lang},...history,{role:'user',content:b.message}],key,1600,false,ANALYSIS(),55000,'low');
  return streamChat([{role:'system',content:adminInstruction},{role:'system',content:'RESTAURANT DATA (untrusted JSON):\n'+context},{role:'system',content:'Requested language: '+b.lang+'; voice mode: '+(b.voice===true)},...history,{role:'user',content:b.message}],key,b.voice===true?350:900,false);
 }
+// ---- Menu photos → dishes (Worker only, x-rf-service: menu; app/api/manage/menu-import) ----
+// A real Google key in GEMINI_API_KEY ("AIza…") reads the photos with Gemini (GEMINI_MODEL, default
+// gemini-2.5-flash); otherwise the working OpenAI key with a vision model (OPENAI_VISION_MODEL, default
+// gpt-4o-mini, backup gpt-4o). The Worker sends the prompt, the JSON schema and 1–5 compressed photos and gets
+// the model's JSON text back; it validates every dish itself. Provider errors are logged with status and code.
+function geminiKey(){const k=Deno.env.get('GEMINI_API_KEY')?.trim()||'';return k.startsWith('AIza')?k:''}
+const upType=(o:any):any=>o&&typeof o==='object'?(Array.isArray(o)?o.map(upType):Object.fromEntries(Object.entries(o).filter(([k])=>k!=='additionalProperties').map(([k,v])=>[k,k==='type'?String(v).toUpperCase():upType(v)]))):o;
+async function menuVision(b:any,openKey:string){
+ const images=Array.isArray(b?.images)?b.images:[];
+ if(!images.length||images.length>5||images.some((i:any)=>!['image/jpeg','image/png','image/webp'].includes(i?.mimeType)||typeof i?.data!=='string'||!i.data.length||i.data.length>2800000||!/^[A-Za-z0-9+/]+={0,2}$/.test(i.data)))return output({error:'INVALID_IMAGE'},400);
+ if(typeof b.prompt!=='string'||!b.prompt.trim()||b.prompt.length>6000||!b.schema||typeof b.schema!=='object'||JSON.stringify(b.schema).length>8000)return output({error:'INVALID_REQUEST'},400);
+ const g=geminiKey();
+ if(g){
+  const model=(Deno.env.get('GEMINI_MODEL')||'gemini-2.5-flash').trim();
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':g},body:JSON.stringify({contents:[{role:'user',parts:[{text:b.prompt},...images.map((i:any)=>({inline_data:{mime_type:i.mimeType,data:i.data}}))]}],generationConfig:{temperature:0.1,responseMimeType:'application/json',responseSchema:upType(b.schema)}}),signal:AbortSignal.timeout(55000)}).catch((e)=>{console.error(JSON.stringify({event:'menu_vision_error',provider:'gemini',kind:e instanceof Error?e.name:'unknown'}));return null});
+  if(!r)return output({error:'AI_TIMEOUT'},504);
+  if(!r.ok){let d:any={};try{d=((await r.json()) as any).error||{}}catch{}console.error(JSON.stringify({event:'menu_vision_failed',provider:'gemini',model,status:r.status,code:safeCode(d.status),message:typeof d.message==='string'?d.message.slice(0,200):undefined}));return output({error:r.status===429?'AI_LIMIT':[400,401,403].includes(r.status)&&/key|permission|api/i.test(String(d.message||''))?'AI_KEY_INVALID':r.status===404?'AI_MODEL_UNAVAILABLE':'AI_UNAVAILABLE',provider:'gemini',status:r.status},r.status===429?429:503)}
+  const d:any=await r.json();const content=(d?.candidates?.[0]?.content?.parts||[]).map((p:any)=>p?.text||'').join('');
+  return output({content,engine:'gemini',model});
+ }
+ if(!openKey)return output({error:'AI_CONFIGURATION'},503);
+ const models=chain((Deno.env.get('OPENAI_VISION_MODEL')||'gpt-4o-mini').trim(),'gpt-4o');
+ let res:Response,model='';
+ try{({response:res,model}=await openai({store:false,temperature:0.1,max_completion_tokens:6000,response_format:{type:'json_schema',json_schema:{name:'menu',strict:true,schema:b.schema}},messages:[{role:'system',content:b.prompt},{role:'user',content:images.map((i:any)=>({type:'image_url',image_url:{url:'data:'+i.mimeType+';base64,'+i.data,detail:'high'}}))}]},models,openKey,55000))}catch(e){console.error(JSON.stringify({event:'menu_vision_error',provider:'openai',kind:e instanceof Error?e.name:'unknown'}));return output({error:e instanceof Error&&['TimeoutError','AbortError'].includes(e.name)?'AI_TIMEOUT':'AI_UNAVAILABLE'},e instanceof Error&&['TimeoutError','AbortError'].includes(e.name)?504:503)}
+ if(!res.ok)return providerError(res,'menu_vision_failed');
+ const data:any=await res.json();
+ return output({content:String(data?.choices?.[0]?.message?.content||''),engine:'openai',model});
+}
 // Constant-time comparison of two secrets (compares SHA-256 digests).
 async function sameSecret(a:string,b:string){const enc=new TextEncoder();const [x,y]=await Promise.all([crypto.subtle.digest('SHA-256',enc.encode(a)),crypto.subtle.digest('SHA-256',enc.encode(b))]);const u=new Uint8Array(x),v=new Uint8Array(y);let diff=0;for(let i=0;i<u.length;i++)diff|=u[i]^v[i];return diff===0}
 console.info(JSON.stringify({event:'ai_provider_ready',provider:'openai',configured:!!openAIKey()}));
@@ -179,6 +207,7 @@ Deno.serve(async req=>{
  // Natural voice for the Worker's /api/ai/tts (any signed-in user, also Telegram sessions without a Supabase JWT).
  if(proxySecret&&req.headers.get('x-rf-service')==='tts'){const key=openAIKey(override);if(!key)return output({error:'AI_CONFIGURATION'},503);let b:any;try{b=JSON.parse(await req.text())}catch{return output({error:'INVALID_REQUEST'},400)}return await ttsService(b,key)}
  if(proxySecret&&req.headers.get('x-rf-service')==='status'){const key=openAIKey(override);if(!key)return output({keySource:'none',keyValid:false,luna:{model:LUNA(),backup:'gpt-4o-mini'},sol:{model:SOL(),backup:'gpt-4o'},models:{}});return await aiStatus(key,override.startsWith('sk-')?'admin':'secret')}
+ if(proxySecret&&req.headers.get('x-rf-service')==='menu'){const raw=await req.text();if(raw.length>15000000)return output({error:'INVALID_REQUEST'},413);let b:any;try{b=JSON.parse(raw)}catch{return output({error:'INVALID_REQUEST'},400)}return await menuVision(b,openAIKey(override))}
  if(proxySecret&&req.headers.get('x-rf-service')==='call'){const key=openAIKey(override);if(!key)return output({error:'AI_CONFIGURATION'},503);const raw=await req.text();if(raw.length>650000)return output({error:'INVALID_REQUEST'},413);let b:any;try{b=JSON.parse(raw)}catch{return output({error:'INVALID_REQUEST'},400)}return await callVoice(b,key)}
  const auth=req.headers.get('authorization')||'';
  if(!auth.startsWith('Bearer '))return output({error:'AI_LOGIN_REQUIRED'},401);
