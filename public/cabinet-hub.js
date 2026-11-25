@@ -757,9 +757,12 @@ ${r ? `<div class="own-status"><span class="cab-st st-${h(r.status)}">${h(o('st'
     head0.insertAdjacentHTML('afterend', `<div class="adm-root cab-head pos-back">${head(o('pos'), 'pos', 'teal', '#/manage')}</div>`);
   }
   window.addEventListener('hashchange', () => setTimeout(posBack, 400));
-  document.addEventListener('DOMContentLoaded', () => {
+  // Loaded lazily for staff (public/mvp-mode.js RFLazy): the page may already be parsed.
+  const watchPos = () => {
     const content = document.getElementById('content');
     if (content) new MutationObserver(posBack).observe(content, { childList: true });
-  });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchPos, { once: true });
+  else watchPos();
   window.RFCabinetHub = { apply, qrPage, staffPage, tablesPage };
 })();

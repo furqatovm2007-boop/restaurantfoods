@@ -47,7 +47,8 @@ export async function GET(request: Request) {
       const day = new Date(Date.now() + 5 * 3600000).toISOString().slice(0, 10);
       const sales = (await env.DB!.prepare('SELECT * FROM pos_sales WHERE restaurant_id=? ORDER BY created_at DESC LIMIT 60').bind(restaurantId).all<any>()).results.map(saleView);
       const today = await env.DB!.prepare("SELECT COUNT(*) AS count,COALESCE(SUM(total),0) AS total,COALESCE(SUM(CASE WHEN provider='cash' THEN total END),0) AS cash,COALESCE(SUM(CASE WHEN provider='card' THEN total END),0) AS card,COALESCE(SUM(CASE WHEN provider IN ('payme','click') THEN total END),0) AS online FROM pos_sales WHERE restaurant_id=? AND status='paid' AND substr(receipt_no,3,6)=?").bind(restaurantId, day.slice(2).replace(/-/g, '')).first();
-      return json({ sales, today });
+      // The day's takings (total / cash / card) are money: manager and owner only, as on the staff panel.
+      return json({ sales, today: level === 'manager' || level === 'owner' ? today : null });
     }
     throw new ApiError(400, 'Noma’lum bo‘lim.');
   } catch (e) {

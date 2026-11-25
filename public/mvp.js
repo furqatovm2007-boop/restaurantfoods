@@ -1316,7 +1316,7 @@
     const d = document.createElement('dialog');
     d.className = 'mm-sheet';
     d.setAttribute('aria-label', m.name);
-    d.innerHTML = `<div class="mm-sheet-media">${m.image_url ? `<img src="${h(m.image_url)}" alt="${h(m.name)}">` : `<span class="mm-sheet-ph">${mmIco('other', 48)}</span>`}${m.hit ? '<span class="mm-hit">Hit</span>' : ''}${m.available ? '' : `<span class="mm-soldout mm-sheet-sold">${h(mm('soldOut'))}</span>`}<button type="button" class="mm-sheet-x" data-x aria-label="${h(mm('close'))}">×</button></div>
+    d.innerHTML = `<div class="mm-sheet-media">${m.image_url ? `<img src="${h(m.image_url)}" alt="${h(m.name)}" loading="lazy" decoding="async">` : `<span class="mm-sheet-ph">${mmIco('other', 48)}</span>`}${m.hit ? '<span class="mm-hit">Hit</span>' : ''}${m.available ? '' : `<span class="mm-soldout mm-sheet-sold">${h(mm('soldOut'))}</span>`}<button type="button" class="mm-sheet-x" data-x aria-label="${h(mm('close'))}">×</button></div>
 <div class="mm-sheet-body"><h2>${h(m.name)}</h2><p class="mm-sheet-price">${money(m.price)}</p>${m.description ? `<p class="mm-sheet-desc">${h(m.description)}</p>` : ''}${m.ingredients ? `<p class="muted"><b>${h(mm('ingr'))}:</b> ${h(m.ingredients)}</p>` : ''}${m.allergens ? `<p class="muted"><b>${h(mm('allerg'))}:</b> ${h(m.allergens)}</p>` : ''}${m.model_3d_url ? `<button type="button" class="quiet mm-sheet-3d" data-3dv>${h(mm('view3d'))}</button>` : ''}
 <label class="mm-sheet-note">${h(mm('note'))}<textarea data-note rows="2" maxlength="120" placeholder="${h(mm('notePh'))}">${h(noteOf(r.id, id))}</textarea></label>
 <div class="mm-sheet-foot${m.available ? '' : ' off'}"><span class="mvp-qty"><button type="button" data-q="-1" aria-label="−" ${m.available ? '' : 'disabled'}>−</button><b data-qv>${qty}</b><button type="button" data-q="1" aria-label="+" ${m.available ? '' : 'disabled'}>+</button></span><button type="button" class="primary mm-sheet-add" data-add ${m.available ? '' : 'disabled'}><span data-add-l>${h(inCart ? mm('save') : mm('add'))}</span><b data-sum>${money(m.price * qty)}</b></button></div>
@@ -1608,11 +1608,11 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
       Object.assign(viewer, { src: m.model_3d_url, alt: m.name });
       for (const [k, v] of Object.entries({ 'camera-controls': '', 'auto-rotate': '', 'touch-action': 'pan-y', 'shadow-intensity': '1', 'interaction-prompt': 'auto', exposure: '1' })) viewer.setAttribute(k, v);
       if (m.image_url) viewer.setAttribute('poster', m.image_url);
-      viewer.addEventListener('error', () => (stage.innerHTML = `${m.image_url ? `<img src="${h(m.image_url)}" alt="">` : '<span class="mvp-dish-ph" aria-hidden="true">🍽</span>'}<p class="muted">${h(c('fail3d'))}</p>`));
+      viewer.addEventListener('error', () => (stage.innerHTML = `${m.image_url ? `<img src="${h(m.image_url)}" alt="" loading="lazy" decoding="async">` : '<span class="mvp-dish-ph" aria-hidden="true">🍽</span>'}<p class="muted">${h(c('fail3d'))}</p>`));
       viewer.addEventListener('load', () => stage.querySelector('.mvp-3d-wait')?.remove());
       stage.append(viewer);
     } catch {
-      stage.innerHTML = `${m.image_url ? `<img src="${h(m.image_url)}" alt="">` : '<span class="mvp-dish-ph" aria-hidden="true">🍽</span>'}<p class="muted">${h(c('fail3d'))}</p>`;
+      stage.innerHTML = `${m.image_url ? `<img src="${h(m.image_url)}" alt="" loading="lazy" decoding="async">` : '<span class="mvp-dish-ph" aria-hidden="true">🍽</span>'}<p class="muted">${h(c('fail3d'))}</p>`;
     }
   }
   /*

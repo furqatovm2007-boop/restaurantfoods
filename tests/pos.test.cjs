@@ -65,6 +65,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  s=(await (await post({action:'sale_create',method:'card',items:[{productId:non.id,qty:1}]})).json()).sale;assert.equal((await post({action:'sale_refund',id:s.id})).status,403,'waiter cannot refund');
  user={userId:'m1',role:'customer'};assert.equal((await post({action:'sale_refund',id:s.id})).status,200);assert.equal(db.prepare("SELECT stock FROM pos_products WHERE id=?").get(non.id).stock,2);
  const t=(await (await get('view=sales')).json()).today;assert.ok(t.count>=3&&t.cash>=24000);
+ user={userId:'w1',role:'customer'};{const ws=await (await get('view=sales')).json();assert.equal(ws.today,null,'a waiter sees receipts, not the day\'s takings');assert.ok(ws.sales.length>=3)}user={userId:'m1',role:'customer'};
  assert.equal((await post({action:'product_delete',id:cola})).status,200);
  console.log('PASS pos: goods base with EAN-13, one-scan lookup, server prices, all-or-nothing stock, cash change, Payme/Click QR via callbacks, refunds restock, staff levels, e-receipt key');
 })().catch(e=>{console.error(e);process.exitCode=1});

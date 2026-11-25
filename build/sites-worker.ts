@@ -43,6 +43,13 @@ export default {
     if (path.startsWith("/api/")) ctx.waitUntil(runWithContext(ctx, () => advanceOffers()).catch(() => {}));
     // Health watch: 5xx API responses are counted after the response (see app/health.ts).
     if (response.status >= 500 && path.startsWith("/api/")) ctx.waitUntil(recordServerError().catch(() => {}));
+    // Live data is never cached: an /api/* answer without its own Cache-Control (webhooks, plain-text errors)
+    // gets no-store; content-addressed media (/api/media) keeps its own immutable header.
+    if (path.startsWith("/api/") && !response.headers.has("Cache-Control")) {
+      const out = new Response(response.body, response);
+      out.headers.set("Cache-Control", "private, no-store");
+      return out;
+    }
     return response;
   },
   // Cron trigger (vite.config.ts): Call AI confirmation calls 2 hours before bookings, the daily

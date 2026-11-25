@@ -6,7 +6,7 @@
  *   A tap: the phone's own share sheet (navigator.share) when there is one; otherwise a small sheet with
  *   "Telegramda yuborish" (t.me/share/url) and "Matnni nusxalash" (→ toast "Taklifnoma nusxalandi").
  * The message (uz / ru / en): restaurant, date, time, table and guests, a Yandex Maps and a Google Maps link to
- * the restaurant, and its page on restaurantfoods.online. Nothing is sent anywhere by the site itself.
+ * the restaurant, and its shareable page restaurantfoods.online/r/<id> (rich Telegram / WhatsApp preview). Nothing is sent anywhere by the site itself.
  */
 (() => {
   'use strict';
@@ -45,7 +45,9 @@
       lat = Number(r?.latitude),
       lng = Number(r?.longitude),
       hasPoint = Number.isFinite(lat) && Number.isFinite(lng) && (lat || lng);
-    const url = `${SITE}/#/restaurant/${encodeURIComponent(info.rid || '')}`;
+    // /r/<id> (app/r/[id]/route.ts): Telegram / WhatsApp show a rich card (photo, name, rating) and people land
+    // on the restaurant in the app — a #/restaurant link is plain blue text to link-preview bots.
+    const url = `${SITE}/r/${encodeURIComponent(info.rid || '')}`;
     const where = [name, r?.address].filter(Boolean).join(', ');
     const yandex = hasPoint ? `https://yandex.uz/maps/?pt=${lng},${lat}&z=17&l=map` : `https://yandex.uz/maps/?text=${encodeURIComponent(where)}`;
     const google = hasPoint ? `https://www.google.com/maps/search/?api=1&query=${lat},${lng}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(where)}`;
