@@ -10,7 +10,7 @@ import { interval, minutes, endMinuteSQL } from '../../../table-rules';
 import { quoteBookingMeals } from '../../../booking-preorder';
 import { decorationsOf, quoteDecorations } from '../../../decorations';
 import { requireBooker } from '../../../booking-auth';
-import { findPromo, claimPromo, quietAt, quietOf } from '../../../promos';
+import { bookingPromo, findPromo, quietAt, quietOf } from '../../../promos';
 import { bookingSlot, seatedWindow, SEATED_MESSAGE } from '../../../booking-rules';
 import { notifyBooking, notifyCustomer } from '../../../telegram';
 import { otherHold, releaseHolds } from '../../../holds';
@@ -102,7 +102,7 @@ export async function POST(request: Request) {
       discountReason = '',
       general: Awaited<ReturnType<typeof findPromo>> = null;
     if (typeof b.promoCode === 'string' && b.promoCode.trim()) {
-      general = await findPromo(restaurantId, b.promoCode, Number.MAX_SAFE_INTEGER);
+      general = await bookingPromo(b.promoCode);
       if (!general) throw new ApiError(400, 'Bunday promokod topilmadi.');
       if (general.type === 'percent' && general.minOrder && preorder.total < general.minOrder) throw new ApiError(400, `Promokod ${general.minOrder.toLocaleString('ru-RU').replace(/[\s,]/g, ' ')} so‘mdan boshlab buyurtmalar uchun.`);
       discountReason = 'promo';
@@ -161,11 +161,6 @@ export async function POST(request: Request) {
       .bind(id, restaurantId, userId, date, slot, endSlot, tableNumber, guests, contact, new Date().toISOString(), JSON.stringify(preorder.items), preorder.total, amount ? 'p2p_wait' : 'not_required', general ? general.code : null, discount, discountReason, discountAmount, discountMin, restaurantId, date, tableNumber, tableNumber, end, start)
       .run();
     if (!result.meta.changes) throw new ApiError(409, 'Bu stol tanlangan vaqtda band. Boshqa vaqt yoki stol tanlang.');
-    // The promo code's use is counted now; if its limit was reached meanwhile the booking stays, without it.
-    if (general && !(await claimPromo(general.scope, general.code, general.maxUses))) {
-      await env.DB!.prepare("UPDATE bookings SET discount_percent=0,discount_amount=0,discount_min_order=0,discount_reason='',promo_code=NULL WHERE id=?").bind(id).run();
-      delete (summary as any).discount;
-    }
     if (extras.length) {
       const group = await addGroupTables({ id, restaurantId, userId, date, slot, endSlot, guests, phone: contact, status: 'pending', createdAt: new Date().toISOString() }, extras, [{ number: tableNumber, seats: Number(table.seats) || 0 }, ...extras]);
       if (!group) throw new ApiError(409, 'Tanlangan stollardan biri shu vaqtda band bo‘lib qoldi. Zalni yangilab, boshqa stol tanlang.');

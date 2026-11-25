@@ -6,7 +6,7 @@ import { point } from '../../../geo';
 import { banned, guestKeys, BAN_MESSAGE } from '../../../guest-policy';
 import { telegram, html, restaurantChats, prettyPhone, site } from '../../../telegram';
 import { SIMPLE_MVP_MODE } from '../../../mvp';
-import { findPromo, claimPromo, releasePromo, quietAt, quietOf } from '../../../promos';
+import { findPromo, claimPromo, promoWho, quietAt, quietOf } from '../../../promos';
 import { issueSession } from '../../../telegram-login';
 export const dynamic = 'force-dynamic';
 
@@ -56,16 +56,18 @@ export async function POST(request: Request) {
       const note = typeof it.note === 'string' ? it.note.replace(/\s+/g, ' ').trim().slice(0, 120) : '';
       return { id: m.id, name: m.name, price: m.price, quantity, ...(note ? { note } : {}) };
     });
-    // "Aksiya va Promokodlar" (app/promos.ts): a promo code or Sokin soatlar (now), whichever gives more, as one
-    // negative line of the order — so the dashboard, the receipt and the Telegram card all show it.
+    // A platform promo code (app/promos.ts — RestaurantFoods pays it, the restaurant's sum stays whole) or the
+    // restaurant's own Sokin soatlar (now), whichever gives more, as one negative line of the order — so the
+    // dashboard ("Chegirma RestaurantFoods hisobidan"), the receipt and the Telegram card all show it.
     let off = 0,
       offLine = '',
       promo: Awaited<ReturnType<typeof findPromo>> = null;
+    const who = await promoWho(u);
     if (typeof b.promoCode === 'string' && b.promoCode.trim()) {
-      promo = await findPromo(restaurantId, b.promoCode, subtotal);
+      promo = await findPromo(restaurantId, b.promoCode, subtotal, who);
       if (!promo) throw new ApiError(400, 'Bunday promokod topilmadi.');
       off = promo.discount;
-      offLine = `🏷 Promokod ${promo.code}${promo.type === 'percent' ? ` (−${promo.value}%)` : ''}`;
+      offLine = `🏷 Promokod (${promo.code})`;
     }
     const quiet = quietAt(await quietOf(restaurantId), Date.now()),
       quietOff = Math.round((subtotal * quiet) / 100);
@@ -74,11 +76,11 @@ export async function POST(request: Request) {
       offLine = `🌙 Sokin soatlar (−${quiet}%)`;
       promo = null;
     }
-    if (off) items.push({ id: 'discount:' + (promo ? 'promo' : 'sokin'), name: offLine, price: -off, quantity: 1 });
+    if (off) items.push({ id: 'discount:' + (promo ? 'platform' : 'sokin'), name: offLine, price: -off, quantity: 1 });
     const fee = table ? 0 : Number(r.delivery_fee) || 0,
       total = subtotal - off + fee;
     if (!Number.isSafeInteger(total) || total > 100000000) throw new ApiError(400, 'Buyurtma summasi juda katta.');
-    const summary = { subtotal, fee, total, ...(off ? { discount: off, discountLabel: offLine } : {}), minutes: Number(r.delivery_minutes) || 0, payment: table ? 'pay_at_restaurant' : 'pay_on_delivery', ...(table ? { table } : {}) };
+    const summary = { subtotal, fee, total, ...(off ? { discount: off, discountLabel: offLine, ...(promo ? { platformFunded: true } : {}) } : {}), minutes: Number(r.delivery_minutes) || 0, payment: table ? 'pay_at_restaurant' : 'pay_on_delivery', ...(table ? { table } : {}) };
     if (demo) return json({ ok: true, demo: true, id: 'demo', ...summary }, 201);
     let userId = u?.userId || '';
     if (!userId) {
@@ -89,13 +91,14 @@ export async function POST(request: Request) {
     }
     const id = crypto.randomUUID();
     const where = comment ? `${address} — ${comment}` : address;
-    if (promo && !(await claimPromo(promo.scope, promo.code, promo.maxUses))) throw new ApiError(400, 'Promokod foydalanish chegarasiga yetgan.');
+    // One use, the spend and (onePerUser) the customer's Telegram ID are claimed together, before the order.
+    const claim = promo ? await claimPromo(promo, id, restaurantId, who) : null;
     try {
     await env.DB!.prepare("INSERT INTO orders (id,restaurant_id,user_id,items,total,phone,status,created_at,fulfillment,delivery_address,delivery_lat,delivery_lng,delivery_fee) VALUES (?,?,?,?,?,?,'pending',?,?,?,?,?,?)")
       .bind(id, restaurantId, userId, JSON.stringify(items), total, contact, new Date().toISOString(), table ? 'table' : 'delivery', where.slice(0, 300), table ? null : lat, table ? null : lng, fee)
       .run();
     } catch (e) {
-      if (promo) await releasePromo(promo.scope, promo.code).catch(() => null);
+      await claim?.release().catch(() => null);
       throw e;
     }
     if (!u) await issueSession(userId);
@@ -103,8 +106,8 @@ export async function POST(request: Request) {
     const textMsg = [
       table ? `🍽 <b>Stoldan buyurtma — Stol #${table}</b> — ${html(r.name)}` : `🛵 <b>Yangi yetkazib berish buyurtmasi</b> — ${html(r.name)}`,
       ...items.map((i: any) => `• ${html(i.name)} × ${i.quantity} — ${money(i.price * i.quantity)}${i.note ? `\n   💬 ${html(i.note)}` : ''}`),
-      `Taomlar: ${money(subtotal)}${off ? ` · Chegirma: −${money(off)}` : ''} · Yetkazish: ${money(fee)}`,
-      `<b>Jami: ${money(total)}</b> (${table ? 'restoranda to‘lanadi' : 'yetkazilganda to‘lanadi'})`,
+      `Taomlar: ${money(subtotal)}${off && !promo ? ` · Chegirma: −${money(off)}` : ''} · Yetkazish: ${money(fee)}`,
+      ...(promo ? [`🏪 <b>Restoran summasi: ${money(subtotal + fee)}</b>`, `🏷 Promokod ${html(promo.code)}: chegirma RestaurantFoods hisobidan (−${money(off)})`, `Mijoz to‘laydi: ${money(total)} (${table ? 'restoranda' : 'yetkazilganda'})`] : [`<b>Jami: ${money(total)}</b> (${table ? 'restoranda to‘lanadi' : 'yetkazilganda to‘lanadi'})`]),
       `👤 ${html(name)} · 📞 ${html(prettyPhone(contact))}`,
       `📍 ${html(address)}${!table && lat !== null ? ` — https://maps.google.com/?q=${lat},${lng}` : ''}`,
       ...(comment ? [`💬 ${html(comment)}`] : []),

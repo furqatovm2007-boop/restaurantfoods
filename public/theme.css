@@ -2541,3 +2541,39 @@ html:root body[data-theme='light'] .wz-step.done .wz-num,html:root body[data-the
 /* Locked steps: fade the title only, so the number keeps its contrast. */
 .wz-step.locked{opacity:1}
 .wz-step.locked .wz-head b,.wz-step.locked .wz-state{opacity:.6}
+
+/* Platform promo manager (admin) + "Restoran summasi" badge on the restaurant's orders. */
+.rf-promo-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rf-promo-sum div{display:grid;gap:2px;padding:12px 14px;border-radius:16px;background:#1B1D26;border:1px solid rgba(255,255,255,.08)}
+.rf-promo-sum small{font-size:12px;opacity:.7}
+.rf-promo-sum b{font-size:18px;font-variant-numeric:tabular-nums}
+.rf-promo-item-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rf-promo-val small{font-weight:700;opacity:.85}
+.rf-promo-st{padding:2px 10px;border-radius:999px;font-size:12px;font-weight:800;background:rgba(16,185,129,.14);color:#6EE7B7}
+.rf-promo-item.st-off .rf-promo-st{background:rgba(255,255,255,.08);color:rgba(255,255,255,.7)}
+.rf-promo-item.st-stop .rf-promo-st{background:rgba(248,113,113,.14);color:#FCA5A5}
+.rf-promo-item.st-off,.rf-promo-item.st-stop{opacity:.8}
+.rf-promo-chips{display:flex;flex-wrap:wrap;gap:6px}
+.rf-promo-chips span{padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.rf-promo-stats{margin:2px 0 0;font-size:13px;font-variant-numeric:tabular-nums}
+.rf-promo-bar{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.rf-promo-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#10B981,#F59E0B)}
+.rf-promo-fs{display:grid;gap:8px;margin:0;padding:10px 0 0;border:0;border-top:1px solid rgba(255,255,255,.08)}
+.rf-promo-fs legend,.rf-promo-lbl{margin:0;padding:0;font-size:12px;font-weight:800;letter-spacing:.04em;opacity:.8}
+.rf-promo-rests{display:flex;flex-wrap:wrap;gap:6px}
+.rf-promo-check{display:flex;align-items:center;gap:10px;cursor:pointer}
+.rf-promo-check span{display:grid}
+.rf-promo-check small{font-size:12px;opacity:.7}
+.rf-promo-note{margin:0;font-size:12px}
+.rf-promo-form [data-cap] small{font-weight:500}
+.rf-own-sum b{font-variant-numeric:tabular-nums}
+.rf-funded-badge{display:inline-flex;align-items:center;gap:4px;margin-left:4px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#93C5FD;background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.3);white-space:normal}
+@media (max-width:520px){.rf-promo-sum{grid-template-columns:1fr 1fr}.rf-promo-sum div:last-child{grid-column:span 2}}
+html:root body[data-theme='light'] .rf-promo-sum div{background:#FAF7F2;border-color:#E6E0D4}
+html:root body[data-theme='light'] .rf-promo-st{background:rgba(5,150,105,.1);color:#047857}
+html:root body[data-theme='light'] .rf-promo-item.st-off .rf-promo-st{background:#ECE7DE;color:#57534E}
+html:root body[data-theme='light'] .rf-promo-item.st-stop .rf-promo-st{background:rgba(220,38,38,.08);color:#B91C1C}
+html:root body[data-theme='light'] .rf-promo-chips span{background:#F4F0E8;border-color:#E6E0D4;color:#3F3B33}
+html:root body[data-theme='light'] .rf-promo-bar{background:#ECE7DE}
+html:root body[data-theme='light'] .rf-promo-fs{border-top-color:#E6E0D4}
+html:root body[data-theme='light'] .rf-funded-badge{color:#1D4ED8;background:rgba(37,99,235,.07);border-color:rgba(37,99,235,.25)}

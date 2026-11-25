@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { planState } from './plans';
+import { platformOff } from './promos';
 import { telegram, telegramConfigured, html, restaurantChats } from './telegram';
 
 /*
@@ -229,7 +230,7 @@ export async function weeklyStats(restaurantId: string, nowMs = Date.now(), days
   for (const o of orders.results)
     if (['confirmed', 'completed'].includes(o.status)) {
       add(o.items);
-      revenue += Number(o.total) || 0;
+      revenue += (Number(o.total) || 0) + platformOff(o.items);
     }
   const penaltyPaid = penalties.results.filter((p: any) => p.status === 'paid').reduce((s: number, p: any) => s + (Number(p.amount) || 0), 0);
   const penaltyUnpaid = penalties.results.filter((p: any) => p.status === 'failed').reduce((s: number, p: any) => s + (Number(p.amount) || 0), 0);

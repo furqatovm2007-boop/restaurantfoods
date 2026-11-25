@@ -3,6 +3,7 @@ import { identity } from '../../../access';
 import { ApiError, json, failure } from '../../../http';
 import { countedReview } from '../../../review-rules';
 import { ranking } from '../../../platform-stats';
+import { platformOff } from '../../../promos';
 export const dynamic = 'force-dynamic';
 
 /*
@@ -85,7 +86,8 @@ export async function GET(request: Request) {
       ordersPending = 0,
       delivery = 0;
     for (const o of orders.results) {
-      if (o.status === 'completed') orderRevenue += Number(o.total) || 0;
+      // The restaurant's sum: what the guest paid plus a platform promo's discount (RestaurantFoods pays it).
+      if (o.status === 'completed') orderRevenue += (Number(o.total) || 0) + platformOff(o.items);
       if (done(o.status)) ordersDone++;
       if (o.status === 'pending') ordersPending++;
       if (o.fulfillment === 'delivery' && o.status !== 'cancelled') delivery++;

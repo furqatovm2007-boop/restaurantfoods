@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { telegram, html } from './telegram';
 import { chatLang, type Lang } from './bot-i18n';
+import { platformOff } from './promos';
 
 /*
  * 📊 "Kunlik hisobot" — every evening at 23:30 Tashkent (Worker cron "30 18 * * *", build/sites-worker.ts) each
@@ -71,7 +72,7 @@ export async function dayStats(restaurantId: string, nowMs = Date.now()): Promis
     }
   }
   for (const o of orders) {
-    s.revenue += Number(o.total) || 0;
+    s.revenue += (Number(o.total) || 0) + platformOff(o.items); // a platform promo is paid by RestaurantFoods
     count(o.items);
   }
   const best = [...dishes].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
