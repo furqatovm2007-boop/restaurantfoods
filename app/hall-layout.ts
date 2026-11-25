@@ -22,10 +22,28 @@ export const PACKAGES = {
   standard: { label: 'Standart restoran (35 tagacha stol)', price: 3500000 },
   premium: { label: 'Premium / Ko‘p qavatli majmua', price: 5900000 },
 } as const;
-/* 3D hall by area: $7 per m² of the hall the owner types in; the price is shown at once (free), the request is optional. */
-export const HALL3D_USD_PER_M2 = 7;
+/*
+ * Visual services the owner orders from us (the "3D zal va 360° ko‘rinish" calculator, public/hall-plan.js):
+ *  - 3D interactive hall: $10 per m² of the hall (100 m² = $1 000);
+ *  - 360° table panoramas: up to 10 tables $100, up to 20 $200, up to 30 $300, then +$10 for every table above 30.
+ * Prices are shown at once (free); the request ("Ariza yuborish") goes to the admin panel and the admin Telegram.
+ */
+export const HALL3D_USD_PER_M2 = 10;
 export const HALL3D_AREA = [10, 5000] as const;
 export const hall3dQuote = (area: number) => Math.round(area * HALL3D_USD_PER_M2);
+export const PANO_TABLES = [1, 500] as const;
+export const PANO_TIERS = [
+  { upTo: 10, usd: 100 },
+  { upTo: 20, usd: 200 },
+  { upTo: 30, usd: 300 },
+] as const;
+export const PANO_EXTRA_USD = 10;
+export const panoQuote = (tables: number) => {
+  const n = Math.max(1, Math.round(tables));
+  const tier = PANO_TIERS.find((t) => n <= t.upTo);
+  const last = PANO_TIERS[PANO_TIERS.length - 1];
+  return tier ? tier.usd : last.usd + (n - last.upTo) * PANO_EXTRA_USD;
+};
 export type Zone = (typeof ZONES)[number];
 export interface TableMeta {
   zone: Zone;
@@ -138,10 +156,12 @@ export interface Lead {
   restaurantId: string;
   restaurantName: string;
   ownerId: string;
-  package: keyof typeof PACKAGES | 'area';
+  /** 'area': the 3D hall by m²; 'pano360': 360° table panoramas; older requests keep their package. */
+  package: keyof typeof PACKAGES | 'area' | 'pano360';
   price: number;
-  /** 'area' requests: the hall in m² and the quote in US dollars ($7 × m²). */
+  /** 'area' requests: the hall in m²; 'pano360': the table count; usd: the quote in US dollars. */
   area?: number;
+  tables?: number;
   usd?: number;
   phone: string;
   note: string;
@@ -149,18 +169,31 @@ export interface Lead {
   createdAt: string;
 }
 export const leadsOf = async () => (await read<Lead[]>('hall3d-leads', [])).filter((l) => l && typeof l.id === 'string');
-export async function addLead(input: { restaurantId: string; restaurantName: string; ownerId: string; package: unknown; phone: unknown; note: unknown; area?: unknown }) {
-  const byArea = input.area !== undefined && input.area !== null && input.area !== '';
-  const area = byArea ? Number(input.area) : 0;
-  if (byArea && (!Number.isFinite(area) || area < HALL3D_AREA[0] || area > HALL3D_AREA[1])) throw new ApiError(400, `Zal maydoni ${HALL3D_AREA[0]}–${HALL3D_AREA[1]} m² bo‘lishi kerak.`);
-  const pkg = byArea ? 'area' : typeof input.package === 'string' && input.package in PACKAGES ? (input.package as keyof typeof PACKAGES) : null;
-  if (!pkg) throw new ApiError(400, 'Paketni tanlang.');
+export async function addLead(input: { restaurantId: string; restaurantName: string; ownerId: string; service?: unknown; package?: unknown; phone: unknown; note: unknown; area?: unknown; tables?: unknown }) {
+  const service = input.service === 'pano360' ? 'pano360' : input.service === 'hall3d' || (input.area !== undefined && input.area !== null && input.area !== '') ? 'area' : null;
+  if (!service) throw new ApiError(400, 'Xizmatni tanlang: 360° paket yoki 3D zal.');
+  let area = 0,
+    tables = 0,
+    usd = 0;
+  if (service === 'area') {
+    area = Number(input.area);
+    if (!Number.isFinite(area) || area < HALL3D_AREA[0] || area > HALL3D_AREA[1]) throw new ApiError(400, `Zal maydoni ${HALL3D_AREA[0]}–${HALL3D_AREA[1]} m² bo‘lishi kerak.`);
+    area = Math.round(area);
+    usd = hall3dQuote(area);
+  } else {
+    tables = Number(input.tables);
+    if (!Number.isFinite(tables) || tables < PANO_TABLES[0] || tables > PANO_TABLES[1]) throw new ApiError(400, `Stollar soni ${PANO_TABLES[0]}–${PANO_TABLES[1]} bo‘lishi kerak.`);
+    tables = Math.round(tables);
+    usd = panoQuote(tables);
+  }
   const phone = typeof input.phone === 'string' ? input.phone.replace(/[\s()-]/g, '') : '';
-  if (phone && !/^\+998\d{9}$/.test(phone)) throw new ApiError(400, 'Telefon: +998 va 9 ta raqam.');
+  if (phone && !/^\+\d{9,15}$/.test(phone)) throw new ApiError(400, 'Telefon raqami noto‘g‘ri.');
   const note = typeof input.note === 'string' ? input.note.trim().slice(0, 500) : '';
   const leads = await leadsOf();
-  if (leads.some((l) => l.restaurantId === input.restaurantId && l.status === 'new' && Date.now() - Date.parse(l.createdAt) < 86400000)) throw new ApiError(409, 'Arizangiz allaqachon qabul qilingan — mutaxassisimiz siz bilan bog‘lanadi.');
-  const lead: Lead = { id: crypto.randomUUID(), restaurantId: input.restaurantId, restaurantName: input.restaurantName.slice(0, 120), ownerId: input.ownerId, package: pkg, price: pkg === 'area' ? 0 : PACKAGES[pkg].price, ...(pkg === 'area' ? { area: Math.round(area), usd: hall3dQuote(Math.round(area)) } : {}), phone, note, status: 'new', createdAt: new Date().toISOString() };
+  // One open request per restaurant and service a day (an older package request counts as the 3D hall).
+  const same = (l: Lead) => (service === 'pano360' ? l.package === 'pano360' : l.package !== 'pano360');
+  if (leads.some((l) => l.restaurantId === input.restaurantId && l.status === 'new' && same(l) && Date.now() - Date.parse(l.createdAt) < 86400000)) throw new ApiError(409, 'Arizangiz allaqachon qabul qilingan — mutaxassisimiz siz bilan bog‘lanadi.');
+  const lead: Lead = { id: crypto.randomUUID(), restaurantId: input.restaurantId, restaurantName: input.restaurantName.slice(0, 120), ownerId: input.ownerId, package: service, price: 0, ...(service === 'area' ? { area } : { tables }), usd, phone, note, status: 'new', createdAt: new Date().toISOString() };
   await write('hall3d-leads', [lead, ...leads].slice(0, 200), input.ownerId);
   return lead;
 }

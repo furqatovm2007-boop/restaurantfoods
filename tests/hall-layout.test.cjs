@@ -41,18 +41,22 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  db.prepare("INSERT INTO bookings(id,restaurant_id,user_id,date,slot,table_number,guests,phone,status,created_at) VALUES ('b1','r','c1',?,'19:00',3,7,'+998901234567','confirmed','2026-01-01')").run(tomorrow);
  r=await arrange({tables:[{id:'t3',x:40,y:40,seats:4}]});assert.equal(r.status,409);assert.equal(db.prepare("SELECT seats FROM restaurant_tables WHERE id='t3'").get().seats,8,'nothing saved');
  assert.equal((await arrange({tables:[{id:'t3',x:41,y:40,seats:10}]})).status,200,'more seats is fine');
- // 3D hall request from the owner → admin panel + the administrator's Telegram.
+ // 3D hall ($10 / m²) and 360° table panoramas (tiers) — the owner's request → admin panel + the admin's Telegram.
  const post=(data)=>hall.POST(request('/api/hall3d',data));
- assert.equal((await post({action:'lead',restaurantId:'r',package:'huge'})).status,400);
- // By area: $7 per m², checked range.
- assert.equal((await post({action:'lead',restaurantId:'r',area:5})).status,400);
- assert.equal((await post({action:'lead',restaurantId:'r',package:'standard',phone:'123'})).status,400);
- sent.length=0;r=await post({action:'lead',restaurantId:'r',package:'standard',phone:'+998 90 111 22 33',note:'2 qavat, 30 stol'});assert.equal(r.status,201);
- const lead=(await r.json()).lead;assert.equal(lead.price,3500000);assert.equal(lead.phone,'+998901112233');
- const tg=sent.find(s=>s.method==='sendMessage');assert.equal(tg.body.chat_id,'900');assert.match(tg.body.text,/3D zal uchun yangi ariza/);assert.match(tg.body.text,/Osh Markazi/);assert.match(tg.body.text,/3 500 000 so‘m/);
- assert.equal((await post({action:'lead',restaurantId:'r',package:'small'})).status,409,'one open request a day');
- let own=await (await hall.GET(new Request('https://test/api/hall3d?restaurantId=r'))).json();assert.equal(own.lead.id,lead.id);assert.deepEqual({...own.hall3d},{enabled:false},'owner sees no configuration');
- user={userId:'stranger',role:'customer'};assert.equal((await post({action:'lead',restaurantId:'r',package:'small'})).status,403);assert.equal((await hall.GET(new Request('https://test/api/hall3d?restaurantId=r'))).status,403);assert.equal((await hall.GET(new Request('https://test/api/hall3d'))).status,403);
+ assert.deepEqual([10,100,150,200].map(layout.hall3dQuote),[100,1000,1500,2000],'3D: $10 per m²');
+ assert.deepEqual([1,10,11,20,21,30,31,35,50].map(layout.panoQuote),[100,100,200,200,300,300,310,350,500],'360°: $100 / $200 / $300, +$10 per table above 30');
+ assert.equal((await post({action:'lead',restaurantId:'r',service:'nope'})).status,400,'a service is required');
+ assert.equal((await post({action:'lead',restaurantId:'r',service:'hall3d',area:5})).status,400,'area range');
+ assert.equal((await post({action:'lead',restaurantId:'r',service:'pano360',tables:0})).status,400,'table range');
+ assert.equal((await post({action:'lead',restaurantId:'r',service:'hall3d',area:100,phone:'123'})).status,400);
+ sent.length=0;r=await post({action:'lead',restaurantId:'r',service:'hall3d',area:120,phone:'+998 90 111 22 33',note:'2 qavat'});assert.equal(r.status,201);
+ const lead=(await r.json()).lead;assert.deepEqual([lead.package,lead.area,lead.usd,lead.phone],['area',120,1200,'+998901112233']);
+ const tg=sent.find(s=>s.method==='sendMessage');assert.equal(tg.body.chat_id,'900');assert.match(tg.body.text,/3D \/ 360° uchun yangi ariza/);assert.match(tg.body.text,/Osh Markazi/);assert.match(tg.body.text,/120 m² × \$10/);assert.match(tg.body.text,/\$1,200/);assert.match(tg.body.text,/\+998901112233/);
+ assert.equal((await post({action:'lead',restaurantId:'r',service:'hall3d',area:150})).status,409,'one open 3D request a day');
+ sent.length=0;r=await post({action:'lead',restaurantId:'r',service:'pano360',tables:35});assert.equal(r.status,201,'the 360° service is a separate request');
+ const pano=(await r.json()).lead;assert.deepEqual([pano.package,pano.tables,pano.usd],['pano360',35,350]);assert.match(sent.find(s=>s.method==='sendMessage').body.text,/360° stol ko‘rinishi — 35 ta stol[\s\S]*\$350/);
+ let own=await (await hall.GET(new Request('https://test/api/hall3d?restaurantId=r'))).json();assert.deepEqual(own.leads.map(l=>l.id).sort(),[lead.id,pano.id].sort(),'both open requests');assert.deepEqual({...own.hall3d},{enabled:false},'owner sees no configuration');
+ user={userId:'stranger',role:'customer'};assert.equal((await post({action:'lead',restaurantId:'r',service:'hall3d',area:100})).status,403);assert.equal((await hall.GET(new Request('https://test/api/hall3d?restaurantId=r'))).status,403);assert.equal((await hall.GET(new Request('https://test/api/hall3d'))).status,403);
  // Only the administrator switches the 3D hall and attaches the model.
  user={userId:'owner',role:'restaurant_owner'};assert.equal((await post({action:'set',restaurantId:'r',enabled:true,config:'https://cdn.example/hall.glb'})).status,403,'owner cannot switch it on');
  user={userId:'admin1',role:'admin'};
@@ -61,8 +65,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  r=await post({action:'set',restaurantId:'r',enabled:true,config:'https://cdn.example/hall.glb'});assert.equal(r.status,200);
  d=await get('/api/tables?restaurantId=r');assert.deepEqual({...d.hall3d},{enabled:true,model:'https://cdn.example/hall.glb'});
  cat=await (await catalog.GET()).json();assert.equal(cat.restaurants.find(x=>x.id==='r').has_3d_hall,true);assert.equal(cat.restaurants.find(x=>x.id==='other').has_3d_hall,false);
- const all=await (await hall.GET(new Request('https://test/api/hall3d'))).json();assert.equal(all.leads.length,1);assert.equal(all.packages.premium.price,5900000);
- assert.equal((await post({action:'mark',id:lead.id,status:'done'})).status,200);assert.equal((await layout.leadsOf())[0].status,'done');
+ const all=await (await hall.GET(new Request('https://test/api/hall3d'))).json();assert.equal(all.leads.length,2);assert.equal(all.panoExtra,10);assert.equal(all.packages.premium.price,5900000);
+ assert.equal((await post({action:'mark',id:lead.id,status:'done'})).status,200);assert.equal((await layout.leadsOf()).find(l=>l.id===lead.id).status,'done');
  // Notes instead of a link are kept for the team but never handed to the 3D viewer.
  await post({action:'set',restaurantId:'r',enabled:true,config:'Model tayyorlanmoqda, 2-qavat'});d=await get('/api/tables?restaurantId=r');assert.equal(d.hall3d.model,'');
  await post({action:'set',restaurantId:'r',enabled:false,config:''});d=await get('/api/tables?restaurantId=r');assert.equal(d.hall3d.enabled,false);

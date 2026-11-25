@@ -2675,3 +2675,55 @@ html:root body[data-theme='light'] .ns-chip.warn,html:root body[data-theme='ligh
 html:root body[data-theme='light'] .ns-late-badge::before,html:root body[data-theme='light'] .ns-dot{background:#D97706}
 html:root body[data-theme='light'] #content .ns-release{color:#fff;background:#D97706;box-shadow:0 4px 12px rgba(217,119,6,.22)}
 html:root body[data-theme='light'] #content .ns-release.confirm{background:#DC2626}
+
+/* 🧊 3D zal va 360° calculator (public/hall-plan.js) — Obsidian dark / Warm Cream light. */
+.v3d{display:grid;gap:14px}
+.v3d-head h3{margin:2px 0 4px;font-size:19px}
+.v3d-head .muted{margin:0;font-size:13.5px;line-height:1.5}
+.v3d-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.v3d-opt{position:relative;display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);cursor:pointer;transition:border-color .15s,background .15s}
+.v3d-opt input{position:absolute;opacity:0;pointer-events:none}
+.v3d-opt span:last-child{display:grid;gap:2px;min-width:0}
+.v3d-opt b{font-size:14.5px}
+.v3d-opt small{font-size:12px;opacity:.7}
+.v3d-ico{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:12px;color:#A78BFA;background:rgba(139,92,246,.14)}
+.v3d-opt:has(input:checked){border-color:#10B981;background:rgba(16,185,129,.08);box-shadow:0 0 0 1px #10B981 inset}
+.v3d-opt:has(input:checked) .v3d-ico{color:#34D399;background:rgba(16,185,129,.16)}
+.v3d-opt:has(input:focus-visible){outline:2px solid #34D399;outline-offset:2px}
+.v3d-form{display:grid;gap:12px}
+.v3d-pane{display:grid;gap:10px}
+.v3d-tiers{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.v3d-tiers li{display:grid;gap:2px;padding:9px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);font-size:12px;transition:border-color .15s,background .15s}
+.v3d-tiers li b{font-size:15px;font-variant-numeric:tabular-nums}
+.v3d-tiers li.on{border-color:#10B981;background:rgba(16,185,129,.1)}
+.v3d-note{margin:0;padding:9px 12px;border-radius:12px;font-size:12.5px;line-height:1.45;color:#C4B5FD;background:rgba(139,92,246,.08);border:1px dashed rgba(139,92,246,.35)}
+.v3d-est{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 10px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,rgba(16,185,129,.14),rgba(16,185,129,.05));border:1px solid rgba(16,185,129,.35)}
+.v3d-est span{font-size:13px;font-weight:700;opacity:.8}
+.v3d-est b{grid-row:span 2;font-size:30px;font-weight:800;color:#34D399;font-variant-numeric:tabular-nums}
+.v3d-est small{font-size:12px;opacity:.7}
+.v3d-more summary{cursor:pointer;font-size:13px;font-weight:700;opacity:.8}
+.v3d-more[open]{display:grid;gap:10px}
+html:root body #content .v3d-send{min-height:50px;font-weight:800}
+.v3d-sent{margin:0;padding:9px 12px;border-radius:12px;font-size:13px;font-weight:700;color:#6EE7B7;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3)}
+.v3d-sent span{display:block;font-weight:600;opacity:.85;margin-top:2px}
+.v3d-partner{margin:0;font-size:13px}
+.v3d-tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:800}
+.v3d-tag.pano{color:#C4B5FD;background:rgba(139,92,246,.14)}
+.v3d-tag.hall{color:#6EE7B7;background:rgba(16,185,129,.14)}
+.v3d-page{display:grid;gap:12px}
+.partner-v3d{margin-top:16px}
+@media (max-width:560px){.v3d-pick{grid-template-columns:1fr}.v3d-tiers{grid-template-columns:1fr 1fr}.v3d-est b{font-size:26px}}
+html:root body[data-theme='light'] .v3d-opt{border-color:#E6E0D4;background:#FFFFFF}
+html:root body[data-theme='light'] .v3d-ico{color:#6D28D9;background:rgba(124,58,237,.08)}
+html:root body[data-theme='light'] .v3d-opt:has(input:checked){border-color:#059669;background:rgba(5,150,105,.05);box-shadow:0 0 0 1px #059669 inset}
+html:root body[data-theme='light'] .v3d-opt:has(input:checked) .v3d-ico{color:#047857;background:rgba(5,150,105,.1)}
+html:root body[data-theme='light'] .v3d-tiers li{border-color:#E6E0D4;background:#FFFFFF;color:#3F3B33}
+html:root body[data-theme='light'] .v3d-tiers li.on{border-color:#059669;background:rgba(5,150,105,.07)}
+html:root body[data-theme='light'] .v3d-note{color:#5B21B6;background:rgba(124,58,237,.05);border-color:rgba(124,58,237,.3)}
+html:root body[data-theme='light'] .v3d-est{background:linear-gradient(135deg,rgba(5,150,105,.08),rgba(5,150,105,.02)),#FAF7F2;border-color:rgba(5,150,105,.35)}
+html:root body[data-theme='light'] .v3d-est b{color:#047857}
+html:root body[data-theme='light'] .v3d-sent{color:#047857;background:rgba(5,150,105,.07);border-color:rgba(5,150,105,.3)}
+html:root body[data-theme='light'] .v3d-tag.pano{color:#5B21B6;background:rgba(124,58,237,.08)}
+html:root body[data-theme='light'] .v3d-tag.hall{color:#047857;background:rgba(5,150,105,.08)}
+#content:has(.v3d-page) .page-head{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.v3d-page .v3d-head h3{display:none}

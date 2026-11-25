@@ -481,43 +481,104 @@
     host.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
   }
 
-  // ---------- 3D hall: offer (owner), switch (admin), requests (admin) ----------
-  const PKG_ORDER = ['small', 'standard', 'premium'];
+  // ---------- 3D hall & 360° table views: calculator + request (owner), switch (admin), requests (admin) ----------
   /*
-   * The 3D hall offer: the owner types the hall's area and sees the price at once ($7 per m², counting is
-   * free); sending the request is optional. Older package requests still show their package.
+   * "3D zal va 360° ko‘rinish" (server: app/hall-layout.ts, /api/hall3d):
+   *   🔄 360° paket — up to 10 tables $100, up to 20 $200, up to 30 $300, +$10 for every table above 30;
+   *   🧊 3D zal — $10 per m² (100 m² = $1 000).
+   * The owner picks a service, types the tables / m², sees the exact USD estimate at once and sends
+   * "Ariza yuborish" (restaurant, owner phone, service, quantity and price → admin panel + admin Telegram).
+   * RFHallPlan.pricing(host) shows the same calculator without the request (public partner page).
    */
-  const USD_PER_M2 = 7;
-  const usd = (n) => '$' + Math.round(n).toLocaleString('en-US');
-  const leadLine = (packages, lead) => (lead.package === 'area' ? `${lead.area} m² × $${USD_PER_M2} = ${usd(lead.usd)}` : `${tr(packages[lead.package]?.label || '')}`);
-  function offerHtml(packages, lead, restaurants, defArea) {
-    const a = Math.round(Number(defArea) || 0);
-    return `<div class="hall3d-offer"><p class="eyebrow">✨ VIP</p><h3>✨ ${E(tr('Restoraningiz uchun Maxsus 3D Zal Xaritasini Yaratib Beramiz!'))}</h3><p>${E(tr('Mijozlar restoraningiz ichini 3D ko‘rinishda aylanib stol tanlasa, bronlar soni 45% ga oshadi. Mutaxassislarimiz zalingizni o‘lchab, maxsus 3D modelini yaratib tizimga ulab berishadi.'))}</p>
-      ${lead ? `<p class="hall3d-sent">✅ ${E(tr('Arizangiz qabul qilindi — mutaxassisimiz siz bilan bog‘lanadi.'))} (${E(leadLine(packages, lead))})</p>` : `<form class="hall3d-form" data-hall3d-form>${restaurants && restaurants.length > 1 ? `<label>${E(tr('RESTORAN'))}<select name="restaurantId">${restaurants.map((r) => `<option value="${E(r.id)}">${E(r.name)}</option>`).join('')}</select></label>` : ''}<label>${E(tr('ZAL MAYDONI (m²)'))}<input name="area" type="number" inputmode="decimal" min="10" max="5000" step="1" required value="${a >= 10 ? a : ''}" placeholder="${E(tr('Masalan: 120'))}"></label><div class="hall3d-quote" data-hall3d-quote aria-live="polite"></div><p class="muted hall3d-free">🧮 ${E(tr('Narxni hisoblash bepul. Narxni ko‘rgach, xohlasangiz buyurtma berasiz.'))}</p><label>${E(tr('TELEFON (IXTIYORIY)'))}<input name="phone" type="tel" placeholder="+998901234567" pattern="\\+998[0-9]{9}"></label><label>${E(tr('IZOH (IXTIYORIY)'))}<input name="note" maxlength="500" placeholder="${E(tr('Qavatlar soni, qulay vaqt…'))}"></label><button type="submit" class="hall3d-cta">🚀 ${E(tr('3D zalni buyurtma qilish'))}</button></form>`}</div>`;
+  const USD_PER_M2 = 10;
+  const PANO = [
+    [10, 100],
+    [20, 200],
+    [30, 300],
+  ];
+  const PANO_EXTRA = 10;
+  const panoUsd = (n) => {
+    n = Math.max(1, Math.round(n));
+    const t = PANO.find(([up]) => n <= up);
+    return t ? t[1] : PANO[PANO.length - 1][1] + (n - PANO[PANO.length - 1][0]) * PANO_EXTRA;
+  };
+  const usd = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
+  const V = {
+    uz: { title: '3D zal va 360° stol ko‘rinishi', sub: 'Mijozlar zalni 3D da aylanib yoki stoldan 360° ko‘rinishni ko‘rib bron qiladi — bronlar ko‘payadi. Narxni hisoblang va ariza yuboring.', pano: '360° paket', panoSub: 'Har bir stoldan 360° panorama', hall: '3D zal ($10/m²)', hallSub: 'Interaktiv 3D zal xaritasi', tables: 'Stollar soni', area: 'Maydon, m²', tier: (n) => `${n} tagacha stol`, extra: '30 dan ortiq: +$10 / stol', free: 'O‘zingiz telefonda tushirib yuklashingiz bepul; professional suratga olish va sozlash — paket narxida.', est: 'Taxminiy narx', phone: 'Telefon (ixtiyoriy)', phonePh: 'Bo‘sh qolsa — akkauntingizdagi raqam', note: 'Izoh (ixtiyoriy)', send: 'Ariza yuborish', sent: 'Arizangiz qabul qilindi — mutaxassisimiz siz bilan bog‘lanadi.', open: 'Ochiq ariza', rest: 'Restoran', need: (a, b) => `${a}–${b} oralig‘ida kiriting`, on3d: '3D zal ulangan — mijozlar zalingizni 3D ko‘rinishda ko‘rmoqda.', partner: 'Hamkor bo‘lgach, ariza Restoranim → “3D zal va 360°” bo‘limidan yuboriladi.', leads: '3D / 360° arizalar', none: 'Hozircha ariza yo‘q.', done: 'Bajarildi', reopen: 'Qayta ochish', back: 'Orqaga', noRest: 'Avval restoraningizni qo‘shing.' },
+    ru: { title: '3D-зал и 360° вид со стола', sub: 'Гости осматривают зал в 3D или вид со стола в 360° и бронируют чаще. Рассчитайте цену и отправьте заявку.', pano: 'Пакет 360°', panoSub: '360° панорама с каждого стола', hall: '3D-зал ($10/м²)', hallSub: 'Интерактивная 3D-схема зала', tables: 'Количество столов', area: 'Площадь, м²', tier: (n) => `до ${n} столов`, extra: 'Больше 30: +$10 / стол', free: 'Снять на телефон и загрузить самим — бесплатно; профессиональная съёмка и настройка — в цене пакета.', est: 'Примерная цена', phone: 'Телефон (необязательно)', phonePh: 'Пусто — номер из аккаунта', note: 'Комментарий (необязательно)', send: 'Отправить заявку', sent: 'Заявка принята — специалист свяжется с вами.', open: 'Открытая заявка', rest: 'Ресторан', need: (a, b) => `Введите от ${a} до ${b}`, on3d: '3D-зал подключён — гости смотрят ваш зал в 3D.', partner: 'После подключения заявка отправляется из «Мой ресторан» → «3D-зал и 360°».', leads: 'Заявки 3D / 360°', none: 'Заявок пока нет.', done: 'Выполнено', reopen: 'Открыть снова', back: 'Назад', noRest: 'Сначала добавьте ресторан.' },
+    en: { title: '3D hall & 360° table view', sub: 'Guests walk through your hall in 3D or look around from a table in 360° — and book more. Get the price and send a request.', pano: '360° package', panoSub: 'A 360° panorama from every table', hall: '3D hall ($10/m²)', hallSub: 'Interactive 3D hall map', tables: 'Number of tables', area: 'Area, m²', tier: (n) => `up to ${n} tables`, extra: 'Above 30: +$10 / table', free: 'Shooting on your own phone and uploading is free; professional shooting and setup are in the package price.', est: 'Estimated price', phone: 'Phone (optional)', phonePh: 'Empty — your account’s number', note: 'Note (optional)', send: 'Send request', sent: 'Request received — our specialist will contact you.', open: 'Open request', rest: 'Restaurant', need: (a, b) => `Enter ${a}–${b}`, on3d: 'The 3D hall is on — guests see your hall in 3D.', partner: 'Once you are a partner, send the request from My restaurant → “3D hall & 360°”.', leads: '3D / 360° requests', none: 'No requests yet.', done: 'Done', reopen: 'Reopen', back: 'Back', noRest: 'Add your restaurant first.' },
+  };
+  const vl = () => ((typeof RF_I18N !== 'undefined' && RF_I18N.lang) || document.documentElement.lang || 'uz').slice(0, 2);
+  const v = (k) => (V[vl()] || V.uz)[k];
+  const ICUBE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>';
+  const I360 = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/><circle cx="12" cy="12" r="3"/></svg>';
+  const leadLine = (packages, lead) => (lead.package === 'pano360' ? `360° · ${lead.tables} ${vl() === 'ru' ? 'столов' : vl() === 'en' ? 'tables' : 'ta stol'} = ${usd(lead.usd)}` : lead.package === 'area' ? `3D · ${lead.area} m² × $${lead.area && lead.usd ? Math.round(lead.usd / lead.area) : USD_PER_M2} = ${usd(lead.usd)}` : `${tr(packages?.[lead.package]?.label || '')}`);
+  /** The calculator: service cards, quantity, tiers, live estimate; with opts.submit the request form too. */
+  function offerHtml(opts) {
+    const { leads = [], restaurants = null, tables = 10, area = 100, submit = true, service = 'pano360' } = opts;
+    const pend = (svc) => leads.find((l) => l.status === 'new' && (svc === 'pano360' ? l.package === 'pano360' : l.package !== 'pano360'));
+    const sentRow = (l) => (l ? `<p class="v3d-sent">✅ ${E(v('sent'))} <span>${E(leadLine(null, l))}</span></p>` : '');
+    return `<div class="v3d" data-v3d data-service="${service}">
+<div class="v3d-head"><p class="eyebrow">✨ VIP</p><h3>${E(v('title'))}</h3><p class="muted">${E(v('sub'))}</p></div>
+<div class="v3d-pick" role="radiogroup" aria-label="${E(v('title'))}"><label class="v3d-opt"><input type="radio" name="v3dService" value="pano360" ${service === 'pano360' ? 'checked' : ''}><span class="v3d-ico">${I360}</span><span><b>${E(v('pano'))}</b><small>${E(v('panoSub'))}</small></span></label><label class="v3d-opt"><input type="radio" name="v3dService" value="hall3d" ${service === 'hall3d' ? 'checked' : ''}><span class="v3d-ico">${ICUBE}</span><span><b>${E(v('hall'))}</b><small>${E(v('hallSub'))}</small></span></label></div>
+<form class="form v3d-form" data-v3d-form novalidate>
+${restaurants && restaurants.length > 1 ? `<label>${E(v('rest'))}<select name="restaurantId">${restaurants.map((r) => `<option value="${E(r.id)}">${E(r.name)}</option>`).join('')}</select></label>` : ''}
+<div class="v3d-pane" data-pane="pano360"><label>${E(v('tables'))}<input name="tables" type="number" inputmode="numeric" min="1" max="500" step="1" value="${E(tables)}"></label><ul class="v3d-tiers">${PANO.map(([up, price]) => `<li data-tier="${up}"><span>${E(v('tier')(up))}</span><b>${usd(price)}</b></li>`).join('')}<li data-tier="extra"><span>${E(v('extra'))}</span><b>+$${PANO_EXTRA}</b></li></ul><p class="v3d-note">📱 ${E(v('free'))}</p>${submit ? sentRow(pend('pano360')) : ''}</div>
+<div class="v3d-pane" data-pane="hall3d"><label>${E(v('area'))}<input name="area" type="number" inputmode="numeric" min="10" max="5000" step="1" value="${E(area)}"></label>${submit ? sentRow(pend('hall3d')) : ''}</div>
+<div class="v3d-est" aria-live="polite"><span>${E(v('est'))}</span><b data-v3d-usd>$0</b><small data-v3d-calc></small></div>
+${submit ? `<details class="v3d-more"><summary>${E(v('phone'))} · ${E(v('note'))}</summary><label>${E(v('phone'))}<input name="phone" type="tel" inputmode="tel" maxlength="20" placeholder="${E(v('phonePh'))}"></label><label>${E(v('note'))}<textarea name="note" rows="2" maxlength="500"></textarea></label></details><button class="primary v3d-send" type="submit">✨ ${E(v('send'))}</button>` : `<p class="muted v3d-partner">${E(v('partner'))}</p>`}
+</form></div>`;
   }
-  function bindOffer(host, restaurantId, packages) {
-    const f = host.querySelector('[data-hall3d-form]');
-    if (!f) return;
-    const quote = () => {
-      const m = Number(f.elements.area.value);
-      f.querySelector('[data-hall3d-quote]').innerHTML = m >= 10 && m <= 5000 ? `<span>${Math.round(m)} m² × $${USD_PER_M2} =</span> <b>${usd(Math.round(m) * USD_PER_M2)}</b>` : `<span class="muted">${E(tr('Zal maydonini kiriting — narx shu yerda chiqadi.'))}</span>`;
+  function bindOffer(host, restaurantId, opts = {}) {
+    const box = host.querySelector('[data-v3d]');
+    if (!box) return;
+    const f = box.querySelector('[data-v3d-form]');
+    const svc = () => box.querySelector('[name=v3dService]:checked')?.value || 'pano360';
+    const calc = () => {
+      const s = svc();
+      box.dataset.service = s;
+      box.querySelectorAll('[data-pane]').forEach((p) => (p.hidden = p.dataset.pane !== s));
+      const out = box.querySelector('[data-v3d-usd]'),
+        how = box.querySelector('[data-v3d-calc]');
+      let ok = false;
+      if (s === 'pano360') {
+        const n = Math.round(Number(f.elements.tables.value));
+        ok = n >= 1 && n <= 500;
+        out.textContent = ok ? usd(panoUsd(n)) : '—';
+        how.textContent = !ok ? v('need')(1, 500) : n > 30 ? `$300 + ${n - 30} × $${PANO_EXTRA}` : v('tier')(PANO.find(([up]) => n <= up)[0]);
+        const active = ok ? (n > 30 ? 'extra' : String(PANO.find(([up]) => n <= up)[0])) : '';
+        box.querySelectorAll('[data-tier]').forEach((li) => li.classList.toggle('on', li.dataset.tier === active || (active === 'extra' && li.dataset.tier === '30')));
+      } else {
+        const m = Math.round(Number(f.elements.area.value));
+        ok = m >= 10 && m <= 5000;
+        out.textContent = ok ? usd(m * USD_PER_M2) : '—';
+        how.textContent = ok ? `${m} m² × $${USD_PER_M2}` : v('need')(10, 5000);
+      }
+      const send = f.querySelector('.v3d-send');
+      if (send) send.disabled = !ok;
     };
-    f.elements.area.addEventListener('input', quote);
-    quote();
+    box.querySelectorAll('[name=v3dService]').forEach((r) => (r.onchange = calc));
+    f.addEventListener('input', calc);
+    calc();
+    if (!opts.submit) return (f.onsubmit = (e) => e.preventDefault());
     f.onsubmit = async (e) => {
       e.preventDefault();
-      const b = f.querySelector('button[type=submit]');
+      const b = f.querySelector('.v3d-send');
       b.disabled = true;
+      const s = svc();
       try {
-        const res = await call('/api/hall3d', 'POST', { action: 'lead', restaurantId: f.elements.restaurantId?.value || restaurantId, area: Number(f.elements.area.value), phone: f.elements.phone.value.trim(), note: f.elements.note.value.trim() });
-        toast('✅ ' + tr('Arizangiz qabul qilindi — mutaxassisimiz siz bilan bog‘lanadi.'));
-        host.innerHTML = offerHtml(packages, res.lead);
+        const res = await call('/api/hall3d', 'POST', { action: 'lead', restaurantId: f.elements.restaurantId?.value || restaurantId, service: s, ...(s === 'pano360' ? { tables: Number(f.elements.tables.value) } : { area: Number(f.elements.area.value) }), phone: f.elements.phone.value.trim(), note: f.elements.note.value.trim() });
+        toast('✅ ' + v('sent'));
+        const leads = [res.lead, ...(opts.leads || [])];
+        host.innerHTML = offerHtml({ ...opts, leads, service: s, tables: f.elements.tables.value, area: f.elements.area.value });
+        bindOffer(host, restaurantId, { ...opts, leads });
       } catch (err) {
         toast(err.message);
         b.disabled = false;
       }
     };
   }
+  const defaults = (r) => ({ tables: Math.max(1, Number(r?.tables) || 10), area: Math.max(10, Math.round((Number(r?.hall_width) || 0) * (Number(r?.hall_length) || 0)) || 100) });
   async function hall3dPanel(host, r, user) {
     if (!host || !r || r.is_demo || String(r.id).startsWith('rf-demo-')) return host && (host.hidden = true);
     let s;
@@ -529,7 +590,7 @@
     }
     host.hidden = false;
     if (user?.role === 'admin') {
-      host.innerHTML = `<h3>🧊 ${E(tr('3D Zal (VIP xizmat)'))}</h3>${s.lead ? `<p class="notice">📩 ${E(tr('Ochiq ariza'))}: ${E(leadLine(s.packages, s.lead))}${s.lead.package === 'area' ? '' : ' · ' + sum(s.lead.price)} · ${E(s.lead.phone || '—')}${s.lead.note ? ' · ' + E(s.lead.note) : ''}</p>` : ''}<form class="form hall3d-admin" data-hall3d-admin><label class="switch-row"><input type="checkbox" name="enabled" ${s.hall3d.enabled ? 'checked' : ''}><span class="hall3d-switch" data-on="🟢 ${E(tr('3D Zal Yoqilgan'))}" data-off="⚪ ${E(tr('2D Standart Sxema'))}"></span></label><label>${E(tr('3D MODEL / KONFIGURATSIYA (https havola yoki izoh)'))}<textarea name="config" maxlength="2000" rows="3" placeholder="https://…/hall.glb">${E(s.hall3d.config || '')}</textarea></label><button class="primary" type="submit">${E(tr('Saqlash'))}</button></form>`;
+      host.innerHTML = `<h3>🧊 ${E(tr('3D Zal (VIP xizmat)'))}</h3>${s.lead ? `<p class="notice">📩 ${E(tr('Ochiq ariza'))}: ${E(leadLine(s.packages, s.lead))}${s.lead.package === 'area' || s.lead.package === 'pano360' ? '' : ' · ' + sum(s.lead.price)} · ${E(s.lead.phone || '—')}${s.lead.note ? ' · ' + E(s.lead.note) : ''}</p>` : ''}<form class="form hall3d-admin" data-hall3d-admin><label class="switch-row"><input type="checkbox" name="enabled" ${s.hall3d.enabled ? 'checked' : ''}><span class="hall3d-switch" data-on="🟢 ${E(tr('3D Zal Yoqilgan'))}" data-off="⚪ ${E(tr('2D Standart Sxema'))}"></span></label><label>${E(tr('3D MODEL / KONFIGURATSIYA (https havola yoki izoh)'))}<textarea name="config" maxlength="2000" rows="3" placeholder="https://…/hall.glb">${E(s.hall3d.config || '')}</textarea></label><button class="primary" type="submit">${E(tr('Saqlash'))}</button></form>`;
       const f = host.querySelector('[data-hall3d-admin]');
       f.onsubmit = async (e) => {
         e.preventDefault();
@@ -542,12 +603,8 @@
       };
       return;
     }
-    if (s.hall3d.enabled) {
-      host.innerHTML = `<p class="hall3d-on">✨ ${E(tr('3D zal ulangan — mijozlar zalingizni 3D ko‘rinishda ko‘rib stol tanlamoqda.'))}</p>`;
-      return;
-    }
-    host.innerHTML = offerHtml(s.packages, s.lead, null, (Number(r.hall_width) || 0) * (Number(r.hall_length) || 0));
-    bindOffer(host, r.id, s.packages);
+    host.innerHTML = `${s.hall3d.enabled ? `<p class="hall3d-on">✨ ${E(v('on3d'))}</p>` : ''}${offerHtml({ leads: s.leads || (s.lead ? [s.lead] : []), ...defaults(r) })}`;
+    bindOffer(host, r.id, { submit: true, leads: s.leads || [], ...defaults(r) });
   }
   async function upsell(host, restaurants) {
     if (!host) return;
@@ -560,10 +617,36 @@
     } catch {
       return;
     }
-    if (own.length === 1 && s.hall3d.enabled) return;
     host.hidden = false;
-    host.innerHTML = offerHtml(s.packages, own.length === 1 ? s.lead : null, own);
-    bindOffer(host, own[0].id, s.packages);
+    const o = { submit: true, leads: own.length === 1 ? s.leads || [] : [], restaurants: own, ...defaults(own[0]) };
+    host.innerHTML = offerHtml(o);
+    bindOffer(host, own[0].id, o);
+  }
+  /** Public partner page: the prices and the live calculator, without the request. */
+  function pricing(host) {
+    if (!host) return;
+    const o = { submit: false, tables: 10, area: 100 };
+    host.innerHTML = offerHtml(o);
+    bindOffer(host, '', o);
+  }
+  /** #/xizmat-3d — the owner's "3D zal va 360°" screen (Restoranim hub card). */
+  async function servicePage(seq) {
+    if (typeof page !== 'function') return;
+    page(v('title'), `<div class="adm-root v3d-page"><div class="adm-subhead"><a class="adm-back" href="#/manage">← ${E(v('back'))}</a></div><h1 class="adm-title"><span class="adm-ico violet">${ICUBE}</span><span>${E(v('title'))}</span></h1><section class="panel hall3d-panel" data-v3d-host><p class="muted">…</p></section></div>`);
+    const host = document.querySelector('[data-v3d-host]');
+    const d = await call('/api/manage').catch(() => null);
+    if (typeof state !== 'undefined' && seq !== state.seq) return;
+    const own = (d?.restaurants || []).filter((r) => !r.is_demo && !String(r.id).startsWith('rf-demo-') && r.status !== 'deleted');
+    if (!own.length) return (host.innerHTML = `<p class="notice">${E(v('noRest'))}</p>`);
+    const first = own.find((r) => typeof state !== 'undefined' && r.id === state.managedRestaurant) || own[0];
+    let s = { leads: [] };
+    try {
+      s = await call('/api/hall3d?restaurantId=' + encodeURIComponent(first.id));
+    } catch {}
+    if (typeof state !== 'undefined' && seq !== state.seq) return;
+    const o = { submit: true, leads: s.leads || [], restaurants: own.length > 1 ? [first, ...own.filter((r) => r !== first)] : null, ...defaults(first) };
+    host.innerHTML = `${s.hall3d?.enabled ? `<p class="hall3d-on">✨ ${E(v('on3d'))}</p>` : ''}${offerHtml(o)}`;
+    bindOffer(host, first.id, o);
   }
   async function leads(host) {
     if (!host) return;
@@ -571,11 +654,11 @@
     try {
       s = await call('/api/hall3d');
     } catch (e) {
-      host.innerHTML = `<h3>🧊 ${E(tr('3D zal arizalari'))}</h3><p class="form-message">${E(e.message)}</p>`;
+      host.innerHTML = `<h3>🧊 ${E(v('leads'))}</h3><p class="form-message">${E(e.message)}</p>`;
       return;
     }
     const draw = () => {
-      host.innerHTML = `<h3>🧊 ${E(tr('3D zal arizalari'))}</h3>${s.leads.length ? `<ul class="hall3d-leads">${s.leads.map((l) => `<li class="${l.status}"><div><b>${E(l.restaurantName)}</b> · ${E(leadLine(s.packages, l))}${l.package === 'area' ? '' : ` · <strong>${sum(l.price)}</strong>`}<br><small>${E(new Date(l.createdAt).toLocaleString())} · 📱 ${E(l.phone || '—')}${l.note ? ' · 📝 ' + E(l.note) : ''}</small></div><button type="button" class="quiet" data-mark="${E(l.id)}" data-status="${l.status === 'new' ? 'done' : 'new'}">${l.status === 'new' ? '✅ ' + E(tr('Bajarildi')) : '↩ ' + E(tr('Qayta ochish'))}</button></li>`).join('')}</ul><p class="muted">${E(tr('3D zalni yoqish: Restoranlarni boshqarish → restoran → “3D Zal (VIP xizmat)”.'))}</p>` : `<p class="muted">${E(tr('Hozircha ariza yo‘q.'))}</p>`}`;
+      host.innerHTML = `<h3>🧊 ${E(v('leads'))}</h3>${s.leads.length ? `<ul class="hall3d-leads">${s.leads.map((l) => `<li class="${l.status}"><div><span class="v3d-tag ${l.package === 'pano360' ? 'pano' : 'hall'}">${l.package === 'pano360' ? '🔄 360°' : '🧊 3D'}</span> <b>${E(l.restaurantName)}</b> · ${E(leadLine(s.packages, l))}${l.package === 'area' || l.package === 'pano360' ? '' : ` · <strong>${sum(l.price)}</strong>`}<br><small>${E(new Date(l.createdAt).toLocaleString())} · 📱 ${E(l.phone || '—')}${l.note ? ' · 📝 ' + E(l.note) : ''}</small></div><button type="button" class="quiet" data-mark="${E(l.id)}" data-status="${l.status === 'new' ? 'done' : 'new'}">${l.status === 'new' ? '✅ ' + E(v('done')) : '↩ ' + E(v('reopen'))}</button></li>`).join('')}</ul><p class="muted">${E(tr('3D zalni yoqish: Restoranlarni boshqarish → restoran → “3D Zal (VIP xizmat)”.'))}</p>` : `<p class="muted">${E(v('none'))}</p>`}`;
       host.querySelectorAll('[data-mark]').forEach(
         (b) =>
           (b.onclick = async () => {
@@ -592,5 +675,5 @@
     draw();
   }
 
-  window.RFHallPlan = { render, editor, hall3dPanel, upsell, leads, capacity, kindOf, metaOf, exitFull, card: preview, isFull: () => !!fullHost || !!document.querySelector('.hp-full') };
+  window.RFHallPlan = { render, editor, hall3dPanel, upsell, leads, pricing, servicePage, capacity, kindOf, metaOf, exitFull, card: preview, isFull: () => !!fullHost || !!document.querySelector('.hp-full') };
 })();
