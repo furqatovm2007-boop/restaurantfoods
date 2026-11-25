@@ -16,7 +16,7 @@ import { STAFF_ROLES } from './staff';
 export const STAFF_INVITE_DAYS = 7;
 export const MAX_STAFF = 30;
 const tag = (restaurantId: string) => 'staff:' + restaurantId;
-const LABEL: Record<string, string> = { hostess: 'hostess', waiter: 'ofitsiant', manager: 'menejer' };
+const LABEL: Record<string, string> = { chef: 'oshpaz', hostess: 'hostess', waiter: 'ofitsiant', manager: 'menejer' };
 
 /** The active account behind a phone number, a Telegram ID or an email; null when none. */
 export async function accountByContact(contact: unknown): Promise<{ id: string; role: string } | null> {

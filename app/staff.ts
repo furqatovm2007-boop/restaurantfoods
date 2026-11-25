@@ -10,9 +10,13 @@ import { planState } from './plans';
  *   manager — + finance (penalties, balances), analytics, late cancel / no-show, Call AI.
  * Staff keep their own customer role; access comes only from restaurant_staff rows.
  */
-export type Level = 'hostess' | 'waiter' | 'manager' | 'owner';
-export const STAFF_ROLES = ['hostess', 'waiter', 'manager'] as const;
-const RANK: Record<Level, number> = { hostess: 1, waiter: 2, manager: 3, owner: 4 };
+export type Level = 'chef' | 'hostess' | 'waiter' | 'manager' | 'owner';
+/*
+ * chef (Oshpaz) — the kitchen screen and its stop-list only (app/kitchen.ts): ranked below the hostess, so every
+ * other staff endpoint (bookings, phones, orders, money, settings) stays closed to it.
+ */
+export const STAFF_ROLES = ['chef', 'hostess', 'waiter', 'manager'] as const;
+const RANK: Record<Level, number> = { chef: 0, hostess: 1, waiter: 2, manager: 3, owner: 4 };
 export const atLeast = (level: Level, need: Level) => RANK[level] >= RANK[need];
 
 interface Who {

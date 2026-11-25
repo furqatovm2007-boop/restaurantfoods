@@ -141,9 +141,9 @@
   }
   // A table calling (public/table-service.js, app/api/table-service): "🔔 Stol #5 ofitsiant chaqiryapti".
   const CALL = {
-    uz: { waiter: (n) => `🔔 Stol #${n} ofitsiant chaqiryapti`, bill: (n) => `🧾 Stol #${n} hisob so‘rayapti`, bill_cash: (n) => `💵 Stol #${n} hisob so‘rayapti (Naqd)`, bill_card: (n) => `💳 Stol #${n} hisob so‘rayapti (Karta)` },
-    ru: { waiter: (n) => `🔔 Стол #${n} зовёт официанта`, bill: (n) => `🧾 Стол #${n} просит счёт`, bill_cash: (n) => `💵 Стол #${n} просит счёт (наличные)`, bill_card: (n) => `💳 Стол #${n} просит счёт (карта)` },
-    en: { waiter: (n) => `🔔 Table #${n} is calling the waiter`, bill: (n) => `🧾 Table #${n} asks for the bill`, bill_cash: (n) => `💵 Table #${n} asks for the bill (cash)`, bill_card: (n) => `💳 Table #${n} asks for the bill (card)` },
+    uz: { food_ready: (n) => (n ? `🍽 Stol #${n}: taom tayyor — olib boring` : '🍽 Taom tayyor — olib boring'), waiter: (n) => `🔔 Stol #${n} ofitsiant chaqiryapti`, bill: (n) => `🧾 Stol #${n} hisob so‘rayapti`, bill_cash: (n) => `💵 Stol #${n} hisob so‘rayapti (Naqd)`, bill_card: (n) => `💳 Stol #${n} hisob so‘rayapti (Karta)` },
+    ru: { food_ready: (n) => (n ? `🍽 Стол #${n}: блюда готовы — отнесите` : '🍽 Блюда готовы — отнесите'), waiter: (n) => `🔔 Стол #${n} зовёт официанта`, bill: (n) => `🧾 Стол #${n} просит счёт`, bill_cash: (n) => `💵 Стол #${n} просит счёт (наличные)`, bill_card: (n) => `💳 Стол #${n} просит счёт (карта)` },
+    en: { food_ready: (n) => (n ? `🍽 Table #${n}: food is ready — serve it` : '🍽 Food is ready — serve it'), waiter: (n) => `🔔 Table #${n} is calling the waiter`, bill: (n) => `🧾 Table #${n} asks for the bill`, bill_cash: (n) => `💵 Table #${n} asks for the bill (cash)`, bill_card: (n) => `💳 Table #${n} asks for the bill (card)` },
   };
   const BANQ = { uz: (q) => `🎉 Banket so‘rovi: ${q.guests} kishi · ${q.date} ${q.time}`, ru: (q) => `🎉 Заявка на банкет: ${q.guests} гостей · ${q.date} ${q.time}`, en: (q) => `🎉 Banquet inquiry: ${q.guests} guests · ${q.date} ${q.time}` };
   const banquetText = (q) => (BANQ[(document.documentElement.lang || 'uz').slice(0, 2)] || BANQ.uz)(q);

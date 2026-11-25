@@ -11,9 +11,9 @@
 (() => {
   'use strict';
   const L = {
-    uz: { waiter: 'Ofitsiant', bill: 'Hisob', cash: 'Naqd', card: 'Karta / Terminal', done: 'Chaqirildi ✓', sent: 'Ofitsiantga xabar yuborildi', billSent: 'Hisob so‘raldi — ofitsiant keladi', title: 'Stollar chaqiryapti', resolve: 'Bajarildi', resolved: 'Bajarildi', ago: (m) => (m < 1 ? 'hozir' : `${m} daq oldin`), k: { waiter: 'Ofitsiant chaqiryapti', bill: 'Hisob so‘rayapti', bill_cash: 'Hisob — Naqd', bill_card: 'Hisob — Karta' } },
-    ru: { waiter: 'Официант', bill: 'Счёт', cash: 'Наличные', card: 'Карта / терминал', done: 'Вызван ✓', sent: 'Официант получил сообщение', billSent: 'Счёт запрошен — официант подойдёт', title: 'Столы зовут', resolve: 'Готово', resolved: 'Готово', ago: (m) => (m < 1 ? 'сейчас' : `${m} мин назад`), k: { waiter: 'Зовёт официанта', bill: 'Просит счёт', bill_cash: 'Счёт — наличные', bill_card: 'Счёт — карта' } },
-    en: { waiter: 'Waiter', bill: 'Bill', cash: 'Cash', card: 'Card / terminal', done: 'Called ✓', sent: 'The waiter got your message', billSent: 'Bill requested — the waiter is coming', title: 'Tables calling', resolve: 'Done', resolved: 'Done', ago: (m) => (m < 1 ? 'now' : `${m} min ago`), k: { waiter: 'Calling the waiter', bill: 'Asking for the bill', bill_cash: 'Bill — cash', bill_card: 'Bill — card' } },
+    uz: { waiter: 'Ofitsiant', bill: 'Hisob', cash: 'Naqd', card: 'Karta / Terminal', done: 'Chaqirildi ✓', sent: 'Ofitsiantga xabar yuborildi', billSent: 'Hisob so‘raldi — ofitsiant keladi', title: 'Stollar chaqiryapti', resolve: 'Bajarildi', resolved: 'Bajarildi', ago: (m) => (m < 1 ? 'hozir' : `${m} daq oldin`), k: { food_ready: 'Taom tayyor — olib boring', waiter: 'Ofitsiant chaqiryapti', bill: 'Hisob so‘rayapti', bill_cash: 'Hisob — Naqd', bill_card: 'Hisob — Karta' } },
+    ru: { waiter: 'Официант', bill: 'Счёт', cash: 'Наличные', card: 'Карта / терминал', done: 'Вызван ✓', sent: 'Официант получил сообщение', billSent: 'Счёт запрошен — официант подойдёт', title: 'Столы зовут', resolve: 'Готово', resolved: 'Готово', ago: (m) => (m < 1 ? 'сейчас' : `${m} мин назад`), k: { food_ready: 'Блюда готовы — отнесите', waiter: 'Зовёт официанта', bill: 'Просит счёт', bill_cash: 'Счёт — наличные', bill_card: 'Счёт — карта' } },
+    en: { waiter: 'Waiter', bill: 'Bill', cash: 'Cash', card: 'Card / terminal', done: 'Called ✓', sent: 'The waiter got your message', billSent: 'Bill requested — the waiter is coming', title: 'Tables calling', resolve: 'Done', resolved: 'Done', ago: (m) => (m < 1 ? 'now' : `${m} min ago`), k: { food_ready: 'Food is ready — serve it', waiter: 'Calling the waiter', bill: 'Asking for the bill', bill_cash: 'Bill — cash', bill_card: 'Bill — card' } },
   };
   const lang = () => ((typeof RF_I18N !== 'undefined' && RF_I18N.lang) || document.documentElement.lang || 'uz').slice(0, 2);
   const w = () => L[lang()] || L.uz;
@@ -105,8 +105,8 @@
     const t = w();
     const card = (x) => {
       const mins = Math.floor((Date.now() - Date.parse(x.created_at)) / 60000);
-      const ico = x.kind === 'waiter' ? '🔔' : x.kind === 'bill_card' ? '💳' : x.kind === 'bill_cash' ? '💵' : '🧾';
-      return `<article class="ts-card k-${h(x.kind)}" data-ts-req="${h(x.id)}" data-rid="${h(x.restaurant_id)}"><span class="ts-card-ico" aria-hidden="true">${ico}</span><div class="ts-card-b"><b>Stol #${Number(x.table_number)}</b><span>${h(t.k[x.kind] || t.k.waiter)}</span><small>${h(t.ago(mins))}</small></div><button type="button" class="primary ts-resolve" data-ts-resolve>${h(t.resolve)}</button></article>`;
+      const ico = x.kind === 'food_ready' ? '🍽' : x.kind === 'waiter' ? '🔔' : x.kind === 'bill_card' ? '💳' : x.kind === 'bill_cash' ? '💵' : '🧾';
+      return `<article class="ts-card k-${h(x.kind)}" data-ts-req="${h(x.id)}" data-rid="${h(x.restaurant_id)}"><span class="ts-card-ico" aria-hidden="true">${ico}</span><div class="ts-card-b"><b>${Number(x.table_number) ? 'Stol #' + Number(x.table_number) : '🍽'}</b><span>${h(t.k[x.kind] || t.k.waiter)}</span><small>${h(t.ago(mins))}</small></div><button type="button" class="primary ts-resolve" data-ts-resolve>${h(t.resolve)}</button></article>`;
     };
     const html = `<div class="ts-queue-h"><span class="ts-dot" aria-hidden="true"></span>${h(t.title)} <b>${list.length}</b></div><div class="ts-cards">${list.map(card).join('')}</div>`;
     if (!q) {
