@@ -11,6 +11,13 @@ import { platformOff } from './promos';
  * On by default; the owner switches it off in Restoranim ('dailyrep:<restaurantId>' = '0' in app_settings — no
  * migration). Sent once per restaurant and day ('dailyrep-sent:<id>:<date>', claimed first). Demo restaurants
  * and owners without a linked Telegram are skipped. "Sinov hisobotini yuborish" sends today's report at once.
+ *
+ * 🔒 Financial data — the OWNER ONLY. The one recipient is resolved by reportRecipient(): restaurants.owner_id →
+ * that account's own Telegram chat. Never restaurantChats() (the restaurant's shared chat + managers), never
+ * restaurant_staff (hostess / waiter / chef / manager), never couriers or clients. The account must be an owner
+ * ('restaurant_owner') or an admin and active, and the chat must be a private one (a positive id — group and
+ * channel ids are negative, and everyone in a group would read it) that is not the restaurant's shared chat.
+ * One message per restaurant and day (the cron's claim); the test button sends one message to that same chat.
  */
 export const REPORT_CRON = '30 18 * * *';
 const TZ = 5 * 3600000;
@@ -87,11 +94,24 @@ const TEXT: Record<Lang, (name: string, s: DayStats) => string> = {
   en: (name, s) => [`📊 <b>Daily report — ${name}</b> (${s.date})`, `• Bookings: ${s.total} (${s.completed} came, ${s.confirmed} confirmed, ${s.cancelled} cancelled, ${s.noShow} no-show)`, `• Guests: ${s.guests}`, `• Orders total: ${money(s.revenue)} UZS${s.orders ? ` (${s.orders} orders)` : ''}`, `• Most ordered: ${s.top ? `${html(s.top.name)} × ${s.top.quantity}` : '—'}`].join('\n'),
 };
 
+/** The owner's own private Telegram chat — the only place the report may go (see the note at the top). */
+export const OWNER_ROLES = ['restaurant_owner', 'admin'] as const;
+export const privateChat = (chat: unknown) => /^[1-9]\d{0,19}$/.test(String(chat ?? '').trim());
+export async function reportRecipient(restaurantId: string): Promise<{ ok: true; name: string; chat: string } | { ok: false; reason: 'no_restaurant' | 'not_owner' | 'not_linked' | 'not_private' }> {
+  const r = await env.DB!.prepare("SELECT r.id,r.name,r.owner_id,r.telegram_chat_id AS shared,a.role,COALESCE(a.status,'active') AS status,a.telegram_chat_id AS chat FROM restaurants r LEFT JOIN accounts a ON a.id=r.owner_id WHERE r.id=?").bind(restaurantId).first<any>();
+  if (!r) return { ok: false, reason: 'no_restaurant' };
+  if (!r.owner_id || !(OWNER_ROLES as readonly string[]).includes(r.role) || r.status !== 'active') return { ok: false, reason: 'not_owner' };
+  const chat = String(r.chat || '').trim();
+  if (!chat) return { ok: false, reason: 'not_linked' };
+  if (!privateChat(chat) || chat === String(r.shared || '').trim()) return { ok: false, reason: 'not_private' };
+  return { ok: true, name: String(r.name || ''), chat };
+}
+
 /** Today's report to the owner's own chat. 'sent' only when the Bot API took it. */
-export async function sendDailyReport(restaurantId: string, nowMs = Date.now()): Promise<'sent' | 'not_linked' | 'failed'> {
-  const r = await env.DB!.prepare("SELECT r.id,r.name,a.telegram_chat_id AS chat FROM restaurants r LEFT JOIN accounts a ON a.id=r.owner_id WHERE r.id=?").bind(restaurantId).first<any>();
-  if (!r) return 'failed';
-  if (!String(r.chat || '').trim()) return 'not_linked';
+export async function sendDailyReport(restaurantId: string, nowMs = Date.now()): Promise<'sent' | 'not_linked' | 'not_owner' | 'not_private' | 'failed'> {
+  const who = await reportRecipient(restaurantId);
+  if (!who.ok) return who.reason === 'no_restaurant' ? 'failed' : who.reason;
+  const r = { name: who.name, chat: who.chat };
   const l = await chatLang(r.chat);
   const ok = await telegram('sendMessage', { chat_id: r.chat, text: TEXT[l](html(r.name), await dayStats(restaurantId, nowMs)), parse_mode: 'HTML' });
   return ok ? 'sent' : 'failed';
@@ -100,7 +120,7 @@ export async function sendDailyReport(restaurantId: string, nowMs = Date.now()):
 /** The 23:30 run: every active, non-demo restaurant with the report on and an owner in Telegram, once a day. */
 export async function runDailyReports(nowMs = Date.now()) {
   const date = tashkentDay(nowMs);
-  const rows = (await env.DB!.prepare("SELECT r.id FROM restaurants r JOIN accounts a ON a.id=r.owner_id WHERE r.status='active' AND COALESCE(r.is_demo,0)=0 AND r.id NOT LIKE 'rf-demo-%' AND COALESCE(a.telegram_chat_id,'')<>'' AND NOT EXISTS (SELECT 1 FROM app_settings s WHERE s.key='dailyrep:'||r.id AND s.value='0')").all<{ id: string }>()).results;
+  const rows = (await env.DB!.prepare("SELECT r.id FROM restaurants r JOIN accounts a ON a.id=r.owner_id WHERE r.status='active' AND COALESCE(r.is_demo,0)=0 AND r.id NOT LIKE 'rf-demo-%' AND a.role IN ('restaurant_owner','admin') AND COALESCE(a.status,'active')='active' AND COALESCE(a.telegram_chat_id,'')<>'' AND NOT EXISTS (SELECT 1 FROM app_settings s WHERE s.key='dailyrep:'||r.id AND s.value='0')").all<{ id: string }>()).results;
   let sent = 0;
   for (const { id } of rows) {
     const claim = await env.DB!.prepare("INSERT INTO app_settings (key,value,updated_at,updated_by) VALUES (?,'sent',?,'cron') ON CONFLICT(key) DO NOTHING").bind(`dailyrep-sent:${id}:${date}`, new Date().toISOString()).run();

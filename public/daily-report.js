@@ -7,9 +7,9 @@
 (() => {
   'use strict';
   const L = {
-    uz: { title: 'Kunlik Telegram hisoboti (23:30)', sub: 'Har kuni 23:30 da bronlar, mehmonlar, savdo va eng ko‘p buyurtma qilingan taom Telegram’ingizga keladi.', test: 'Sinov hisobotini yuborish', sent: 'Hisobot Telegram’ingizga yuborildi', on: 'Kunlik hisobot yoqildi', off: 'Kunlik hisobot o‘chirildi', notLinked: 'Hisobot Telegram’ga keladi — avval Telegram orqali kiring.', failed: 'Telegram xabarni qabul qilmadi. Keyinroq qayta urinib ko‘ring.', sending: 'Yuborilmoqda…' },
-    ru: { title: 'Ежедневный отчёт в Telegram (23:30)', sub: 'Каждый день в 23:30 — брони, гости, выручка и самое популярное блюдо в вашем Telegram.', test: 'Отправить тестовый отчёт', sent: 'Отчёт отправлен вам в Telegram', on: 'Ежедневный отчёт включён', off: 'Ежедневный отчёт выключен', notLinked: 'Отчёт приходит в Telegram — сначала войдите через Telegram.', failed: 'Telegram не принял сообщение. Попробуйте позже.', sending: 'Отправляем…' },
-    en: { title: 'Daily Telegram report (23:30)', sub: 'Every day at 23:30: bookings, guests, sales and the most ordered dish in your Telegram.', test: 'Send a test report', sent: 'The report was sent to your Telegram', on: 'Daily report on', off: 'Daily report off', notLinked: 'The report comes in Telegram — sign in with Telegram first.', failed: 'Telegram did not accept the message. Try again later.', sending: 'Sending…' },
+    uz: { notPrivate: 'Hisobot faqat shaxsiy Telegram chatingizga yuboriladi — guruh chati ulangan. Botga shaxsiy chatdan /start yozing.', title: 'Kunlik Telegram hisoboti (23:30)', sub: 'Har kuni 23:30 da bronlar, mehmonlar, savdo va eng ko‘p buyurtma qilingan taom Telegram’ingizga keladi.', test: 'Sinov hisobotini yuborish', sent: 'Hisobot Telegram’ingizga yuborildi', on: 'Kunlik hisobot yoqildi', off: 'Kunlik hisobot o‘chirildi', notLinked: 'Hisobot Telegram’ga keladi — avval Telegram orqali kiring.', failed: 'Telegram xabarni qabul qilmadi. Keyinroq qayta urinib ko‘ring.', sending: 'Yuborilmoqda…' },
+    ru: { notPrivate: 'Отчёт отправляется только в ваш личный чат Telegram — сейчас привязан групповой чат. Напишите боту /start из личного чата.', title: 'Ежедневный отчёт в Telegram (23:30)', sub: 'Каждый день в 23:30 — брони, гости, выручка и самое популярное блюдо в вашем Telegram.', test: 'Отправить тестовый отчёт', sent: 'Отчёт отправлен вам в Telegram', on: 'Ежедневный отчёт включён', off: 'Ежедневный отчёт выключен', notLinked: 'Отчёт приходит в Telegram — сначала войдите через Telegram.', failed: 'Telegram не принял сообщение. Попробуйте позже.', sending: 'Отправляем…' },
+    en: { notPrivate: 'The report goes only to your private Telegram chat — a group chat is linked. Send /start to the bot from your private chat.', title: 'Daily Telegram report (23:30)', sub: 'Every day at 23:30: bookings, guests, sales and the most ordered dish in your Telegram.', test: 'Send a test report', sent: 'The report was sent to your Telegram', on: 'Daily report on', off: 'Daily report off', notLinked: 'The report comes in Telegram — sign in with Telegram first.', failed: 'Telegram did not accept the message. Try again later.', sending: 'Sending…' },
   };
   const lang = () => ((typeof RF_I18N !== 'undefined' && RF_I18N.lang) || document.documentElement.lang || 'uz').slice(0, 2);
   const w = (k) => (L[lang()] || L.uz)[k];
@@ -19,6 +19,10 @@
 
   async function mount(el, rid) {
     if (!el || !rid || el.dataset.mounted === rid) return;
+    // 🔒 Financial report: the restaurant owner (or the admin) only — never a staff account (the server says 403 too).
+    const u = typeof state !== 'undefined' ? state.user : null;
+    // (isOwnerUser() is not enough here: it also says yes for managers.)
+    if (!(u?.role === 'admin' || u?.role === 'restaurant_owner')) return el.remove();
     el.dataset.mounted = rid;
     let st = { enabled: true };
     try {
@@ -62,7 +66,7 @@
         toast(w('sent'), 'success');
       } catch (err) {
         msg.className = 'own-report-msg err';
-        msg.textContent = /TELEGRAM_NOT_LINKED/.test(err.message) ? w('notLinked') : /DELIVERY_FAILED/.test(err.message) ? w('failed') : err.message;
+        msg.textContent = /TELEGRAM_NOT_LINKED/.test(err.message) ? w('notLinked') : /TELEGRAM_NOT_PRIVATE/.test(err.message) ? w('notPrivate') : /DELIVERY_FAILED/.test(err.message) ? w('failed') : err.message;
       }
       b.disabled = false;
     };
