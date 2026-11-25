@@ -2598,7 +2598,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
     if (!list.length || !box.isConnected) return;
     const st = c('oStatus');
     box.innerHTML = `<section class="panel mvp-orders"><h2>${h(c('myOrders'))}</h2>${list
-      .map((o) => `<article class="mvp-order"><div><b>${h(o.restaurant_name)}</b><span class="muted">${h(st[o.status] || o.status)} · ${money(o.total)}</span><small class="muted">${h(new Date(o.created_at).toLocaleString(lang() === 'en' ? 'en-GB' : 'ru-RU', { timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}</small></div>${['pending', 'confirmed'].includes(o.status) ? `<a class="quiet" href="#/tracking/${encodeURIComponent(o.id)}">${h(c('track'))}</a>` : ''}</article>`)
+      .map((o) => `${o.handover_pin && o.delivery_status === 'picked_up' && window.RFHandover ? window.RFHandover.card(o.handover_pin) : ''}<article class="mvp-order"><div><b>${h(o.restaurant_name)}</b><span class="muted">${h(st[o.status] || o.status)} · ${money(o.total)}</span><small class="muted">${h(new Date(o.created_at).toLocaleString(lang() === 'en' ? 'en-GB' : 'ru-RU', { timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}</small></div>${['pending', 'confirmed'].includes(o.status) ? `<a class="quiet" href="#/tracking/${encodeURIComponent(o.id)}">${h(c('track'))}</a>` : ''}</article>`)
       .join('')}</section>`;
   }
   /*

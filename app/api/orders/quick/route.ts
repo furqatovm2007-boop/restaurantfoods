@@ -8,6 +8,7 @@ import { telegram, html, restaurantChats, prettyPhone, site } from '../../../tel
 import { SIMPLE_MVP_MODE } from '../../../mvp';
 import { findPromo, claimPromo, promoWho, quietAt, quietOf } from '../../../promos';
 import { issueSession } from '../../../telegram-login';
+import { issuePin } from '../../../handover';
 export const dynamic = 'force-dynamic';
 
 /*
@@ -101,6 +102,8 @@ export async function POST(request: Request) {
       await claim?.release().catch(() => null);
       throw e;
     }
+    // 🔐 The handover PIN (app/handover.ts): only the client sees it; the courier asks for it at the door.
+    if (!table) await issuePin(id).catch(() => null);
     if (!u) await issueSession(userId);
     const money = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' so‘m';
     const textMsg = [

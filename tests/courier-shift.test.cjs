@@ -10,7 +10,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  const dispatch=load('app/courier-dispatch.ts',{...cw,'./telegram':tg,'../lib/after-response':{afterResponse:()=>{}}});
  const earn=load('app/courier-earnings.ts',{...cw,'./courier-dispatch':dispatch});
  let user=null;
- const route=load('app/api/delivery/route.ts',{...cw,'../../access':{identity:async()=>user},'../../http':http,'../../geo':load('app/geo.ts',{'./http':http}),'../../courier-dispatch':dispatch,'../../courier-earnings':earn});
+ const route=load('app/api/delivery/route.ts',{...cw,'../../access':{identity:async()=>user},'../../http':http,'../../geo':load('app/geo.ts',{'./http':http}),'../../courier-dispatch':dispatch,'../../courier-earnings':earn,'../../handover':load('app/handover.ts',{...cw,'./http':http,'./telegram':{...tg,telegramConfigured:()=>false},'./bot-i18n':{chatLang:async()=>'uz'}})});
  const acc=(id,chat)=>db.prepare("INSERT INTO accounts(id,email,name,created_at,role,courier_approved,status,telegram_chat_id) VALUES (?,?,?,?,'courier',1,'active',?)").run(id,id+'@x',id,new Date().toISOString(),chat);
  acc('near','111');acc('far','222');acc('stale','333');
  const cols=db.prepare('PRAGMA table_info(restaurants)').all().filter(c=>c.notnull&&c.dflt_value==null&&!c.pk).map(c=>c.name);
@@ -37,7 +37,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  db.prepare("UPDATE orders SET courier_id='near',delivery_status='assigned' WHERE id='o1'").run();
  r=await post({action:'online',online:false},C('near'));assert.deepEqual([r.status,r.body.error],[409,'ACTIVE_DELIVERY']);
  // Deliver it: the time is recorded, then offline works and stops the offers.
- await post({action:'pickup',id:'o1'},C('near'));r=await post({action:'complete',id:'o1'},C('near'));assert.equal(r.status,200);
+ await post({action:'pickup',id:'o1'},C('near'));r=await post({action:'complete',id:'o1',pin:db.prepare("SELECT value FROM app_settings WHERE key='hpin:o1'").get().value},C('near'));assert.equal(r.status,200);
  assert.ok(db.prepare("SELECT value FROM app_settings WHERE key='cdone:o1'").get(),'delivery time recorded');
  r=await post({action:'online',online:false},C('near'));assert.deepEqual([r.status,r.body.online],[200,false]);
  assert.equal(db.prepare("SELECT 1 FROM app_settings WHERE key='courier_online:near'").get(),undefined,'offline: no offers');

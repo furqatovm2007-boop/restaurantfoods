@@ -2799,3 +2799,31 @@ html:root body[data-theme='light'] .cs-metrics div{background:#FFFFFF;border-col
 html:root body[data-theme='light'] .cs-metrics div:last-child b,html:root body[data-theme='light'] .cs-list b{color:#047857}
 html:root body[data-theme='light'] .cs-list li{border-top-color:#E6E0D4}
 .cs-metrics b{font-size:clamp(17px,5.2vw,22px);white-space:nowrap}
+
+/* 🔐 Handover PIN (public/handover.js): the client's card and the courier's 4-box window. */
+.hp-card{display:grid;justify-items:center;gap:8px;margin:0 0 14px;padding:16px;border-radius:20px;text-align:center;background:linear-gradient(135deg,rgba(16,185,129,.14),rgba(16,185,129,.04)),#1B1D26;border:1.5px solid rgba(16,185,129,.5)}
+.hp-label{display:inline-flex;align-items:center;gap:8px;margin:0;font-weight:800;font-size:14px;color:#6EE7B7}
+.hp-digits{display:flex;gap:10px;margin:2px 0;font-variant-numeric:tabular-nums}
+.hp-digits span{display:grid;place-items:center;width:54px;height:64px;border-radius:14px;font-size:36px;font-weight:900;color:#FFFFFF;background:#12131A;border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.hp-hint{margin:0;max-width:32ch;font-size:12.5px;line-height:1.45;opacity:.8}
+.hp-dialog{width:min(360px,calc(100vw - 32px));padding:0;border:0;border-radius:22px;background:#1B1D26;color:inherit;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.hp-dialog::backdrop{background:rgba(6,7,10,.6);backdrop-filter:blur(3px)}
+.hp-form{display:grid;gap:12px;padding:20px}
+.hp-form h3{display:flex;align-items:center;gap:8px;margin:0;font-size:18px}
+.hp-form .muted{margin:0;font-size:13.5px}
+.hp-boxes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+html:root body .hp-boxes input{width:100%;height:64px;padding:0;text-align:center;font-size:30px;font-weight:900;border-radius:14px;border:2px solid rgba(255,255,255,.16);background:#12131A;color:#FFFFFF;caret-color:#34D399;font-variant-numeric:tabular-nums}
+html:root body .hp-boxes input:focus{outline:none;border-color:#10B981;box-shadow:0 0 0 3px rgba(16,185,129,.25)}
+.hp-boxes.shake{animation:hpShake .42s cubic-bezier(.36,.07,.19,.97) both}
+.hp-boxes.shake input{border-color:#F87171}
+@keyframes hpShake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-8px)}40%,60%{transform:translateX(8px)}}
+@media (prefers-reduced-motion:reduce){.hp-boxes.shake{animation:none}}
+.hp-msg{margin:0;min-height:1.2em;font-size:13px;font-weight:700;color:#FCA5A5}
+.hp-acts{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+html:root body .hp-acts button{min-height:50px;font-weight:800}
+html:root body[data-theme='light'] .hp-card{background:linear-gradient(135deg,rgba(5,150,105,.08),rgba(5,150,105,.02)),#FAF7F2;border-color:rgba(5,150,105,.5)}
+html:root body[data-theme='light'] .hp-label{color:#047857}
+html:root body[data-theme='light'] .hp-digits span{color:#12131A;background:#FFFFFF;border-color:#D6CFC2;box-shadow:0 4px 12px rgba(30,31,38,.08)}
+html:root body[data-theme='light'] .hp-dialog{background:#FAF7F2;color:#1E1F26}
+html:root body[data-theme='light'] .hp-boxes input{background:#FFFFFF;color:#12131A;border-color:#D6CFC2}
+html:root body[data-theme='light'] .hp-msg{color:#DC2626}
