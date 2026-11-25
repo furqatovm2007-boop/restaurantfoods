@@ -44,7 +44,7 @@ export const PLAN_ROWS: [string, string | number, string | number, string | numb
   ['Do‘kon kassasi (POS): skaner, ombor, Payme/Click/Uzum QR', 1, 1, 1],
   ['Stop-list va 4 bosqichli jonli buyurtma kuzatuvi', 1, 1, 1],
   ['Stolni 5 daqiqa ushlab turish va offline QR chipta', 1, 1, 1],
-  ['Ofitsiantni chaqirish / hisobni so‘rash tugmasi', 1, 1, 1],
+  ['Stol QR-menyu: “Ofitsiant chaqirish” tugmasi (hisob kassada)', 1, 1, 1],
 ];
 
 interface Month {

@@ -71,3 +71,5 @@ td b{color:var(--gold)}
 .plan-faq p{margin:.2rem 0 0;color:var(--muted)}
 @media print{.plan-langs{display:none}.plan-cards article,.plan-phase{background:#fff;border-color:#ccc;break-inside:avoid}.plan-cards p,.plan-phase p,.plan-faq p,.plan-note{color:#333}.plan-t b,.plan-cards article>b,.plan-phase>b{color:#111}.plan-t th,.plan-t td{border-color:#ddd}.plan-faq li{break-inside:avoid}}
 .plan-flow{list-style-position:inside;padding-left:0}.plan-flow li{padding-left:1.4em;text-indent:-1.4em}
+/* Phones: the 3–4 column tables wrap inside the screen instead of scrolling sideways. */
+@media (max-width:520px){.plan-t{table-layout:fixed;font-size:.88rem}.plan-t th,.plan-t td{padding:.45rem .35rem;overflow-wrap:anywhere;hyphens:auto}}

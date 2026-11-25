@@ -7,9 +7,9 @@ const assert=require('node:assert/strict'),{load}=require('./harness.cjs');
  const bp=load('app/business-plan.ts',{'./plan-content':content});const inv=load('app/investors.ts',{'./plan-content':content});
  const body=(html,open,close)=>[...html.matchAll(new RegExp(open+'([\\s\\S]*?)'+close,'g'))].map(m=>m[1]);
  const need={
-  uz:['100 000 so‘m / oy','Amanda','Start','Business','Premium','199 000 so‘m','399 000 so‘m','699 000 so‘m','20–30+ faol restoran','Click Business','total_amount','paid_amount','remaining_amount','Telegram’da tekshirish','anti-spam','0 so‘m','Eskiz.uz','$0','3D virtual turi','Bir nechta stolni guruh bilan','3D menyu','Korzinka','Tungi / kunduzgi','UZ | RU | EN','1-bosqich — Pilot','2-bosqich — Avtomatlashtirish','3-bosqich — Kengayish','4-bosqich — Ekotizim','R-Keeper, iiko, Poster','Telegram Mini App','3–5% komissiya','Toshkent','Supabase','Cloudflare','React','3 000 000 so‘m'],
-  ru:['100 000 сум / мес','Пилот','Фаза 1 — Пилот','Фаза 4 — Экосистема','Click Business','remaining_amount','Eskiz.uz','Корзина','Тёмная / светлая','R-Keeper'],
-  en:['100 000 UZS / month','Phase 1 — Pilot','Phase 2 — Automation','Phase 3 — Scale','Phase 4 — Ecosystem','1-tap Click Business','Receipt check in Telegram','Automated anti-spam blocking','Eskiz.uz','Multi-table group booking','Interactive 3D menu','Cart (Korzinka)','Dark / light mode'],
+  uz:['0 so‘m / oy','Bepul ulanish','Start','Business','Premium','199 000 so‘m','399 000 so‘m','699 000 so‘m','20–30+ faol restoran','Click Business','total_amount','paid_amount','remaining_amount','Telegram’da tekshirish','anti-spam','Eskiz.uz','$0','test va demo restoranlar tozalanadi','Ofitsiant chaqirish','kassada to‘laydi','Tariflar','Kassa','faqat platforma administratori','$10 / m²','Legend Style Design','+998 95 330 07 00','@Legend_Style_Design','$100','$200','$300','+$10','10 000 so‘m','+2 500 so‘m','85%','15%','joriy etilmoqda','Bir nechta stolni guruh bilan','3D menyu','Korzinka','Tungi / kunduzgi','UZ | RU | EN','1-bosqich — Ishga tushirish','2-bosqich — POS va avtomatlashtirish','3-bosqich — Turizm va kengayish','4-bosqich — AI Vision va ekotizim','Poster, iiko, R-Keeper, Jowi','Turizm / Gid kabineti','AI Vision','3–5% komissiya','Toshkent','Supabase','Cloudflare','React','5 970 000 so‘m'],
+  ru:['0 сум / мес','Бесплатное подключение','Фаза 1 — Запуск','Фаза 4 — AI Vision и экосистема','Позвать официанта','платят на кассе','$10 / м²','Legend Style Design','10 000 сум','+2 500 сум','Poster, iiko, R-Keeper, Jowi','Туризм / Гид','Click Business','remaining_amount','Eskiz.uz','Корзина','Тёмная / светлая'],
+  en:['0 UZS / month','Free onboarding','Phase 1 — Launch','Phase 2 — POS and automation','Phase 3 — Tourism and scale','Phase 4 — AI Vision and ecosystem','Call the waiter','pay at the cashier','$10 / m²','Legend Style Design','10 000 UZS','+2 500 UZS','85% to the courier','Poster, iiko, R-Keeper, Jowi','Tourism / Guide','1-tap Click Business','Receipt check in Telegram','Automated anti-spam blocking','Eskiz.uz','Multi-table group booking','Interactive 3D menu and Cart','Dark / light mode'],
  };
  for(const lang of ['uz','ru','en']){
   const pdf=bp.businessPlanHtml(new Date('2026-11-21T09:00:00Z'),lang),page=inv.investorsHtml(lang);
@@ -19,6 +19,8 @@ const assert=require('node:assert/strict'),{load}=require('./harness.cjs');
   const a=body(pdf,'<section class="page plan-page">','</section>'),b=body(page,'<section>','</section>');
   assert.equal(a.length,6,lang+' six sections');assert.deepEqual(JSON.stringify(a),JSON.stringify(b),lang+': page and PDF match');
   assert.ok(!/avtomatik jarima|50 000 so‘m|150 000 so‘m|\$20[ ,]000|256 000 000/.test(a.join('')+pdf.split('<main')[1]),lang+': no penalty fee or old $20 000 plan');
+  // Production facts: no pilot fee / demo pilot venue, no bill request at the table, no 1,9–5,9 mln 3D packages.
+  assert.ok(!/100 000 (so‘m|сум|UZS) \/|Amanda|Hisob so‘rash|Hisobni so‘rash|Попросить счёт|Ask for the bill|1,9 – 5,9|5 900 000/.test(a.join('')),lang+': current production facts only');
   assert.ok(!/<script>/.test(pdf),'no inline script (CSP)');assert.ok(!/ style="/.test(pdf)&&!/ style="/.test(page),'no inline styles (CSP)');
  }
  assert.equal(bp.businessPlanHtml(new Date(),'xx').includes('<html lang="uz"'),true,'unknown language → uz');
@@ -28,5 +30,5 @@ const assert=require('node:assert/strict'),{load}=require('./harness.cjs');
  let r=await route.GET();assert.equal(r.status,302);assert.equal(r.headers.get('location'),'/#/login');
  who={userId:'c',role:'customer'};assert.equal((await route.GET()).status,403);
  who={userId:'a',role:'admin'};r=await route.GET(new Request('https://x.test/business-plan?lang=ru'));assert.equal(r.status,200);assert.ok(r.headers.get('cache-control').includes('no-store'));assert.ok(r.headers.get('x-robots-tag').includes('noindex'));const t=await r.text();assert.ok(t.includes('<html lang="ru"')&&t.includes('RestaurantFoods'));
- console.log('PASS business plan: same 6 sections as /investors in UZ/RU/EN, pilot pricing, Click/receipt/anti-spam, roadmap, admin only, noindex');
+ console.log('PASS business plan: same 6 sections as /investors in UZ/RU/EN, free onboarding + 3D/360°/delivery prices, waiter-only table QR, demo cleanup first, POS/Tourism/AI Vision roadmap, Click/receipt/anti-spam, roadmap, admin only, noindex');
 })().catch(e=>{console.error(e);process.exitCode=1});

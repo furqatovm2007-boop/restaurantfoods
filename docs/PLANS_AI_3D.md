@@ -1,5 +1,7 @@
 # Tariflar, 14 kunlik trial, AI streaming, Vision va 3D modullar
 
+> **Hozirgi holat (ishga tushirish):** restoranlar **bepul** ulanadi — `app/plans.ts` da `FREE_ONBOARDING = true`, barcha imkoniyatlar ochiq, egasining Restoranim kabinetida **Tariflar** (to‘lov devori) va **Kassa** kartalari yo‘q. Quyidagi tariflar va trial mexanizmi kodda saqlanadi va 2–3-bosqichda (`PLANS_BILLING="on"` yoki konstantani o‘chirish bilan) qayta yoqiladi. Promo-kodlarni faqat administrator yaratadi (platforma hisobidan). 3D zal — $10 / m² (Legend Style Design), 360° — $100 / $200 / $300 (+$10 har bir stol 30 dan ortiq): `app/hall-layout.ts`. Investorlar uchun joriy matn: `app/plan-content.ts` (`/investors`, `/business-plan`).
+
 ## 1. Tariflar va trial
 
 | | Start — 199 000 | Business — 399 000 | Premium — 699 000 |
