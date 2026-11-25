@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { ApiError } from './http';
 import { restaurantAccess } from './staff';
+import { bookingRestriction, BOOKING_RESTRICTED } from './no-show';
 
 /*
  * Who may create a booking (POST /api/bookings and /api/bookings/quick) — checked BEFORE anything is written:
@@ -35,6 +36,9 @@ export async function requireBooker(u: { userId: string; role?: string } | null,
   const acc = await env.DB!.prepare('SELECT name,status,telegram_chat_id,telegram_phone,contact_phone,contact_phone_verified FROM accounts WHERE id=?').bind(u.userId).first<any>();
   if (!acc || acc.status === 'suspended' || !String(acc.telegram_chat_id || '').trim()) throw new ApiError(401, TELEGRAM_AUTH_REQUIRED);
   if (!/^\+\d{9,15}$/.test(String(acc.telegram_phone || ''))) throw new ApiError(428, 'TELEGRAM_PHONE');
+  // 3 no-shows: no new bookings for 7 days (app/no-show.ts), checked by the account and by its Telegram.
+  const until = await bookingRestriction(u.userId, String(acc.telegram_chat_id));
+  if (until) throw new ApiError(403, `${BOOKING_RESTRICTED}:${until}`);
   const today = new Date(Date.now() + 5 * 3600000).toISOString().slice(0, 10);
   const active = await env.DB!.prepare("SELECT COUNT(*) AS n FROM bookings b JOIN accounts a ON a.id=b.user_id WHERE (b.user_id=? OR a.telegram_chat_id=?) AND b.status IN ('pending','confirmed') AND b.date>=?").bind(u.userId, String(acc.telegram_chat_id), today).first<{ n: number }>();
   if ((active?.n || 0) >= MAX_ACTIVE_BOOKINGS) throw new ApiError(429, ACTIVE_BOOKING_LIMIT);

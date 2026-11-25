@@ -106,7 +106,7 @@ export async function walkinTables(restaurantId: string) {
   return new Set(Object.entries(await tableMetaOf(restaurantId)).filter(([, m]) => m.walkin).map(([n]) => Number(n)));
 }
 /** Grace period: a booked table waits this many minutes after the start before it can go to a walk-in guest (app/grace.ts). */
-export const GRACE_MIN = 10;
+export const GRACE_MIN = 20; // = NO_SHOW_MIN (app/no-show.ts): "20+ daq kechikdi"
 export const WALKIN_ONLY = 'Bu stol faqat jonli (walk-in) mehmonlar uchun saqlangan. Boshqa stol tanlang.';
 export async function saveTableMeta(restaurantId: string, meta: Record<string, TableMeta>, by: string) {
   await write('tablemeta:' + restaurantId, meta, by);

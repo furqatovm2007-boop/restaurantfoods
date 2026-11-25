@@ -2301,7 +2301,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
       } catch (err) {
         tab?.close();
         msg.textContent = err.status === 428 ? c('tgPhone') : bookingError(err);
-        if (err.status === 429 && /ACTIVE_BOOKING_LIMIT/.test(err.message)) window.RFToast?.show(bookingError(err), 'error');
+        if ((err.status === 429 && /ACTIVE_BOOKING_LIMIT/.test(err.message)) || /BOOKING_RESTRICTED/.test(err.message)) window.RFToast?.show(bookingError(err), 'error');
       } finally {
         busy = false;
         btn.disabled = false;
@@ -2483,7 +2483,13 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
     ru: { auth: 'Чтобы забронировать стол, сначала войдите через Telegram.', limit: 'У вас уже 3 активные брони. Отмените одну из них или забронируйте после визита.' },
     en: { auth: 'Sign in with Telegram first to book a table.', limit: 'You already have 3 active bookings. Cancel one or book again after your visit.' },
   };
-  const bookingError = (err) => (/ACTIVE_BOOKING_LIMIT/.test(err?.message) ? GATE[lang()].limit : /TELEGRAM_AUTH_REQUIRED|TELEGRAM_LOGIN/.test(err?.message) ? GATE[lang()].auth : err?.message || String(err));
+  const RESTRICTED = { uz: (d) => `Siz 3 marta bronga kelmaganingiz uchun bron qilish vaqtincha cheklangan. ${d} dan keyin yana bron qilishingiz mumkin.`, ru: (d) => `Из-за трёх неявок бронирование временно ограничено. Вы снова сможете забронировать после ${d}.`, en: (d) => `Booking is paused after three no-shows. You can book again after ${d}.` };
+  const restrictedText = (m) => {
+    const iso = String(m).match(/BOOKING_RESTRICTED:(\S+)/)?.[1];
+    const d = iso && Number.isFinite(Date.parse(iso)) ? new Date(Date.parse(iso) + 5 * 3600000).toISOString().replace('T', ' ').slice(0, 16) : '';
+    return (RESTRICTED[lang()] || RESTRICTED.uz)(d);
+  };
+  const bookingError = (err) => (/BOOKING_RESTRICTED/.test(err?.message) ? restrictedText(err.message) : /ACTIVE_BOOKING_LIMIT/.test(err?.message) ? GATE[lang()].limit : /TELEGRAM_AUTH_REQUIRED|TELEGRAM_LOGIN/.test(err?.message) ? GATE[lang()].auth : err?.message || String(err));
   // Delivery of the QR pass to the guest's own Telegram (the server's answer, never a guess).
   const DELIV = {
     uz: { failed: 'Bron saqlandi, lekin chipta Telegram’ga yetib bormadi.', notLinked: 'Bron saqlandi. Chiptani olish uchun Telegram’ni ulang.', resend: 'Telegram’ga yuborish', sent: 'Chipta Telegram’ingizga yuborildi' },
@@ -2795,11 +2801,33 @@ ${empty ? `<p class="st-hint">${h(c('stEmpty')[period])}</p>` : ''}${periods()}<
               // The main administrator and yourself are never changed here; other admins only by the main one.
               const self = a.id === myId || a.id === mainAdmin || (a.role === 'admin' && !canGrant);
               const opts = ['customer', 'restaurant_owner', 'courier', 'florist', 'admin'].map((r) => `<option value="${r}" ${a.role === r ? 'selected' : ''} ${r === 'admin' && !canGrant ? 'disabled' : ''}>${h(roles[r])}</option>`).join('');
-              return `<article class="mvp-user${a.role === 'admin' ? ' is-admin' : ''}" data-user="${h(a.id)}" data-name="${h(a.name || a.email || '')}"><div class="mvp-user-who"><b>${a.role === 'admin' ? '🛡 ' : ''}${h(a.name || '—')} ${a.id === myId ? h(c('usYou')) : a.id === mainAdmin ? h(c('usAdminMain')) : ''}</b><small class="muted">${h([a.email, a.phone || a.contact_phone].filter(Boolean).join(' · ') || a.id)}</small><span class="badge ${a.status === 'suspended' ? 'warn' : 'ok'}">${h(st[a.status] || a.status)}</span></div><label class="mvp-user-role">${h(c('usRole'))}<select data-role data-old="${h(a.role)}" ${self ? 'disabled' : ''}>${opts}</select></label>${self ? '' : `<div class="mvp-user-acts"><button type="button" class="quiet" data-ustatus="${a.status === 'suspended' ? 'active' : 'suspended'}">${h(a.status === 'suspended' ? c('usUnblock') : c('usBlock'))}</button>${a.role === 'courier' ? `<button type="button" class="quiet" data-ucourier="${a.courier_approved ? '0' : '1'}">${h(a.courier_approved ? c('usCourierOff') : c('usCourierOn'))}</button>` : ''}${a.birth_date ? `<button type="button" class="quiet" data-ubirth>${h(c('usBirth'))}</button>` : ''}</div>`}</article>`;
+              return `<article class="mvp-user${a.role === 'admin' ? ' is-admin' : ''}" data-user="${h(a.id)}" data-name="${h(a.name || a.email || '')}"><div class="mvp-user-who"><b>${a.role === 'admin' ? '🛡 ' : ''}${h(a.name || '—')} ${a.id === myId ? h(c('usYou')) : a.id === mainAdmin ? h(c('usAdminMain')) : ''}</b><small class="muted">${h([a.email, a.phone || a.contact_phone].filter(Boolean).join(' · ') || a.id)}</small><span class="badge ${a.status === 'suspended' ? 'warn' : 'ok'}">${h(st[a.status] || a.status)}</span>${noShowInfo(a)}</div><label class="mvp-user-role">${h(c('usRole'))}<select data-role data-old="${h(a.role)}" ${self ? 'disabled' : ''}>${opts}</select></label>${self ? '' : `<div class="mvp-user-acts"><button type="button" class="quiet" data-ustatus="${a.status === 'suspended' ? 'active' : 'suspended'}">${h(a.status === 'suspended' ? c('usUnblock') : c('usBlock'))}</button>${a.role === 'courier' ? `<button type="button" class="quiet" data-ucourier="${a.courier_approved ? '0' : '1'}">${h(a.courier_approved ? c('usCourierOff') : c('usCourierOn'))}</button>` : ''}${a.birth_date ? `<button type="button" class="quiet" data-ubirth>${h(c('usBirth'))}</button>` : ''}</div>`}</article>`;
             })
             .join('')
         : `<p class="muted">${h(c('usNone'))}</p>`;
     };
+    // No-shows (app/no-show.ts): the count, the 7-day booking restriction and the administrator's reset.
+    const NSL = { uz: { n: (k) => `⚠️ ${k} marta kelmagan`, until: (d) => `⛔ ${d} gacha bron qila olmaydi`, reset: 'Cheklovni olib tashlash', q: 'Cheklov olib tashlanib, kelmaslik hisobi 0 qilinsinmi?', ok: 'Cheklov olib tashlandi' }, ru: { n: (k) => `⚠️ Не пришёл ${k} раз`, until: (d) => `⛔ Без брони до ${d}`, reset: 'Снять ограничение', q: 'Снять ограничение и обнулить счётчик неявок?', ok: 'Ограничение снято' }, en: { n: (k) => `⚠️ ${k} no-show(s)`, until: (d) => `⛔ No bookings until ${d}`, reset: 'Lift restriction', q: 'Lift the restriction and reset the no-show count?', ok: 'Restriction lifted' } };
+    const ns = (k) => (NSL[lang()] || NSL.uz)[k];
+    const noShowInfo = (a) => {
+      const n = Number(a.no_show_count) || 0;
+      if (!n && !a.booking_restricted_until) return '';
+      const until = a.booking_restricted_until ? new Date(Date.parse(a.booking_restricted_until) + 5 * 3600000).toISOString().replace('T', ' ').slice(0, 16) : '';
+      return `<span class="badge warn ns-chip-row">${h(ns('n')(n))}</span>${until ? `<span class="badge warn">${h(ns('until')(until))}</span>` : ''}<button type="button" class="quiet ns-reset" data-ns-reset>${h(ns('reset'))}</button>`;
+    };
+    root.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-ns-reset]');
+      if (!b || !confirm(ns('q'))) return;
+      b.disabled = true;
+      try {
+        await api('/api/admin/accounts', 'POST', { action: 'noshow_reset', id: b.closest('[data-user]').dataset.user });
+        window.RFToast?.show(ns('ok'), 'success');
+        loadUsers(root.querySelector('.mvp-users-q').value.trim());
+      } catch (err) {
+        b.disabled = false;
+        window.RFToast?.show(err.message, 'error');
+      }
+    });
     const loadBans = async () => {
       const box = root.querySelector('[data-bans]');
       let d;

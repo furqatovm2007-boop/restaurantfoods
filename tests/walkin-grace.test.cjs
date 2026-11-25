@@ -36,24 +36,24 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  // Grace period and coffee bonus (Telegram, penalties and the waitlist are recorded, not sent).
  const sent=[],charged=[],told=[],notified=[];let tgOk=true;
  const grace=load('app/grace.ts',{...cw,'./http':http,'./telegram':{telegram:async(m,p)=>(sent.push(p),tgOk),html:s=>String(s),notifyCustomer:async(id,kind)=>(told.push(kind),true)},'./penalties':{chargePenalty:async(id,kind)=>charged.push(kind),NO_SHOW_PENALTY:150000},'./waitlist':{notifyNext:async(rid,t)=>notified.push(t)}});
- assert.equal(grace.GRACE_MIN,10);
+ assert.equal(grace.GRACE_MIN,20);
  db.exec(`INSERT INTO bookings(id,restaurant_id,user_id,date,slot,end_slot,table_number,guests,phone,status,created_at) VALUES ('b1','r','c1','${today}','12:00','14:00',1,2,'+998901234567','confirmed','now'),('b2','r','c2','${today}','12:00','14:00',2,2,'+998901234567','confirmed','now')`);
  const fail=async(p,code)=>{try{await p;assert.fail('expected '+code)}catch(e){assert.equal(e.status,code,e.message);return e}};
- await fail(grace.releaseBooking('r','b1',false,NOW+9*60000),409);
- await fail(grace.releaseBooking('other','b1',false,NOW+11*60000),404);
- db.exec("UPDATE bookings SET checked_in_at='now' WHERE id='b1'");await fail(grace.releaseBooking('r','b1',false,NOW+11*60000),409);
+ await fail(grace.releaseBooking('r','b1',false,NOW+19*60000),409);
+ await fail(grace.releaseBooking('other','b1',false,NOW+21*60000),404);
+ db.exec("UPDATE bookings SET checked_in_at='now' WHERE id='b1'");await fail(grace.releaseBooking('r','b1',false,NOW+21*60000),409);
  db.exec("UPDATE bookings SET checked_in_at=NULL WHERE id='b1'");
  db.exec("INSERT INTO table_orders(id,restaurant_id,table_number,booking_id,status,waiter_id,receipt_key,opened_at,updated_at) VALUES ('o1','r',1,'b1','open','owner','k','now','now')");
- await fail(grace.releaseBooking('r','b1',false,NOW+11*60000),409);
+ await fail(grace.releaseBooking('r','b1',false,NOW+21*60000),409);
  db.exec("DELETE FROM table_orders");
  db.exec("UPDATE bookings SET call_status='confirmed' WHERE id='b1'");
- await fail(grace.releaseBooking('r','b1',false,NOW+11*60000),428);
+ await fail(grace.releaseBooking('r','b1',false,NOW+21*60000),428);
  assert.equal(db.prepare("SELECT status FROM bookings WHERE id='b1'").get().status,'confirmed','not released without the second confirmation');
- assert.equal(JSON.stringify(await grace.releaseBooking('r','b1',true,NOW+11*60000)),'{"ok":true,"table":1}');
+ {const rel=await grace.releaseBooking('r','b1',true,NOW+21*60000);assert.deepEqual([rel.ok,rel.table,rel.noShows,rel.restrictedUntil],[true,1,1,null]);}
  assert.equal(db.prepare("SELECT status FROM bookings WHERE id='b1'").get().status,'no_show');
  assert.equal(db.prepare("SELECT no_show_count n FROM accounts WHERE id='c1'").get().n,1);
- assert.deepEqual([charged,told,notified],[['no_show'],['no_show'],[1]]);
- await fail(grace.releaseBooking('r','b1',true,NOW+12*60000),409);
+ assert.deepEqual([charged,notified],[['no_show'],[1]],'penalty rule and the table waitlist');
+ await fail(grace.releaseBooking('r','b1',true,NOW+22*60000),409);
 
  await fail(grace.coffeeBonus('r','b2','owner'),409);
  assert.equal(sent.length,0,'no Telegram, no message');
@@ -65,11 +65,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  assert.equal(sent.at(-1).chat_id,'777');assert.ok(sent.at(-1).text.includes(c.code)&&sent.at(-1).text.includes('5 daqiqa')&&sent.at(-1).text.includes('Ali,'));
  const again=await fail(grace.coffeeBonus('r','b1','owner'),409);assert.ok(again.message.includes(c.code),'sent once per booking');
 
- // The route: hostess and up only.
+ // The route: the restaurant's staff only.
  const route=load('app/api/manage/grace/route.ts',{...cw,'../../../access':{identity:async()=>user},'../../../http':noLimit,'../../../staff':load('app/staff.ts',{...cw,'./http':http,'./plans':plans}),'../../../grace':grace});
  user={userId:'c2',role:'customer'};
  assert.equal((await route.POST(request('/api/manage/grace',{restaurantId:'r',bookingId:'b2',action:'release'}))).status,403);
  user={userId:'owner',role:'restaurant_owner'};
  assert.equal((await route.POST(request('/api/manage/grace',{restaurantId:'r',bookingId:'b2',action:'nope'}))).status,400);
- console.log('PASS walk-in & grace: walk-in tables not bookable/holdable, 10-min release rules, Call AI re-confirm, coffee bonus once.');
+ console.log('PASS walk-in & grace: walk-in tables not bookable/holdable, 20-min release rules, Call AI re-confirm, coffee bonus once.');
 })().catch(e=>{console.error(e);process.exitCode=1});

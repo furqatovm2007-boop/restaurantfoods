@@ -176,7 +176,7 @@
         return true;
       });
     }
-    const left = (b) => startAt(b.slot) + (data.graceMinutes || 10) * 60000 - Date.now();
+    const left = (b) => startAt(b.slot) + (data.graceMinutes || 20) * 60000 - Date.now();
     const mmss = (ms) => {
       const s = Math.max(0, Math.ceil(ms / 1000));
       return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
@@ -184,12 +184,12 @@
     function graceBlock() {
       const list = arrivals();
       if (!list.length) return '';
-      return `<section class="panel hp-grace"><h3>⏱️ Onlayn bron mehmonlari <span class="muted">${data.graceMinutes || 10} daqiqa kutiladi, keyin stol jonli mehmonga beriladi</span></h3><ul class="hp-grace-list">${list
+      return `<section class="panel hp-grace"><h3>⏱️ Onlayn bron mehmonlari <span class="muted">${data.graceMinutes || 20} daqiqa kutiladi, keyin stol jonli mehmonga beriladi</span></h3><ul class="hp-grace-list">${list
         .map((t) => {
           const b = t.booking,
             ms = left(b),
             started = startAt(b.slot) <= Date.now();
-          return `<li data-grace="${esc(b.id)}" data-slot="${esc(b.slot)}"><span class="hp-q-main"><b>${esc(label(t))} · ${esc(b.name || 'Mehmon')}</b> · ${b.guests} kishi · 🕒 ${esc(b.slot)}${b.phone ? ` · <a href="tel:${esc(b.phone)}">${esc(b.phone)}</a>` : ''}<small>${CALL[b.callStatus] ? `<span class="hp-call ${b.callStatus === 'confirmed' ? 'ok' : ''}">${CALL[b.callStatus]}</span> ` : ''}<span class="hp-grace-left ${ms <= 0 ? 'over' : ''}" data-left>${ms <= 0 ? '⌛ Kutish vaqti tugadi' : started ? `⏱️ ${mmss(ms)} kutish vaqti` : `⏱️ Bron ${esc(b.slot)} da boshlanadi`}</span></small></span><span class="hp-q-actions">${b.telegram ? `<button type="button" class="quiet" data-coffee="${esc(b.id)}">☕ 5 daqiqa kutish + Kofe bonusi yuborish</button>` : ''}<button type="button" class="primary" data-release="${esc(b.id)}" ${ms > 0 ? 'disabled' : ''}>🔓 Stolni jonli mehmonga bo‘shatish</button></span></li>`;
+          return `<li data-grace="${esc(b.id)}" data-slot="${esc(b.slot)}"><span class="hp-q-main"><b>${esc(label(t))} · ${esc(b.name || 'Mehmon')}</b> · ${b.guests} kishi · 🕒 ${esc(b.slot)}${b.phone ? ` · <a href="tel:${esc(b.phone)}">${esc(b.phone)}</a>` : ''}<small>${CALL[b.callStatus] ? `<span class="hp-call ${b.callStatus === 'confirmed' ? 'ok' : ''}">${CALL[b.callStatus]}</span> ` : ''}<span class="hp-grace-left ns-late-badge-host ${ms <= 0 ? 'over ns-late-badge' : ''}" data-left>${ms <= 0 ? `${data.graceMinutes || 20}+ daq kechikdi` : started ? `⏱️ ${mmss(ms)} kutish vaqti` : `⏱️ Bron ${esc(b.slot)} da boshlanadi`}</span></small></span><span class="hp-q-actions">${b.telegram ? `<button type="button" class="quiet" data-coffee="${esc(b.id)}">☕ 5 daqiqa kutish + Kofe bonusi yuborish</button>` : ''}<button type="button" class="primary" data-release="${esc(b.id)}" ${ms > 0 ? 'disabled' : ''}>🔓 Kelmadi — Stolni bo‘shatish</button></span></li>`;
         })
         .join('')}</ul></section>`;
     }
@@ -198,6 +198,7 @@
       root.querySelectorAll('[data-release]').forEach(
         (b) =>
           (b.onclick = async () => {
+            if (!confirm('Mijoz kelmadi — stol bo‘shatilsinmi? Bron “Kelmadi” deb belgilanadi, navbatdagilar va mijoz xabardor qilinadi.')) return;
             b.disabled = true;
             try {
               await send({ action: 'release', bookingId: b.dataset.release }).catch(async (err) => {
@@ -206,6 +207,7 @@
                 return send({ action: 'release', bookingId: b.dataset.release, force: true });
               });
               toast('Stol bo‘shatildi — jonli mehmonni o‘tqazishingiz mumkin.');
+              window.dispatchEvent(new CustomEvent('rf-no-show'));
               await refresh();
             } catch (err) {
               b.disabled = false;
@@ -238,8 +240,9 @@
             el = li.querySelector('[data-left]'),
             btn = li.querySelector('[data-release]');
           if (startAt(b.slot) > Date.now()) return;
-          el.textContent = ms <= 0 ? '⌛ Kutish vaqti tugadi' : `⏱️ ${mmss(ms)} kutish vaqti`;
+          el.textContent = ms <= 0 ? `${data.graceMinutes || 20}+ daq kechikdi` : `⏱️ ${mmss(ms)} kutish vaqti`;
           el.classList.toggle('over', ms <= 0);
+          el.classList.toggle('ns-late-badge', ms <= 0);
           if (ms <= 0 && btn.disabled) btn.disabled = false;
         });
       }, 1000);

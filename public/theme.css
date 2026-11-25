@@ -2640,3 +2640,38 @@ html:root body #content .rf-mi-btn:focus-visible{outline:2px solid #34D399;outli
 html:root body[data-theme='light'] #content .rf-mi-btn{color:#FFFFFF;background:linear-gradient(135deg,#10B981,#059669);box-shadow:0 6px 16px rgba(5,150,105,.22)}
 @media (max-width:640px){.rf-mi-row{gap:6px;padding:8px}.rf-mi-fields{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}html:root body .rf-mi-del{min-width:36px;min-height:36px}html:root body .rf-mi-f input{padding:8px}}
 @media (max-width:640px){html:root body #content .rf-mi-bar button{min-height:46px;padding:8px 12px;font-size:14px;line-height:1.2}html:root body #content .rf-mi-bar .quiet{flex:0 0 auto}}
+
+/* ⏰ Late guests strip (public/no-show.js) + the amber "20+ daq kechikdi" badge (also in public/hall-pos.js). */
+.ns-late{display:grid;gap:10px;margin:0 0 14px;padding:14px;border-radius:18px;background:#1B1D26;border:1px solid rgba(245,158,11,.4);box-shadow:0 0 0 1px rgba(245,158,11,.08) inset}
+.ns-late-h{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px}
+.ns-late-h b{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:999px;font-size:13px;color:#1A1205;background:#F59E0B}
+.ns-dot{width:9px;height:9px;border-radius:50%;background:#F59E0B;box-shadow:0 0 0 0 rgba(245,158,11,.6);animation:nsPulse 1.8s ease-out infinite}
+.ns-cards{display:grid;gap:8px}
+.ns-card{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px;border-radius:14px;background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.25)}
+.ns-card-b{display:grid;gap:4px;flex:1 1 220px;min-width:0}
+.ns-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ns-top b{font-size:15px}
+.ns-who{font-size:13px;opacity:.85}
+.ns-who a{color:inherit}
+.ns-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ns-chips:empty{display:none}
+.ns-chip{padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.ns-chip.warn{color:#FCD34D;background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.35)}
+.ns-late-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;color:#FCD34D;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.45);animation:nsBadge 2s ease-in-out infinite}
+.ns-late-badge::before{content:'';width:7px;height:7px;border-radius:50%;background:#F59E0B}
+@keyframes nsPulse{0%{box-shadow:0 0 0 0 rgba(245,158,11,.6)}70%{box-shadow:0 0 0 8px rgba(245,158,11,0)}100%{box-shadow:0 0 0 0 rgba(245,158,11,0)}}
+@keyframes nsBadge{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,0)}50%{box-shadow:0 0 0 4px rgba(245,158,11,.15)}}
+@media (prefers-reduced-motion:reduce){.ns-dot,.ns-late-badge{animation:none}}
+html:root body #content .ns-release{flex:0 0 auto;min-height:44px;padding:8px 16px;border-radius:12px;font-weight:800;font-size:14px;color:#1A1205;background:#F59E0B;border:0;cursor:pointer;box-shadow:0 4px 14px rgba(245,158,11,.25)}
+html:root body #content .ns-release.confirm{color:#fff;background:#DC2626;box-shadow:0 4px 14px rgba(220,38,38,.3)}
+html:root body #content .ns-release:focus-visible{outline:2px solid #FCD34D;outline-offset:2px}
+html:root body #content .ns-release:disabled{opacity:.6;cursor:wait}
+@media (max-width:560px){html:root body #content .ns-release{width:100%}}
+html:root body #content .ns-reset{min-height:30px;padding:2px 10px;font-size:12px}
+html:root body[data-theme='light'] .ns-late{background:#FAF7F2;border-color:rgba(217,119,6,.45);box-shadow:0 2px 10px rgba(30,31,38,.05)}
+html:root body[data-theme='light'] .ns-card{background:#FFFBEB;border-color:rgba(217,119,6,.3)}
+html:root body[data-theme='light'] .ns-chip{background:#F4F0E8;border-color:#E6E0D4;color:#3F3B33}
+html:root body[data-theme='light'] .ns-chip.warn,html:root body[data-theme='light'] .ns-late-badge{color:#92400E;background:#FEF3C7;border-color:rgba(217,119,6,.45)}
+html:root body[data-theme='light'] .ns-late-badge::before,html:root body[data-theme='light'] .ns-dot{background:#D97706}
+html:root body[data-theme='light'] #content .ns-release{color:#fff;background:#D97706;box-shadow:0 4px 12px rgba(217,119,6,.22)}
+html:root body[data-theme='light'] #content .ns-release.confirm{background:#DC2626}
