@@ -3,13 +3,19 @@
  * browser's BarcodeDetector where available, otherwise jsQR, loaded only here) or type the code.
  * The booking is shown first; "Mijoz keldi" marks it arrived and the table "occupied" (Seated).
  *   RFCheckin.open()  — also opened by any #openCheckin button.
+ * Full screen: a native <dialog> opened with showModal() lives in the browser's top layer, above the header,
+ * the "← Orqaga" button and the bottom bar (the vanilla-JS equivalent of a portal to <body>), sized to
+ * 100vw × 100dvh on black; the camera fills it (object-fit: cover). On top, dark-glass controls only: "× Yopish"
+ * (top-left, safe-area aware), torch (when the camera has one) and camera switch (top-right), an emerald scan
+ * square over a darkened vignette, and a bottom pill "Kodni qo‘lda kiritish" that opens a small sheet for
+ * XXXX XXXX XXXX XXXX + "Tekshirish". The booking found is shown in a bottom sheet over the camera.
  */
 (() => {
   'use strict';
   const COPY = {
-    uz: { title: 'QR-kodni tekshirish', hint: 'Mijozning bron chiptasidagi QR kodni kameraga tuting.', manual: 'Yoki kodni kiriting', check: 'Tekshirish', arrived: 'Mijoz keldi', again: 'Yana skanerlash', close: 'Yopish', table: 'Stol', guests: 'kishi', ok: 'Mijoz keldi — stol band (Seated).', noCamera: 'Kamera ochilmadi. Kodni qo‘lda kiriting.', notOurs: 'Bu QR kod RestaurantFoods broni emas.', noShows: 'Avval kelmagan' },
-    ru: { title: 'Проверить QR-код', hint: 'Наведите камеру на QR-код билета гостя.', manual: 'Или введите код', check: 'Проверить', arrived: 'Гость пришёл', again: 'Сканировать снова', close: 'Закрыть', table: 'Стол', guests: 'гостей', ok: 'Гость пришёл — стол занят (Seated).', noCamera: 'Камера не открылась. Введите код вручную.', notOurs: 'Этот QR-код не является бронью RestaurantFoods.', noShows: 'Ранее не приходил' },
-    en: { title: 'Check QR code', hint: 'Point the camera at the guest’s booking pass.', manual: 'Or type the code', check: 'Check', arrived: 'Guest arrived', again: 'Scan again', close: 'Close', table: 'Table', guests: 'guests', ok: 'Guest arrived — table occupied (Seated).', noCamera: 'The camera did not open. Type the code instead.', notOurs: 'This QR code is not a RestaurantFoods booking.', noShows: 'Previous no-shows' },
+    uz: { title: 'QR-kodni tekshirish', hint: 'Mijozning bron chiptasidagi QR kodni kameraga tuting.', manual: 'Kodni qo‘lda kiritish', torch: 'Chiroq', flip: 'Kamerani almashtirish', check: 'Tekshirish', arrived: 'Mijoz keldi', again: 'Yana skanerlash', close: 'Yopish', table: 'Stol', guests: 'kishi', ok: 'Mijoz keldi — stol band (Seated).', noCamera: 'Kamera ochilmadi. Kodni qo‘lda kiriting.', notOurs: 'Bu QR kod RestaurantFoods broni emas.', noShows: 'Avval kelmagan' },
+    ru: { title: 'Проверить QR-код', hint: 'Наведите камеру на QR-код билета гостя.', manual: 'Ввести код вручную', torch: 'Фонарик', flip: 'Сменить камеру', check: 'Проверить', arrived: 'Гость пришёл', again: 'Сканировать снова', close: 'Закрыть', table: 'Стол', guests: 'гостей', ok: 'Гость пришёл — стол занят (Seated).', noCamera: 'Камера не открылась. Введите код вручную.', notOurs: 'Этот QR-код не является бронью RestaurantFoods.', noShows: 'Ранее не приходил' },
+    en: { title: 'Check QR code', hint: 'Point the camera at the guest’s booking pass.', manual: 'Enter the code manually', torch: 'Torch', flip: 'Switch camera', check: 'Check', arrived: 'Guest arrived', again: 'Scan again', close: 'Close', table: 'Table', guests: 'guests', ok: 'Guest arrived — table occupied (Seated).', noCamera: 'The camera did not open. Type the code instead.', notOurs: 'This QR code is not a RestaurantFoods booking.', noShows: 'Previous no-shows' },
   };
   const words = () => COPY[document.documentElement.lang] || COPY.uz;
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -33,15 +39,46 @@
     const w = words();
     document.querySelector('.rf-checkin-dialog')?.close();
     const dialog = document.createElement('dialog');
-    dialog.className = 'rf-checkin-dialog';
+    dialog.className = 'rf-checkin-dialog rfqr';
+    dialog.setAttribute('aria-label', w.title);
+    const svg = (d) => '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
     dialog.innerHTML =
-      '<h2>📷 ' + esc(w.title) + '</h2><p class="muted">' + esc(w.hint) + '</p><div class="rf-scan"><video playsinline muted></video><span class="rf-scan-frame" aria-hidden="true"></span></div>' +
-      '<form class="rf-scan-manual"><label>' + esc(w.manual) + '<input name="code" autocomplete="off" autocapitalize="characters" placeholder="XXXX XXXX XXXX XXXX"></label><button class="quiet">' + esc(w.check) + '</button></form>' +
-      '<div class="rf-scan-result" aria-live="polite"></div><div class="row-actions"><button type="button" class="quiet" data-close>' + esc(w.close) + '</button></div>';
+      '<video class="rfqr-video" playsinline muted autoplay></video>' +
+      '<div class="rfqr-vignette" aria-hidden="true"><span class="rfqr-frame"><i></i><i></i><i></i><i></i><b class="rfqr-line"></b></span></div>' +
+      '<div class="rfqr-top"><button type="button" class="rfqr-btn" data-close>' + svg('<path d="M18 6 6 18M6 6l12 12"/>') + '<span>' + esc(w.close) + '</span></button>' +
+      '<div class="rfqr-top-r"><button type="button" class="rfqr-btn rfqr-icon" data-torch hidden aria-pressed="false" aria-label="' + esc(w.torch) + '">' + svg('<path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12z"/><path d="M6 6h12M12 12v.01"/>') + '</button>' +
+      '<button type="button" class="rfqr-btn rfqr-icon" data-flip aria-label="' + esc(w.flip) + '">' + svg('<path d="M20 7h-9a4 4 0 0 0-4 4v1"/><path d="m17 4 3 3-3 3"/><path d="M4 17h9a4 4 0 0 0 4-4v-1"/><path d="m7 20-3-3 3-3"/>') + '</button></div></div>' +
+      '<p class="rfqr-hint">' + esc(w.hint) + '</p>' +
+      '<div class="rfqr-bottom"><button type="button" class="rfqr-pill" data-manual aria-expanded="false">' + svg('<rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/>') + '<span>' + esc(w.manual) + '</span></button></div>' +
+      '<form class="rf-scan-manual rfqr-sheet" hidden><label>' + esc(w.manual) + '<input name="code" autocomplete="off" autocapitalize="characters" inputmode="text" placeholder="XXXX XXXX XXXX XXXX"></label><button class="primary">' + esc(w.check) + '</button></form>' +
+      '<div class="rf-scan-result rfqr-result" aria-live="polite"></div>';
     document.body.append(dialog);
     dialog.showModal();
     const video = dialog.querySelector('video'), result = dialog.querySelector('.rf-scan-result');
-    let stream = null, timer = 0, busy = false, alive = true;
+    let stream = null, timer = 0, busy = false, alive = true, facing = 'environment', torchOn = false;
+    const sheet = dialog.querySelector('.rfqr-sheet'), pill = dialog.querySelector('[data-manual]');
+    pill.onclick = () => {
+      sheet.hidden = !sheet.hidden;
+      pill.setAttribute('aria-expanded', String(!sheet.hidden));
+      if (!sheet.hidden) sheet.elements.code.focus();
+    };
+    dialog.querySelector('[data-flip]').onclick = () => {
+      facing = facing === 'environment' ? 'user' : 'environment';
+      stop();
+      startCamera();
+    };
+    const torchBtn = dialog.querySelector('[data-torch]');
+    torchBtn.onclick = async () => {
+      const track = stream?.getVideoTracks()[0];
+      if (!track) return;
+      torchOn = !torchOn;
+      try {
+        await track.applyConstraints({ advanced: [{ torch: torchOn }] });
+      } catch {
+        torchOn = false;
+      }
+      torchBtn.setAttribute('aria-pressed', String(torchOn));
+    };
     const stop = () => {
       clearInterval(timer);
       timer = 0;
@@ -89,14 +126,21 @@
 
     async function startCamera() {
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
       } catch {
         result.innerHTML = '<p class="notice">' + esc(w.noCamera) + '</p>';
         return;
       }
       if (!alive) return stop();
       video.srcObject = stream;
+      video.classList.toggle('mirror', facing === 'user');
       await video.play().catch(() => {});
+      // The torch button appears only when this camera has one.
+      try {
+        torchBtn.hidden = !stream.getVideoTracks()[0]?.getCapabilities?.().torch;
+      } catch {
+        torchBtn.hidden = true;
+      }
       let detector = null;
       if ('BarcodeDetector' in window) {
         try {
