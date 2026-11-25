@@ -1,0 +1,51 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=require('node:sqlite'),{load,request}=require('./harness.cjs');
+// "Rasmdan menyu yuklash" (app/menu-import.ts, /api/manage/menu-import): price formats, category mapping, owner /
+// manager / admin only, Gemini (or OpenAI) structured output, unreadable photos, one bulk insert without duplicates.
+(async()=>{
+ const mi=load('app/menu-import.ts',{});
+ for(const [raw,want] of [['45 000',45000],['45.000',45000],['45,000',45000],["45'000",45000],['45 000 so‘m',45000],['45 ming',45000],['45,5 ming',45500],['45k',45000],['45K',45000],['45 тыс',45000],['45 т.',45000],['45 тыс. сум',45000],['1.250.000',1250000],['1,2 mln',1200000],['45',45000],['45 000,00',45000],['38 000 сум',38000],[45000,45000],['',0],['narxi yo‘q',0],['0',0]])assert.equal(mi.parsePrice(raw),want,String(raw));
+ for(const [raw,want] of [['Salatlar','Salatlar'],['САЛАТЫ','Salatlar'],['Горячие блюда','Issiq taomlar'],['Main dishes','Issiq taomlar'],['Шашлык','Shashlik'],['Kabob','Shashlik'],['Супы','Birinchi taomlar'],['Desserts','Desertlar'],['Напитки','Ichimliklar'],['Чай и кофе','Issiq ichimliklar'],['Pizza','Pitsa'],['???','Boshqalar'],['','Boshqalar']])assert.equal(mi.mapCategory(raw),want,raw);
+ assert.equal(mi.mapCategory('Горячие блюда',['Ikkinchi taomlar']),'Ikkinchi taomlar','the restaurant’s own section name wins');
+ assert.equal(mi.readDishes({readable:true,items:[{name:'',price_text:'1'},{name:'•  Osh',category:'Milliy taomlar',price_text:'45 ming',description:'350g'},{name:'Osh',category:'x',price_text:'45 000',description:''},{name:'123',price_text:'1'}]}).length,1,'empty / numeric names and duplicates dropped');
+ assert.equal(mi.readDishes({readable:true,items:[]}),null);
+ const gb=mi.geminiBody([{mimeType:'image/jpeg',data:'QUJD'}],['Ikkinchi taomlar']);assert.equal(gb.generationConfig.responseMimeType,'application/json');assert.equal(gb.generationConfig.responseSchema.type,'OBJECT');assert.equal(gb.contents[0].parts[1].inline_data.mime_type,'image/jpeg');assert.match(gb.contents[0].parts[0].text,/Ikkinchi taomlar/);
+
+ const db=new DatabaseSync(':memory:');for(const f of fs.readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())db.exec(fs.readFileSync('drizzle/'+f,'utf8'));db.exec('PRAGMA foreign_keys=OFF');
+ const DB={prepare(sql){let args=[];return {sql,bind(...a){args=a;return this},get args(){return args},first:async()=>db.prepare(sql).get(...args)||null,all:async()=>({results:db.prepare(sql).all(...args)}),run:async()=>({meta:{changes:Number(db.prepare(sql).run(...args).changes)}})}},batch:async l=>{db.exec('BEGIN');try{for(const s of l)db.prepare(s.sql).run(...s.args);db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}}};
+ const env={DB},cw={'cloudflare:workers':{env}},http={...load('app/http.ts',cw),throttle:async()=>{}};
+ let user=null;const LEVEL={own:'owner',mgr:'manager',wtr:'waiter',adm:'owner'};
+ const staff={restaurantAccess:async(rid,u,need)=>{if(!u)throw new http.ApiError(401,'Avval kiring.');const lv=u.role==='admin'?'owner':LEVEL[u.userId];const rank=['waiter','hostess','manager','owner'];if(!lv||rank.indexOf(lv)<rank.indexOf(need))throw new http.ApiError(403,'Restoranga ruxsat yo‘q.');return {r:{id:rid,is_demo:0},level:lv}}};
+ let aiKey='';const route=load('app/api/manage/menu-import/route.ts',{...cw,'../../../access':{identity:async()=>user},'../../../http':http,'../../../staff':staff,'../../../ai-key':{storedOpenAiKey:async()=>aiKey},'../../../menu-import':mi},{fetch:(...a)=>globalThis.fetch(...a),AbortSignal});
+ db.prepare("INSERT INTO menu (id,restaurant_id,name,price,available,category) VALUES ('m0','r1','Osh',45000,1,'Ikkinchi taomlar')").run();
+ const calls=[];let reply=null;globalThis.fetch=async(url,init)=>{calls.push({url:String(url),init});return reply()};
+ const post=async(b,who)=>{user=who;const r=await route.POST(request('/api/manage/menu-import',{restaurantId:'r1',...b}));return {status:r.status,body:await r.json()}};
+ const OWN={userId:'own',role:'restaurant_owner'},MGR={userId:'mgr',role:'customer'},WTR={userId:'wtr',role:'customer'},ADM={userId:'adm',role:'admin'},CUS={userId:'c',role:'customer'};
+ const img=[{mimeType:'image/jpeg',data:'QUJDRA=='}];
+ assert.equal((await post({action:'parse',images:img},null)).status,401);
+ assert.equal((await post({action:'parse',images:img},CUS)).status,403,'customer');
+ assert.equal((await post({action:'parse',images:img},WTR)).status,403,'waiter');
+ assert.equal((await post({action:'parse',images:[]},OWN)).status,400,'no photo');
+ assert.equal((await post({action:'parse',images:Array(6).fill(img[0])},OWN)).status,400,'more than 5');
+ assert.equal((await post({action:'parse',images:[{mimeType:'image/gif',data:'QUJD'}]},OWN)).status,400,'gif refused');
+ let r=await post({action:'parse',images:img},OWN);assert.deepEqual([r.status,r.body.error],[503,'AI_NOT_CONFIGURED'],'no key: a clear code, nothing invented');
+ // Gemini (Worker secret): structured JSON; the key goes in a header, never to the browser.
+ env.GEMINI_API_KEY='AIza-test';
+ const gem=(obj)=>()=>new Response(JSON.stringify({candidates:[{content:{parts:[{text:JSON.stringify(obj)}]}}]}),{status:200});
+ reply=gem({readable:true,items:[{name:'Osh',category:'Горячие блюда',price_text:'45 000',description:'350g'},{name:'Achchiq-chuchuk',category:'Salatlar',price_text:'18 ming',description:''},{name:'Shashlik (qo‘y)',category:'Шашлык',price_text:'32k',description:''},{name:'Choy',category:'Чай',price_text:'5.000',description:'1 choynak'}]});
+ r=await post({action:'parse',images:img},MGR);assert.equal(r.status,200,'manager may import');
+ assert.deepEqual(r.body.items.map(i=>[i.name,i.category,i.price]),[['Osh','Ikkinchi taomlar',45000],['Achchiq-chuchuk','Salatlar',18000],['Shashlik (qo‘y)','Shashlik',32000],['Choy','Issiq ichimliklar',5000]]);
+ const last=calls.at(-1);assert.match(last.url,/generativelanguage\.googleapis\.com\/v1beta\/models\/gemini-2\.5-flash:generateContent/);assert.equal(last.init.headers['x-goog-api-key'],'AIza-test');assert.ok(!JSON.stringify(r.body).includes('AIza'),'the key never reaches the browser');
+ reply=gem({readable:false,items:[]});r=await post({action:'parse',images:img},OWN);assert.deepEqual([r.status,r.body.error],[422,'MENU_UNREADABLE']);
+ reply=()=>new Response(JSON.stringify({candidates:[{content:{parts:[{text:'not json'}]}}]}));r=await post({action:'parse',images:img},OWN);assert.equal(r.body.error,'MENU_UNREADABLE');
+ reply=()=>new Response('{}',{status:429});r=await post({action:'parse',images:img},OWN);assert.deepEqual([r.status,r.body.error],[429,'AI_LIMIT']);
+ // Without Gemini: the platform's OpenAI key, strict json_schema.
+ delete env.GEMINI_API_KEY;aiKey='sk-test';reply=()=>new Response(JSON.stringify({choices:[{message:{content:JSON.stringify({readable:true,items:[{name:'Lag‘mon',category:'Issiq taomlar',price_text:'40 000',description:''}]})}}]}));
+ r=await post({action:'parse',images:img},ADM);assert.equal(r.status,200);assert.equal(calls.at(-1).url,'https://api.openai.com/v1/chat/completions');assert.equal(JSON.parse(calls.at(-1).init.body).response_format.type,'json_schema');
+ // Bulk save: one batch, duplicates of the current menu skipped, bad lines named.
+ assert.equal((await post({action:'save',items:[{name:'Somsa',category:'x',price:8000}]},WTR)).status,403,'waiter cannot save');
+ r=await post({action:'save',items:[{name:'Somsa',category:'Non',price:0}]},OWN);assert.equal(r.status,400);assert.match(r.body.error,/1-qator \(Somsa\): narx/);
+ r=await post({action:'save',items:[{name:'Osh',category:'Issiq taomlar',price:45000},{name:'Somsa',category:'Pishiriqlar',price:8000,description:'1 dona'},{name:'Choy',category:'Issiq ichimliklar',price:5000},{name:'Choy',category:'Issiq ichimliklar',price:5000}]},MGR);
+ assert.deepEqual([r.status,r.body.added,r.body.skipped],[200,2,2],'Osh already on the menu, Choy twice');
+ assert.deepEqual(db.prepare("SELECT name,price,category,description,available FROM menu WHERE restaurant_id='r1' ORDER BY name").all().map(x=>({...x})),[{name:'Choy',price:5000,category:'Issiq ichimliklar',description:'',available:1},{name:'Osh',price:45000,category:'Ikkinchi taomlar',description:'',available:1},{name:'Somsa',price:8000,category:'Non va pishiriqlar',description:'1 dona',available:1}]);
+ console.log('PASS menu import: price formats (45 000 / 45.000 / 45 ming / 45k / тыс / mln), category mapping, owner / manager / admin only, Gemini + OpenAI structured output, unreadable → 422, key never sent to the browser, one bulk insert without duplicates');
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -2577,3 +2577,66 @@ html:root body[data-theme='light'] .rf-promo-chips span{background:#F4F0E8;borde
 html:root body[data-theme='light'] .rf-promo-bar{background:#ECE7DE}
 html:root body[data-theme='light'] .rf-promo-fs{border-top-color:#E6E0D4}
 html:root body[data-theme='light'] .rf-funded-badge{color:#1D4ED8;background:rgba(37,99,235,.07);border-color:rgba(37,99,235,.25)}
+
+/* 📸 Rasmdan menyu yuklash (public/menu-import.js) — Obsidian dark and Warm Cream light. */
+.rf-mi{display:block;margin:0 0 14px}
+.rf-mi-start{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:center;padding:14px;border-radius:18px;background:linear-gradient(135deg,rgba(16,185,129,.1),rgba(139,92,246,.08));border:1px dashed rgba(16,185,129,.45)}
+.rf-mi-ico{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;color:#34D399;background:rgba(16,185,129,.14)}
+.rf-mi-txt{display:grid;gap:2px;min-width:0}
+.rf-mi-txt small,.rf-mi-head small{font-size:12.5px;opacity:.75;line-height:1.4}
+html:root body .rf-mi-btn{grid-column:1/-1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;cursor:pointer;font-weight:800}
+.rf-mi-btn:focus-within{outline:2px solid #34D399;outline-offset:2px}
+.rf-mi-hint{grid-column:1/-1;text-align:center;font-size:12px;opacity:.65}
+.rf-mi-busy{display:grid;justify-items:center;gap:12px;padding:26px 14px;border-radius:18px;background:#1B1D26;border:1px solid rgba(255,255,255,.08);text-align:center}
+.rf-mi-scan{position:relative;display:grid;place-items:center;width:64px;height:64px;border-radius:16px;color:#34D399;background:rgba(16,185,129,.12);overflow:hidden}
+.rf-mi-scan svg{width:34px;height:34px}
+.rf-mi-scan i{position:absolute;left:8px;right:8px;height:2px;border-radius:2px;background:#34D399;box-shadow:0 0 12px #34D399;animation:rfMiScan 1.4s ease-in-out infinite alternate}
+@keyframes rfMiScan{from{top:12px}to{top:50px}}
+@media (prefers-reduced-motion:reduce){.rf-mi-scan i{animation:none;top:31px}}
+.rf-mi-review{display:grid;gap:10px;padding:14px;border-radius:18px;background:#1B1D26;border:1px solid rgba(16,185,129,.35)}
+.rf-mi-head{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.rf-mi-head div{display:grid;gap:2px;min-width:0}
+.rf-mi-allbox{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;cursor:pointer}
+.rf-mi-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:min(62vh,620px);overflow:auto;overscroll-behavior:contain}
+.rf-mi-row{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:start;padding:10px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);transition:opacity .15s}
+.rf-mi-row.off{opacity:.5}
+.rf-mi-row.bad{border-color:#F87171;box-shadow:0 0 0 1px #F87171 inset}
+.rf-mi-chk{display:grid;place-items:center;min-width:28px;min-height:44px;cursor:pointer}
+.rf-mi-chk input,.rf-mi-allbox input{width:20px;height:20px;accent-color:#10B981}
+.rf-mi-fields{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) minmax(0,1fr);gap:8px;min-width:0}
+.rf-mi-f{display:grid;gap:3px;min-width:0;margin:0}
+.rf-mi-f span{font-size:11px;font-weight:700;letter-spacing:.03em;opacity:.65}
+html:root body .rf-mi-f input{min-height:40px;padding:8px 10px;font-size:14px;border-radius:10px;width:100%;box-sizing:border-box}
+.rf-mi-desc{grid-column:1/-1}
+html:root body .rf-mi-del{display:grid;place-items:center;min-width:40px;min-height:40px;padding:0;margin-top:18px;border-radius:10px;color:#F87171}
+.rf-mi-bar{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 8px);display:flex;gap:8px;justify-content:flex-end;padding:10px;border-radius:14px;background:rgba(18,19,26,.92);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);z-index:2}
+html:root body .rf-mi-bar .primary{flex:1;min-height:48px;font-weight:800}
+@media (max-width:640px){.rf-mi-fields{grid-template-columns:1fr 1fr}.rf-mi-name{grid-column:1/-1}.rf-mi-bar{bottom:calc(env(safe-area-inset-bottom) + 84px)}}
+html:root body[data-theme='light'] .rf-mi-start{background:linear-gradient(135deg,rgba(5,150,105,.07),rgba(124,58,237,.05)),#FAF7F2;border-color:rgba(5,150,105,.45)}
+html:root body[data-theme='light'] .rf-mi-ico,html:root body[data-theme='light'] .rf-mi-scan{color:#047857;background:rgba(5,150,105,.1)}
+html:root body[data-theme='light'] .rf-mi-scan i{background:#059669;box-shadow:0 0 10px rgba(5,150,105,.6)}
+html:root body[data-theme='light'] .rf-mi-busy,html:root body[data-theme='light'] .rf-mi-review{background:#FAF7F2;border-color:#E6E0D4;box-shadow:0 2px 10px rgba(30,31,38,.05)}
+html:root body[data-theme='light'] .rf-mi-review{border-color:rgba(5,150,105,.35)}
+html:root body[data-theme='light'] .rf-mi-row{background:#FFFFFF;border-color:#E6E0D4}
+html:root body[data-theme='light'] .rf-mi-row.bad{border-color:#DC2626;box-shadow:0 0 0 1px #DC2626 inset}
+html:root body[data-theme='light'] .rf-mi-f span{color:#57534E;opacity:1}
+html:root body[data-theme='light'] .rf-mi-del{color:#DC2626}
+html:root body[data-theme='light'] .rf-mi-bar{background:rgba(250,247,242,.94);border-color:#E6E0D4}
+html:root body[data-theme='light'] .rf-mi-chk input,html:root body[data-theme='light'] .rf-mi-allbox input{accent-color:#059669}
+/* Importer: own checkboxes (the global neumorphic style hides the tick in dark mode) and the emerald CTA. */
+html:root body #content .rf-mi-chk input,html:root body #content .rf-mi-allbox input{appearance:none;-webkit-appearance:none;display:grid;place-items:center;width:22px;height:22px;min-height:0;margin:0;padding:0;border-radius:7px;border:2px solid rgba(255,255,255,.45) !important;background:transparent !important;box-shadow:none;cursor:pointer}
+html:root body #content .rf-mi-chk input:checked,html:root body #content .rf-mi-allbox input:checked,html:root body #content .rf-mi-allbox input:indeterminate{background:#10B981 !important;border-color:#10B981 !important}
+html:root body #content .rf-mi-chk input:checked::after,html:root body #content .rf-mi-allbox input:checked::after{content:'';width:6px;height:11px;margin-top:-2px;border:solid #04121F;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+html:root body #content .rf-mi-allbox input:indeterminate::after{content:'';width:10px;height:2.5px;background:#04121F;border-radius:2px}
+html:root body #content .rf-mi-chk input:focus-visible,html:root body #content .rf-mi-allbox input:focus-visible{outline:2px solid #34D399;outline-offset:2px}
+html:root body[data-theme='light'] #content .rf-mi-chk input,html:root body[data-theme='light'] #content .rf-mi-allbox input{border-color:#A8A29E !important;background:#FFFFFF !important}
+html:root body[data-theme='light'] #content .rf-mi-chk input:checked,html:root body[data-theme='light'] #content .rf-mi-allbox input:checked,html:root body[data-theme='light'] #content .rf-mi-allbox input:indeterminate{background:#059669 !important;border-color:#059669 !important}
+html:root body[data-theme='light'] #content .rf-mi-chk input:checked::after,html:root body[data-theme='light'] #content .rf-mi-allbox input:checked::after{border-color:#FFFFFF}
+html:root body[data-theme='light'] #content .rf-mi-allbox input:indeterminate::after{background:#FFFFFF}
+html:root body #content .rf-mi-btn{grid-column:1/-1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;cursor:pointer;font-weight:800;font-size:15px;flex-direction:row;padding:0 18px;color:#04121F;background:linear-gradient(135deg,#34D399,#10B981);border:0;box-shadow:0 6px 18px rgba(16,185,129,.28)}
+html:root body #content .rf-mi-btn svg{flex:none}
+html:root body #content .rf-mi-btn:hover{filter:brightness(1.05)}
+html:root body #content .rf-mi-btn:focus-visible{outline:2px solid #34D399;outline-offset:2px}
+html:root body[data-theme='light'] #content .rf-mi-btn{color:#FFFFFF;background:linear-gradient(135deg,#10B981,#059669);box-shadow:0 6px 16px rgba(5,150,105,.22)}
+@media (max-width:640px){.rf-mi-row{gap:6px;padding:8px}.rf-mi-fields{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}html:root body .rf-mi-del{min-width:36px;min-height:36px}html:root body .rf-mi-f input{padding:8px}}
+@media (max-width:640px){html:root body #content .rf-mi-bar button{min-height:46px;padding:8px 12px;font-size:14px;line-height:1.2}html:root body #content .rf-mi-bar .quiet{flex:0 0 auto}}

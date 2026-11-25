@@ -42,11 +42,17 @@
   async function page_(seq) {
     if (typeof page !== 'function') return;
     const back = typeof staffRole === 'function' && staffRole() === 'waiter' ? '' : `<div class="adm-subhead"><a class="adm-back" href="#/manage">← ${h(w('back'))}</a></div>`;
-    page(w('title'), `<div class="adm-root rf-stop">${back}<h1 class="adm-title"><span class="adm-ico rose">${ICO}</span><span>${h(w('title'))}</span></h1><p class="muted">${h(w('sub'))}</p><div data-stop><p class="muted">…</p></div></div>`);
+    page(w('title'), `<div class="adm-root rf-stop">${back}<h1 class="adm-title"><span class="adm-ico rose">${ICO}</span><span>${h(w('title'))}</span></h1><p class="muted">${h(w('sub'))}</p><div data-menu-import hidden></div><div data-stop><p class="muted">…</p></div></div>`);
     const box = document.querySelector('[data-stop]');
     const place = await placeOf().catch(() => null);
     if (typeof state !== 'undefined' && seq !== state.seq) return;
     if (!place) return (box.innerHTML = `<p class="notice">${h(w('noPlace'))}</p>`);
+    // 📸 Rasmdan menyu yuklash (public/menu-import.js): the owner and the manager (not the waiter).
+    const imp = document.querySelector('[data-menu-import]');
+    if (imp && window.RFMenuImport && (typeof staffRole !== 'function' || staffRole() !== 'waiter')) {
+      imp.hidden = false;
+      window.RFMenuImport.mount(imp, place.id, { onSaved: () => typeof render === 'function' && render() });
+    }
     if (typeof loadCatalog === 'function') await loadCatalog(true).catch(() => null);
     if (typeof state !== 'undefined' && seq !== state.seq) return;
     let dishes = (state.menu || []).filter((m) => m.restaurant_id === place.id).map((m) => ({ ...m, available: m.available ? 1 : 0 }));
