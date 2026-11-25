@@ -2530,3 +2530,14 @@ html:root body[data-theme='light'] .bq-wrap{border-color:rgba(219,39,119,.35);ba
 html:root body[data-theme='light'] .bq-wrap summary,html:root body[data-theme='light'] .bq-st{color:#BE185D}
 html:root body[data-theme='light'] .bq-item{background:#FFFFFF;border-color:#E6E0D4}
 html:root body[data-theme='light'] .st-confirmed .bq-st{color:#047857}
+
+/* "Restoranni sozlash" step numbers: readable in both themes; emerald for done / the open step. */
+.wz-num{background:rgba(255,255,255,.1);color:rgba(255,255,255,.8);font-weight:600;flex:0 0 auto}
+.wz-step.done .wz-num,.wz-step.open .wz-num{background:#10B981;color:#04121F;font-weight:700}
+html:root body[data-theme='light'] .wz-num{background:#E7E2D8;color:#3F3B33;font-weight:600}
+html:root body[data-theme='light'] .wz-step.locked .wz-num{background:#ECE7DE;color:#4A453C}
+html:root body[data-theme='light'] .wz-step.done .wz-num,html:root body[data-theme='light'] .wz-step.open .wz-num{background:#059669;color:#FFFFFF;font-weight:700}
+.wz-decor{margin:0}
+/* Locked steps: fade the title only, so the number keeps its contrast. */
+.wz-step.locked{opacity:1}
+.wz-step.locked .wz-head b,.wz-step.locked .wz-state{opacity:.6}

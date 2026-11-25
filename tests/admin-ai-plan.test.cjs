@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
 (async()=>{
  const db=new DatabaseSync(':memory:');for(const f of fs.readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())db.exec(fs.readFileSync('drizzle/'+f,'utf8'));
  const DB={prepare(sql){let args=[];return {sql,bind(...a){args=a;return this},first:async()=>db.prepare(sql).get(...args),all:async()=>({results:db.prepare(sql).all(...args)}),run:async()=>({meta:{changes:Number(db.prepare(sql).run(...args).changes)}})}}};
- const env={DB},cf={'cloudflare:workers':{env}};
+ const env={PLANS_BILLING:'on',DB},cf={'cloudflare:workers':{env}};
  const http=load('app/http.ts',cf),plans=load('app/plans.ts',{...cf,'./http':http});
  const future=new Date(Date.now()+30*86400000).toISOString();
  db.exec(`INSERT INTO accounts(id,email,name,created_at,role) VALUES ('owner','o@x','O','now','restaurant_owner')`);

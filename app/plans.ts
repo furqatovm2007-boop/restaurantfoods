@@ -53,12 +53,22 @@ export interface PlanState {
 export const isPlan = (value: unknown): value is PlanId => typeof value === 'string' && value in PLANS;
 const future = (iso: string | null | undefined, now: number) => !!iso && Date.parse(iso) > now;
 
-export function planState(row: PlanRow, now = Date.now()): PlanState {
+/*
+ * Onboarding the first restaurants: no paywall. While this is on, every restaurant gets every feature (3D hall,
+ * 360° view, staff, AI, decorations…) as on Premium and is shown as active — the owner's "Tariflar" screens are
+ * hidden too (public/cabinet-hub.js). The plans, prices and the paid / trial logic stay as they are: switch this
+ * off (or call planState with free=false) to bring billing back.
+ */
+export const FREE_ONBOARDING = true;
+/** Billing on again: the constant above off, or PLANS_BILLING="on" in the Worker's settings (the tests use it). */
+export const billingOn = () => !FREE_ONBOARDING || (env as any)?.PLANS_BILLING === 'on';
+
+export function planState(row: PlanRow, now = Date.now(), free = !billingOn()): PlanState {
   const plan = isPlan(row.plan) ? row.plan : 'premium';
   const paid = future(row.paid_until, now);
   const trial = !paid && future(row.trial_ends_at, now);
-  const status: PlanStatus = paid ? 'active' : trial ? 'trial' : 'payment_required';
-  const effective: PlanId = paid ? plan : trial ? 'premium' : 'start';
+  const status: PlanStatus = free ? 'active' : paid ? 'active' : trial ? 'trial' : 'payment_required';
+  const effective: PlanId = free ? 'premium' : paid ? plan : trial ? 'premium' : 'start';
   const until = paid ? row.paid_until : trial ? row.trial_ends_at : null;
   const enabled = new Set(PLANS[effective].features);
   return {

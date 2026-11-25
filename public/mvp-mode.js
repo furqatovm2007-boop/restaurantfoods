@@ -5,3 +5,5 @@ window.SIMPLE_MVP_MODE = true;
 if (window.SIMPLE_MVP_MODE) document.documentElement.classList.add('rf-mvp');
 // Who books (app/mvp.ts MVP_CHECKOUT): 'telegram' — sign in with Telegram at checkout; 'guest' — name and phone.
 window.MVP_CHECKOUT = 'telegram';
+// Onboarding the first restaurants (app/plans.ts FREE_ONBOARDING): no paywall, the owner's "Tariflar" screens are hidden.
+window.RF_FREE_ONBOARDING = true;

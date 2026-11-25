@@ -268,6 +268,13 @@
     const place = await managedPlace().catch(() => null);
     if (typeof state !== 'undefined' && seq !== state.seq) return;
     if (!place) return (box.innerHTML = `<p class="notice">${h(w('mNoRest'))}</p>`);
+    return mountManager(box, place);
+  }
+  /**
+   * The manager itself, in any box: the standalone #/dekor-manage page and step 5 of the setup wizard
+   * (public/mvp.js) show the same list. opts.onChange(list) after every save / switch / delete.
+   */
+  async function mountManager(box, place, opts = {}) {
     let list = [],
       cat = '',
       editing = null; // null: list; {}: new; item: edit
@@ -276,6 +283,7 @@
     } catch (e) {
       return (box.innerHTML = `<p class="notice">${h(/403|ruxsat/i.test(e.message) ? w('mDenied') : e.message)}</p>`);
     }
+    opts.onChange?.(list);
     const row = (d) =>
       `<article class="rf-dec-item${d.active ? '' : ' off'}" data-dec-id="${h(d.id)}">${d.image ? `<img src="${h(d.image)}" alt="" loading="lazy">` : `<span class="rf-dec-ph" aria-hidden="true">${catIco(d.category)}</span>`}<div class="rf-dec-item-b"><span class="rf-dec-badge">${catIco(d.category)} ${h(catName(d.category))}</span><b>${h(d.name)}</b><small>${money(d.price)}${d.prepHours ? ' · ⏱ ' + h(w('prep')(d.prepHours)) : ''}</small>${d.description ? `<small class="muted">${h(d.description)}</small>` : ''}</div><div class="rf-dec-item-act"><label class="rf-dec-switch" title="${h(d.active ? w('mOn') : w('mOff'))}"><input type="checkbox" class="rf-switch" data-dec-active ${d.active ? 'checked' : ''}><span>${h(d.active ? w('mOn') : w('mOff'))}</span></label><button type="button" class="quiet" data-dec-edit>${h(w('edit'))}</button><button type="button" class="quiet danger" data-dec-del>${h(w('mDel'))}</button></div></article>`;
     const draw = () => {
@@ -291,6 +299,7 @@
       const d = await call('/api/decorations', 'POST', { restaurantId: place.id, action, ...extra });
       list = d.decorations || [];
       cache.delete(place.id);
+      opts.onChange?.(list);
     };
     function bindForm() {
       const f = box.querySelector('[data-dec-form]'),
@@ -372,5 +381,5 @@
     draw();
   }
 
-  window.RFDecor = { clientPage, restaurantView, managePage, payload, clear, summaryHtml, hydrateSummary, listOf, CATS, SPARK };
+  window.RFDecor = { clientPage, restaurantView, managePage, mountManager, payload, clear, summaryHtml, hydrateSummary, listOf, CATS, SPARK };
 })();

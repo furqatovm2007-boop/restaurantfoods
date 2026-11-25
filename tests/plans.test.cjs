@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
 (async()=>{
  const db=new DatabaseSync(':memory:');for(const f of fs.readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())db.exec(fs.readFileSync('drizzle/'+f,'utf8'));
  const DB={prepare(sql){let args=[];return {sql,bind(...a){args=a;return this},get args(){return args},first:async()=>db.prepare(sql).get(...args),all:async()=>({results:db.prepare(sql).all(...args)}),run:async()=>({meta:{changes:Number(db.prepare(sql).run(...args).changes)}})}},batch:async list=>{db.exec('BEGIN');try{for(const s of list)db.prepare(s.sql).run(...s.args);db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}}};
- const env={DB,OPENAI_API_KEY:'sk-worker-test'},cf={'cloudflare:workers':{env}};
+ const env={PLANS_BILLING:'on',DB,OPENAI_API_KEY:'sk-worker-test'},cf={'cloudflare:workers':{env}};
  const http=load('app/http.ts',cf),httpNoLimit={...http,throttle:async()=>{}},integrations=integrationDeps(env,http);
  const plans=load('app/plans.ts',{...cf,'./http':http});
  const DAY=86400000,now=Date.parse('2030-01-10T00:00:00Z'),iso=t=>new Date(t).toISOString();

@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
 (async()=>{
  const db=new DatabaseSync(':memory:');for(const f of fs.readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())db.exec(fs.readFileSync('drizzle/'+f,'utf8'));
  const DB={prepare(sql){let args=[];return{bind(...v){args=v;return this},first:async()=>db.prepare(sql).get(...args)||null,all:async()=>({results:db.prepare(sql).all(...args)}),run:async()=>({meta:{changes:Number(db.prepare(sql).run(...args).changes)}})}}};
- const env={DB,TELEGRAM_BOT_TOKEN:'bot:t'};
+ const env={PLANS_BILLING:'on',DB,TELEGRAM_BOT_TOKEN:'bot:t'};
  const tg=[],edge=[];let transcript='ha, albatta kelaman';
  const fetch=async(url,init)=>{url=String(url);
   if(url.includes('/functions/v1/restaurantfoods-ai')){const b=JSON.parse(init.body);edge.push({b,headers:init.headers});return b.mode==='call_speech'?Response.json({audio:btoa('OggS-voice'),mimeType:'audio/ogg'}):Response.json({transcript})}

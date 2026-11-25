@@ -88,7 +88,8 @@
       apOwner: "Egasi",
       wzTitle: "Restoranni sozlash bosqichlari",
       wzProgress: "{n} / {t} bajarildi",
-      wzSteps: ["Restoran ma’lumotlari", "Qavatlar va stollar", "Menyu", "To‘lov sozlamalari (ixtiyoriy)"],
+      wzSteps: ["Restoran ma’lumotlari", "Qavatlar va stollar", "Menyu", "To‘lov sozlamalari (ixtiyoriy)", "Dekoratsiya (ixtiyoriy)"],
+      wzSkip: "Hozircha o‘tkazib yuborish",
       wzDone: "✅ Bajarildi",
       wzNow: "👉 Hozirgi qadam",
       wzLocked: "🔒 Avval oldingi qadam",
@@ -383,7 +384,8 @@
       apOwner: "Владелец",
       wzTitle: "Шаги настройки ресторана",
       wzProgress: "Выполнено: {n} из {t}",
-      wzSteps: ["Данные ресторана", "Этажи и столы", "Меню", "Настройки оплаты (необязательно)"],
+      wzSteps: ["Данные ресторана", "Этажи и столы", "Меню", "Настройки оплаты (необязательно)", "Декор (необязательно)"],
+      wzSkip: "Пропустить пока",
       wzDone: "✅ Выполнено",
       wzNow: "👉 Текущий шаг",
       wzLocked: "🔒 Сначала предыдущий шаг",
@@ -678,7 +680,8 @@
       apOwner: "Owner",
       wzTitle: "Restaurant setup steps",
       wzProgress: "{n} of {t} done",
-      wzSteps: ["Restaurant details", "Floors and tables", "Menu", "Payment settings (optional)"],
+      wzSteps: ["Restaurant details", "Floors and tables", "Menu", "Payment settings (optional)", "Decorations (optional)"],
+      wzSkip: "Skip for now",
       wzDone: "✅ Done",
       wzNow: "👉 Current step",
       wzLocked: "🔒 Finish the previous step",
@@ -2984,8 +2987,16 @@ ${empty ? `<p class="st-hint">${h(c('stEmpty')[period])}</p>` : ''}${periods()}<
     const page = document.querySelector('#content .cabinet-page');
     const editor = document.getElementById('restaurantEditor');
     if (!page || !editor || page.classList.contains('view-orders')) return;
-    const parts = [editor.closest('.panel'), document.getElementById('tableEditor'), document.getElementById('menuEditor')?.closest('.panel'), document.getElementById('payPanel')];
-    if (parts.some((x) => !x)) return;
+    // Step 5 "Dekoratsiya (ixtiyoriy)": the same manager as the standalone #/dekor-manage (public/decor.js).
+    let decorPanel = document.getElementById('wzDecor');
+    if (!decorPanel && window.RFDecor?.mountManager) {
+      decorPanel = document.createElement('div');
+      decorPanel.id = 'wzDecor';
+      decorPanel.className = 'panel wz-decor';
+    }
+    const parts = [editor.closest('.panel'), document.getElementById('tableEditor'), document.getElementById('menuEditor')?.closest('.panel'), document.getElementById('payPanel'), ...(decorPanel ? [decorPanel] : [])];
+    if (parts.slice(0, 4).some((x) => !x)) return;
+    const STEPS = parts.length;
     let box = page.querySelector('.wz');
     if (!box) {
       box = document.createElement('div');
@@ -2996,7 +3007,7 @@ ${empty ? `<p class="st-hint">${h(c('stEmpty')[period])}</p>` : ''}${periods()}<
         const step = document.createElement('section');
         step.className = 'wz-step';
         step.dataset.step = String(i + 1);
-        step.innerHTML = `<button type="button" class="wz-head" data-wz-head><span class="wz-num">${i + 1}</span><b>${h(c('wzSteps')[i])}</b><span class="wz-state" data-wz-state></span></button><div class="wz-body"></div>${i ? `<div class="wz-foot"><p class="wz-msg" role="status" data-wz-msg></p><button type="button" class="primary" data-wz-next>${h(i === 3 ? c('wzFinish') : c('wzNext'))}</button></div>` : ''}`;
+        step.innerHTML = `<button type="button" class="wz-head" data-wz-head><span class="wz-num">${i + 1}</span><b>${h(c('wzSteps')[i])}</b><span class="wz-state" data-wz-state></span></button><div class="wz-body"></div>${i ? `<div class="wz-foot"><p class="wz-msg" role="status" data-wz-msg></p><button type="button" class="primary" data-wz-next>${h(i === parts.length - 1 ? (i === 4 ? c('wzSkip') : c('wzFinish')) : c('wzNext'))}</button></div>` : ''}`;
         box.append(step);
         step.querySelector('.wz-body').append(el);
         el.hidden = false;
@@ -3028,6 +3039,17 @@ ${empty ? `<p class="st-hint">${h(c('stEmpty')[period])}</p>` : ''}${periods()}<
           return false;
         }
       }
+      if (n === 5) {
+        // Done with at least one decoration (also added from the standalone Dekoratsiya card), or skipped / confirmed.
+        try {
+          if (localStorage.getItem('rf-wz-decor:' + rid) === '1') return true;
+        } catch {}
+        try {
+          return ((await api('/api/decorations?all=1&restaurantId=' + encodeURIComponent(rid))).decorations || []).length > 0;
+        } catch {
+          return false;
+        }
+      }
       try {
         return localStorage.getItem(key) === '1';
       } catch {
@@ -3035,15 +3057,31 @@ ${empty ? `<p class="st-hint">${h(c('stEmpty')[period])}</p>` : ''}${periods()}<
       }
     };
     const done = [];
-    for (let n = 1; n <= 4; n++) done[n] = await check(n);
+    for (let n = 1; n <= STEPS; n++) done[n] = await check(n);
+    const mountDecor = () => {
+      if (!decorPanel || !rid || decorPanel.dataset.mounted === rid) return;
+      decorPanel.dataset.mounted = rid;
+      const r = (d.restaurants || []).find((x) => x.id === rid);
+      window.RFDecor.mountManager(decorPanel, { id: rid, name: r?.name || '' }, {
+        onChange: (list) => {
+          if (list.length && !done[5]) {
+            done[5] = true;
+            paint();
+          }
+          const b = box.querySelector('.wz-step[data-step="5"] [data-wz-next]');
+          if (b) b.textContent = list.length ? c('wzFinish') : c('wzSkip');
+        },
+      });
+    };
     // The payment step is optional: once 1–3 are done nothing opens by itself (no jump to the Click settings).
     let open = [1, 2, 3].find((n) => !done[n]) || 0;
     const paint = () => {
       const count = done.filter(Boolean).length;
-      box.querySelector('[data-wz-progress]').textContent = fill(c('wzProgress'), { n: count, t: 4 });
-      box.querySelector('[data-wz-bar]').style.width = (count / 4) * 100 + '%';
-      box.querySelector('[data-wz-all]').hidden = count < 4;
-      const first = [1, 2, 3, 4].find((n) => !done[n]) || 5;
+      box.querySelector('[data-wz-progress]').textContent = fill(c('wzProgress'), { n: count, t: STEPS });
+      box.querySelector('[data-wz-bar]').style.width = (count / STEPS) * 100 + '%';
+      box.querySelector('[data-wz-all]').hidden = count < STEPS;
+      const first = Array.from({ length: STEPS }, (_, i) => i + 1).find((n) => !done[n]) || STEPS + 1;
+      if (open === 5) mountDecor();
       box.querySelectorAll('.wz-step').forEach((step) => {
         const n = Number(step.dataset.step),
           locked = !done[n] && n > first;
@@ -3085,6 +3123,10 @@ ${empty ? `<p class="st-hint">${h(c('stEmpty')[period])}</p>` : ''}${periods()}<
         try {
           localStorage.setItem(key, '1');
         } catch {}
+      if (n === 5)
+        try {
+          localStorage.setItem('rf-wz-decor:' + rid, '1');
+        } catch {}
       const ok = await check(n, true);
       next.disabled = false;
       if (!ok) {
@@ -3092,9 +3134,9 @@ ${empty ? `<p class="st-hint">${h(c('stEmpty')[period])}</p>` : ''}${periods()}<
         return;
       }
       done[n] = true;
-      open = n < 3 ? [1, 2, 3].find((x) => !done[x]) || 0 : n === 3 ? 4 : 0;
+      open = n < 3 ? [1, 2, 3].find((x) => !done[x]) || 0 : n === 3 ? 4 : n === 4 && STEPS > 4 ? 5 : 0;
       paint();
-      box.querySelector(`.wz-step[data-step="${open || 4}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      box.querySelector(`.wz-step[data-step="${open || STEPS}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
     paint();
   }

@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
 (async()=>{
  const db=new DatabaseSync(':memory:');for(const f of fs.readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())db.exec(fs.readFileSync('drizzle/'+f,'utf8'));
  const DB={prepare(sql){let args=[];return{bind(...v){args=v;return this},first:async()=>db.prepare(sql).get(...args)||null,all:async()=>({results:db.prepare(sql).all(...args)}),run:async()=>({meta:{changes:Number(db.prepare(sql).run(...args).changes)}})}}};
- const env={DB},cw={'cloudflare:workers':{env}};let user={userId:'owner',role:'restaurant_owner'};
+ const env={PLANS_BILLING:'on',DB},cw={'cloudflare:workers':{env}};let user={userId:'owner',role:'restaurant_owner'};
  const http=load('app/http.ts',cw),plans=load('app/plans.ts',{...cw,'./http':http}),feeds=load('app/camera-feeds.ts',{'./http':http});
  const route=load('app/api/manage/cameras/route.ts',{...cw,'../../../access':{identity:async()=>user},'../../../http':{...http,throttle:async()=>{}},'../../../plans':plans,'../../../camera-feeds':feeds});
  db.prepare("INSERT INTO restaurants(id,name,status,owner_id,plan,paid_until) VALUES ('r','Real','active','owner','premium',?)").run(new Date(Date.now()+30*86400000).toISOString());

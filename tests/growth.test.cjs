@@ -8,7 +8,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  DB.batch=async ops=>{db.exec('BEGIN');try{const r=[];for(const op of ops)r.push(await op.run());db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}};
  const today=new Date(Date.now()+5*3600000).toISOString().slice(0,10),NOW=Date.parse(today+'T12:00:00+05:00');
  class FixedDate extends Date{constructor(...a){super(...(a.length?a:[NOW]))}static now(){return NOW}}
- const env={DB,PAYME_MERCHANT_ID:'m',PAYME_KEY:'k',PAYME_SUBSCRIBE:'true',TELEGRAM_BOT_TOKEN:'bot:t',SUPABASE_URL:'https://x.supabase.co',SUPABASE_ANON_KEY:'anon'};
+ const env={PLANS_BILLING:'on',DB,PAYME_MERCHANT_ID:'m',PAYME_KEY:'k',PAYME_SUBSCRIBE:'true',TELEGRAM_BOT_TOKEN:'bot:t',SUPABASE_URL:'https://x.supabase.co',SUPABASE_ANON_KEY:'anon'};
  const tg=[],pay=[];
  const fetch=async(url,init)=>{url=String(url);
   if(url.includes('paycom')){const b=JSON.parse(init.body);pay.push(b);if(b.method==='receipts.create')return Response.json({result:{receipt:{_id:'rc'+pay.length}}});if(b.method==='receipts.pay')return Response.json({result:{receipt:{_id:b.params.id,state:4}}});return Response.json({result:{}})}
