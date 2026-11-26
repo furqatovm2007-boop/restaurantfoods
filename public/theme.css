@@ -2990,3 +2990,17 @@ html:root body[data-theme='light'] button.ts-served{background:#059669 !importan
 
 /* 💤 Customer AI off (public/mvp-mode.js ENABLE_CLIENT_AI = false): nothing of the assistant shows, in any theme. */
 html.rf-no-client-ai .rf-ai-launch,html.rf-no-client-ai .rf-robot,html.rf-no-client-ai .rf-robot-panel,html.rf-no-client-ai .rf-ai-backdrop{display:none!important}
+
+/* 🗑 "Restoranni o‘chirish" at the bottom of the Restoranim hub: its own card, readable in both themes. */
+html:root body .own-danger{margin:18px 0 calc(24px + env(safe-area-inset-bottom));padding:16px;border-radius:18px}
+html:root body .own-danger[hidden]{display:none}
+html:root body .danger-zone h4{font-weight:800}
+html:root body button.danger-button{font-weight:700;background:rgba(239,68,68,.2)!important;border:1px solid rgba(239,68,68,.45)!important;color:#FCA5A5!important;box-shadow:none!important;opacity:1}
+html:root body button.danger-button svg{color:currentColor}
+html:root body button.danger-button:hover:not(:disabled){background:rgba(239,68,68,.32)!important;border-color:#F87171!important;color:#FECACA!important}
+html:root body button.danger-button:disabled{opacity:.6;cursor:not-allowed}
+html:root body[data-theme='light'] .danger-zone{background:#FEF2F2;border-color:#FCA5A5}
+html:root body[data-theme='light'] .danger-zone h4{color:#B91C1C}
+html:root body[data-theme='light'] .danger-zone p{color:#57534E}
+html:root body[data-theme='light'] button.danger-button{background:#DC2626!important;border-color:#B91C1C!important;color:#FFFFFF!important}
+html:root body[data-theme='light'] button.danger-button:hover:not(:disabled){background:#B91C1C!important;color:#FFFFFF!important}

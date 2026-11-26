@@ -3111,6 +3111,8 @@ ${empty ? `<p class="st-hint">${h(c('stEmpty')[period])}</p>` : ''}${periods()}<
       box.querySelector('[data-wz-progress]').textContent = fill(c('wzProgress'), { n: count, t: STEPS });
       box.querySelector('[data-wz-bar]').style.width = (count / STEPS) * 100 + '%';
       box.querySelector('[data-wz-all]').hidden = count < STEPS;
+      // The required steps (1–3) done: the Restoranim hub then shows "Restoranni o‘chirish" (public/cabinet-hub.js).
+      box.dataset.wzCore = [1, 2, 3].every((n) => done[n]) ? '1' : '0';
       const first = Array.from({ length: STEPS }, (_, i) => i + 1).find((n) => !done[n]) || STEPS + 1;
       if (open === 5) mountDecor();
       box.querySelectorAll('.wz-step').forEach((step) => {

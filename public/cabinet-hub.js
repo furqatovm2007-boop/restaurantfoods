@@ -429,6 +429,25 @@ ${r ? `<div class="own-status"><span class="cab-st st-${h(r.status)}">${h(o('st'
 <div class="adm-grid own-grid"><a class="adm-card" href="#/stoplist"><div class="adm-card-top"><span class="adm-ico rose"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg></span>${arrow()}</div><h2>Stop-list</h2><p class="cab-card-sub">${h(sc('menuSub'))}</p></a><a class="adm-card" href="#/sokin"><div class="adm-card-top"><span class="adm-ico amber">${window.RFPromo?.MOON || ''}</span>${arrow()}</div><h2>${h(o('promo'))}</h2><p class="cab-card-sub">${h(o('promoSub'))}</p></a><a class="adm-card" href="#/dekor-manage"><div class="adm-card-top"><span class="adm-ico pink">${window.RFDecor?.SPARK || ''}</span>${arrow()}</div><h2>${h(o('decor'))}</h2><p class="cab-card-sub">${h(o('decorSub'))}</p></a><a class="adm-card" href="#/xizmat-3d"><div class="adm-card-top"><span class="adm-ico violet"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg></span>${arrow()}</div><h2>${h(({ ru: '3D-зал и 360°', en: '3D hall & 360°' })[(typeof RF_I18N !== 'undefined' && RF_I18N.lang) || 'uz'] || '3D zal va 360°')}</h2><p class="cab-card-sub">${h(({ ru: 'Цена сразу и заявка в 1 касание', en: 'Instant price, 1-tap request' })[(typeof RF_I18N !== 'undefined' && RF_I18N.lang) || 'uz'] || 'Narxni hisoblang va ariza yuboring')}</p></a><a class="adm-card" href="#/manage?v=staff"><div class="adm-card-top">${glow('staff', 'cyan')}${arrow()}</div><h2>${h(o('staff'))}</h2><p class="cab-card-sub">${h(o('staffSub'))}</p></a><a class="adm-card" href="#/manage?v=bday"><div class="adm-card-top">${glow('bday', 'pink')}${arrow()}</div><h2>${h(o('bday'))}</h2><p class="cab-card-sub">${h(o('bdaySub'))}</p></a>${window.RF_FREE_ONBOARDING ? '' : `<a class="adm-card" href="#/manage?v=plans"><div class="adm-card-top">${glow('plans', 'amber')}${arrow()}</div><h2>${h(o('plans'))}</h2><p class="cab-card-sub">${h(o('plansSub'))}</p></a>`}</div>${r && window.RFDaily ? '<div data-daily-report></div>' : ''}`;
     // "Kunlik Telegram hisoboti (23:30)": the switch and the test button (public/daily-report.js).
     if (r) window.RFDaily?.mount(box.querySelector('[data-daily-report]'), r.id);
+    // 🗑 "Restoranni o‘chirish" — its own section at the very bottom of the hub (no longer inside step 1), only for a
+    // saved restaurant whose required setup steps (1–3) are done; deleteRestaurantDialog (ui/restaurant.js) asks
+    // to type the name and the server refuses while live bookings exist.
+    if (r && typeof deleteRestaurantDialog === 'function') {
+      const tr = (x) => (typeof t === 'function' ? t(x) : x);
+      box.insertAdjacentHTML('beforeend', `<section class="danger-zone own-danger" data-own-danger hidden><div><h4>${h(tr('Restoranni o‘chirish'))}</h4><p class="muted">${h(tr('Restoran katalogdan va kabinetdan olib tashlanadi. O‘tgan bronlar va to‘lovlar tarixi saqlanadi. Faol bronlar bo‘lsa, avval ularni yakunlang.'))}</p></div><button type="button" class="danger-button" data-own-delete><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>${h(tr('Restoranni o‘chirish'))}</button></section>`);
+      box.querySelector('[data-own-delete]').onclick = () =>
+        deleteRestaurantDialog(r, () => {
+          state.managedRestaurant = null;
+          state.catalogAt = 0;
+          render();
+        });
+      ownDanger(page);
+    }
+  }
+  /** The delete section shows once the setup steps (public/mvp.js data-wz-core) say 1–3 are done. */
+  function ownDanger(page) {
+    const z = page.querySelector('[data-own-danger]');
+    if (z) z.hidden = page.querySelector('.wz')?.dataset.wzCore !== '1';
   }
   function applyOwner(mode) {
     const page = document.querySelector('#content .cabinet-page');
@@ -447,6 +466,7 @@ ${r ? `<div class="own-status"><span class="cab-st st-${h(r.status)}">${h(o('st'
           pb = page.querySelector('[data-own-bar]');
         if (pt && t && pt.textContent !== t) pt.textContent = t;
         if (pb && w && pb.style.width !== w) pb.style.width = w;
+        ownDanger(page);
       }
       return;
     }
