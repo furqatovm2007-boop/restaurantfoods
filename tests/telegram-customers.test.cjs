@@ -41,8 +41,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  assert.equal(calls.length,1,'one message: the code, sent right away');const first=/<b>(\d{6})<\/b>/.exec(last().body.text)[1];
  let a=db.prepare("SELECT telegram_phone,contact_phone,contact_phone_verified FROM accounts WHERE id='c1'").get();
  assert.deepEqual({...a},{telegram_phone:'+998901112233',contact_phone:'',contact_phone_verified:0},'not verified before the code');
- // A contact from a chat that is not linked does nothing.
- await update({message:{chat:{id:900},from:{id:900},contact:{phone_number:'998905556677',user_id:900}}});assert.equal(db.prepare("SELECT COUNT(*) n FROM accounts WHERE telegram_phone='+998905556677'").get().n,0);
+ // A contact from a chat with no account (the fresh start after the pre-launch reset, app/telegram-fresh.ts) signs
+ // that Telegram user up as a customer with the verified number — it never attaches to someone else's account.
+ await update({message:{chat:{id:900},from:{id:900},contact:{phone_number:'998905556677',user_id:900}}});assert.deepEqual({...db.prepare("SELECT id,role,contact_phone_verified FROM accounts WHERE telegram_chat_id='900'").get()},{id:'tg:900',role:'customer',contact_phone_verified:1});assert.equal(db.prepare("SELECT telegram_chat_id FROM accounts WHERE id='c1'").get().telegram_chat_id!=='900',true);
  // /api/me hands the page the pending code id so it can show the code input.
  let u=(await (await me.GET()).json()).user;assert.equal(u.telegram.linked,true);assert.equal(u.telegram.phone,'+998901112233');assert.equal(u.telegram.verified,false);assert.ok(u.telegram.otpId);assert.equal(u.contactPhoneVerified,false);assert.equal(u.smsVerification,true,'Telegram alone enables codes');
  // A wrong code fails; the right one verifies; the code is single use.

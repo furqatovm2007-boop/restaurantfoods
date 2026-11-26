@@ -17,7 +17,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  class FixedDate extends Date{constructor(...a){super(...(a.length?a:[NOW]))}static now(){return NOW}}
  const env={DB},cw={'cloudflare:workers':{env}};let user=null;const told=[],limits=new Map(),sessions=[];
  const http=load('app/http.ts',cw),limited={...http,throttle:async(k,n)=>{const c=(limits.get(k)||0)+1;limits.set(k,c);if(c>n)throw new http.ApiError(429,'Juda ko‘p urinish.')}};
- const mvp=load('app/mvp.ts',cw);
+ // Production: the DEMO restaurant is not re-created by itself (DEMO_SEED_ENABLED = false, app/mvp.ts).
+ assert.equal(await load('app/mvp.ts',cw).ensureDemoAmanda(),false,'no demo seeding in production');assert.ok(!db.prepare("SELECT 1 FROM restaurants WHERE id='rf-demo-amanda'").get(),'Amanda not created');
+ // A demo / staging build (switch on) still seeds it once.
+ const seededSrc=require('node:path').join(require('node:os').tmpdir(),'rf-mvp-seeded.ts');fs.writeFileSync(seededSrc,fs.readFileSync('app/mvp.ts','utf8').replace('export const DEMO_SEED_ENABLED = false;','export const DEMO_SEED_ENABLED = true;'));
+ const mvp=load(seededSrc,cw);
  assert.equal(await mvp.ensureDemoAmanda(),true);assert.equal(await mvp.ensureDemoAmanda(),false,'created once');
  const a=db.prepare("SELECT name,is_demo,status FROM restaurants WHERE id='rf-demo-amanda'").get();assert.equal(a.name,'Amanda Restaurant');assert.equal(a.is_demo,1);assert.equal(a.status,'active');
  assert.equal(db.prepare("SELECT COUNT(*) n FROM restaurant_tables WHERE restaurant_id='rf-demo-amanda'").get().n,10);

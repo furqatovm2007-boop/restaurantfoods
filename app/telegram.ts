@@ -244,18 +244,18 @@ async function telegramBirthday(chatId: string) {
   return `${b.year}-${String(b.month).padStart(2, '0')}-${String(b.day).padStart(2, '0')}`;
 }
 /** The shared own contact approves a sign-in request: existing account with that verified number, or a new one. */
-async function approveLogin(code: string, chatId: string, from: { id: number; first_name?: string; last_name?: string; username?: string } | undefined, phone: string | null, viaContact = true) {
-  const deny = async (reason: string, text: string) => {
-    await env.DB!.prepare("UPDATE telegram_logins SET status='denied' WHERE code=?").bind(code).run();
-    await telegram('sendMessage', { chat_id: chatId, text, reply_markup: await keyboardFor(chatId) });
-    return reason;
-  };
-  if (!phone || !from) return deny('login_not_uz', 'Hozircha faqat O‘zbekiston raqamlari (+998) bilan kirish mumkin.');
+/**
+ * The Telegram account behind a shared contact → its RestaurantFoods account: the account already linked to this
+ * chat, or the one with this verified number, or a new customer 'tg:<id>' (verified phone, one chat per account).
+ * Used by the site / Mini App sign-in (approveLogin) and the bot's fresh start (app/telegram-fresh.ts).
+ */
+export async function upsertTelegramAccount(chatId: string, from: { id: number; first_name?: string; last_name?: string; username?: string } | undefined, phone: string | null) {
+  if (!phone || !from) return { ok: false as const, reason: 'login_not_uz', text: 'Hozircha faqat O‘zbekiston raqamlari (+998) bilan kirish mumkin.' };
   const digits = phone.slice(1);
   const existing = await env.DB!.prepare("SELECT id,role,status,telegram_chat_id FROM accounts WHERE telegram_chat_id=? OR (contact_phone=? AND contact_phone_verified=1) OR (phone=? AND phone_verified=1) ORDER BY CASE WHEN telegram_chat_id=? THEN 0 ELSE 1 END LIMIT 1").bind(chatId, phone, digits, chatId).first<{ id: string; role: string; status: string; telegram_chat_id: string | null }>();
   // An administrator signs in through Telegram only from the Telegram account linked to it (never by a phone match).
-  if (existing && (existing.id === ADMIN_ID || existing.role === 'admin') && existing.telegram_chat_id !== chatId) return deny('login_admin', 'Administrator akkaunti Telegram orqali kira olmaydi. Saytda odatdagidek kiring.');
-  if (existing?.status === 'suspended') return deny('login_suspended', 'Akkaunt to‘xtatilgan. Supportga murojaat qiling.');
+  if (existing && (existing.id === ADMIN_ID || existing.role === 'admin') && existing.telegram_chat_id !== chatId) return { ok: false as const, reason: 'login_admin', text: 'Administrator akkaunti Telegram orqali kira olmaydi. Saytda odatdagidek kiring.' };
+  if (existing?.status === 'suspended') return { ok: false as const, reason: 'login_suspended', text: 'Akkaunt to‘xtatilgan. Supportga murojaat qiling.' };
   const birthday = await telegramBirthday(chatId);
   const name = [from.first_name, from.last_name].filter(Boolean).join(' ').trim().slice(0, 80) || 'Mijoz';
   const userId = existing?.id || 'tg:' + from.id;
@@ -266,6 +266,19 @@ async function approveLogin(code: string, chatId: string, from: { id: number; fi
     await env.DB!.prepare("UPDATE accounts SET telegram_chat_id=?,telegram_phone=?,contact_phone=CASE WHEN contact_phone='' THEN ? ELSE contact_phone END,contact_phone_verified=CASE WHEN contact_phone IN ('',?) THEN 1 ELSE contact_phone_verified END,birth_date=COALESCE(birth_date,?) WHERE id=?").bind(chatId, phone, phone, phone, birthday, userId).run();
   else
     await env.DB!.prepare("INSERT INTO accounts (id,email,name,created_at,role,role_selected,phone,phone_verified,provider,contact_phone,contact_phone_verified,telegram_chat_id,telegram_phone,birth_date) VALUES (?,?,?,?,'customer',1,?,1,'telegram',?,1,?,?,?) ON CONFLICT(id) DO UPDATE SET telegram_chat_id=excluded.telegram_chat_id,telegram_phone=excluded.telegram_phone,contact_phone=excluded.contact_phone,contact_phone_verified=1,birth_date=COALESCE(accounts.birth_date,excluded.birth_date)").bind(userId, '', name, new Date().toISOString(), digits, phone, chatId, phone, birthday).run();
+  return { ok: true as const, userId };
+}
+
+async function approveLogin(code: string, chatId: string, from: { id: number; first_name?: string; last_name?: string; username?: string } | undefined, phone: string | null, viaContact = true) {
+  const deny = async (reason: string, text: string) => {
+    await env.DB!.prepare("UPDATE telegram_logins SET status='denied' WHERE code=?").bind(code).run();
+    await telegram('sendMessage', { chat_id: chatId, text, reply_markup: await keyboardFor(chatId) });
+    return reason;
+  };
+  if (!phone || !from) return deny('login_not_uz', 'Hozircha faqat O‘zbekiston raqamlari (+998) bilan kirish mumkin.');
+  const acc = await upsertTelegramAccount(chatId, from, phone);
+  if (!acc.ok) return deny(acc.reason, acc.text);
+  const userId = acc.userId;
   await env.DB!.prepare("UPDATE telegram_logins SET status='approved',user_id=? WHERE code=?").bind(userId, code).run();
   // The shared-contact keyboard goes away first; then one button back to the site (the browser that asked is
   // signed in by its own polling, the button is for coming back to it).
@@ -346,6 +359,31 @@ async function claimBooking(chatId: string, bookingId: string, from?: { username
   return 'book_claimed';
 }
 
+// 🔄 Fresh start (app/telegram-fresh.ts) — the contact keyboard, and what follows the shared contact.
+export const FRESH_TEXT: Record<Lang, { ask: string; button: string; saved: (phone: string) => string; open: string; openBtn: string; notUz: string }> = {
+  uz: { ask: '🔄 Tizim yangilandi. Davom etish uchun pastdagi “📱 Kontaktni yuborish” tugmasi bilan kontaktingizni qaytadan yuboring.', button: '📱 Kontaktni yuborish', saved: (p) => `✅ ${p} saqlandi. Xush kelibsiz!`, open: 'Restoranni tanlang, stolni band qiling — hammasi shu yerda.', openBtn: '🍽 Restoranlarni ochish', notUz: 'Hozircha faqat O‘zbekiston raqamlari (+998) qabul qilinadi.' },
+  ru: { ask: '🔄 Система обновлена. Чтобы продолжить, снова отправьте свой контакт кнопкой «📱 Отправить контакт» ниже.', button: '📱 Отправить контакт', saved: (p) => `✅ ${p} сохранён. Добро пожаловать!`, open: 'Выберите ресторан и забронируйте стол — всё здесь.', openBtn: '🍽 Открыть рестораны', notUz: 'Пока принимаются только номера Узбекистана (+998).' },
+  en: { ask: '🔄 The system was updated. To continue, send your contact again with the “📱 Share contact” button below.', button: '📱 Share contact', saved: (p) => `✅ ${p} saved. Welcome!`, open: 'Pick a restaurant and book a table — all right here.', openBtn: '🍽 Open restaurants', notUz: 'Only Uzbek numbers (+998) are accepted for now.' },
+};
+export const freshKeyboard = (l: Lang) => ({ keyboard: [[{ text: FRESH_TEXT[l].button, request_contact: true }]], resize_keyboard: true, one_time_keyboard: true });
+/** The contact shared after the fresh start: sign the Telegram user up (or save the number), then the Mini App. */
+async function freshRegistered(chatId: string, from: { id: number; first_name?: string; last_name?: string; username?: string } | undefined, phone: string | null) {
+  const l = await chatLang(chatId);
+  if (!phone) {
+    await telegram('sendMessage', { chat_id: chatId, text: FRESH_TEXT[l].notUz, reply_markup: freshKeyboard(l) });
+    return 'contact_not_uz';
+  }
+  const acc = await upsertTelegramAccount(chatId, from, phone);
+  if (!acc.ok) {
+    await telegram('sendMessage', { chat_id: chatId, text: acc.text, reply_markup: mainKeyboard(l) });
+    return acc.reason;
+  }
+  // The contact keyboard goes away with this message; then one button into the Mini App.
+  await telegram('sendMessage', { chat_id: chatId, text: FRESH_TEXT[l].saved(prettyPhone(phone)), reply_markup: mainKeyboard(l) });
+  await telegram('sendMessage', { chat_id: chatId, text: FRESH_TEXT[l].open, reply_markup: { inline_keyboard: [[{ text: FRESH_TEXT[l].openBtn, web_app: { url: miniAppBase(l) } }]] } });
+  return 'fresh_registered';
+}
+
 /** Customer side of the webhook: /start c_CODE, the shared contact, /stop. Null when not a customer message. */
 async function customerUpdate(msg: NonNullable<Update['message']>) {
   const chatId = String(msg.chat.id);
@@ -362,11 +400,10 @@ async function customerUpdate(msg: NonNullable<Update['message']>) {
     // Mini App: the page asked for the number with Telegram's requestContact (app/telegram-login.ts).
     const shared = await webAppContact(chatId, phone);
     if (shared) return shared;
-    const account = await env.DB!.prepare('SELECT id FROM accounts WHERE telegram_chat_id=?').bind(chatId).first<{ id: string }>();
-    if (!account) {
-      await telegram('sendMessage', { chat_id: chatId, text: 'Avval saytdagi profilingizdan “Telegram orqali tasdiqlash” tugmasini bosing.', reply_markup: await keyboardFor(chatId) });
-      return 'contact_unlinked';
-    }
+    const account = await env.DB!.prepare("SELECT id,COALESCE(contact_phone,'') AS cp,COALESCE(telegram_phone,'') AS tp,COALESCE(phone,'') AS p FROM accounts WHERE telegram_chat_id=?").bind(chatId).first<{ id: string; cp: string; tp: string; p: string }>();
+    // 🔄 Fresh start (app/telegram-fresh.ts): no account for this Telegram user (e.g. after the pre-launch reset), or a
+    // Telegram-only account without any number — the shared contact signs them up / saves the number right here.
+    if (!account || (account.id.startsWith('tg:') && !account.cp && !account.tp && !account.p)) return freshRegistered(chatId, msg.from, phone);
     if (!phone) {
       await telegram('sendMessage', { chat_id: chatId, text: 'Hozircha faqat O‘zbekiston raqamlari (+998) qabul qilinadi.', reply_markup: await keyboardFor(chatId) });
       return 'contact_not_uz';

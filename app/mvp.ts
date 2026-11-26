@@ -62,8 +62,14 @@ const MENU: [string, string, number, string, string, string][] = [
   ['cappuccino', 'Kapuchino', 28000, 'Ichimliklar', 'food-coffee.jpg', 'Arabika, sut ko‘pigi.'],
 ];
 
+/*
+ * 🧹 Production launch: the "Amanda" DEMO restaurant is no longer re-created by itself. Before, /api/catalog and
+ * /api/tables seeded it whenever it was missing — so the pre-launch reset (scripts/reset_to_production.sql) would
+ * have been undone by the next visitor. Set to true only for a demo / staging deployment.
+ */
+export const DEMO_SEED_ENABLED = false;
 export async function ensureDemoAmanda() {
-  if (!SIMPLE_MVP_MODE) return false;
+  if (!SIMPLE_MVP_MODE || !DEMO_SEED_ENABLED) return false;
   if (await env.DB!.prepare('SELECT 1 FROM restaurants WHERE id=?').bind(AMANDA_ID).first()) return false;
   const stmts = [
     env.DB!.prepare(
@@ -93,7 +99,7 @@ const DEMO_SPOTS: [number, number, string][] = [
 ];
 const DEMO_SEATS = [2, 2, 4, 4, 4, 6, 6, 2, 8, 4, 4, 2];
 export async function ensureDemoTables(r: { id: string; is_demo?: number | null; tables?: number | null }) {
-  if (!SIMPLE_MVP_MODE || !(r.is_demo || r.id.startsWith('rf-demo-'))) return false;
+  if (!SIMPLE_MVP_MODE || !DEMO_SEED_ENABLED || !(r.is_demo || r.id.startsWith('rf-demo-'))) return false;
   if (await env.DB!.prepare('SELECT 1 FROM restaurant_tables WHERE restaurant_id=? LIMIT 1').bind(r.id).first()) return false;
   const n = Math.max(4, Math.min(DEMO_SPOTS.length, Number(r.tables) || 8));
   await env.DB!.batch(

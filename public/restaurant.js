@@ -17,8 +17,14 @@ if(typeof window!=='undefined'&&window.fetch&&!window.fetch.rfRenews){const rawF
 // Language switch: the page is redrawn in the new language from the answers it already has — no network, so
 // the switch is instant. GET answers are kept (as JSON text, last 40) only for that redraw (state.reuseGets).
 const apiLangCache=new Map();
+// 🔄 SESSION_RESET (app/session-reset.ts): the server no longer knows this sign-in (pre-launch reset or deleted
+// account) and has already cleared its cookies. Everything this browser kept about the old user goes too (only
+// display preferences stay), the app forgets the user, and a fresh Telegram sign-in opens — inside the Mini App the
+// boot's own Telegram sign-in starts a new account, which then asks for the phone. No blank or broken screen.
+const RESET_KEEP=new Set(['rf-theme','rf-language','rf-city','rf-cart-sound','rf-book-sound','rf-staff-sound','rf-call-muted','rf-ai-muted','rf-ai-privacy','rf-guide-v1','rf-app-installed','rf-install-card-hidden']);
+function sessionReset(){if(sessionReset.done)return;sessionReset.done=true;try{for(const k of Object.keys(localStorage))if(/^rf[-_]/.test(k)&&!RESET_KEEP.has(k))localStorage.removeItem(k)}catch{}try{for(const k of Object.keys(sessionStorage))if(/^rf[-_]/.test(k))sessionStorage.removeItem(k)}catch{}apiLangCache.clear();state.user=null;state.catalogAt=0;state.managedRestaurant=null;notify(t(t('Tizim yangilandi. Iltimos, Telegram orqali qaytadan kiring.')));if(!window.RFTelegram?.active){if(/^#\/(manage|zakazlar|stats|account|admin|courier|oshxona|stollar|stoplist|qr|bookings|cart)/.test(location.hash))location.hash='#/';setTimeout(()=>window.RFTgAuth?.open?.(),600)}}
 async function api(path,method='GET',data){if(method==='GET'&&state.reuseGets&&apiLangCache.has(path))return JSON.parse(apiLangCache.get(path));const options={method,cache:'no-store',headers:method==='GET'?{}:{'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)};const response=await fetch(path,options);// An expired session was already renewed and retried by the fetch wrapper above.
-const value=await response.json();if(!response.ok)throw Object.assign(new Error(t(value.error||t('So‘rov bajarlmadi.'))),{status:response.status});// Any change (menu, restaurant, tables…) makes the next page read a fresh catalog.
+const value=await response.json();if(response.status===401&&value?.code==='SESSION_RESET'){sessionReset();if(path==='/api/me')return {user:null,reset:true}}if(!response.ok)throw Object.assign(new Error(t(value.error||t('So‘rov bajarlmadi.'))),{status:response.status});// Any change (menu, restaurant, tables…) makes the next page read a fresh catalog.
 if(method!=='GET')state.catalogAt=0;else{apiLangCache.delete(path);apiLangCache.set(path,JSON.stringify(value));if(apiLangCache.size>40)apiLangCache.delete(apiLangCache.keys().next().value)}return value;}
 
 function notify(message){$('#toast').textContent=t(message);$('#toast').hidden=false;clearTimeout(notify.timer);notify.timer=setTimeout(()=>$('#toast').hidden=true,5500)}

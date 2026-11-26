@@ -7073,5 +7073,10 @@
     "uz": "Stop-list",
     "ru": "Стоп-лист",
     "en": "Stop-list"
+  },
+  "Tizim yangilandi. Iltimos, Telegram orqali qaytadan kiring.": {
+    "uz": "Tizim yangilandi. Iltimos, Telegram orqali qaytadan kiring.",
+    "ru": "Система обновлена. Пожалуйста, войдите снова через Telegram.",
+    "en": "The system was updated. Please sign in again with Telegram."
   }
 }
