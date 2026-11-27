@@ -3048,8 +3048,8 @@ dialog.rfhe .rfhe-num span{margin-right:4px}
 dialog.rfhe .rfhe-num b{color:var(--he-text);font-size:16px}
 dialog.rfhe .rfhe-num input{width:64px;min-height:40px;padding:0 8px;border-radius:10px;border:1px solid var(--he-tbl-b);background:var(--he-bg);color:var(--he-text);font-size:16px;font-weight:800;text-align:center}
 dialog.rfhe .rfhe-pills{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-dialog.rfhe .rfhe-pill{min-height:52px;border-radius:14px;border:1.5px solid var(--he-tbl-b);background:var(--he-bg);color:var(--he-text);font-size:18px;font-weight:900;padding:0}
-dialog.rfhe .rfhe-pill.on{background:var(--he-em);border-color:var(--he-em);color:var(--he-em-ink)}
+dialog.rfhe .rfhe-qp{min-height:52px;border-radius:14px;border:1.5px solid var(--he-tbl-b);background:var(--he-bg);color:var(--he-text);font-size:18px;font-weight:900;padding:0}
+dialog.rfhe .rfhe-qp.on{background:var(--he-em);border-color:var(--he-em);color:var(--he-em-ink)}
 dialog.rfhe .rfhe-step{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;color:var(--he-mute)}
 dialog.rfhe .rfhe-stepper{display:flex;align-items:center;gap:6px}
 dialog.rfhe .rfhe-stepper button{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:12px;border:1px solid var(--he-tbl-b);background:var(--he-bg);color:var(--he-text)}
@@ -3082,3 +3082,72 @@ html:root body[data-theme='light'] .rfhe-badge{background:#D1FAE5;color:#065F46}
 html:root body[data-theme='light'] button.rfhe-open{background:#059669!important;color:#FFFFFF!important}
 dialog.rfhe .rfhe-floors button{white-space:nowrap}
 @media (max-width:420px){dialog.rfhe .rfhe-x span{display:none}dialog.rfhe .rfhe-x{padding:0 10px}dialog.rfhe .rfhe-bar{gap:6px;padding:8px 10px}dialog.rfhe .rfhe-floors button{padding:0 8px;font-size:12.5px}}
+
+/* 2D hall editor v2: undo, zones, landmarks, zoom, rotation, actions. */
+dialog.rfhe .rfhe-left{display:flex;gap:6px}
+dialog.rfhe .rfhe-ib{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:14px;border:1px solid var(--he-line);background:transparent;color:var(--he-text)}
+dialog.rfhe .rfhe-ib:disabled{opacity:.35}
+dialog.rfhe .rfhe-mid{flex-direction:column;gap:4px}
+dialog.rfhe .rfhe-zones{display:flex;gap:6px;max-width:100%;overflow-x:auto;scrollbar-width:none;padding:2px;scroll-snap-type:x proximity}
+dialog.rfhe .rfhe-zones::-webkit-scrollbar{display:none}
+dialog.rfhe .rfhe-zones button{flex:0 0 auto;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--he-line);background:var(--he-bg);color:var(--he-mute);font-weight:800;font-size:13px;white-space:nowrap;scroll-snap-align:center}
+dialog.rfhe .rfhe-zones button[aria-selected='true']{background:var(--he-em);border-color:var(--he-em);color:var(--he-em-ink)}
+dialog.rfhe .rfhe-zones .rfhe-zadd{display:inline-flex;align-items:center;gap:4px;border-style:dashed;color:var(--he-em);background:transparent}
+dialog.rfhe .rfhe-count{padding:2px 10px;font-size:12px}
+dialog.rfhe .rfhe-stage{position:relative}
+dialog.rfhe .rfhe-zoom{transform-origin:center center;will-change:transform;transition:transform .12s ease-out}
+dialog.rfhe .rfhe-floor{background-size:5% 5%}
+dialog.rfhe .rfhe-t.r90 b{font-size:12px}
+dialog.rfhe .rfhe-t.k-vip.r90{border-width:5px 1.5px 5px 5px;border-color:rgba(167,139,250,.75) var(--he-tbl-b) rgba(167,139,250,.75) rgba(167,139,250,.75);border-radius:16px 8px 8px 16px}
+dialog.rfhe .rfhe-t.has-pano::after{content:'';position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#38BDF8;box-shadow:0 0 0 2px var(--he-tbl)}
+dialog.rfhe .rfhe-t.settle{transition:left .18s ease-out,top .18s ease-out,transform .2s cubic-bezier(.3,1.4,.5,1),box-shadow .2s}
+dialog.rfhe .rfhe-m{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;gap:5px;padding:0 6px;margin:0;border-radius:10px;border:1.5px solid rgba(148,163,184,.45);background:rgba(148,163,184,.14);color:var(--he-mute);font:inherit;font-size:11.5px;font-weight:800;touch-action:none;z-index:1;overflow:hidden;white-space:nowrap;cursor:grab;transition:transform .18s,box-shadow .18s}
+dialog.rfhe .rfhe-m span{overflow:hidden;text-overflow:ellipsis}
+dialog.rfhe .rfhe-m.m-entrance{border-color:rgba(16,185,129,.6);background:rgba(16,185,129,.14);color:var(--he-em)}
+dialog.rfhe .rfhe-m.m-window{border-color:rgba(56,189,248,.6);background:linear-gradient(90deg,rgba(56,189,248,.25),rgba(56,189,248,.08));color:#38BDF8;border-radius:6px}
+dialog.rfhe .rfhe-m.m-stage{border-color:rgba(244,114,182,.55);background:rgba(244,114,182,.12);color:#F472B6}
+dialog.rfhe .rfhe-m.m-bar{border-color:rgba(251,191,36,.6);background:rgba(251,191,36,.13);color:#F59E0B}
+dialog.rfhe .rfhe-m.m-vip{z-index:0;border:2px dashed rgba(167,139,250,.7);background:rgba(167,139,250,.08);color:#A78BFA;align-items:flex-start;justify-content:flex-start;padding:6px 8px;border-radius:14px}
+dialog.rfhe .rfhe-m.press{transform:translate(-50%,-50%) scale(.97)}
+dialog.rfhe .rfhe-m.lifted{transform:translate(-50%,-50%) translateY(-6px) scale(1.06);box-shadow:0 14px 28px rgba(0,0,0,.3),0 0 0 2px var(--he-em);z-index:45;cursor:grabbing}
+dialog.rfhe .rfhe-tools{display:flex;align-items:center;gap:8px}
+dialog.rfhe .rfhe-tools .rfhe-add{flex:1;min-height:50px;border-style:solid;background:var(--he-em);color:var(--he-em-ink);border-color:var(--he-em)}
+dialog.rfhe .rfhe-pill{display:inline-flex;align-items:center;gap:6px;min-height:50px;padding:0 14px;border-radius:16px;border:1.5px solid var(--he-tbl-b);background:var(--he-bg);color:var(--he-text);font-weight:800;font-size:14px;white-space:nowrap}
+dialog.rfhe .rfhe-zoomctl{display:flex;align-items:center;border:1.5px solid var(--he-tbl-b);border-radius:16px;overflow:hidden;background:var(--he-bg)}
+dialog.rfhe .rfhe-zoomctl button{display:grid;place-items:center;width:38px;height:47px;padding:0;border:0;background:transparent;color:var(--he-text)}
+dialog.rfhe .rfhe-zoomctl .rfhe-zv{width:50px;font-size:12.5px;font-weight:800;color:var(--he-mute)}
+@media (max-width:420px){dialog.rfhe .rfhe-pill span{display:none}dialog.rfhe .rfhe-pill{padding:0 13px}dialog.rfhe .rfhe-done{padding:0 13px}}
+dialog.rfhe .rfhe-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+dialog.rfhe .rfhe-acts button,dialog.rfhe .rfhe-acts label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:58px;margin:0;padding:6px 4px;border-radius:14px;border:1.5px solid var(--he-tbl-b);background:var(--he-bg);color:var(--he-text);font-size:12.5px;font-weight:800;text-align:center;cursor:pointer}
+dialog.rfhe .rfhe-acts button:disabled{opacity:.4}
+dialog.rfhe .rfhe-acts .rfhe-pano.on{border-color:#38BDF8;color:#38BDF8}
+dialog.rfhe .rfhe-panoview{display:inline-flex;align-items:center;justify-self:start;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(56,189,248,.5);background:transparent;color:#38BDF8;font-weight:800;font-size:13px}
+dialog.rfhe .rfhe-del{display:inline-flex;align-items:center;gap:6px}
+dialog.rfhe .rfhe-sub{margin:0;color:var(--he-mute);font-size:13px}
+dialog.rfhe .rfhe-sh-head h3{display:flex;align-items:center;gap:8px}
+dialog.rfhe .rfhe-marks{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+dialog.rfhe .rfhe-marks button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:72px;padding:6px 2px;border-radius:14px;border:1.5px solid var(--he-tbl-b);background:var(--he-bg);color:var(--he-text);font-size:12px;font-weight:800}
+dialog.rfhe .rfhe-zin{width:100%;min-height:50px;padding:0 14px;border-radius:14px;border:1.5px solid var(--he-tbl-b);background:var(--he-bg);color:var(--he-text);font-size:16px;font-weight:700}
+dialog.rfhe .rfhe-sugg{display:flex;flex-wrap:wrap;gap:6px}
+dialog.rfhe .rfhe-sugg button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--he-tbl-b);background:var(--he-bg);color:var(--he-text);font-weight:700;font-size:13px}
+html:root body[data-theme='light'] dialog.rfhe .rfhe-m.m-window{color:#0369A1}
+html:root body[data-theme='light'] dialog.rfhe .rfhe-m.m-stage{color:#BE185D}
+html:root body[data-theme='light'] dialog.rfhe .rfhe-m.m-bar{color:#B45309}
+html:root body[data-theme='light'] dialog.rfhe .rfhe-m.m-vip{color:#6D28D9}
+html:root body[data-theme='light'] dialog.rfhe .rfhe-acts .rfhe-pano.on,html:root body[data-theme='light'] dialog.rfhe .rfhe-panoview{color:#0369A1;border-color:#7DD3FC}
+/* Quick taps in a row (zoom, undo, zone pills, sheet buttons) must each click: no double-tap zoom delay. */
+dialog.rfhe button,dialog.rfhe label,dialog.rfhe input{touch-action:manipulation}
+/* Top bar: the middle never pushes the bar wider; only the zone pills scroll; "+" stays visible. */
+html:root body dialog.rfhe .rfhe-bar{grid-template-columns:auto minmax(0,1fr) auto}
+dialog.rfhe .rfhe-mid{min-width:0;width:100%}
+dialog.rfhe .rfhe-zrow{display:flex;align-items:center;gap:6px;max-width:100%;min-width:0}
+dialog.rfhe .rfhe-zrow .rfhe-zones{flex:0 1 auto;min-width:0}
+dialog.rfhe .rfhe-zrow .rfhe-zadd{flex:0 0 32px;display:grid;place-items:center;width:32px;height:32px;padding:0;border-radius:50%;border:1.5px dashed var(--he-em);background:transparent;color:var(--he-em)}
+dialog.rfhe .rfhe-zrow .rfhe-zadd[hidden]{display:none}
+/* The browser must never pinch-zoom or scroll the page under the editor: the editor handles pinch / pan itself. */
+html:root body dialog.rfhe,dialog.rfhe .rfhe-stage,dialog.rfhe .rfhe-zoom{touch-action:none}
+dialog.rfhe .rfhe-zones{touch-action:pan-x}
+/* Landmarks stay readable in a small hall. */
+dialog.rfhe .rfhe-m{min-width:74px;min-height:28px}
+dialog.rfhe .rfhe-m.m-window{min-height:20px}
+dialog.rfhe .rfhe-m.m-vip{min-width:120px;min-height:90px}

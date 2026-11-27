@@ -8,15 +8,17 @@ import { ApiError } from './http';
  *    Kept in app_settings ('hall3d:<restaurant>') with the attached model / configuration (URL or notes).
  *  - Table details for the 2D plan: zone (main hall, terrace, VIP, window), kind (round, rectangular,
  *    VIP sofa) and amenity tags, per table number ('tablemeta:<restaurant>').
- *  - Ambience: entrance, stage, bar, plants and windows placed by the owner ('hallscene:<restaurant>').
- *    Nothing is drawn that the owner has not placed.
+ *  - Ambience / landmarks: entrance, window, stage, bar, VIP area (and plants) placed by the owner
+ *    ('hallscene:<restaurant>' { items, zones }). Nothing is drawn that the owner has not placed. `zones` names the
+ *    floors ("Asosiy zal", "Teras", "Kabinkalar"…); a floor without a name shows as "N-qavat".
+ *  - Table rotation (0 / 90°) for rectangular tables and booths lives in the table meta ('rot').
  *  - 3D hall requests from owners ('hall3d-leads'), for the administrator.
  * No schema change: these are small JSON values next to the other per-restaurant settings.
  */
 export const ZONES = ['main', 'terrace', 'vip', 'window'] as const;
 export const KINDS = ['round', 'rect', 'vip'] as const;
 export const TAGS = ['window', 'sofa', 'charger', 'quiet'] as const;
-export const SCENE_TYPES = ['entrance', 'stage', 'bar', 'plant', 'window'] as const;
+export const SCENE_TYPES = ['entrance', 'stage', 'bar', 'plant', 'window', 'vip'] as const;
 export const PACKAGES = {
   small: { label: 'Kichik zal (15 tagacha stol)', price: 1900000 },
   standard: { label: 'Standart restoran (35 tagacha stol)', price: 3500000 },
@@ -51,6 +53,8 @@ export interface TableMeta {
   tags: string[];
   /** 70/30 buffer: kept for walk-in guests only — shown on the plan, never bookable online. */
   walkin: boolean;
+  /** Rotation on the plan: 0 (horizontal) or 90 (vertical). */
+  rot: 0 | 90;
 }
 export interface SceneItem {
   id: string;
@@ -111,7 +115,7 @@ export function cleanMeta(input: any): TableMeta {
   const zone = ZONES.includes(input?.zone) ? input.zone : 'main';
   const kind = KINDS.includes(input?.kind) ? input.kind : '';
   const tags = Array.isArray(input?.tags) ? [...new Set(input.tags.filter((t: unknown) => TAGS.includes(t as any)))] as string[] : [];
-  return { zone, kind, tags, walkin: input?.walkin === true };
+  return { zone, kind, tags, walkin: input?.walkin === true, rot: Number(input?.rot) === 90 ? 90 : 0 };
 }
 export async function tableMetaOf(restaurantId: string): Promise<Record<string, TableMeta>> {
   const raw = await read<Record<string, unknown>>('tablemeta:' + restaurantId, {});
@@ -139,6 +143,22 @@ export function cleanScene(items: unknown, floors: number): SceneItem[] {
     return { id: typeof i.id === 'string' && /^[\w-]{1,40}$/.test(i.id) ? i.id : 's' + n, type: i.type, floor: num(i.floor, 1, Math.max(1, floors)), x: num(i.x, 2, 98), y: num(i.y, 2, 98) };
   });
 }
+/** Zone names per floor: { "1": "Asosiy zal", "2": "Teras" } — 1–40 letters, at most 10 floors. */
+export function cleanZones(input: unknown, floors: number): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!input || typeof input !== 'object') return out;
+  for (const [k, v] of Object.entries(input as Record<string, unknown>)) {
+    const n = Number(k);
+    if (!Number.isInteger(n) || n < 1 || n > Math.min(10, Math.max(1, floors))) continue;
+    const name = typeof v === 'string' ? v.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40) : '';
+    if (name) out[String(n)] = name;
+  }
+  return out;
+}
+export async function zonesOf(restaurantId: string): Promise<Record<string, string>> {
+  const v = await read<{ zones?: unknown }>('hallscene:' + restaurantId, {});
+  return cleanZones(v.zones, 10);
+}
 export async function sceneOf(restaurantId: string): Promise<SceneItem[]> {
   const v = await read<{ items?: unknown }>('hallscene:' + restaurantId, {});
   try {
@@ -147,8 +167,9 @@ export async function sceneOf(restaurantId: string): Promise<SceneItem[]> {
     return [];
   }
 }
-export async function saveScene(restaurantId: string, items: SceneItem[], by: string) {
-  await write('hallscene:' + restaurantId, { items }, by);
+export async function saveScene(restaurantId: string, items: SceneItem[], by: string, zones?: Record<string, string>) {
+  // The zone names stay unless new ones are given (the older 2D constructor saves items only).
+  await write('hallscene:' + restaurantId, { items, zones: zones ?? (await zonesOf(restaurantId)) }, by);
 }
 
 export interface Lead {

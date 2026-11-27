@@ -1,10 +1,15 @@
 import { env } from 'cloudflare:workers';
 import { ApiError, integer, text } from './http';
-import { tableMetaOf, saveTableMeta, cleanMeta, type TableMeta } from './hall-layout';
+import { tableMetaOf, saveTableMeta, cleanMeta, cleanScene, cleanZones, saveScene, sceneOf, zonesOf, type TableMeta } from './hall-layout';
+import { imageUrl } from './geo';
 
 /*
  * 🪑 The full-screen 2D hall editor (public/hall-editor.js) saves the whole hall in ONE atomic batch:
- *   POST /api/tables { action: 'hall_save', restaurantId, tables: [{ id?, number, floor, seats, x, y, kind }], removed: [id] }
+ *   POST /api/tables { action: 'hall_save', restaurantId, tables: [{ id?, number, floor, seats, x, y, kind, rot?, viewUrl? }],
+ *                     removed: [id], floors?, zones?: { "1": "Asosiy zal", … }, scene?: [{ id, type, floor, x, y }] }
+ *  - floors: zones (floors) in use, 1–10 — a new zone raises restaurants.floors; zones names them; scene = the hall
+ *    landmarks (entrance, window, stage, bar, VIP area). rot: 0 / 90 (table meta). viewUrl: the owner's own 360°
+ *    photo of that table (view_url), an uploaded image link or '' to remove it.
  *  - tables: every table that should be in the hall (active). With an id → that row is updated (position, seats,
  *    shape, number, floor); without → a new row, or the existing inactive row with that number is brought back.
  *  - removed: rows to take out of the hall (active = 0 — the row stays for history, guests no longer see it).
@@ -24,6 +29,8 @@ export interface HallTable {
   x: number;
   y: number;
   kind: 'rect' | 'round' | 'vip';
+  rot: 0 | 90;
+  viewUrl?: string;
 }
 const MAX_TABLES = 200;
 
@@ -31,11 +38,14 @@ export async function saveHall(r: { id: string; floors: number; tables: number }
   if (!Array.isArray(input?.tables) || input.tables.length > MAX_TABLES) throw new ApiError(400, 'Stollar ro‘yxati noto‘g‘ri.');
   const removedIds: string[] = Array.isArray(input?.removed) ? [...new Set<string>(input.removed.map((x: unknown) => text(x, 1, 80)))].slice(0, MAX_TABLES) : [];
   const pos = (v: unknown) => Math.round(Math.max(4, Math.min(96, Number(v) || 50)));
-  const floors = Math.max(1, Number(r.floors) || 1);
+  // A new zone (floor) may be added here, up to 10 like the restaurant form.
+  const floors = Math.max(1, Math.min(10, Math.max(Number(r.floors) || 1, Number.isInteger(Number(input?.floors)) ? Number(input.floors) : 0)));
   const want: HallTable[] = input.tables.map((t: any) => {
     if (!t || typeof t !== 'object') throw new ApiError(400, 'Stol ma’lumoti noto‘g‘ri.');
     const kind = t.kind === 'round' || t.kind === 'vip' ? t.kind : 'rect';
-    return { id: t.id ? text(t.id, 1, 80) : undefined, number: integer(t.number, 1, 999), floor: integer(t.floor, 1, floors), seats: integer(t.seats, 1, 30), x: pos(t.x), y: pos(t.y), kind };
+    const out: HallTable = { id: t.id ? text(t.id, 1, 80) : undefined, number: integer(t.number, 1, 999), floor: integer(t.floor, 1, floors), seats: integer(t.seats, 1, 30), x: pos(t.x), y: pos(t.y), kind, rot: Number(t.rot) === 90 && kind !== 'round' ? 90 : 0 };
+    if (t.viewUrl !== undefined) out.viewUrl = t.viewUrl ? imageUrl(t.viewUrl) : '';
+    return out;
   });
   const numbers = new Set<number>();
   for (const t of want) {
@@ -84,21 +94,25 @@ export async function saveHall(r: { id: string; floors: number; tables: number }
   for (const id of removedIds) if (!want.some((t) => t.id === id)) stmts.push(env.DB!.prepare('UPDATE restaurant_tables SET active=0 WHERE id=? AND restaurant_id=?').bind(id, r.id));
   // 3) Every table of the hall: update or insert.
   for (const t of want) {
-    if (t.id) stmts.push(env.DB!.prepare('UPDATE restaurant_tables SET number=?,floor=?,seats=?,x=?,y=?,shape=?,active=1 WHERE id=? AND restaurant_id=?').bind(t.number, t.floor, t.seats, t.x, t.y, shape(t.kind), t.id, r.id));
-    else stmts.push(env.DB!.prepare('INSERT INTO restaurant_tables (id,restaurant_id,number,floor,seats,x,y,shape,active) VALUES (?,?,?,?,?,?,?,?,1)').bind((t.id = crypto.randomUUID()), r.id, t.number, t.floor, t.seats, t.x, t.y, shape(t.kind)));
+    if (t.id) stmts.push(env.DB!.prepare('UPDATE restaurant_tables SET number=?,floor=?,seats=?,x=?,y=?,shape=?,active=1,view_url=COALESCE(?,view_url) WHERE id=? AND restaurant_id=?').bind(t.number, t.floor, t.seats, t.x, t.y, shape(t.kind), t.viewUrl ?? null, t.id, r.id));
+    else stmts.push(env.DB!.prepare('INSERT INTO restaurant_tables (id,restaurant_id,number,floor,seats,x,y,shape,active,view_url) VALUES (?,?,?,?,?,?,?,?,1,?)').bind((t.id = crypto.randomUUID()), r.id, t.number, t.floor, t.seats, t.x, t.y, shape(t.kind), t.viewUrl || ''));
   }
   // 4) "Stollar soni" grows with the hall.
   const top = Math.max(0, ...want.map((t) => t.number));
   if (top > (Number(r.tables) || 0)) stmts.push(env.DB!.prepare('UPDATE restaurants SET tables=? WHERE id=? AND tables<?').bind(top, r.id, top));
+  // 5) A new zone raises the floor count (never lowers it: an emptied zone keeps its place).
+  if (floors > (Number(r.floors) || 1)) stmts.push(env.DB!.prepare('UPDATE restaurants SET floors=? WHERE id=? AND floors<?').bind(floors, r.id, floors));
   if (stmts.length) await env.DB!.batch(stmts);
   // Kabinka (and back) in the table meta, the rest of each table's meta (zone, tags, walk-in) kept.
   const meta: Record<string, TableMeta> = await tableMetaOf(r.id);
   const next: Record<string, TableMeta> = {};
   for (const t of want) {
     const old = byId.get(t.id!) ? meta[String(byId.get(t.id!).number)] : undefined;
-    next[String(t.number)] = cleanMeta({ ...(old || {}), kind: t.kind === 'vip' ? 'vip' : t.kind === 'round' ? 'round' : 'rect' });
+    next[String(t.number)] = cleanMeta({ ...(old || {}), kind: t.kind === 'vip' ? 'vip' : t.kind === 'round' ? 'round' : 'rect', rot: t.rot });
   }
   for (const [n, m] of Object.entries(meta)) if (!(n in next) && !want.some((t) => t.number === Number(n))) next[n] = m;
   await saveTableMeta(r.id, next, userId);
-  return { ok: true, tables: want.map((t) => ({ id: t.id, number: t.number })), count: want.length, seats: want.reduce((s, t) => s + t.seats, 0) };
+  // Landmarks and zone names (when sent).
+  if (input?.scene !== undefined || input?.zones !== undefined) await saveScene(r.id, input?.scene !== undefined ? cleanScene(input.scene, floors) : await sceneOf(r.id), userId, input?.zones !== undefined ? cleanZones(input.zones, floors) : await zonesOf(r.id));
+  return { ok: true, tables: want.map((t) => ({ id: t.id, number: t.number })), count: want.length, seats: want.reduce((s, t) => s + t.seats, 0), floors };
 }

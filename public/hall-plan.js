@@ -33,7 +33,8 @@
   ];
   const ZONE_NAME = { main: 'Asosiy zal', terrace: 'Terassa', vip: 'VIP kabina', window: 'Deraza oldi' };
   const TAGS = { window: '🪟 Deraza oldi', sofa: '🛋️ Yumshoq divan', charger: '🔌 Quvvatlagich bor', quiet: '🤫 Tinch burchak' };
-  const SCENE = { entrance: ['🚪', 'Asosiy kirish'], stage: ['🎶', 'Jonli musiqa / Sahna'], bar: ['🍸', 'Bar'], plant: ['🌿', 'O‘simlik'], window: ['🪟', 'Deraza tomon'] };
+  // Landmarks the owner placed (the 2D hall editor's "+ Orientir"): drawn as shapes with a plain text label.
+  const SCENE = { entrance: ['🚪', 'Asosiy kirish'], stage: ['🎶', 'Jonli musiqa / Sahna'], bar: ['🍸', 'Bar'], plant: ['🌿', 'O‘simlik'], window: ['🪟', 'Deraza tomon'], vip: ['👑', 'VIP hudud'] };
   const KIND_NAME = { '': 'Avtomatik (sig‘imga qarab)', round: 'Yumaloq', rect: 'To‘rtburchak', vip: 'VIP Divan' };
 
   const heightOf = (d) => {
@@ -106,8 +107,9 @@
           bar: `<rect x="-115" y="-18" width="230" height="36" rx="12" class="hp-bar"/>${[-80, -40, 0, 40, 80].map((sx) => `<circle cx="${sx}" cy="34" r="9" class="hp-stool"/>`).join('')}`,
           plant: `<circle r="20" class="hp-pot"/>${[0, 72, 144, 216, 288].map((a) => `<ellipse rx="7" ry="15" transform="rotate(${a}) translate(0 -12)" class="hp-leaf"/>`).join('')}`,
           window: `<rect x="-110" y="-5" width="220" height="10" rx="5" fill="url(#hpGlass)" class="hp-window"/><rect x="-110" y="5" width="220" height="40" fill="url(#hpGlass)" opacity=".12"/>`,
+          vip: `<rect x="${-W * 0.18}" y="${-H * 0.14}" width="${W * 0.36}" height="${H * 0.28}" rx="18" class="hp-vipzone"/>`,
         }[s.type];
-        return `<g class="hp-scene" data-sid="${E(s.id)}" transform="translate(${x} ${y})">${shape}<text y="${s.type === 'window' ? -14 : s.type === 'bar' ? -26 : s.type === 'plant' ? 38 : 4}" text-anchor="middle" class="hp-scene-label">${icon} ${E(tr(label))}</text></g>`;
+        return `<g class="hp-scene" data-sid="${E(s.id)}" transform="translate(${x} ${y})">${shape}<text y="${s.type === 'window' ? -14 : s.type === 'bar' ? -26 : s.type === 'plant' ? 38 : s.type === 'vip' ? -H * 0.14 + 22 : 4}" text-anchor="middle" class="hp-scene-label">${E(tr(label))}</text></g>`;
       })
       .join('');
   }
@@ -133,7 +135,7 @@
                 ? `<g class="hp-badge hp-badge-amber" transform="translate(0 ${shape.r - 4})"><rect x="-62" y="-12" width="124" height="22" rx="11"/><text y="4" text-anchor="middle">🚶 ${E(tr('Faqat jonli'))}</text></g>`
                 : '';
         const label = `${tb.number}-stol, ${tb.seats} kishilik, ${tr(ZONE_NAME[m.zone] || 'Asosiy zal')}, ${st.state === 'busy' ? tr('band') + ' ' + (st.until || '') : st.state === 'walkin' ? tr('faqat jonli mehmonlar uchun') : st.state === 'held' ? tr('band qilinmoqda') : tr('bo‘sh')}`;
-        return `<g class="${cls}" data-tid="${E(tb.id)}" transform="translate(${x} ${y})" tabindex="${dim ? -1 : 0}" role="button" aria-label="${E(label)}" aria-pressed="${selected}"><g class="hp-body">${selected ? `<circle r="${shape.r}" class="hp-ring"/>` : ''}<circle r="${shape.r - 8}" class="hp-halo"/>${shape.svg}<g class="hp-num"><circle r="15"/><text y="5" text-anchor="middle">${E(tb.number)}</text></g><text y="${kind === 'vip' ? 34 : 30}" text-anchor="middle" class="hp-cap">${E(tb.seats)} ${E(tr('kishi'))}</text></g>${badge}${o.onPano && tb.view_url ? `<g class="hp-360" transform="translate(${Math.round(shape.r * 0.72)} ${-Math.round(shape.r * 0.72)})" aria-hidden="true"><rect x="-21" y="-11" width="42" height="22" rx="11"/><text y="4" text-anchor="middle">360°</text></g>` : ''}</g>`;
+        return `<g class="${cls}" data-tid="${E(tb.id)}" transform="translate(${x} ${y})" tabindex="${dim ? -1 : 0}" role="button" aria-label="${E(label)}" aria-pressed="${selected}"><g class="hp-body">${selected ? `<circle r="${shape.r}" class="hp-ring"/>` : ''}<circle r="${shape.r - 8}" class="hp-halo"/>${Number(m.rot) === 90 && kind !== 'round' ? `<g transform="rotate(90)">${shape.svg}</g>` : shape.svg}<g class="hp-num"><circle r="15"/><text y="5" text-anchor="middle">${E(tb.number)}</text></g><text y="${kind === 'vip' ? 34 : 30}" text-anchor="middle" class="hp-cap">${E(tb.seats)} ${E(tr('kishi'))}</text></g>${badge}${o.onPano && tb.view_url ? `<g class="hp-360" transform="translate(${Math.round(shape.r * 0.72)} ${-Math.round(shape.r * 0.72)})" aria-hidden="true"><rect x="-21" y="-11" width="42" height="22" rx="11"/><text y="4" text-anchor="middle">360°</text></g>` : ''}</g>`;
       })
       .join('');
   }

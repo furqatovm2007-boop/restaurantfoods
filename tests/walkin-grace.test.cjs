@@ -20,7 +20,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  db.exec("INSERT INTO restaurant_tables(id,restaurant_id,number,seats,x,y) VALUES ('t1','r',1,4,20,30),('t2','r',2,4,50,30),('t3','r',3,4,80,30)");
 
  // 70/30: table 3 is kept for walk-in guests.
- assert.equal(JSON.stringify(layout.cleanMeta({zone:'vip',walkin:true})),JSON.stringify({zone:'vip',kind:'',tags:[],walkin:true}));
+ assert.equal(JSON.stringify(layout.cleanMeta({zone:'vip',walkin:true})),JSON.stringify({zone:'vip',kind:'',tags:[],walkin:true,rot:0}));
  assert.equal(layout.cleanMeta({walkin:'yes'}).walkin,false,'only a real true marks a walk-in table');
  await layout.saveTableMeta('r',{3:layout.cleanMeta({walkin:true}),2:layout.cleanMeta({})},'owner');
  assert.equal([...await layout.walkinTables('r')].join(),'3');

@@ -1363,3 +1363,6 @@ html.hp-lock *:has(.hp-full,.hall3d-full),html.sv-lock *:has(.sv-cam.is-max){bac
 .hp-queue-form{gap:10px}
 /* The footer waits for the page: shown over an empty content area it jumps down when the page renders (layout shift). */
 #content[hidden]~#siteFooter,#content:not(:has(.page-head,section,article,form,.panel))~#siteFooter{display:none!important}
+
+/* VIP area landmark on the guests' 2D map (the 2D hall editor's "VIP hudud"). */
+.hp-vipzone{fill:rgba(167,139,250,.08);stroke:rgba(196,181,253,.7);stroke-width:2.5;stroke-dasharray:10 8}
