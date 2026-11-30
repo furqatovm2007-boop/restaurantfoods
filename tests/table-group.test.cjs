@@ -29,7 +29,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  r=await post(off,{extraTables:[{number:3,id:'t3'},{number:4,id:'t4'}]});assert.equal(r.status,201);const d=await r.json();
  assert.deepEqual([...d.tables],[2,3,4]);assert.equal(d.seatsTotal,14);
  const rows=db.prepare("SELECT id,table_number,status,deposit_status,guests FROM bookings WHERE restaurant_id='r' ORDER BY table_number").all();assert.equal(rows.length,3,'one booking + 2 hold rows');
- const holds=rows.filter(x=>x.id!==d.id);assert.ok(holds.every(x=>x.deposit_status==='group_hold'&&x.status==='pending'));
+ const holds=rows.filter(x=>x.id!==d.id);assert.ok(holds.every(x=>x.deposit_status==='group_hold'&&x.status===rows.find(y=>y.id===d.id).status),'hold rows follow the booking (confirmed at once without prepayment)');
  assert.equal(JSON.parse(db.prepare("SELECT value FROM app_settings WHERE key=?").get('grpm:'+d.id).value).seats,14);
  // Restaurant card: one message, all tables on one line.
  const card=sent.find(s=>s.body?.chat_id==='900').body.text;assert.ok(card.includes("🪑 Stollar: #2, #3, #4 (Jami 14 o‘rin)"),card);assert.equal(sent.filter(s=>s.body?.chat_id==='900').length,1);

@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=require('node:sqlite'),{load}=require('./harness.cjs');
 // ⏳ Payment window + refund rule (app/payment-window.ts, app/payment-gateway.ts, app/guest-policy.ts): the deadline is
-// MIN(created + 2 h, start − 2 h) but never under 15 min; the gateway calls Click reversal / Payme receipts.cancel with
+// created + 20 minutes; the gateway calls Click reversal / Payme receipts.cancel with
 // the merchant secrets; the guest's own cancel ≥ 2 h before refunds automatically (refunded + record + Telegram),
 // a failed / P2P refund becomes refund_due with an admin alert, < 2 h keeps the deposit with the restaurant.
 (async()=>{
@@ -12,12 +12,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  const pw=load('app/payment-window.ts',{...cw,'./booking-rules':rules});
  // 1) The deadline.
  const c=Date.parse('2030-05-01T10:00:00Z');
- assert.equal(pw.paymentDeadline(c,c+48*H),c+2*H,'far away: 2 hours');
- assert.equal(pw.paymentDeadline(c,c+3*H),c+1*H,'3 h before the start: until start − 2 h');
- assert.equal(pw.paymentDeadline(c,c+2*H+5*M),c+15*M,'near the cutoff: a strict 15 minutes');
- assert.equal(pw.paymentDeadline(c,c+30*M),c+15*M,'30 minutes before: 15 minutes');
+ for(const start of [c+48*H,c+3*H,c+2*H+5*M,c+30*M])assert.equal(pw.paymentDeadline(c,start),c+20*M,'a 20-minute window, whatever the booking time');
  const iso=new Date(c).toISOString();
- assert.equal(pw.paymentExpiresAt({status:'pending',deposit_status:'p2p_wait',created_at:iso,date:'2030-05-03',slot:'19:00'}),new Date(c+2*H).toISOString());
+ assert.equal(pw.paymentExpiresAt({status:'pending',deposit_status:'p2p_wait',created_at:iso,date:'2030-05-03',slot:'19:00'}),new Date(c+20*M).toISOString());
+ assert.equal(pw.paymentExpiresAt({status:'pending',deposit_status:'p2p_review',created_at:iso,date:'2030-05-03',slot:'19:00'}),'','receipt submitted: never expired by the timer');
  assert.equal(pw.paymentExpiresAt({status:'confirmed',deposit_status:'paid',created_at:iso,date:'2030-05-03',slot:'19:00'}),'','paid: no countdown');
  // 2) The gateway requests.
  const calls=[];let reply={ok:true,body:{error_code:0,payment_id:'cl-1'}};
@@ -60,5 +58,5 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  const cron=fs.readFileSync('build/sites-worker.ts','utf8');assert.match(cron,/ctx\.waitUntil\(expireUnpaid\(\)/);
  assert.match(fs.readFileSync('app/api/tables/route.ts','utf8'),/await expireUnpaidSoon\(\);/);assert.match(fs.readFileSync('app/api/bookings/quick/route.ts','utf8'),/await expireUnpaidSoon\(\);/);
  assert.match(fs.readFileSync('app/api/bookings/route.ts','utf8'),/payment_expires_at:paymentExpiresAt\(x\)\|\|null/);
- console.log('PASS payment window: deadline MIN(created+2h, start−2h) ≥ 15 min, Click reversal / Payme receipts.cancel requests, guest cancel ≥ 2 h refunded (record + Telegram), provider failure / P2P → refund_due + admin alert, < 2 h kept, cron + lazy expiry, deadline in the bookings list');
+ console.log('PASS payment window: 20-minute deadline, Click reversal / Payme receipts.cancel requests, guest cancel ≥ 2 h refunded (record + Telegram), provider failure / P2P → refund_due + admin alert, < 2 h kept, cron + lazy expiry, deadline in the bookings list');
 })().catch(e=>{console.error(e);process.exitCode=1});

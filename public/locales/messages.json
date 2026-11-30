@@ -7088,5 +7088,45 @@
     "uz": "↩️ Bekor qilish qoidasi: bron vaqtidan kamida 2 soat oldin bekor qilsangiz, to‘lov avtomatik qaytariladi. 2 soatdan kam qolganda yoki kelmasangiz, to‘lov qaytarilmaydi.",
     "ru": "↩️ Правило отмены: если отменить бронь минимум за 2 часа, оплата вернётся автоматически. Если осталось меньше 2 часов или вы не пришли — оплата не возвращается.",
     "en": "↩️ Cancellation rule: cancel at least 2 hours before the booking and the payment is refunded automatically. Under 2 hours, or a no-show, is not refunded."
+  },
+  "🧾 To‘lov qildim — tekshiring": {
+    "uz": "🧾 To‘lov qildim — tekshiring",
+    "ru": "🧾 Гость оплатил — проверьте",
+    "en": "🧾 Guest paid — please check"
+  },
+  "🧾 Chek rasmi": {
+    "uz": "🧾 Chek rasmi",
+    "ru": "🧾 Фото чека",
+    "en": "🧾 Receipt photo"
+  },
+  "💳 To‘lovni tasdiqlash": {
+    "uz": "💳 To‘lovni tasdiqlash",
+    "ru": "💳 Подтвердить оплату",
+    "en": "💳 Confirm payment"
+  },
+  "💳 To‘lov kutilmoqda (20 daqiqa)": {
+    "uz": "💳 To‘lov kutilmoqda (20 daqiqa)",
+    "ru": "💳 Ждём оплату (20 минут)",
+    "en": "💳 Awaiting payment (20 minutes)"
+  },
+  "To‘lov kartaga tushganini tasdiqlaysizmi? Bron tasdiqlanadi va mijozga chek yuboriladi.": {
+    "uz": "To‘lov kartaga tushganini tasdiqlaysizmi? Bron tasdiqlanadi va mijozga chek yuboriladi.",
+    "ru": "Подтверждаете, что оплата поступила на карту? Бронь будет подтверждена, гостю уйдёт чек.",
+    "en": "Confirm the payment reached the card? The booking is confirmed and the guest gets the receipt."
+  },
+  "To‘lov topilmadimi? Bron bekor qilinadi va stol bo‘shatiladi.": {
+    "uz": "To‘lov topilmadimi? Bron bekor qilinadi va stol bo‘shatiladi.",
+    "ru": "Оплата не найдена? Бронь будет отменена, стол освободится.",
+    "en": "Payment not found? The booking is cancelled and the table freed."
+  },
+  "To‘lov tasdiqlandi — mijozga chek va QR-kod yuborildi.": {
+    "uz": "To‘lov tasdiqlandi — mijozga chek va QR-kod yuborildi.",
+    "ru": "Оплата подтверждена — гостю отправлены чек и QR-код.",
+    "en": "Payment confirmed — the receipt and QR code were sent to the guest."
+  },
+  "Bron bekor qilindi.": {
+    "uz": "Bron bekor qilindi.",
+    "ru": "Бронь отменена.",
+    "en": "Booking cancelled."
   }
 }

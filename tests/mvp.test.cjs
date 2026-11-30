@@ -48,7 +48,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  {limits.clear();const w=await post({slot:'16:00',endSlot:'17:00',phone:'+998 99 384 73 84'});assert.equal(w.status,201);const wd=await w.json();assert.equal(wd.phone,'+998993847384');assert.equal(wd.name,'Aziz Karimov','name still from Telegram');
   assert.equal((await post({slot:'10:00',endSlot:'11:00',phone:'+15551234567'})).status,400,'Telegram checkout: Uzbek numbers only');
   db.prepare("UPDATE bookings SET status='cancelled' WHERE id=?").run(wd.id);told.pop();limits.clear();}
- const b=db.prepare('SELECT * FROM bookings WHERE id=?').get(d.id);assert.equal(b.user_id,'tg:500');assert.equal(b.phone,'+998901234567');assert.equal(b.deposit_status,'not_required');assert.equal(b.status,'pending');
+ const b=db.prepare('SELECT * FROM bookings WHERE id=?').get(d.id);assert.equal(b.user_id,'tg:500');assert.equal(b.phone,'+998901234567');assert.equal(b.deposit_status,'not_required');assert.equal(b.status,'confirmed','no prepayment: confirmed at once');
  // The table rules stay.
  limits.clear(); assert.equal((await post({})).status,409,'overlap refused');
  assert.equal((await post({tableNumber:2,tableId:'t2',guests:3})).status,400,'too many guests');

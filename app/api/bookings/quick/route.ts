@@ -18,7 +18,7 @@ import { walkinTables, WALKIN_ONLY } from '../../../hall-layout';
 import { ensurePassCode, PASS_PREFIX } from '../../../booking-pass';
 import { SIMPLE_MVP_MODE, MVP_CHECKOUT } from '../../../mvp';
 import { botUsername, issueSession } from '../../../telegram-login';
-import { sendBookingPass } from '../../../telegram-menu';
+import { sendBookingConfirmed } from '../../../telegram-menu';
 import { expireUnpaidSoon } from '../../../payment-window';
 export const dynamic = 'force-dynamic';
 
@@ -159,32 +159,36 @@ export async function POST(request: Request) {
     if (seatedWindow(date, slot) && (await env.DB!.prepare("SELECT 1 FROM table_live_status WHERE restaurant_id=? AND table_number IN (SELECT value FROM json_each(?)) AND status='occupied' AND updated_at>=strftime('%Y-%m-%dT%H:%M:%fZ','now','-20 minutes')").bind(restaurantId, JSON.stringify(tablesAll)).first())) throw new ApiError(409, SEATED_MESSAGE);
     const id = crypto.randomUUID();
     const result = await env.DB!.prepare(
-      "INSERT INTO bookings (id,restaurant_id,user_id,date,slot,end_slot,table_number,guests,phone,status,created_at,preorder_items,preorder_total,deposit_status,phone_verified,penalty_accepted,promo_code,discount_percent,discount_reason,discount_amount,discount_min_order) SELECT ?,?,?,?,?,?,?,?,?,'pending',?,?,?,?,0,0,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE restaurant_id=? AND date=? AND (table_number=? OR merged_table=?) AND status IN ('pending','confirmed') AND CAST(substr(slot,1,2) AS INTEGER)*60+CAST(substr(slot,4,2) AS INTEGER)<? AND (" + endMinuteSQL + ')>?)',
+      "INSERT INTO bookings (id,restaurant_id,user_id,date,slot,end_slot,table_number,guests,phone,status,created_at,preorder_items,preorder_total,deposit_status,phone_verified,penalty_accepted,promo_code,discount_percent,discount_reason,discount_amount,discount_min_order) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,0,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE restaurant_id=? AND date=? AND (table_number=? OR merged_table=?) AND status IN ('pending','confirmed') AND CAST(substr(slot,1,2) AS INTEGER)*60+CAST(substr(slot,4,2) AS INTEGER)<? AND (" + endMinuteSQL + ')>?)',
     )
-      .bind(id, restaurantId, userId, date, slot, endSlot, tableNumber, guests, contact, new Date().toISOString(), JSON.stringify(preorder.items), preorder.total, amount ? 'p2p_wait' : 'not_required', general ? general.code : null, discount, discountReason, discountAmount, discountMin, restaurantId, date, tableNumber, tableNumber, end, start)
+      .bind(id, restaurantId, userId, date, slot, endSlot, tableNumber, guests, contact, amount ? 'pending' : 'confirmed', new Date().toISOString(), JSON.stringify(preorder.items), preorder.total, amount ? 'p2p_wait' : 'not_required', general ? general.code : null, discount, discountReason, discountAmount, discountMin, restaurantId, date, tableNumber, tableNumber, end, start)
       .run();
     if (!result.meta.changes) throw new ApiError(409, 'Bu stol tanlangan vaqtda band. Boshqa vaqt yoki stol tanlang.');
     if (extras.length) {
-      const group = await addGroupTables({ id, restaurantId, userId, date, slot, endSlot, guests, phone: contact, status: 'pending', createdAt: new Date().toISOString() }, extras, [{ number: tableNumber, seats: Number(table.seats) || 0 }, ...extras]);
+      const group = await addGroupTables({ id, restaurantId, userId, date, slot, endSlot, guests, phone: contact, status: amount ? 'pending' : 'confirmed', createdAt: new Date().toISOString() }, extras, [{ number: tableNumber, seats: Number(table.seats) || 0 }, ...extras]);
       if (!group) throw new ApiError(409, 'Tanlangan stollardan biri shu vaqtda band bo‘lib qoldi. Zalni yangilab, boshqa stol tanlang.');
     }
     await releaseHolds(userId).catch(() => null);
     if (!u) await issueSession(userId);
+    // The guest's special note (4-step wizard, Tasdiqlash): kept next to the booking (no migration) for the
+    // restaurant's card, Zakazlar and the receipt.
+    const note = typeof b.note === 'string' ? b.note.replace(/\s+/g, ' ').trim().slice(0, 300) : '';
+    if (note) await env.DB!.prepare("INSERT INTO app_settings (key,value,updated_at,updated_by) VALUES (?,?,?,'booking') ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind('bnote:' + id, note, new Date().toISOString()).run();
     const code = await ensurePassCode(id, null);
     const bot = botUsername();
     const telegramLink = bot ? `https://t.me/${bot}?start=book_${id}` : '';
     if (amount) {
       // Held for the transfer: the restaurant hears about it only after the receipt is approved.
       const payment = await startP2P(id, amount, minDeposit, Date.now(), restaurantId);
-      return json({ ok: true, demo: false, id, passCode: code, passPayload: code ? PASS_PREFIX + code : '', notified: false, telegramLink, payment, restricted: strike ? STRIKE_MESSAGE + ' Oldindan to‘lov bilan bron qilishingiz mumkin.' : '', ...summary }, 201);
+      return json({ ok: true, demo: false, id, status: 'pending', passCode: code, passPayload: code ? PASS_PREFIX + code : '', notified: false, telegramLink, payment, restricted: strike ? STRIKE_MESSAGE + ' Oldindan to‘lov bilan bron qilishingiz mumkin.' : '', ...summary }, 201);
     }
-    // The restaurant gets the card with Confirm / Cancel at once; a linked customer gets their own message.
+    // No prepayment: the booking is confirmed at once (4-step wizard, step 4 = the receipt and QR). The restaurant
+    // gets the card (with "❌ Bekor qilish"); the guest's Telegram gets "✅ Broningiz tasdiqlandi!" with the QR, the
+    // code and the money lines. The reply says what really happened — the site never shows "sent" on a guess.
     const notified = await notifyBooking(id);
-    // The QR pass to the guest's own Telegram. The reply says what really happened (the Bot API answered ok, or
-    // why not) — the site never shows "sent" on a guess. A guest without Telegram gets the t.me link instead.
-    const delivery = await sendBookingPass(id);
-    if (delivery === 'not_linked') await notifyCustomer(id, 'created').catch(() => false);
-    return json({ ok: true, demo: false, id, passCode: code, passPayload: code ? PASS_PREFIX + code : '', notified, customerNotified: delivery === 'sent', delivery: delivery === 'sent' ? 'SENT' : delivery === 'not_linked' ? 'TELEGRAM_NOT_LINKED' : 'DELIVERY_FAILED', telegramLink, ...summary }, 201);
+    const delivery = await sendBookingConfirmed(id);
+    if (delivery === 'not_linked') await notifyCustomer(id, 'confirmed').catch(() => false);
+    return json({ ok: true, demo: false, id, status: 'confirmed', passCode: code, passPayload: code ? PASS_PREFIX + code : '', notified, customerNotified: delivery === 'sent', delivery: delivery === 'sent' ? 'SENT' : delivery === 'not_linked' ? 'TELEGRAM_NOT_LINKED' : 'DELIVERY_FAILED', telegramLink, ...summary }, 201);
   } catch (e) {
     return failure(e);
   }

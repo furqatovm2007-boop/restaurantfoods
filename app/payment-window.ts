@@ -13,10 +13,11 @@ import { bookingStartMs } from './booking-rules';
  *   refunded          = status 'cancelled' + deposit_status 'refunded'    (+ 'refund:<booking>' in app_settings)
  *   refund_due        = status 'cancelled' + deposit_status 'refund_due'  (refund owed, done by hand / retried)
  *
- * The deadline (payment_expires_at) = MIN(created_at + 2 h, booking_time − 2 h), but never shorter than 15 minutes
- * from created_at: a booking made close to its time gets a strict 15-minute window, so an unpaid booking can never
- * hold a table up to the guest's arrival. It is computed from the booking itself (created_at, date, slot), so it
- * needs no stored column; the card-transfer state keeps it as `until` as before.
+ * The deadline (payment_expires_at) = created_at + 20 minutes (the practical card-transfer window until Click
+ * Business is on): the guest pays and taps "To‘lov qildim" within it, or the booking is cancelled and the table
+ * freed. A submitted receipt ('p2p_review') is never expired by the timer — a person is checking it. It is
+ * computed from the booking itself (created_at), so it needs no stored column; the card-transfer state keeps it
+ * as `until` as before.
  *
  * Expiry runs on the 5-minute cron AND lazily before every availability read and booking (expireUnpaid), so an
  * expired hold never blocks the next guest between two cron ticks.
@@ -25,15 +26,14 @@ import { bookingStartMs } from './booking-rules';
  * refunded automatically (app/payment-gateway.ts refundPayment); < 2 h, or a no-show → no refund, the deposit stays
  * with the restaurant. The guest sees this before paying (public/mvp.js payStep, ui/tables.js depositDialog).
  */
-export const PAY_WINDOW_MS = 2 * 3600000;
-export const MIN_PAY_WINDOW_MS = 15 * 60000;
+export const PAY_WINDOW_MS = 20 * 60000;
+export const MIN_PAY_WINDOW_MS = PAY_WINDOW_MS;
 export const REFUND_CUTOFF_MS = 2 * 3600000;
 export const UNPAID_STATES = ['pending', 'p2p_wait'] as const;
 
 /** The payment deadline in ms. */
-export function paymentDeadline(createdMs: number, startMs: number) {
-  const capped = Math.min(createdMs + PAY_WINDOW_MS, startMs - REFUND_CUTOFF_MS);
-  return Math.max(capped, createdMs + MIN_PAY_WINDOW_MS);
+export function paymentDeadline(createdMs: number, _startMs?: number) {
+  return createdMs + PAY_WINDOW_MS;
 }
 export const deadlineOf = (b: { created_at: string; date: string; slot: string }) => paymentDeadline(Date.parse(b.created_at), bookingStartMs(b.date, String(b.slot).slice(0, 5)));
 /** ISO deadline for an unpaid booking, '' otherwise (shown as the countdown). */

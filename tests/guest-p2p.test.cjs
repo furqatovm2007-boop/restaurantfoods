@@ -13,7 +13,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),zlib=require('n
  const tg=load('app/telegram.ts',{...cw,'./otp-store':load('app/otp-store.ts',cw),'./telegram-login':{createMagicLink:async()=>'',saveTelegramUsername:async()=>{}},'./bot-i18n':i18n},{fetch});
  const policy=load('app/guest-policy.ts',{...cw,'./telegram':tg,'./booking-rules':rules});
  const mvpCfg={SIMPLE_MVP_MODE:true,MVP_CHECKOUT:'guest',AMANDA_ID:'rf-demo-amanda',ensureDemoAmanda:async()=>false,CENTRAL_PAYMENT_CARD:'8600 XXXX XXXX XXXX',CENTRAL_PAYMENT_HOLDER:'MUHAMMADJON F.',SUPER_ADMIN_TG_ID:'4242'};
- const p2pFor=cfg=>load('app/p2p.ts',{...cw,'./http':http,'./telegram':tg,'./health':{adminChats:async()=>['1000']},'./mvp':cfg,'./image-content':load('app/image-content.ts',{}),'./guest-policy':policy},{fetch,FormData,Blob});
+ const p2pFor=cfg=>load('app/p2p.ts',{...cw,'./http':http,'./telegram':tg,'./health':{adminChats:async()=>['1000']},'./mvp':cfg,'./image-content':load('app/image-content.ts',{}),'./guest-policy':policy,'./telegram-menu':{sendBookingConfirmed:async id=>(confirmedTo.push(id),'sent')}},{fetch,FormData,Blob});const confirmedTo=[];
  let p2p=p2pFor(mvpCfg);
  assert.equal(await p2p.p2pEnabled(),false,'placeholder card (X) keeps prepayment off');
  const real={...mvpCfg,CENTRAL_PAYMENT_CARD:'8600 1234 5678 9012'};p2p=p2pFor(real);assert.equal(await p2p.p2pEnabled(),true);assert.equal(JSON.stringify(await p2p.ownerChats()),'["4242"]','SUPER_ADMIN_TG_ID first');
@@ -91,7 +91,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),zlib=require('n
  {const st=await p2p.p2pState(pre.id);assert.equal(st.paid,100000);assert.equal(st.remaining,170000);assert.equal(st.paymentStatus,'partially_paid');}
  let row=db.prepare('SELECT status,deposit_status FROM bookings WHERE id=?').get(pre.id);assert.equal(row.status,'confirmed');assert.equal(row.deposit_status,'p2p_paid');
  const rCard=sent.find(s=>s.body?.chat_id==='900').body.text;assert.match(rCard,/Oldindan to‘lov markaziy hisobga qabul qilindi/);for(const line of ['🧾 Jami hisob: <b>270 000 UZS</b>','✅ Oldindan to‘langan: <b>100 000 UZS</b>','💳 Restoranda qolgan to‘lov: <b>170 000 UZS</b>'])assert.ok(rCard.includes(line),line);
- {const g=sent.find(s=>s.body?.chat_id==='77').body.text;assert.ok(g.startsWith('✅ To‘lovingiz tasdiqlandi va stolingiz band qilindi!'));assert.ok(g.includes('💳 Restoranda qolgan to‘lov: <b>170 000 UZS</b>'));}
+ assert.ok(confirmedTo.includes(pre.id),'the guest gets “✅ Broningiz tasdiqlandi!” (QR + paid / remaining, app/telegram-menu.ts)');
  {const listed=await (await load('app/api/bookings/route.ts',{...bdeps,'../../access':{identity:async()=>({userId,role:'customer'})},'../../mvp':{SIMPLE_MVP_MODE:true},'../../guest-policy':policy,'../../telegram':tg}).GET()).json();const ps=JSON.parse(listed.find(b=>b.id===pre.id).p2p_state);assert.equal(ps.paid,100000);assert.equal(ps.total,270000);}
  assert.equal(await p2p.handleP2P(ownerCb('pp:ok:'+pre.id)),'p2p_stale','pressed once');
  // 🚫 fake: cancelled, phone + Telegram banned, the next booking refused.

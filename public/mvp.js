@@ -255,12 +255,13 @@
       payCardOr: 'Yoki karta raqamiga o‘tkazing',
       payCopied: 'Nusxalandi ✓',
       payUntil: (t) => `Stol ${t} gacha ushlab turiladi — shu vaqtgacha to‘lang, aks holda bo‘shatiladi.`,
-      payFile: '🧾 To‘lov chekini yuklang / Upload receipt screenshot',
-      paySend: '📤 Chekni yuborish',
+      payFile: '🧾 Chek skrinshoti (ixtiyoriy)',
+      paySend: '✅ To‘lov qildim',
       paySending: 'Yuborilmoqda…',
       payNoFile: 'Avval chek rasmini tanlang.',
       paySent: '✅ Chek yuborildi! Tekshirilgach stolingiz tasdiqlanadi va restoranga xabar boradi.',
       payTgHint: 'Natijani Telegram’da olish uchun:',
+      openReceipt: 'Chek va QR-kodni ko‘rish',
       payUpload: '🧾 Chekni yuklash',
       payChoose: 'Qancha to‘laysiz?',
       payFull: 'To‘liq summa (100%)',
@@ -555,12 +556,13 @@
       payCardOr: 'Или переведите на карту',
       payCopied: 'Скопировано ✓',
       payUntil: (t) => `Столик держится до ${t} — оплатите до этого времени, иначе он освободится.`,
-      payFile: '🧾 Загрузите чек оплаты / Upload receipt screenshot',
-      paySend: '📤 Отправить чек',
+      payFile: '🧾 Скриншот чека (необязательно)',
+      paySend: '✅ Я оплатил',
       paySending: 'Отправляем…',
       payNoFile: 'Сначала выберите снимок чека.',
       paySent: '✅ Чек отправлен! После проверки столик подтвердят, а ресторан получит уведомление.',
       payTgHint: 'Чтобы получить ответ в Telegram:',
+      openReceipt: 'Чек и QR-код',
       payUpload: '🧾 Загрузить чек',
       payChoose: 'Сколько оплатите сейчас?',
       payFull: 'Полная сумма (100%)',
@@ -855,12 +857,13 @@
       payCardOr: 'Or transfer to the card',
       payCopied: 'Copied ✓',
       payUntil: (t) => `The table is held until ${t} — pay before then, or it is released.`,
-      payFile: '🧾 Upload receipt screenshot',
-      paySend: '📤 Send receipt',
+      payFile: '🧾 Receipt screenshot (optional)',
+      paySend: '✅ I have paid',
       paySending: 'Sending…',
       payNoFile: 'Choose the receipt picture first.',
       paySent: '✅ Receipt sent! Once it is checked your table is confirmed and the restaurant is told.',
       payTgHint: 'To get the answer in Telegram:',
+      openReceipt: 'Receipt & QR code',
       payUpload: '🧾 Upload receipt',
       payChoose: 'How much will you pay now?',
       payFull: 'Full amount (100%)',
@@ -1112,7 +1115,7 @@
     let bar = document.getElementById('mvpCartBar');
     const x = cartRead(),
       n = cartCount(x),
-      onCart = /^#\/cart\b|^#\/restaurant\/[^/]+\/delivery\b/.test(location.hash);
+      onCart = /^#\/cart\b|^#\/restaurant\/[^/]+\/(delivery|booking|hall)\b/.test(location.hash); // the wizard shows its own subtotal bar
     if (!bar) {
       if (!n) return;
       bar = document.createElement('a');
@@ -1659,7 +1662,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
   // 🎀 Dekoratsiya inside a restaurant (public/decor.js): its own screen with a back link to the restaurant.
   function decorView(r, seq) {
     hubOn(false);
-    return window.RFDecor.restaurantView(r, seq, { head: subHead(r, decorLabel()), bookHref: showTheme(r) ? hubHref(r, 'booking') : hubHref(r) });
+    return window.RFDecor.restaurantView(r, seq, { head: subHead(r, decorLabel()), bookHref: showTheme(r) || BOOKING_WIZARD ? hubHref(r, 'booking') : hubHref(r) });
   }
   function showcase(r) {
     const theme = showTheme(r);
@@ -1727,6 +1730,8 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
     shown = { r, menu };
     menus.set(r.id, menu);
     if (subView() === 'decor' && window.RFDecor) return decorView(r, seq);
+    // 🧭 "Bron qilish" on every page theme (Oddiy included) and the hall button open the 4-step wizard.
+    if (BOOKING_WIZARD && (subView() === 'booking' || subView() === 'hall')) return bookingWizard(r, menu, seq, subView() === 'hall' ? 2 : 1);
     const atTable = catchTable(r);
     if (atTable) {
       setMode('dinein');
@@ -1737,7 +1742,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
     hubOn(false);
     const sel = picked(r.id);
     const place = [r.cuisine, r.address].filter(Boolean).join(' · ');
-    page(r.name, `${showcase(r)}<a class="link back" href="#/discover">${h(c('back'))}</a>${isDemo(r) ? `<p class="notice mvp-demo-note">${h(c('demo'))}</p>` : ''}${modeSwitch(r, getMode(r), true)}${!showTheme(r) && window.RFDecor ? `<a class="rf-dec-entry" href="${hubHref(r, 'decor')}">✨ ${h(decorLabel())}</a>` : ''}<p class="mvp-place">${h(place)}</p>${window.RFAmen ? window.RFAmen.chips(r.amenities) : ''}${window.RFBanquet ? `<div class="bq-row">${window.RFBanquet.button(r)}</div>` : ''}<p class="notice mvp-dlv-hint" data-dlv-hint hidden>🛵 ${h(c('deliveryHint'))}${Number(r.delivery_fee) >= 0 ? ` · ${h(c('deliveryFee'))}: <b>${money(r.delivery_fee)}</b>` : ''}${r.delivery_minutes ? ` · ~${Number(r.delivery_minutes)} ${h(c('min'))}` : ''}</p><section class="panel mvp-step" id="mvpHall"><h2>${h(c('hall'))}</h2><p class="muted">${h(c('hallHint'))}</p><div class="booking-panel" id="bookingPlan"><p>…</p></div></section><section class="panel mvp-step" id="mvpMenu">${menuInner(r, menu, sel)}</section>${window.RFReviews ? `<section class="panel rf-rev" data-reviews><p class="muted">…</p></section>` : ''}`);
+    page(r.name, `${showcase(r)}<a class="link back" href="#/discover">${h(c('back'))}</a>${isDemo(r) ? `<p class="notice mvp-demo-note">${h(c('demo'))}</p>` : ''}${modeSwitch(r, getMode(r), true)}${!showTheme(r) && window.RFDecor ? `<a class="rf-dec-entry" href="${hubHref(r, 'decor')}">✨ ${h(decorLabel())}</a>` : ''}<p class="mvp-place">${h(place)}</p>${window.RFAmen ? window.RFAmen.chips(r.amenities) : ''}${window.RFBanquet ? `<div class="bq-row">${window.RFBanquet.button(r)}</div>` : ''}<p class="notice mvp-dlv-hint" data-dlv-hint hidden>🛵 ${h(c('deliveryHint'))}${Number(r.delivery_fee) >= 0 ? ` · ${h(c('deliveryFee'))}: <b>${money(r.delivery_fee)}</b>` : ''}${r.delivery_minutes ? ` · ~${Number(r.delivery_minutes)} ${h(c('min'))}` : ''}</p>${BOOKING_WIZARD ? `<section class="panel mvp-step rfw-entry" id="mvpHall"><h2>📅 ${h(wt('title'))}</h2><ol class="rfw-mini">${wt('steps').map((x, i) => `<li><b>${i + 1}</b> ${h(x)}</li>`).join('')}</ol><a class="primary rfw-entry-go" href="${hubHref(r, 'booking')}">${h(wt('start'))}</a></section>` : `<section class="panel mvp-step" id="mvpHall"><h2>${h(c('hall'))}</h2><p class="muted">${h(c('hallHint'))}</p><div class="booking-panel" id="bookingPlan"><p>…</p></div></section>`}<section class="panel mvp-step" id="mvpMenu">${menuInner(r, menu, sel)}</section>${window.RFReviews ? `<section class="panel rf-rev" data-reviews><p class="muted">…</p></section>` : ''}`);
     window.RFReviews?.section(document.querySelector('#content [data-reviews]'), r.id);
     const box = document.getElementById('mvpMenu');
     menuExtras(box, r, menu);
@@ -1833,10 +1838,228 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
       toHall = sessionStorage.getItem('rf-cart-go') === r.id;
       sessionStorage.removeItem('rf-cart-go');
     } catch {}
+    if (toHall && BOOKING_WIZARD) return location.replace(hubHref(r, 'booking'));
     if (toHall) setTimeout(() => document.getElementById('mvpHall')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60);
     else if (atTable) setTimeout(() => box.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60);
     cartBar();
     await bookingPlan(r.id, r, seq);
+  }
+
+  /*
+   * 🧭 The 4-step booking wizard — #/restaurant/<id>/booking, the same for every page theme (Oddiy, Pitsa, Klassik
+   * restoran, Shinam kafe and any future one), like the owner's setup wizard:
+   *   1. Menyu          dishes (− / +, live subtotal) and the restaurant's own Dekoratsiyalar; "Taomsiz davom etish"
+   *   2. Vaqt va stol   date, arrival time (the restaurant's lead-time rule), the 2D / 3D / 360° hall (ui/tables.js)
+   *   3. Tasdiqlash     the summary (restaurant, time, table, guests, dishes, decorations, note) and the money:
+   *                     Jami summa / Oldindan to‘lov (zaklad) / Qolgan summa (kassada) → "Bronni tasdiqlash"
+   *   4. To‘lov         the 20-minute card-transfer window (countdown, amount, card + "Nusxalash", optional receipt,
+   *                     "To‘lov qildim"), or — with no prepayment — the receipt with the QR code at once.
+   * One page with four sections: the hall stays mounted while hidden, so the time and the table survive going back.
+   */
+  const BOOKING_WIZARD = true;
+  const WZ = {
+    uz: { title: 'Bron qilish', start: '📅 Bron qilish', steps: ['Menyu', 'Vaqt va stol', 'Tasdiqlash', 'To‘lov'], menuHint: 'Oldindan taom va dekoratsiya tanlashingiz mumkin — bu ixtiyoriy.', next1: 'Keyingi: Vaqt va stol', skip: 'Taomsiz davom etish', next2: 'Keyingi: Tasdiqlash', back: '← Orqaga', pickFirst: 'Avval zaldan stol tanlang.', decor: 'Dekoratsiyalar', decorHint: 'Restoranning o‘z bezaklari — bron bilan birga tayyorlanadi.', subtotal: 'Tanlanganlar', review: 'Bron tafsilotlari', restaurant: 'Restoran', when: 'Sana va vaqt', table: 'Stol', guests: 'Mehmonlar', dishes: 'Taomlar', decorL: 'Dekoratsiyalar', none: 'Tanlanmagan', note: 'Maxsus izoh (ixtiyoriy)', notePh: 'Masalan: deraza yonida, bolalar stuli kerak…', total: 'Jami summa', prepay: 'Oldindan to‘lov (zaklad)', rest: 'Qolgan summa (kassada to‘lanadi)', noPrepay: 'Oldindan to‘lov talab qilinmaydi — bron darhol tasdiqlanadi.', prepayNote: 'Tasdiqlagach, to‘lov uchun 20 daqiqa beriladi. To‘liq summani ham to‘lashingiz mumkin.', confirm: 'Bronni tasdiqlash', seats: 'kishilik', floor: 'qavat', done: '✅ Broningiz tasdiqlandi!', checking: '🧾 To‘lov tekshirilmoqda — restoran tasdiqlagach, chek va QR-kod shu yerda ochiladi.', paid: '✅ To‘lov tasdiqlandi! Chek va QR-kod tayyor.', gone: '⌛ Bron bekor qilindi (to‘lov vaqti tugadi yoki to‘lov topilmadi).', myBookings: 'Bronlarim', chosen: 'Tanlangan stol', edit: 'O‘zgartirish', guestsN: 'kishi' },
+    ru: { title: 'Бронирование', start: '📅 Забронировать', steps: ['Меню', 'Время и стол', 'Подтверждение', 'Оплата'], menuHint: 'Можно заранее выбрать блюда и декор — это необязательно.', next1: 'Далее: время и стол', skip: 'Продолжить без блюд', next2: 'Далее: подтверждение', back: '← Назад', pickFirst: 'Сначала выберите стол в зале.', decor: 'Декор', decorHint: 'Собственный декор ресторана — готовится к вашей брони.', subtotal: 'Выбрано', review: 'Детали брони', restaurant: 'Ресторан', when: 'Дата и время', table: 'Стол', guests: 'Гости', dishes: 'Блюда', decorL: 'Декор', none: 'Не выбрано', note: 'Особые пожелания (необязательно)', notePh: 'Например: у окна, нужен детский стул…', total: 'Итого', prepay: 'Предоплата (залог)', rest: 'Остаток (оплата на кассе)', noPrepay: 'Предоплата не нужна — бронь подтверждается сразу.', prepayNote: 'После подтверждения на оплату даётся 20 минут. Можно оплатить и всю сумму.', confirm: 'Подтвердить бронь', seats: 'мест', floor: 'этаж', done: '✅ Ваша бронь подтверждена!', checking: '🧾 Оплата проверяется — после подтверждения рестораном здесь появятся чек и QR-код.', paid: '✅ Оплата подтверждена! Чек и QR-код готовы.', gone: '⌛ Бронь отменена (время оплаты вышло или оплата не найдена).', myBookings: 'Мои брони', chosen: 'Выбранный стол', edit: 'Изменить', guestsN: 'гостей' },
+    en: { title: 'Book a table', start: '📅 Book a table', steps: ['Menu', 'Time & table', 'Confirm', 'Payment'], menuHint: 'You can pick dishes and decorations in advance — optional.', next1: 'Next: time & table', skip: 'Continue without food', next2: 'Next: confirm', back: '← Back', pickFirst: 'Pick a table in the hall first.', decor: 'Decorations', decorHint: 'The restaurant’s own decorations — prepared for your booking.', subtotal: 'Selected', review: 'Booking details', restaurant: 'Restaurant', when: 'Date & time', table: 'Table', guests: 'Guests', dishes: 'Dishes', decorL: 'Decorations', none: 'None', note: 'Special note (optional)', notePh: 'E.g. by the window, a high chair…', total: 'Total', prepay: 'Prepayment (deposit)', rest: 'Remaining (pay at the till)', noPrepay: 'No prepayment needed — the booking is confirmed at once.', prepayNote: 'After confirming you have 20 minutes to pay. You may also pay the full amount.', confirm: 'Confirm booking', seats: 'seats', floor: 'floor', done: '✅ Your booking is confirmed!', checking: '🧾 Payment being checked — once the restaurant confirms, the receipt and QR code open here.', paid: '✅ Payment confirmed! Your receipt and QR code are ready.', gone: '⌛ The booking was cancelled (payment time ran out or the payment was not found).', myBookings: 'My bookings', chosen: 'Chosen table', edit: 'Change', guestsN: 'guests' },
+  };
+  const wt = (k) => (WZ[lang()] || WZ.uz)[k];
+  let wz = null; // { r, menu, step, ctx, res, note }
+  const wzDishTotal = (r, menu) => [...picked(r.id)].reduce((s, [id, q]) => s + (Number(menu.find((m) => m.id === id)?.price) || 0) * q, 0);
+  const wzDecorRows = (r) => {
+    const x = window.RFDecor?.picksOf?.(r.id),
+      list = wz?.decor || [];
+    return x ? Object.entries(x.items).map(([id, q]) => ({ d: list.find((d) => d.id === id), q })).filter((y) => y.d) : [];
+  };
+  const wzDecorTotal = (r) => wzDecorRows(r).reduce((s, y) => s + (Number(y.d.price) || 0) * y.q, 0);
+  function wzMoney(r, ctx) {
+    const subtotal = wzDishTotal(r, wz.menu) + wzDecorTotal(r),
+      p = ctx?.prepay || {},
+      min = Number(p.min) || 100000,
+      n = ctx?.tables?.length || 1;
+    // The same rule as the server (app/api/bookings/quick): the bill is the pre-order, or the deposit itself.
+    const required = Math.max(Number(p.deposit) || 0, n > 1 ? min * n : 0);
+    const total = p.enabled ? Math.max(subtotal, required) : subtotal;
+    const prepay = p.enabled && total > 0 ? Math.min(total, Math.max(required, min)) : 0;
+    return { subtotal, total, prepay, rest: Math.max(0, total - prepay) };
+  }
+  function wzGo(n) {
+    const root = document.getElementById('rfWizard');
+    if (!root || !wz) return;
+    if (wz.res && n < 4) return;
+    if (n === 3 && !(wz.ctx && document.getElementById('specificBookingForm'))) {
+      say(wt('pickFirst'), 'info');
+      n = 2;
+    }
+    wz.step = n;
+    root.querySelectorAll('[data-wz]').forEach((sec) => (sec.hidden = Number(sec.dataset.wz) !== n));
+    root.querySelectorAll('[data-wz-pill]').forEach((li) => {
+      const k = Number(li.dataset.wzPill);
+      li.classList.toggle('is-done', k < n);
+      li.classList.toggle('is-on', k === n);
+      li.toggleAttribute('aria-current', k === n);
+      li.querySelector('button').disabled = !!wz.res || k >= n;
+    });
+    root.querySelector('[data-wz-fill]').style.width = ((n - 1) / 3) * 100 + '%';
+    if (n === 1) wzSub();
+    if (n === 3) wzReview();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function wzSub() {
+    const el = document.querySelector('#rfWizard [data-wz-sub]');
+    if (el && wz) el.textContent = money(wzDishTotal(wz.r, wz.menu) + wzDecorTotal(wz.r));
+  }
+  // Step 2: a table was chosen in the hall — the "Tanlangan stol" bar with "Keyingi: Tasdiqlash".
+  function wzTablePicked(form, ctx) {
+    wz.ctx = ctx;
+    const tables = ctx.tables?.length ? ctx.tables : [ctx.table];
+    const start = document.getElementById('planStart')?.value || '',
+      end = document.getElementById('planEnd')?.value || '',
+      date = document.getElementById('planDate')?.value || '';
+    form.className = 'rfw-picked';
+    form.innerHTML = `<p><span>✅ ${h(wt('chosen'))}</span><b>🪑 ${tables.map((x) => '#' + x.number).join(', ')} · ${h(String(ctx.maxGuests || ctx.table.seats))} ${h(wt('seats'))}</b><small>📅 ${h(date)} · 🕒 ${h(start)}–${h(end)}</small></p><button type="button" class="primary" data-wz-next3>${h(wt('next2'))}</button>`;
+    form.querySelector('[data-wz-next3]').onclick = () => wzGo(3);
+  }
+  // Step 3: the summary card + the guest form (public/mvp.js checkoutForm) + the note.
+  function wzReview() {
+    const r = wz.r,
+      ctx = wz.ctx,
+      root = document.querySelector('#rfWizard [data-wz="3"]');
+    const tables = ctx.tables?.length ? ctx.tables : [ctx.table];
+    const date = document.getElementById('planDate')?.value || '',
+      start = document.getElementById('planStart')?.value || '',
+      end = document.getElementById('planEnd')?.value || '';
+    const dishes = [...picked(r.id)].map(([id, q]) => ({ m: wz.menu.find((x) => x.id === id), q })).filter((x) => x.m);
+    const decor = wzDecorRows(r);
+    const m = wzMoney(r, ctx);
+    const list = (rows) => (rows.length ? `<ul>${rows.map((x) => `<li><span>${h(x.name)} × ${x.q}</span><b>${money(x.sum)}</b></li>`).join('')}</ul>` : `<p class="muted">${h(wt('none'))}</p>`);
+    const zone = ctx.zone ? ' · ' + ctx.zone : ctx.floor ? ` · ${ctx.floor}-${wt('floor')}` : '';
+    root.querySelector('[data-wz-review]').innerHTML = `<article class="rfw-card"><h2>${h(wt('review'))}</h2><dl class="rfw-dl"><div><dt>${h(wt('restaurant'))}</dt><dd>${h(r.name)}</dd></div><div><dt>${h(wt('when'))}</dt><dd>📅 ${h(date)} · 🕒 ${h(start)}–${h(end)}</dd></div><div><dt>${h(wt('table'))}</dt><dd>🪑 ${tables.map((x) => '#' + x.number).join(', ')} · ${h(String(ctx.maxGuests || ctx.table.seats))} ${h(wt('seats'))}${h(zone)}</dd></div></dl><h3>🍽 ${h(wt('dishes'))}</h3>${list(dishes.map((x) => ({ name: x.m.name, q: x.q, sum: x.m.price * x.q })))}<h3>✨ ${h(wt('decorL'))}</h3>${list(decor.map((x) => ({ name: x.d.name, q: x.q, sum: x.d.price * x.q })))}<button type="button" class="link rfw-edit" data-wz-edit>✏️ ${h(wt('edit'))}</button><dl class="rfw-money"><div><dt>${h(wt('total'))}</dt><dd>${money(m.total)}</dd></div><div class="pre"><dt>${h(wt('prepay'))}</dt><dd>${money(m.prepay)}</dd></div><div class="rest"><dt>${h(wt('rest'))}</dt><dd>${money(m.rest)}</dd></div></dl><p class="rfw-paynote">${h(m.prepay ? wt('prepayNote') : wt('noPrepay'))}</p>${m.prepay ? `<p class="mvp-refund-rule">${h(c('refundRule'))}</p>` : ''}</article>`;
+    root.querySelector('[data-wz-edit]').onclick = () => wzGo(1);
+    const form = root.querySelector('[data-wz-form]');
+    checkoutForm(form, { ...ctx, onBooked: wzBooked, note: () => (wz.note = form.querySelector('[data-wz-note]')?.value.trim() || '') });
+    // The checkout's own slot / dishes lines are in the card above; its ✕ goes back to the hall (the table stays).
+    form.querySelectorAll('.mvp-slot,.mvp-add-hint,[data-mvp-form-picked],[data-decor-sum]').forEach((el) => el.remove());
+    const cancel = form.querySelector('[data-mvp-cancel]');
+    if (cancel) {
+      cancel.textContent = wt('back');
+      cancel.onclick = (e) => (e.preventDefault(), wzGo(2));
+    }
+    const btn = form.querySelector('.mvp-confirm');
+    btn.insertAdjacentHTML('beforebegin', `<label class="rfw-note">${h(wt('note'))}<textarea data-wz-note maxlength="300" rows="2" placeholder="${h(wt('notePh'))}">${h(wz.note || '')}</textarea></label>`);
+    const label = () => (btn.disabled ? null : (btn.textContent = '✅ ' + wt('confirm')));
+    label();
+    new MutationObserver(() => !btn.disabled && !btn.textContent.includes(wt('confirm')) && label()).observe(btn, { childList: true });
+  }
+  // Booked: step 4 — the payment window, or the receipt and QR at once.
+  function wzBooked(res) {
+    wz.res = res;
+    wzGo(4);
+    const box = document.querySelector('#rfWizard [data-wz-pay]');
+    if (res.demo) return done({ ...res, restaurantId: wz.r.id });
+    if (res.payment) {
+      box.innerHTML = '<div class="rfw-paybox"></div><div data-wz-after></div>';
+      return payStep(res, { host: box.querySelector('.rfw-paybox'), onSent: () => wzWatch(res.id, box) });
+    }
+    wzReceipt(res.id, box, wt('done'));
+  }
+  function wzReceipt(id, box, title) {
+    box.innerHTML = `<div class="rfw-done"><div class="mvp-done-check" aria-hidden="true">✓</div><h2>${h(title.replace(/^✅\s*/, ''))}</h2></div><div class="rfw-receipt" data-wz-receipt><p class="muted">…</p></div>`;
+    if (window.RFReceipt?.mount) window.RFReceipt.mount(box.querySelector('[data-wz-receipt]'), id);
+  }
+  // After "To‘lov qildim": the state is asked every 8 s; the restaurant's ✅ opens the receipt here.
+  function wzWatch(id, box) {
+    const after = box.querySelector('[data-wz-after]');
+    after.innerHTML = `<p class="rfw-checking">${h(wt('checking'))}</p>`;
+    const tick = async () => {
+      if (!box.isConnected) return;
+      try {
+        const s = await api('/api/bookings/p2p?status=1&id=' + encodeURIComponent(id));
+        if (s.state === 'paid' || s.state === 'confirmed') return wzReceipt(id, box, wt('paid'));
+        if (s.state === 'cancelled') return (after.innerHTML = `<p class="rfw-checking bad">${h(wt('gone'))}</p>`);
+      } catch {}
+      setTimeout(tick, 8000);
+    };
+    setTimeout(tick, 8000);
+  }
+  async function wzDecor(r, root) {
+    const box = root.querySelector('[data-wz-decor]');
+    if (!box || !window.RFDecor?.listOf) return box?.remove();
+    try {
+      wz.decor = await window.RFDecor.listOf(r.id);
+    } catch {
+      wz.decor = [];
+    }
+    if (!wz.decor.length || !box.isConnected) return box.remove();
+    const draw = () => {
+      const x = window.RFDecor.picksOf(r.id);
+      const n = Object.values(x.items).reduce((s, q) => s + q, 0);
+      box.querySelector('[data-wz-decor-n]').textContent = n ? `· ${n}` : '';
+      box.querySelector('[data-wz-decor-list]').innerHTML = wz.decor
+        .map((d) => {
+          const q = x.items[d.id] || 0;
+          return `<div class="rfw-dec${q ? ' on' : ''}" data-wz-dec="${h(d.id)}">${d.image ? `<img src="${h(d.image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : '<span class="rfw-dec-ph" aria-hidden="true">✨</span>'}<div><b>${h(d.name)}</b><small>${money(d.price)}</small></div><span class="rfw-qty"><button type="button" data-dq="-1" aria-label="−" ${q ? '' : 'disabled'}>−</button><b>${q}</b><button type="button" data-dq="1" aria-label="+">+</button></span></div>`;
+        })
+        .join('');
+      wzSub();
+    };
+    box.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-dq]');
+      if (!b) return;
+      const id = b.closest('[data-wz-dec]').dataset.wzDec,
+        q = window.RFDecor.picksOf(r.id).items[id] || 0;
+      window.RFDecor.setQty(r.id, id, Math.max(0, q + Number(b.dataset.dq)));
+      draw();
+    });
+    draw();
+    if (Object.keys(window.RFDecor.picksOf(r.id).items).length) box.open = true;
+  }
+  async function bookingWizard(r, menu, seq, first = 1) {
+    hubOn(false);
+    setMode('dinein');
+    menuListOpen = true;
+    wz = { r, menu, step: 1, ctx: null, res: null, note: '', decor: [] };
+    const pills = wt('steps')
+      .map((x, i) => `<li data-wz-pill="${i + 1}"><button type="button" data-wz-to="${i + 1}"><span class="rfw-num">${i + 1}</span><span class="rfw-lbl">${h(x)}</span></button></li>`)
+      .join('');
+    page(
+      r.name,
+      `${subHead(r, wt('title'))}<div class="rfw" id="rfWizard"><nav class="rfw-head" aria-label="${h(wt('title'))}"><ol class="rfw-steps">${pills}</ol><div class="rfw-bar" aria-hidden="true"><span data-wz-fill></span></div></nav>` +
+        `<section class="rfw-step" data-wz="1"><p class="muted rfw-hint">${h(wt('menuHint'))}</p><section class="panel mvp-step" id="mvpMenu">${menuInner(r, menu, picked(r.id))}</section>${window.RFDecor ? `<details class="panel rfw-decor" data-wz-decor><summary>✨ ${h(wt('decor'))} <small data-wz-decor-n></small></summary><p class="muted">${h(wt('decorHint'))}</p><div class="rfw-dec-list" data-wz-decor-list><p class="muted">…</p></div></details>` : ''}<div class="rfw-foot"><div class="rfw-sub"><small>${h(wt('subtotal'))}</small><b data-wz-sub>${money(0)}</b></div><button type="button" class="primary" data-wz-to="2">${h(wt('next1'))}</button><button type="button" class="link rfw-skip" data-wz-to="2">${h(wt('skip'))}</button></div></section>` +
+        `<section class="rfw-step" data-wz="2" hidden><section class="panel mvp-step rf-sub" id="mvpHall"><h2 class="rf-sr">${h(c('hall'))}</h2><p class="muted">${h(c('hallHint'))}</p><div class="booking-panel" id="bookingPlan"><p>…</p></div></section><div class="rfw-foot"><button type="button" class="quiet" data-wz-to="1">${h(wt('back'))}</button><button type="button" class="primary" data-wz-to="3">${h(wt('next2'))}</button></div></section>` +
+        `<section class="rfw-step" data-wz="3" hidden><div data-wz-review></div><form class="form mvp-checkout" data-wz-form></form></section>` +
+        `<section class="rfw-step" data-wz="4" hidden><div data-wz-pay></div></section></div>`,
+    );
+    const root = document.getElementById('rfWizard');
+    root.addEventListener('click', (e) => {
+      const go = e.target.closest('[data-wz-to]');
+      if (go && !go.disabled) return wzGo(Number(go.dataset.wzTo));
+    });
+    // Step 1: the same menu cards and − / + as the menu screen.
+    const box = document.getElementById('mvpMenu');
+    menuExtras(box, r, menu);
+    repeatCard(box.querySelector('[data-mm-repeat]'), r.id);
+    box.addEventListener('click', (e) => {
+      const book = e.target.closest('[data-book3d]');
+      if (book) return openBook3d(r, menu, book);
+      const v = e.target.closest('[data-3d]');
+      if (v) return open3d(r, menu, v.dataset['3d']);
+      const b = e.target.closest('[data-step]');
+      if (!b) return;
+      const card = b.closest('[data-dish]'),
+        img = card.querySelector('.mvp-dish-media img'),
+        id = card.dataset.dish,
+        step = Number(b.dataset.step),
+        at = centre(img && step > 0 ? img : b),
+        before = picked(r.id).get(id) || 0;
+      const now = stepDish(r, menu, id, step);
+      if (now !== before) flyToCart(at, img?.currentSrc || img?.src, step < 0);
+      wzSub();
+    });
+    wzGo(first);
+    wzDecor(r, root);
+    cartBar();
+    await bookingPlan(r.id, r, seq);
+    if (first === 2) setTimeout(() => document.getElementById('view3dBtn')?.click(), 300);
   }
 
   async function restaurantHub(r, menu, seq, view) {
@@ -2185,7 +2408,12 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
     msg.textContent = c('tgFail');
     return null;
   }
+  // In the wizard the table choice only fills step 2's "Tanlangan stol" bar; the form itself is step 3.
   function checkout(form, ctx) {
+    if (BOOKING_WIZARD && wz && wz.r.id === ctx.restaurant?.id && document.getElementById('rfWizard')) return wzTablePicked(form, ctx);
+    return checkoutForm(form, ctx);
+  }
+  function checkoutForm(form, ctx) {
     lastCheckout = { form, ctx };
     const { restaurant: r, table: tb, menu } = ctx;
     const start = document.getElementById('planStart'),
@@ -2283,7 +2511,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
       btn.disabled = true;
       btn.innerHTML = `<span class="mvp-spin" aria-hidden="true"></span> ${h(c('booking'))}`;
       msg.textContent = '';
-      const body = () => ({ restaurantId: r.id, tableNumber: tb.number, tableId: tb.id, ...(many ? { extraTables: tables.slice(1).map((x) => ({ number: x.number, id: x.id })) } : {}), date, slot: start?.value, endSlot: document.getElementById('planEnd')?.value, guests: Number(form.elements.guests.value), ...(tg ? (activePhone ? { phone: activePhone } : {}) : { name, phone }), preorderItems: [...picked(r.id)].map(([id, quantity]) => ({ id, quantity, ...(noteOf(r.id, id) ? { note: noteOf(r.id, id) } : {}) })), ...(window.RFDecor?.payload(r.id) || {}), ...promoBody(r) });
+      const body = () => ({ ...(ctx.note?.() ? { note: ctx.note() } : {}), restaurantId: r.id, tableNumber: tb.number, tableId: tb.id, ...(many ? { extraTables: tables.slice(1).map((x) => ({ number: x.number, id: x.id })) } : {}), date, slot: start?.value, endSlot: document.getElementById('planEnd')?.value, guests: Number(form.elements.guests.value), ...(tg ? (activePhone ? { phone: activePhone } : {}) : { name, phone }), preorderItems: [...picked(r.id)].map(([id, quantity]) => ({ id, quantity, ...(noteOf(r.id, id) ? { note: noteOf(r.id, id) } : {}) })), ...(window.RFDecor?.payload(r.id) || {}), ...promoBody(r) });
       try {
         // HARD GATE: no booking request at all until this browser is signed in with a verified Telegram account
         // (the server refuses it anyway: app/booking-auth.ts). The table, time, dishes and decorations stay as they are.
@@ -2312,7 +2540,8 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
         // The booking gave this browser a session (guest record): "👤 Profil / Bronlarim" now shows it.
         if (!tg && !me() && !res.demo) refreshMe().catch(() => null);
         // Prepayment to the central card: the payment step instead of the success screen.
-        if (res.payment) payStep(res);
+        if (ctx.onBooked) ctx.onBooked(res);
+        else if (res.payment) payStep(res);
         else done({ ...res, restaurantId: r.id });
         ctx.reload?.();
       } catch (err) {
@@ -2335,7 +2564,23 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
    */
   const fmtMoney = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   const tashkentTime = (iso) => new Date(Date.parse(iso) + 5 * 3600000).toISOString().slice(11, 16);
-  async function payStep(res) {
+  // A receipt photo is made small before it leaves the phone (≤ 1600 px JPEG) — quicker on mobile data.
+  async function shrinkImage(file) {
+    if (!file || !/^image\//.test(file.type) || file.size < 300000 || typeof createImageBitmap !== 'function') return file;
+    try {
+      const bmp = await createImageBitmap(file),
+        k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height)),
+        cv = document.createElement('canvas');
+      cv.width = Math.round(bmp.width * k);
+      cv.height = Math.round(bmp.height * k);
+      cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+      const blob = await new Promise((ok) => cv.toBlob(ok, 'image/jpeg', 0.82));
+      return blob && blob.size < file.size ? blob : file;
+    } catch {
+      return file;
+    }
+  }
+  async function payStep(res, opts = {}) {
     let pay = res.payment;
     if (!pay)
       try {
@@ -2343,7 +2588,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
       } catch (err) {
         return say(err.message);
       }
-    let dlg = document.getElementById('mvpPay');
+    let dlg = opts.host || document.getElementById('mvpPay');
     if (!dlg) {
       dlg = document.createElement('dialog');
       dlg.id = 'mvpPay';
@@ -2409,7 +2654,12 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
       if (e.currentTarget.hasAttribute('aria-disabled')) e.preventDefault();
     });
     showSplit();
-    dlg.querySelector('[data-close]').onclick = () => dlg.close();
+    if (opts.host) {
+      // Inside the wizard: no dialog to close — "Bronlarim" instead.
+      const b = dlg.querySelector('[data-close]');
+      b.textContent = '🧾 ' + wt('myBookings');
+      b.onclick = () => (location.hash = '#/bookings');
+    } else dlg.querySelector('[data-close]').onclick = () => dlg.close();
     const copyBtn = dlg.querySelector('[data-copy]');
     if (copyBtn) copyBtn.onclick = async (e) => {
       const btn = e.currentTarget,
@@ -2427,8 +2677,9 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
     };
     const send = dlg.querySelector('[data-send]');
     send.onclick = async () => {
-      const file = dlg.querySelector('[data-receipt]').files?.[0];
-      if (!file) return (msg.textContent = c('payNoFile'));
+      // "To‘lov qildim": the screenshot is optional (made small first); the restaurant checks its card statement.
+      const picked0 = dlg.querySelector('[data-receipt]').files?.[0];
+      const file = picked0 ? await shrinkImage(picked0) : null;
       const deposit = chosen();
       if (!(deposit >= min && deposit <= total)) return (msg.textContent = c('payBad'));
       send.disabled = true;
@@ -2436,12 +2687,14 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
       send.innerHTML = `<span class="mvp-spin" aria-hidden="true"></span> ${h(c('paySending'))}`;
       msg.textContent = '';
       try {
-        const r = await fetch('/api/bookings/p2p?id=' + encodeURIComponent(res.id) + '&deposit=' + deposit, { method: 'POST', body: file, headers: { 'Content-Type': file.type || 'application/octet-stream' } });
+        const r = await fetch('/api/bookings/p2p?id=' + encodeURIComponent(res.id) + '&deposit=' + deposit, { method: 'POST', body: file || '', headers: { 'Content-Type': file?.type || 'application/octet-stream' } });
         const data = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(data.error || data.message || 'Xatolik');
         dlg.querySelector('.mvp-pay-file').remove();
         send.remove();
         msg.innerHTML = `${h(c('paySent'))}${res.telegramLink ? `<br>${h(c('payTgHint'))} <a class="mvp-pass-link primary mvp-tg" href="${h(res.telegramLink)}" target="_blank" rel="noopener">${h(c('getPass'))}</a>` : ''}`;
+        dlg.querySelectorAll('[data-countdown]').forEach((el) => el.remove());
+        opts.onSent?.(data);
       } catch (err) {
         msg.textContent = err.message;
         delete send.dataset.busy;
@@ -2449,7 +2702,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
         send.textContent = c('paySend');
       }
     };
-    if (!dlg.open) dlg.showModal();
+    if (!opts.host && !dlg.open) dlg.showModal();
   }
   function done(res) {
     const dlg = document.createElement('dialog');
@@ -3321,13 +3574,21 @@ ${empty ? `<p class="st-hint">${h(c('stEmpty')[period])}</p>` : ''}${periods()}<
         }
       } catch {}
       const left = b.status === 'pending' && b.payment_expires_at ? `<p class="mvp-pay-left" data-countdown="${h(b.payment_expires_at)}"></p>` : '';
+      const receiptBtn = live && window.RFReceipt ? `<button type="button" class="quiet mvp-bk-receipt" data-receipt-open="${h(b.id)}">🧾 ${h(c('openReceipt'))}</button>` : '';
       const upload = b.status === 'pending' && b.deposit_status === 'p2p_wait' ? `<button type="button" class="primary mvp-bk-pay" data-pay="${h(b.id)}">${h(c('payUpload'))}</button>` : '';
-      return `<li class="mvp-bk st-${h(b.status)}"><div class="mvp-bk-top"><b>${h(b.restaurant_name || '')}</b><span class="mvp-bk-st">${h(dep && (b.status === 'pending' || (b.status === 'cancelled' && ['expired', 'refunded', 'refund_due'].includes(b.deposit_status))) ? dep : c('st')[b.status] || b.status)}</span></div><div class="mvp-bk-line">🪑 ${h(groupOf(b) ? groupOf(b).tables.map((n) => '#' + n).join(', ') : String(b.table_number) + '-' + c('table'))} · 👥 ${h(String(b.guests))} · 📅 ${h(b.date)} · 🕒 ${h(b.slot)}${b.end_slot ? '–' + h(b.end_slot) : ''}</div>${dishes ? `<div class="mvp-bk-dish">🍽️ ${h(c('bkDishes'))}: ${h(dishes)}</div>` : ''}${window.RFReviews ? window.RFReviews.card(b) : ''}${live && window.RFInvite ? window.RFInvite.button({ rid: b.restaurant_id, name: b.restaurant_name, date: b.date, slot: b.slot, end: b.end_slot, table: b.table_number, tables: groupOf(b)?.tables, guests: b.guests }) : ''}${balance}${left}${upload}${late}${canCancel ? `<button type="button" class="quiet mvp-bk-cancel" data-cancel="${h(b.id)}">${h(c('bkCancel'))}</button>` : ''}<p class="form-message" data-bk-msg></p></li>`;
+      return `<li class="mvp-bk st-${h(b.status)}"><div class="mvp-bk-top"><b>${h(b.restaurant_name || '')}</b><span class="mvp-bk-st">${h(dep && (b.status === 'pending' || (b.status === 'cancelled' && ['expired', 'refunded', 'refund_due'].includes(b.deposit_status))) ? dep : c('st')[b.status] || b.status)}</span></div><div class="mvp-bk-line">🪑 ${h(groupOf(b) ? groupOf(b).tables.map((n) => '#' + n).join(', ') : String(b.table_number) + '-' + c('table'))} · 👥 ${h(String(b.guests))} · 📅 ${h(b.date)} · 🕒 ${h(b.slot)}${b.end_slot ? '–' + h(b.end_slot) : ''}</div>${dishes ? `<div class="mvp-bk-dish">🍽️ ${h(c('bkDishes'))}: ${h(dishes)}</div>` : ''}${window.RFReviews ? window.RFReviews.card(b) : ''}${live && window.RFInvite ? window.RFInvite.button({ rid: b.restaurant_id, name: b.restaurant_name, date: b.date, slot: b.slot, end: b.end_slot, table: b.table_number, tables: groupOf(b)?.tables, guests: b.guests }) : ''}${balance}${left}${receiptBtn}${upload}${late}${canCancel ? `<button type="button" class="quiet mvp-bk-cancel" data-cancel="${h(b.id)}">${h(c('bkCancel'))}</button>` : ''}<p class="form-message" data-bk-msg></p></li>`;
     };
     const list = (title, xs) => (xs.length ? `<h4>${h(title)}</h4><ul class="mvp-bk-list">${xs.map(item).join('')}</ul>` : '');
     box.innerHTML = rows.length ? list(c('bkActive'), active) + list(c('bkPast'), past.slice(0, 20)) : `<p class="muted">${h(c('bkNone'))}</p><a class="primary mvp-pass-link" href="#/discover" data-close-go>${h(c('bkFind'))}</a>`;
     box.querySelector('[data-close-go]')?.addEventListener('click', () => dlg.close?.());
     box.querySelectorAll('[data-pay]').forEach((btn) => (btn.onclick = () => (dlg.close?.(), payStep({ id: btn.dataset.pay }))));
+    box.querySelectorAll('[data-receipt-open]').forEach((btn) => (btn.onclick = () => window.RFReceipt.open(btn.dataset.receiptOpen)));
+    // The Telegram button "QR-kod va chekni ochish" lands on #/bookings?receipt=<id>.
+    const want = (location.hash.match(/[?&]receipt=([0-9a-f-]{36})/) || [])[1];
+    if (want && window.RFReceipt && !box.dataset.receiptShown) {
+      box.dataset.receiptShown = '1';
+      window.RFReceipt.open(want);
+    }
     box.querySelectorAll('[data-cancel]').forEach((btn) => {
       btn.onclick = async () => {
         if (!confirm(c('bkCancelAsk'))) return;

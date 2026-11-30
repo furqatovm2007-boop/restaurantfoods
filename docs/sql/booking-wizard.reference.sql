@@ -1,0 +1,41 @@
+-- 🧭 4-step booking wizard, 20-minute card-transfer window, receipt + QR, Telegram confirmation — REFERENCE ONLY.
+-- Bookings, deposits and settings live in Cloudflare D1 (not Supabase: Supabase holds only Auth and the demo rooms),
+-- and the feature runs on the EXISTING D1 schema, so nothing has to be run. Requested column → where it lives:
+--
+--   qr_token              → bookings.pass_code (16 random base32 chars, unique; QR payload "RFB1:<pass_code>",
+--                            created with the booking — app/booking-pass.ts ensurePassCode)
+--   booking_code          → derived, stable: 'RF-' || YYMMDD(date) || '-' || first 6 hex of id
+--                            (app/booking-pass.ts receiptNumber) — printed on the receipt, Telegram and check-in
+--   payment_status        → bookings.deposit_status
+--                            'not_required' (no prepayment → status 'confirmed' at once)
+--                            'p2p_wait'     pending_payment (20 minutes)
+--                            'p2p_review'   receipt_submitted ("To‘lov qildim"; never expired by the timer)
+--                            'p2p_paid'     approved (status 'confirmed')
+--                            'expired'      cancelled_unpaid (status 'cancelled')
+--                            'p2p_fake'     rejected by the restaurant / fake receipt (status 'cancelled')
+--   paid_amount           → app_settings 'p2p:<booking>' $.paid   (or deposits.amount when state = 'paid')
+--   remaining_amount      → app_settings 'p2p:<booking>' $.remaining (receipt: total − paid, app/booking-money.ts)
+--   payment_expires_at    → created_at + 20 minutes (app/payment-window.ts); also 'p2p:<booking>' $.until (ms)
+--   payment_receipt_url   → app_settings 'p2p:<booking>' $.receiptKey = R2 'receipts/<booking>-<hash>.<ext>' (private;
+--                            served only by GET /api/bookings/p2p?id=…&receipt=1 to the guest, the restaurant's staff,
+--                            an admin)
+--   special note          → app_settings 'bnote:<booking>'
+--
+-- Optional real columns later (manual migration, back up first; NOT applied):
+-- ALTER TABLE bookings ADD COLUMN booking_code TEXT;
+-- ALTER TABLE bookings ADD COLUMN paid_amount INTEGER NOT NULL DEFAULT 0;
+-- ALTER TABLE bookings ADD COLUMN remaining_amount INTEGER NOT NULL DEFAULT 0;
+-- ALTER TABLE bookings ADD COLUMN payment_expires_at TEXT;
+-- ALTER TABLE bookings ADD COLUMN payment_receipt_url TEXT;
+-- UPDATE bookings SET
+--   booking_code = 'RF-' || substr(replace(date,'-',''),3) || '-' || upper(substr(replace(id,'-',''),1,6)),
+--   paid_amount = COALESCE((SELECT json_extract(value,'$.paid') FROM app_settings WHERE key='p2p:'||bookings.id),0),
+--   remaining_amount = COALESCE((SELECT json_extract(value,'$.remaining') FROM app_settings WHERE key='p2p:'||bookings.id),0);
+-- CREATE UNIQUE INDEX IF NOT EXISTS bookings_pass_code_idx ON bookings(pass_code) WHERE pass_code IS NOT NULL;
+
+-- Read-only checks:
+-- Card transfers waiting for the restaurant's ✅ (Zakazlar shows the same list):
+SELECT b.id, b.restaurant_id, b.date, b.slot, json_extract(s.value,'$.deposit') AS amount, json_extract(s.value,'$.receiptKey') AS receipt
+FROM bookings b JOIN app_settings s ON s.key = 'p2p:' || b.id WHERE b.status = 'pending' AND b.deposit_status = 'p2p_review';
+-- Bookings without a QR code yet (should be none for active ones):
+SELECT id, status FROM bookings WHERE status IN ('pending','confirmed') AND pass_code IS NULL;

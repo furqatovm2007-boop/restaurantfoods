@@ -2,6 +2,7 @@ import { env } from 'cloudflare:workers';
 import qrcode from 'qrcode-generator';
 import { telegram, html, site, mainKeyboard } from './telegram';
 import { ensurePassCode, PASS_PREFIX, receiptNumber } from './booking-pass';
+import { bookingMoney, itemsLine } from './booking-money';
 import { liveTables, freeNow } from './live-tables';
 import { countedReview } from './review-rules';
 import { SIMPLE_MVP_MODE } from './mvp';
@@ -463,6 +464,56 @@ export async function sendBookingPass(bookingId: string): Promise<'sent' | 'not_
     if (code && (await sendPng(b.chat, await qrPng(PASS_PREFIX + code), caption, keyboard))) return 'sent';
     const ok = await telegram('sendMessage', { chat_id: b.chat, text: caption + (code ? `\n\n${t.code}: <code>${code}</code>` : ''), parse_mode: 'HTML', reply_markup: keyboard });
     return ok ? 'sent' : 'failed';
+  } catch {
+    return 'failed';
+  }
+}
+
+/*
+ * ✅ "Broningiz tasdiqlandi!" to the guest's own Telegram, the moment a booking becomes confirmed (at once for a
+ * booking with no prepayment, or when the restaurant / owner approves the card transfer): restaurant, date and
+ * time, table, guests, the booking code, the pre-ordered dishes and decorations, and the money breakdown
+ * (Jami summa / To‘landi / Qoldiq — kassada to‘lanadi), with the QR pass as the photo and a Mini App button
+ * "QR-kod va chekni ochish" straight to this booking's receipt (#/bookings?receipt=<id>). The result is the real
+ * delivery, as sendBookingPass. Never throws.
+ */
+const CONFIRMED_TEXT: Record<Lang, { head: string; code: string; table: string; guests: string; dishes: string; decor: string; total: string; paid: string; rest: string; open: string; show: string }> = {
+  uz: { head: '✅ Broningiz tasdiqlandi!', code: 'Bron kodi', table: 'stol', guests: 'kishi', dishes: 'Taomlar', decor: 'Dekoratsiyalar', total: 'Jami summa', paid: 'To‘landi', rest: 'Qoldiq (kassada to‘lanadi)', open: '🧾 QR-kod va chekni ochish', show: 'Restoranga kelganda shu QR kodni ko‘rsating.' },
+  ru: { head: '✅ Ваша бронь подтверждена!', code: 'Код брони', table: 'стол', guests: 'гостей', dishes: 'Блюда', decor: 'Декор', total: 'Итого', paid: 'Оплачено', rest: 'Остаток (оплата на кассе)', open: '🧾 Открыть QR-код и чек', show: 'Покажите этот QR-код в ресторане.' },
+  en: { head: '✅ Your booking is confirmed!', code: 'Booking code', table: 'table', guests: 'guests', dishes: 'Dishes', decor: 'Decorations', total: 'Total', paid: 'Paid', rest: 'Remaining (pay at the till)', open: '🧾 Open the QR code and receipt', show: 'Show this QR code at the restaurant.' },
+};
+const som = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' so‘m';
+export async function confirmedMessage(bookingId: string, l: Lang) {
+  const b = await env.DB!.prepare("SELECT b.*,r.name AS restaurant_name,r.service_fee_percent FROM bookings b JOIN restaurants r ON r.id=b.restaurant_id WHERE b.id=?").bind(bookingId).first<any>();
+  if (!b) return null;
+  const t = CONFIRMED_TEXT[l],
+    m = await bookingMoney(b),
+    line = itemsLine(m.items);
+  const group = parseGroup(b.group_tables || null);
+  const head = [
+    `<b>${t.head}</b>`,
+    `🏠 <b>${html(b.restaurant_name)}</b>`,
+    `📅 ${html(b.date)} · 🕒 ${html(String(b.slot).slice(0, 5))}${b.end_slot ? '–' + html(String(b.end_slot).slice(0, 5)) : ''}`,
+    `🪑 ${group ? group.tables.map((n: number) => '#' + n).join(', ') : '#' + b.table_number} ${t.table} · 👥 ${b.guests} ${t.guests}`,
+    `🔖 ${t.code}: <b>#${m.bookingCode}</b>`,
+    line.dishes ? `🍽 ${t.dishes}: ${html(line.dishes)}` : '',
+    line.decor ? `🎀 ${t.decor}: ${html(line.decor)}` : '',
+  ].filter(Boolean);
+  const money = m.total ? [`🧾 ${t.total}: <b>${som(m.total)}</b>`, `✅ ${t.paid}: <b>${som(m.paid)}</b>`, `💳 ${t.rest}: <b>${som(m.remaining)}</b>`] : [];
+  const text = [head.join('\n'), money.join('\n'), t.show].filter(Boolean).join('\n\n');
+  return { b, text, keyboard: { inline_keyboard: [[{ text: t.open, web_app: { url: miniAppUrl('/bookings?receipt=' + b.id, l) } }]] } };
+}
+export async function sendBookingConfirmed(bookingId: string): Promise<'sent' | 'not_linked' | 'failed'> {
+  try {
+    const row = await env.DB!.prepare("SELECT b.id,b.pass_code,COALESCE(NULLIF(a.telegram_chat_id,''),c.value) AS chat FROM bookings b LEFT JOIN accounts a ON a.id=b.user_id LEFT JOIN app_settings c ON c.key='bookchat:'||b.id WHERE b.id=?").bind(bookingId).first<any>();
+    if (!row) return 'failed';
+    if (!row.chat) return 'not_linked';
+    const msg = await confirmedMessage(bookingId, await chatLang(row.chat));
+    if (!msg) return 'failed';
+    const code = await ensurePassCode(row.id, row.pass_code);
+    // The QR as the photo (caption ≤ 1024); a long pre-order falls back to the text message.
+    if (code && msg.text.length <= 1024 && (await sendPng(row.chat, await qrPng(PASS_PREFIX + code), msg.text, msg.keyboard))) return 'sent';
+    return (await telegram('sendMessage', { chat_id: row.chat, text: msg.text, parse_mode: 'HTML', reply_markup: msg.keyboard })) ? 'sent' : 'failed';
   } catch {
     return 'failed';
   }

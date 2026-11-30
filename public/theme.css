@@ -3164,3 +3164,124 @@ html:root body .mvp-card-body h3{display:-webkit-box;-webkit-line-clamp:2;-webki
 html:root body .amen-filters,html:root body .mvp-tabs,html:root body .quick-filters,html:root body .hp-cats,html:root body .mm-cats,html:root body .meal-category-tabs,html:root body .rf-dec-pills,html:root body .cabinet-tabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);padding-right:28px}
 
 html:root body .mvp-pay-left{margin:6px 0;font-weight:700;font-variant-numeric:tabular-nums;color:#b45309;font-size:.88rem;line-height:1.35}html:root body .mvp-pay-left.is-urgent{color:#dc2626}html:root body:not([data-theme='light']) .mvp-pay-left{color:#fcd34d}html:root body:not([data-theme='light']) .mvp-pay-left.is-urgent{color:#fca5a5}html:root body .mvp-refund-rule{margin:6px 0 10px;font-size:.8rem;line-height:1.4;opacity:.85}
+/* 🧭 4-step booking wizard (public/mvp.js bookingWizard) — dark #12131A / #1B1D26, light #F4F0E8 / #FAF7F2 */
+html:root body .rfw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
+html:root body .rfw>*,html:root body .rfw-step>*{min-width:0;max-width:100%}
+html:root body .rfw-step{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+html:root body .rfw-step[hidden]{display:none}
+html:root body .rfw-head{position:sticky;top:var(--rf-top-h,56px);z-index:5;background:#12131A;padding:10px 2px 8px;margin:0 -2px}
+html:root body .rfw-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+html:root body .rfw-steps li{min-width:0}
+html:root body .rfw-steps button{all:unset;box-sizing:border-box;width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;text-align:center;min-height:44px;touch-action:manipulation}
+html:root body .rfw-steps button:disabled{cursor:default}
+html:root body .rfw-num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:#1B1D26;color:#9aa0b4;border:1.5px solid #2c2f3d}
+html:root body .rfw-lbl{font-size:11px;line-height:1.2;color:#9aa0b4;font-weight:600;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html:root body .rfw-steps li.is-on .rfw-num{background:#10b981;border-color:#10b981;color:#06140f}
+html:root body .rfw-steps li.is-on .rfw-lbl{color:#ecfdf5}
+html:root body .rfw-steps li.is-done .rfw-num{background:rgba(16,185,129,.16);border-color:#10b981;color:#34d399}
+html:root body .rfw-steps li.is-done .rfw-lbl{color:#a7f3d0}
+html:root body .rfw-bar{height:4px;border-radius:4px;background:#1B1D26;margin-top:8px;overflow:hidden}
+html:root body .rfw-bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#10b981,#34d399);border-radius:4px;transition:width .35s ease}
+html:root body .rfw-hint{margin:0}
+html:root body .rfw-foot{position:sticky;bottom:calc(var(--rf-nav-h,64px) + 8px);z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px;border-radius:16px;background:#1B1D26;border:1px solid #2a2d3a;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+html:root body .rfw-foot .primary{flex:1 1 180px;min-height:48px}
+html:root body .rfw-foot .quiet{min-height:48px}
+html:root body .rfw-sub{display:flex;flex-direction:column;min-width:0;flex:1 1 110px}
+html:root body .rfw-sub small{color:#9aa0b4;font-size:12px}
+html:root body .rfw-sub b{font-size:17px;color:#ecfdf5;font-variant-numeric:tabular-nums}
+html:root body .rfw-skip{flex:1 1 100%;background:none;border:0;color:#9aa0b4;text-decoration:underline;font-size:13px;min-height:32px;cursor:pointer}
+html:root body .rfw-decor summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:6px}
+html:root body .rfw-dec-list{display:grid;gap:8px}
+html:root body .rfw-dec{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid #2a2d3a}
+html:root body .rfw-dec.on{border-color:#10b981}
+html:root body .rfw-dec img,html:root body .rfw-dec-ph{width:48px;height:48px;border-radius:10px;object-fit:cover;display:grid;place-items:center;background:#12131A}
+html:root body .rfw-dec div{min-width:0;display:flex;flex-direction:column}
+html:root body .rfw-dec div b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:root body .rfw-dec small{color:#9aa0b4}
+html:root body .rfw-qty{display:flex;align-items:center;gap:6px}
+html:root body .rfw-qty button{width:34px;height:34px;border-radius:10px;border:1px solid #2c2f3d;background:#12131A;color:inherit;font-size:18px;touch-action:manipulation}
+html:root body .rfw-qty button:disabled{opacity:.35}
+html:root body .rfw-picked{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px;border-radius:14px;border:1.5px solid #10b981;background:rgba(16,185,129,.08)}
+html:root body .rfw-picked p{margin:0;display:flex;flex-direction:column;gap:2px;flex:1 1 180px;min-width:0}
+html:root body .rfw-picked p span{font-size:12px;color:#34d399;font-weight:700}
+html:root body .rfw-picked .primary{flex:1 1 160px;min-height:46px}
+html:root body .rfw-card{background:#1B1D26;border:1px solid #2a2d3a;border-radius:18px;padding:16px}
+html:root body .rfw-card h2{margin:0 0 10px;font-size:18px}
+html:root body .rfw-card h3{margin:14px 0 6px;font-size:14px;color:#c7cbd9}
+html:root body .rfw-dl{display:grid;gap:8px;margin:0}
+html:root body .rfw-dl div{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:8px}
+html:root body .rfw-dl dt{color:#9aa0b4;font-size:13px}
+html:root body .rfw-dl dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+html:root body .rfw-card ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+html:root body .rfw-card li{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+html:root body .rfw-card li span{min-width:0;overflow-wrap:anywhere}
+html:root body .rfw-edit{background:none;border:0;color:#34d399;padding:6px 0;cursor:pointer;font-weight:600}
+html:root body .rfw-money{margin:12px 0 0;padding-top:12px;border-top:1px dashed #3a3d4b;display:grid;gap:6px}
+html:root body .rfw-money div{display:flex;justify-content:space-between;gap:10px}
+html:root body .rfw-money dt{color:#c7cbd9}
+html:root body .rfw-money dd{margin:0;font-weight:800;font-variant-numeric:tabular-nums}
+html:root body .rfw-money .pre dd{color:#34d399}
+html:root body .rfw-money .rest dd{color:#fcd34d}
+html:root body .rfw-paynote{margin:10px 0 0;font-size:13px;color:#9aa0b4}
+html:root body .rfw-note{display:grid;gap:6px}
+html:root body .rfw-note textarea{width:100%;box-sizing:border-box;border-radius:12px;padding:10px;resize:vertical;min-height:64px}
+html:root body .rfw-paybox{background:#1B1D26;border:1px solid #2a2d3a;border-radius:18px;padding:16px}
+html:root body .rfw-paybox .mvp-pay-left{font-size:1rem}
+html:root body .rfw-checking{margin:12px 0 0;padding:12px;border-radius:14px;background:rgba(252,211,77,.1);border:1px solid rgba(252,211,77,.35)}
+html:root body .rfw-checking.bad{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.4)}
+html:root body .rfw-done{text-align:center}
+html:root body .rfw-done h2{margin:6px 0 12px}
+html:root body .rfw-entry .rfw-mini{list-style:none;margin:6px 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:#9aa0b4}
+html:root body .rfw-entry .rfw-mini b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(16,185,129,.18);color:#34d399;font-size:11px;margin-right:2px}
+html:root body .rfw-entry-go{display:flex;justify-content:center;align-items:center;min-height:50px;font-size:16px;width:100%;box-sizing:border-box}
+/* Receipt: status badge, code, QR on pure white, money lines, inline mount */
+html:root body .rf-rc-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:6px 0 10px}
+html:root body .rf-rc-badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;background:#e5e7eb;color:#111}
+html:root body .rf-rc-badge.st-confirmed,html:root body .rf-rc-badge.st-completed{background:#d1fae5;color:#065f46}
+html:root body .rf-rc-badge.st-pay,html:root body .rf-rc-badge.st-review,html:root body .rf-rc-badge.st-pending{background:#fef3c7;color:#92400e}
+html:root body .rf-rc-badge.st-cancelled,html:root body .rf-rc-badge.st-no_show{background:#fee2e2;color:#991b1b}
+html:root body .rf-rc-code{font-size:13px;color:#374151}
+html:root body .rf-qr-card{background:#fff;padding:16px;border-radius:16px;border:1px solid #e5e7eb;display:flex;flex-direction:column;align-items:center;gap:4px;margin:0 auto 12px;max-width:260px;text-align:center;color:#111}
+html:root body .rf-qr-card .rf-qr{width:200px;height:200px;max-width:100%}
+html:root body .rf-qr-card b{font-size:15px;letter-spacing:.04em}
+html:root body .rf-qr-card small{color:#4b5563;font-size:12px}
+html:root body .rf-rc-note{margin:8px 0;font-size:13px;color:#374151}
+html:root body .rf-rc-sum{margin:12px 0 4px;padding:10px 12px;border-radius:12px;background:#f3f4f6;display:grid;gap:4px}
+html:root body .rf-rc-sum div{display:flex;justify-content:space-between;gap:10px}
+html:root body .rf-rc-sum dt{color:#374151}
+html:root body .rf-rc-sum dd{margin:0;font-weight:800;color:#111;font-variant-numeric:tabular-nums}
+html:root body .rf-rc-sum .paid dd{color:#047857}
+html:root body .rf-rc-sum .due dt,html:root body .rf-rc-sum .due dd{font-size:16px}
+html:root body .rf-receipt-actions{display:flex;flex-wrap:wrap;gap:8px;padding:12px}
+html:root body .rf-receipt-actions>*{flex:1 1 140px;min-height:44px;display:inline-flex;justify-content:center;align-items:center;text-align:center;box-sizing:border-box}
+html:root body .rf-receipt-inline{border-radius:18px;background:#1B1D26;border:1px solid #2a2d3a;padding:10px}
+html:root body .rf-scan-money{margin:8px 0;display:grid;gap:4px}
+html:root body .rf-scan-money div{display:flex;justify-content:space-between;gap:10px}
+html:root body .rf-scan-money dd{margin:0;font-weight:800}
+html:root body .rf-scan-money .due dd{color:#fcd34d}
+/* Light — Warm Cream */
+html:root body[data-theme='light'] .rfw-head{background:#F4F0E8}
+html:root body[data-theme='light'] .rfw-num{background:#FAF7F2;border-color:#e3dccd;color:#6b6457}
+html:root body[data-theme='light'] .rfw-lbl{color:#6b6457}
+html:root body[data-theme='light'] .rfw-steps li.is-on .rfw-num{background:#047857;border-color:#047857;color:#fff}
+html:root body[data-theme='light'] .rfw-steps li.is-on .rfw-lbl{color:#1f2a24}
+html:root body[data-theme='light'] .rfw-steps li.is-done .rfw-num{background:#d1fae5;border-color:#047857;color:#047857}
+html:root body[data-theme='light'] .rfw-steps li.is-done .rfw-lbl{color:#047857}
+html:root body[data-theme='light'] .rfw-bar{background:#e8e1d3}
+html:root body[data-theme='light'] .rfw-foot,html:root body[data-theme='light'] .rfw-card,html:root body[data-theme='light'] .rfw-paybox,html:root body[data-theme='light'] .rf-receipt-inline{background:#FAF7F2;border-color:#e3dccd;box-shadow:0 8px 24px rgba(60,45,20,.08)}
+html:root body[data-theme='light'] .rfw-sub small,html:root body[data-theme='light'] .rfw-skip,html:root body[data-theme='light'] .rfw-dl dt,html:root body[data-theme='light'] .rfw-paynote,html:root body[data-theme='light'] .rfw-dec small{color:#6b6457}
+html:root body[data-theme='light'] .rfw-sub b{color:#1f2a24}
+html:root body[data-theme='light'] .rfw-card h3,html:root body[data-theme='light'] .rfw-money dt{color:#3d3a33}
+html:root body[data-theme='light'] .rfw-money{border-color:#d8cfbd}
+html:root body[data-theme='light'] .rfw-money .pre dd{color:#047857}
+html:root body[data-theme='light'] .rfw-money .rest dd{color:#b45309}
+html:root body[data-theme='light'] .rfw-edit{color:#047857}
+html:root body[data-theme='light'] .rfw-dec{background:#fff;border-color:#e3dccd}
+html:root body[data-theme='light'] .rfw-dec-ph,html:root body[data-theme='light'] .rfw-qty button{background:#F4F0E8;border-color:#e3dccd}
+html:root body[data-theme='light'] .rfw-picked{background:#ecfdf5;border-color:#047857}
+html:root body[data-theme='light'] .rfw-picked p span{color:#047857}
+html:root body[data-theme='light'] .rfw-checking{background:#fffbeb;border-color:#fcd34d}
+html:root body[data-theme='light'] .rfw-entry .rfw-mini{color:#6b6457}
+html:root body[data-theme='light'] .rfw-entry .rfw-mini b{background:#d1fae5;color:#047857}
+html:root body[data-theme='light'] .rf-scan-money .due dd{color:#b45309}
+html:root body .rfw-paybox h2{font-size:20px;line-height:1.25;margin:0 0 8px}html:root body .rfw-done h2{font-size:22px}

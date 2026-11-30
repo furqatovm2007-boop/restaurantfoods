@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { ApiError } from './http';
-import { telegram, html, notifyBooking, customerLines } from './telegram';
+import { telegram, html, notifyBooking, customerLines, restaurantChats } from './telegram';
 import { adminChats } from './health';
 import { CENTRAL_PAYMENT_CARD, CENTRAL_PAYMENT_HOLDER, SUPER_ADMIN_TG_ID } from './mvp';
 import { imageContent } from './image-content';
@@ -12,18 +12,21 @@ import { paymentDeadline } from './payment-window';
 import { bookingStartMs } from './booking-rules';
 
 /*
- * Prepayment by card transfer to ONE central card (SIMPLE_MVP_MODE), checked by hand by the site owner:
- *  1. the quick booking holds the table (status pending, deposit_status "p2p_wait") for 30 minutes and shows
- *     the card, the holder and the exact amount; the restaurant is NOT told yet;
- *  2. the guest uploads the receipt screenshot: the same image (SHA-256) is never accepted twice; it goes as a
- *     photo to the owner's Telegram (SUPER_ADMIN_TG_ID, else the admin chats) with the amount, the order time,
- *     restaurant, table, guest and dishes, and three buttons; deposit_status becomes "p2p_review";
+ * Prepayment by card transfer (the restaurant's own card, else ONE central card), checked by hand:
+ *  1. the quick booking holds the table (status pending, deposit_status "p2p_wait") for 20 minutes
+ *     (app/payment-window.ts) and shows the card, the holder and the exact amount;
+ *  2. the guest taps "To‘lov qildim", with a receipt screenshot or without one: the same image (SHA-256) is never
+ *     accepted twice and is kept in R2 (receipts/…); the owner's Telegram (SUPER_ADMIN_TG_ID, else the admin
+ *     chats) gets it with the amount, the order time, restaurant, table, guest and dishes and three buttons, and
+ *     when the money went to the RESTAURANT's card the restaurant's chats (owner / managers) get it too with
+ *     "✅ To‘lovni tasdiqlash" / "❌ Rad etish" — the same two actions are on the staff's Zakazlar
+ *     (POST /api/manage action 'p2p_decide'); deposit_status becomes "p2p_review" (never expired by the timer);
  *  3. ✅ Pul tushdi → confirmed + "p2p_paid", the restaurant gets the booking card ("Oldindan to‘lov markaziy
  *     hisobga qabul qilindi") and the guest a Telegram message; ⚠️ Chek noaniq → the guest is asked for a clear
  *     receipt (30 more minutes); 🚫 Soxta chek → the booking is cancelled and the phone + Telegram are banned.
  * No migration: the details live in app_settings (p2p:<bookingId>, p2phash:<sha256>).
  */
-export const P2P_HOLD_MS = 30 * 60000;
+export const P2P_HOLD_MS = 20 * 60000;
 export const DUPLICATE_RECEIPT = 'Bu chek rasmi avval ishlatilgan! Iltimos, yangi to‘lov chekini yuklang.';
 const MAX_BYTES = 5 * 1024 * 1024;
 
@@ -77,6 +80,9 @@ export interface P2PState {
   until: number;
   createdAt: number;
   hash?: string;
+  receiptKey?: string;
+  submittedAt?: number;
+  approvedAt?: number;
 }
 export const totalOf = (s: P2PState) => Number(s.total ?? s.amount) || 0;
 export const minDepositOf = (s: P2PState) => Math.min(totalOf(s), Number(s.minDeposit ?? totalOf(s)) || totalOf(s));
@@ -103,7 +109,7 @@ const saveState = (id: string, s: P2PState) =>
 /** Called by the quick booking right after the insert (deposit_status already "p2p_wait"). */
 export async function startP2P(id: string, total: number, minDeposit = total, now = Date.now(), restaurantId = '') {
   const to = restaurantId ? await payeeFor(restaurantId) : { payee: 'central' as const, clickPayUrl: '', card: p2pCard().card, holder: p2pCard().holder };
-  // The deadline (app/payment-window.ts): MIN(now + 2 h, booking time − 2 h), at least 15 minutes.
+  // The deadline (app/payment-window.ts): 20 minutes from now.
   const bk = await env.DB!.prepare('SELECT date,slot FROM bookings WHERE id=?').bind(id).first<{ date: string; slot: string }>();
   const until = bk ? paymentDeadline(now, bookingStartMs(bk.date, String(bk.slot).slice(0, 5))) : now + P2P_HOLD_MS;
   const state: P2PState = { amount: total, total, minDeposit: Math.min(total, minDeposit), paymentStatus: 'pending', until, createdAt: now, ...to };
@@ -151,6 +157,9 @@ export const ownerKeyboard = (id: string) => ({
   inline_keyboard: [[{ text: '✅ Pul tushdi (Tasdiqlash)', callback_data: 'pp:ok:' + id }], [{ text: '⚠️ Chek noaniq (Qayta so‘rash)', callback_data: 'pp:re:' + id }], [{ text: '🚫 Soxta chek (Bloklash)', callback_data: 'pp:ban:' + id }]],
 });
 
+/** The restaurant's own buttons (no ban: that stays with the platform owner). */
+export const restaurantKeyboard = (id: string) => ({ inline_keyboard: [[{ text: '✅ To‘lovni tasdiqlash', callback_data: 'pp:ok:' + id }, { text: '❌ Rad etish', callback_data: 'pp:no:' + id }]] });
+
 async function sendPhoto(chatId: string, bytes: Uint8Array, type: string, caption: string, reply_markup: unknown) {
   const token = env.TELEGRAM_BOT_TOKEN?.trim();
   if (!token) return false;
@@ -171,7 +180,8 @@ async function sendPhoto(chatId: string, bytes: Uint8Array, type: string, captio
 async function readImage(request: Request) {
   if (Number(request.headers.get('content-length')) > MAX_BYTES) throw new ApiError(413, 'Rasm 5 MB dan kichik bo‘lsin.');
   const bytes = new Uint8Array(await request.arrayBuffer());
-  if (!bytes.length) throw new ApiError(400, 'Chek rasmi yuborilmadi.');
+  // "To‘lov qildim" without a screenshot: allowed (the restaurant checks its card statement).
+  if (!bytes.length) return null;
   if (bytes.length > MAX_BYTES) throw new ApiError(413, 'Rasm 5 MB dan kichik bo‘lsin.');
   const content = imageContent(bytes);
   if (!content) throw new ApiError(400, 'Rasm ochilmadi. Chekning JPG yoki PNG skrinshotini tanlang.');
@@ -191,30 +201,76 @@ export async function submitReceipt(id: string, userId: string, request: Request
   const total = totalOf(state),
     deposit = depositRaw === undefined || depositRaw === null || depositRaw === '' ? total : Math.round(Number(depositRaw));
   if (!Number.isFinite(deposit) || deposit < minDepositOf(state) || deposit > total) throw new ApiError(400, `Avans ${money(minDepositOf(state))} dan ${money(total)} so‘mgacha bo‘lishi kerak.`);
-  const { bytes, type } = await readImage(request);
-  const hash = await sha256Hex(bytes);
+  const image = await readImage(request);
+  const hash = image ? await sha256Hex(image.bytes) : '';
   // The same picture is accepted once, for any booking.
-  const fresh = await env.DB!.prepare("INSERT INTO app_settings (key,value,updated_at,updated_by) VALUES (?,?,?,'p2p') ON CONFLICT(key) DO NOTHING").bind('p2phash:' + hash, id, new Date(now).toISOString()).run();
-  if (!fresh.meta.changes) throw new ApiError(409, DUPLICATE_RECEIPT);
+  if (image) {
+    const fresh = await env.DB!.prepare("INSERT INTO app_settings (key,value,updated_at,updated_by) VALUES (?,?,?,'p2p') ON CONFLICT(key) DO NOTHING").bind('p2phash:' + hash, id, new Date(now).toISOString()).run();
+    if (!fresh.meta.changes) throw new ApiError(409, DUPLICATE_RECEIPT);
+  }
   const full = await loadGuestBooking(id);
   if (!full) throw new ApiError(404, 'Bron topilmadi.');
+  // The receipt kept privately in R2 (receipts/<booking>-<hash>.<ext>): staff open it through /api/bookings/p2p.
+  let receiptKey = '';
+  const bucket = (env as any).BUCKET;
+  if (image && bucket)
+    try {
+      receiptKey = 'receipts/' + id + '-' + hash.slice(0, 12) + '.' + (image.type.split('/')[1] || 'jpg');
+      await bucket.put(receiptKey, image.bytes, { httpMetadata: { contentType: image.type } });
+    } catch {
+      receiptKey = '';
+    }
   const payee = state.payee === 'restaurant' ? `restoran kartasi ${state.card || ''}${state.clickPayUrl ? ' yoki Click (restoran)' : ''}` : state.payee === 'click' ? 'Click (restoran hisobi)' : 'markaziy karta';
-  const caption = ownerCaption({ ...full, preorder_items: b.preorder_items, end_slot: b.end_slot }, deposit, now, total, payee);
+  const caption = ownerCaption({ ...full, preorder_items: b.preorder_items, end_slot: b.end_slot }, deposit, now, total, payee) + (image ? '' : '\n\n⚠️ <b>Chek rasmi yuklanmadi</b> — mijoz “To‘lov qildim” tugmasini bosdi. Karta tushumini tekshiring.');
+  const send = (chat: string, keyboard: unknown) => (image ? sendPhoto(chat, image.bytes, image.type, caption, keyboard) : telegram('sendMessage', { chat_id: chat, text: caption.slice(0, 4000), parse_mode: 'HTML', reply_markup: keyboard }).then(Boolean));
   let sent = false;
-  for (const chat of await ownerChats()) if (await sendPhoto(chat, bytes, type, caption, ownerKeyboard(id))) sent = true;
+  for (const chat of await ownerChats()) if (await send(chat, ownerKeyboard(id))) sent = true;
+  // The money went to the restaurant's own card: the restaurant (owner / managers) approves it too.
+  if (state.payee === 'restaurant') for (const chat of await restaurantChats(full.restaurant_id)) if (await send(chat, restaurantKeyboard(id))) sent = true;
   if (!sent) {
-    await env.DB!.prepare('DELETE FROM app_settings WHERE key=?').bind('p2phash:' + hash).run();
-    throw new ApiError(503, 'Chekni hozir yuborib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.');
+    if (hash) await env.DB!.prepare('DELETE FROM app_settings WHERE key=?').bind('p2phash:' + hash).run();
+    throw new ApiError(503, 'To‘lov xabarini hozir yuborib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.');
   }
   await env.DB!.prepare("UPDATE bookings SET deposit_status='p2p_review' WHERE id=? AND deposit_status='p2p_wait'").bind(id).run();
-  await saveState(id, { ...state, hash, deposit });
-  return { ok: true, status: 'p2p_review', deposit, total, remaining: total - deposit };
+  await saveState(id, { ...state, hash, deposit, receiptKey, submittedAt: now });
+  return { ok: true, status: 'p2p_review', deposit, total, remaining: total - deposit, receipt: !!image };
+}
+
+/**
+ * ✅ The payment is approved (the platform owner's Telegram, the restaurant's Telegram, or Zakazlar): confirmed +
+ * "p2p_paid", the balance (paid / remaining) saved, the restaurant gets the booking card and the guest the
+ * "✅ Broningiz tasdiqlandi!" message with the QR and the money breakdown. False when the state already changed.
+ */
+export async function confirmP2P(id: string) {
+  const res = await env.DB!.prepare("UPDATE bookings SET status='confirmed',deposit_status='p2p_paid' WHERE id=? AND status='pending' AND deposit_status='p2p_review'").bind(id).run();
+  if (!res.meta.changes) return false;
+  const state = await p2pState(id);
+  if (state) {
+    const total = totalOf(state),
+      paid = Math.min(total, Number(state.deposit ?? total) || 0),
+      remaining = total - paid;
+    await saveState(id, { ...state, paid, remaining, paymentStatus: remaining > 0 ? 'partially_paid' : 'paid', approvedAt: Date.now() });
+  }
+  await notifyBooking(id);
+  const { sendBookingConfirmed } = await import('./telegram-menu');
+  await sendBookingConfirmed(id).catch(() => 'failed');
+  return true;
+}
+/** ❌ The payment did not arrive (the restaurant's "Rad etish"): the booking is cancelled, the table freed, the guest told. */
+export async function rejectP2P(id: string) {
+  const res = await env.DB!.prepare("UPDATE bookings SET status='cancelled',deposit_status='p2p_fake' WHERE id=? AND status='pending' AND deposit_status IN ('p2p_review','p2p_wait')").bind(id).run();
+  if (!res.meta.changes) return false;
+  await bookingFreed(id);
+  const b = await loadGuestBooking(id);
+  if (b?.customer_chat) await telegram('sendMessage', { chat_id: b.customer_chat, text: customerText.rejected });
+  return true;
 }
 
 const customerText = {
   ok: '✅ To‘lovingiz tasdiqlandi va stolingiz band qilindi!',
-  again: '⚠️ To‘lov cheki noaniq. Summa va vaqt aniq ko‘rinadigan chekni qayta yuklang: saytda “👤 Profil / Bronlarim” → “🧾 Chekni yuklash” (30 daqiqa ichida).',
+  again: '⚠️ To‘lov cheki noaniq. Summa va vaqt aniq ko‘rinadigan chekni qayta yuklang: saytda “👤 Profil / Bronlarim” → “🧾 Chekni yuklash” (20 daqiqa ichida).',
   fake: '🚫 To‘lov cheki tasdiqlanmadi, bron bekor qilindi.',
+  rejected: '❌ Restoran to‘lovni topmadi — bron bekor qilindi. Savollar bo‘lsa, restoranga qo‘ng‘iroq qiling.',
 };
 /** The owner's buttons under a receipt; only the owner's chats may press them. Null for other updates. */
 export async function handleP2P(update: any): Promise<string | null> {
@@ -223,38 +279,35 @@ export async function handleP2P(update: any): Promise<string | null> {
   const [, op, id] = cb.data.split(':');
   const chatId = String(cb.message.chat.id);
   const answer = (text = '') => telegram('answerCallbackQuery', { callback_query_id: cb.id, ...(text ? { text } : {}) });
-  if (!(await ownerChats()).includes(chatId) || !['ok', 're', 'ban'].includes(op) || !id) {
+  const b = id ? await loadGuestBooking(id) : null;
+  // The platform owner: ok / re / ban. The restaurant's own chats (only for money sent to the restaurant's card): ok / no.
+  const owner = (await ownerChats()).includes(chatId);
+  const state0 = !owner && b ? await p2pState(id) : null;
+  const restaurant = !owner && !!b && state0?.payee === 'restaurant' && (await restaurantChats(b.restaurant_id)).includes(chatId);
+  if (!id || (owner ? !['ok', 're', 'ban', 'no'].includes(op) : !restaurant || !['ok', 'no'].includes(op))) {
     await answer('Ruxsat yo‘q.');
     return 'p2p_denied';
   }
-  const b = await loadGuestBooking(id);
   if (!b || b.status !== 'pending' || b.deposit_status !== 'p2p_review') {
     await answer('Holat allaqachon o‘zgargan.');
     return 'p2p_stale';
   }
   const done = async (label: string) => {
     await answer(label);
-    const caption = String(cb.message.caption || '');
-    await telegram('editMessageCaption', { chat_id: chatId, message_id: cb.message.message_id, caption: (caption + '\n\n' + label).slice(0, 1024), reply_markup: { inline_keyboard: [] } });
+    // A receipt photo carries a caption; "To‘lov qildim" without a picture is a text message.
+    if (cb.message.photo || cb.message.caption != null) await telegram('editMessageCaption', { chat_id: chatId, message_id: cb.message.message_id, caption: (String(cb.message.caption || '') + '\n\n' + label).slice(0, 1024), reply_markup: { inline_keyboard: [] } });
+    else await telegram('editMessageText', { chat_id: chatId, message_id: cb.message.message_id, text: (String(cb.message.text || '') + '\n\n' + label).slice(0, 4096), reply_markup: { inline_keyboard: [] } });
   };
   const toGuest = (text: string) => (b.customer_chat ? telegram('sendMessage', { chat_id: b.customer_chat, text }) : null);
   if (op === 'ok') {
-    const res = await env.DB!.prepare("UPDATE bookings SET status='confirmed',deposit_status='p2p_paid' WHERE id=? AND status='pending' AND deposit_status='p2p_review'").bind(id).run();
-    if (!res.meta.changes) return (await answer('Holat allaqachon o‘zgargan.'), 'p2p_stale');
-    // paid = the advance sent, remaining = the rest, paid in the restaurant.
-    const state = await p2pState(id);
-    let balance: P2PState | null = null;
-    if (state) {
-      const total = totalOf(state),
-        paid = Math.min(total, Number(state.deposit ?? total) || 0),
-        remaining = total - paid;
-      balance = { ...state, paid, remaining, paymentStatus: remaining > 0 ? 'partially_paid' : 'paid' };
-      await saveState(id, balance);
-    }
+    if (!(await confirmP2P(id))) return (await answer('Holat allaqachon o‘zgargan.'), 'p2p_stale');
     await done('✅ Tasdiqlandi — restoranga yuborildi');
-    await notifyBooking(id);
-    if (b.customer_chat) await telegram('sendMessage', { chat_id: b.customer_chat, text: [customerText.ok, '', ...balanceLines(balance)].join('\n'), parse_mode: 'HTML' });
     return 'p2p_confirmed';
+  }
+  if (op === 'no') {
+    if (!(await rejectP2P(id))) return (await answer('Holat allaqachon o‘zgargan.'), 'p2p_stale');
+    await done('❌ Rad etildi — bron bekor qilindi');
+    return 'p2p_rejected';
   }
   if (op === 're') {
     const state = await p2pState(id);

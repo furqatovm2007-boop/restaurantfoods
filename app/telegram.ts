@@ -107,6 +107,8 @@ export function bookingText(b: BookingMessage) {
     items = JSON.parse(b.preorder_items || '[]');
   } catch {}
   for (const d of Array.isArray(items) ? items.filter((i) => String(i?.id).startsWith('decor:')) : []) lines.push(`🎀 <b>Dekoratsiya:</b> ${html(String(d.name || '').replace(/^🎀\s*/, ''))}${Number(d.quantity) > 1 ? ' × ' + Number(d.quantity) : ''} · ${(Number(d.price || 0) * Math.max(1, Number(d.quantity) || 1)).toLocaleString('ru-RU').replace(/[\s,]/g, ' ')} so‘m${d.note ? `\n   💬 ${html(String(d.note))}` : ''}`);
+  // The guest's special note from the booking wizard (app_settings bnote:<id>).
+  if ((b as any).booking_note) lines.push(`📝 <b>Izoh:</b> ${html(String((b as any).booking_note))}`);
   // Central-card prepayment: the 3-line balance (total / paid in advance / left to pay in the restaurant).
   if (b.p2p_state)
     try {
@@ -126,9 +128,12 @@ export const bookingKeyboard = (id: string) => ({
   inline_keyboard: [[{ text: '✅ Tasdiqlash (Confirm)', callback_data: 'b:c:' + id }, { text: '❌ Joy band (Reject)', callback_data: 'b:x:' + id }]],
 });
 
+/** A booking confirmed at once (no prepayment): the restaurant can still cancel it. */
+export const cancelKeyboard = (id: string) => ({ inline_keyboard: [[{ text: '❌ Bekor qilish (Cancel)', callback_data: 'b:x:' + id }]] });
+
 async function loadBooking(id: string) {
   return env.DB!.prepare(
-    "SELECT b.id,b.phone,b.table_number,b.date,b.slot,b.end_slot,b.guests,b.status,b.deposit_status,b.preorder_items,b.restaurant_id,r.name AS restaurant_name,r.telegram_chat_id,d.provider AS deposit_provider,a.name AS customer_name,COALESCE(NULLIF(a.telegram_chat_id,''),bc.value) AS customer_chat,u.value AS customer_username,ps.value AS p2p_state,gm.value AS group_tables FROM bookings b JOIN restaurants r ON r.id=b.restaurant_id LEFT JOIN app_settings ps ON ps.key='p2p:'||b.id LEFT JOIN app_settings gm ON gm.key='grpm:'||b.id LEFT JOIN deposits d ON d.booking_id=b.id LEFT JOIN accounts a ON a.id=b.user_id LEFT JOIN app_settings bc ON bc.key='bookchat:'||b.id LEFT JOIN app_settings u ON u.key='tguser:'||COALESCE(NULLIF(a.telegram_chat_id,''),bc.value) WHERE b.id=?",
+    "SELECT b.id,b.phone,b.table_number,b.date,b.slot,b.end_slot,b.guests,b.status,b.deposit_status,b.preorder_items,b.restaurant_id,r.name AS restaurant_name,r.telegram_chat_id,d.provider AS deposit_provider,a.name AS customer_name,COALESCE(NULLIF(a.telegram_chat_id,''),bc.value) AS customer_chat,u.value AS customer_username,ps.value AS p2p_state,gm.value AS group_tables,bn.value AS booking_note FROM bookings b JOIN restaurants r ON r.id=b.restaurant_id LEFT JOIN app_settings bn ON bn.key='bnote:'||b.id LEFT JOIN app_settings ps ON ps.key='p2p:'||b.id LEFT JOIN app_settings gm ON gm.key='grpm:'||b.id LEFT JOIN deposits d ON d.booking_id=b.id LEFT JOIN accounts a ON a.id=b.user_id LEFT JOIN app_settings bc ON bc.key='bookchat:'||b.id LEFT JOIN app_settings u ON u.key='tguser:'||COALESCE(NULLIF(a.telegram_chat_id,''),bc.value) WHERE b.id=?",
   )
     .bind(id)
     .first<BookingMessage & { restaurant_id: string; telegram_chat_id: string | null }>();
@@ -160,7 +165,7 @@ export async function notifyBooking(id: string) {
     const b = await loadBooking(id);
     if (!b) return false;
     let sent = false;
-    for (const chat_id of await restaurantChats(b.restaurant_id)) if (await telegram('sendMessage', { chat_id, text: bookingText(b), parse_mode: 'HTML', reply_markup: b.status === 'pending' ? bookingKeyboard(b.id) : undefined })) sent = true;
+    for (const chat_id of await restaurantChats(b.restaurant_id)) if (await telegram('sendMessage', { chat_id, text: bookingText(b), parse_mode: 'HTML', reply_markup: b.status === 'pending' ? bookingKeyboard(b.id) : b.status === 'confirmed' && (!b.deposit_status || b.deposit_status === 'not_required') ? cancelKeyboard(b.id) : undefined })) sent = true;
     return sent;
   } catch {
     return false;
@@ -216,6 +221,11 @@ const CUSTOMER_TEXT: Record<string, (restaurant: string) => string> = {
 export async function notifyCustomer(bookingId: string, kind: keyof typeof CUSTOMER_TEXT) {
   if (!telegramConfigured()) return false;
   try {
+    // ✅ Confirmed: the full "Broningiz tasdiqlandi!" with the QR, the code and paid / remaining (app/telegram-menu.ts).
+    if (kind === 'confirmed') {
+      const r = await import('./telegram-menu').then((m) => m.sendBookingConfirmed(bookingId)).catch(() => 'failed');
+      if (r === 'sent') return true; // else the short text below (a failed photo / message never loses the news)
+    }
     // The account's chat, or the chat that opened this booking's link from the success screen (bookchat:<id>).
     const b = await env.DB!.prepare("SELECT b.date,b.slot,b.end_slot,b.table_number,b.guests,r.name AS restaurant_name,r.address,r.latitude,r.longitude,COALESCE(a.telegram_chat_id,c.value) AS telegram_chat_id FROM bookings b JOIN restaurants r ON r.id=b.restaurant_id JOIN accounts a ON a.id=b.user_id LEFT JOIN app_settings c ON c.key='bookchat:'||b.id WHERE b.id=?").bind(bookingId).first<any>();
     if (!b?.telegram_chat_id) return false;

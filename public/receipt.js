@@ -11,9 +11,9 @@
 (() => {
   'use strict';
   const COPY = {
-    uz: { flowers: 'Guldasta (kartadan to‘langan)', grand: 'Umumiy (gullar bilan)', gift: 'Sovg‘a', bonus: 'Tug‘ilgan kun bonusi', minOrder: 'buyurtma kamida', promo: 'Promokod', discount: 'Chegirma', due: 'Depozitdan keyin to‘lanadi', title: 'Bron cheki', pass: 'Bron chiptasi', show: 'Restoranga kelganda shu QR kodni ko‘rsating.', receiptNo: 'Chek №', date: 'Sana', time: 'Vaqt', table: 'Stol', guests: 'Mehmonlar', dish: 'Taom', qty: 'Soni', price: 'Narxi', sum: 'Summa', subtotal: 'Taomlar', fee: 'Xizmat haqi', total: 'Jami to‘lov', noItems: 'Oldindan taom tanlanmagan — faqat stol broni.', deposit: 'Depozit', paid: 'to‘langan', pending: 'kutilmoqda', print: 'Chekni chop etish', pdf: 'Chekni yuklab olish (PDF)', close: 'Yopish', payNote: 'To‘lov restoranda amalga oshiriladi.', status: { pending: 'Tasdiq kutilmoqda', confirmed: 'Tasdiqlangan', completed: 'Yakunlangan', cancelled: 'Bekor qilingan', no_show: 'Kelmagan' }, arrived: 'Mijoz keldi', error: 'Chekni ochib bo‘lmadi.', code: 'Kod', currency: 'so‘m', inactive: 'Bron faol emas — chipta yaroqsiz.', offline: 'Internet yo‘q — saqlangan nusxa', saved: 'Server javob bermadi — saqlangan nusxa' },
-    ru: { flowers: 'Букет (оплачен картой)', grand: 'Всего (с цветами)', gift: 'Подарок', bonus: 'Бонус ко дню рождения', minOrder: 'заказ от', promo: 'Промокод', discount: 'Скидка', due: 'К оплате после депозита', title: 'Чек бронирования', pass: 'Билет брони', show: 'Покажите этот QR-код в ресторане.', receiptNo: 'Чек №', date: 'Дата', time: 'Время', table: 'Стол', guests: 'Гостей', dish: 'Блюдо', qty: 'Кол-во', price: 'Цена', sum: 'Сумма', subtotal: 'Блюда', fee: 'Обслуживание', total: 'Итого к оплате', noItems: 'Блюда заранее не выбраны — бронь только стола.', deposit: 'Депозит', paid: 'оплачен', pending: 'ожидается', print: 'Распечатать чек', pdf: 'Скачать чек (PDF)', close: 'Закрыть', payNote: 'Оплата производится в ресторане.', status: { pending: 'Ждёт подтверждения', confirmed: 'Подтверждена', completed: 'Завершена', cancelled: 'Отменена', no_show: 'Не пришёл' }, arrived: 'Гость пришёл', error: 'Не удалось открыть чек.', code: 'Код', currency: 'сум', inactive: 'Бронь не активна — билет недействителен.', offline: 'Нет интернета — сохранённая копия', saved: 'Сервер не ответил — сохранённая копия' },
-    en: { flowers: 'Bouquet (paid by card)', grand: 'Grand total (with flowers)', gift: 'Gift', bonus: 'Birthday bonus', minOrder: 'order from', promo: 'Promo code', discount: 'Discount', due: 'Due after deposit', title: 'Booking receipt', pass: 'Booking pass', show: 'Show this QR code at the restaurant.', receiptNo: 'Receipt #', date: 'Date', time: 'Time', table: 'Table', guests: 'Guests', dish: 'Dish', qty: 'Qty', price: 'Price', sum: 'Amount', subtotal: 'Dishes', fee: 'Service charge', total: 'Total to pay', noItems: 'No dishes pre-ordered — table booking only.', deposit: 'Deposit', paid: 'paid', pending: 'pending', print: 'Print receipt', pdf: 'Download receipt (PDF)', close: 'Close', payNote: 'Payment is made at the restaurant.', status: { pending: 'Awaiting confirmation', confirmed: 'Confirmed', completed: 'Completed', cancelled: 'Cancelled', no_show: 'No-show' }, arrived: 'Guest arrived', error: 'Could not open the receipt.', code: 'Code', currency: 'UZS', inactive: 'Booking is not active — the pass is not valid.', offline: 'No internet — saved copy', saved: 'The server did not answer — saved copy' },
+    uz: { badge: { confirmed: 'Tasdiqlandi', pending: 'Tasdiq kutilmoqda', pay: 'To‘lov kutilmoqda', review: 'To‘lov tekshirilmoqda', cancelled: 'Bekor qilingan', completed: 'Yakunlangan', no_show: 'Kelmagan' }, sumTotal: 'Jami summa', sumPaid: 'To‘landi', sumRest: 'Qoldiq (kassada)', floor: 'Qavat', note: 'Izoh', share: 'Chekni yuklab olish / Ulashish', yandex: 'Yandex Go’da ochish', bookingCode: 'Bron kodi', flowers: 'Guldasta (kartadan to‘langan)', grand: 'Umumiy (gullar bilan)', gift: 'Sovg‘a', bonus: 'Tug‘ilgan kun bonusi', minOrder: 'buyurtma kamida', promo: 'Promokod', discount: 'Chegirma', due: 'Depozitdan keyin to‘lanadi', title: 'Bron cheki', pass: 'Bron chiptasi', show: 'Restoranga kelganda shu QR kodni ko‘rsating.', receiptNo: 'Chek №', date: 'Sana', time: 'Vaqt', table: 'Stol', guests: 'Mehmonlar', dish: 'Taom', qty: 'Soni', price: 'Narxi', sum: 'Summa', subtotal: 'Taomlar', fee: 'Xizmat haqi', total: 'Jami to‘lov', noItems: 'Oldindan taom tanlanmagan — faqat stol broni.', deposit: 'Depozit', paid: 'to‘langan', pending: 'kutilmoqda', print: 'Chekni chop etish', pdf: 'Chekni yuklab olish (PDF)', close: 'Yopish', payNote: 'To‘lov restoranda amalga oshiriladi.', status: { pending: 'Tasdiq kutilmoqda', confirmed: 'Tasdiqlangan', completed: 'Yakunlangan', cancelled: 'Bekor qilingan', no_show: 'Kelmagan' }, arrived: 'Mijoz keldi', error: 'Chekni ochib bo‘lmadi.', code: 'Kod', currency: 'so‘m', inactive: 'Bron faol emas — chipta yaroqsiz.', offline: 'Internet yo‘q — saqlangan nusxa', saved: 'Server javob bermadi — saqlangan nusxa' },
+    ru: { badge: { confirmed: 'Подтверждена', pending: 'Ждёт подтверждения', pay: 'Ждём оплату', review: 'Оплата проверяется', cancelled: 'Отменена', completed: 'Завершена', no_show: 'Не пришли' }, sumTotal: 'Итого', sumPaid: 'Оплачено', sumRest: 'Остаток (на кассе)', floor: 'Этаж', note: 'Пожелание', share: 'Скачать / поделиться чеком', yandex: 'Открыть в Yandex Go', bookingCode: 'Код брони', flowers: 'Букет (оплачен картой)', grand: 'Всего (с цветами)', gift: 'Подарок', bonus: 'Бонус ко дню рождения', minOrder: 'заказ от', promo: 'Промокод', discount: 'Скидка', due: 'К оплате после депозита', title: 'Чек бронирования', pass: 'Билет брони', show: 'Покажите этот QR-код в ресторане.', receiptNo: 'Чек №', date: 'Дата', time: 'Время', table: 'Стол', guests: 'Гостей', dish: 'Блюдо', qty: 'Кол-во', price: 'Цена', sum: 'Сумма', subtotal: 'Блюда', fee: 'Обслуживание', total: 'Итого к оплате', noItems: 'Блюда заранее не выбраны — бронь только стола.', deposit: 'Депозит', paid: 'оплачен', pending: 'ожидается', print: 'Распечатать чек', pdf: 'Скачать чек (PDF)', close: 'Закрыть', payNote: 'Оплата производится в ресторане.', status: { pending: 'Ждёт подтверждения', confirmed: 'Подтверждена', completed: 'Завершена', cancelled: 'Отменена', no_show: 'Не пришёл' }, arrived: 'Гость пришёл', error: 'Не удалось открыть чек.', code: 'Код', currency: 'сум', inactive: 'Бронь не активна — билет недействителен.', offline: 'Нет интернета — сохранённая копия', saved: 'Сервер не ответил — сохранённая копия' },
+    en: { badge: { confirmed: 'Confirmed', pending: 'Awaiting confirmation', pay: 'Awaiting payment', review: 'Payment being checked', cancelled: 'Cancelled', completed: 'Completed', no_show: 'No-show' }, sumTotal: 'Total', sumPaid: 'Paid', sumRest: 'Remaining (at the till)', floor: 'Floor', note: 'Note', share: 'Download / share receipt', yandex: 'Open in Yandex Go', bookingCode: 'Booking code', flowers: 'Bouquet (paid by card)', grand: 'Grand total (with flowers)', gift: 'Gift', bonus: 'Birthday bonus', minOrder: 'order from', promo: 'Promo code', discount: 'Discount', due: 'Due after deposit', title: 'Booking receipt', pass: 'Booking pass', show: 'Show this QR code at the restaurant.', receiptNo: 'Receipt #', date: 'Date', time: 'Time', table: 'Table', guests: 'Guests', dish: 'Dish', qty: 'Qty', price: 'Price', sum: 'Amount', subtotal: 'Dishes', fee: 'Service charge', total: 'Total to pay', noItems: 'No dishes pre-ordered — table booking only.', deposit: 'Deposit', paid: 'paid', pending: 'pending', print: 'Print receipt', pdf: 'Download receipt (PDF)', close: 'Close', payNote: 'Payment is made at the restaurant.', status: { pending: 'Awaiting confirmation', confirmed: 'Confirmed', completed: 'Completed', cancelled: 'Cancelled', no_show: 'No-show' }, arrived: 'Guest arrived', error: 'Could not open the receipt.', code: 'Code', currency: 'UZS', inactive: 'Booking is not active — the pass is not valid.', offline: 'No internet — saved copy', saved: 'The server did not answer — saved copy' },
   };
   const words = () => COPY[document.documentElement.lang] || COPY.uz;
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -133,6 +133,20 @@
     const head = x.bonus ? w.bonus + (x.minOrder ? ' (' + w.minOrder + ' ' + money(x.minOrder) + ')' : '') : w.discount + ' (' + x.percent + '%)';
     return head + (x.code ? ' · ' + x.code : '');
   }
+  // The status badge: confirmed / awaiting payment (card transfer) / payment being checked / awaiting confirmation.
+  function badge(d, w) {
+    const st = d.booking.status,
+      dep = d.booking.depositStatus;
+    const k = st === 'pending' && (dep === 'p2p_wait' || dep === 'pending') ? 'pay' : st === 'pending' && dep === 'p2p_review' ? 'review' : st;
+    return '<span class="rf-rc-badge st-' + esc(k) + '">' + esc(w.badge[k] || st) + '</span>';
+  }
+  // Jami summa / To‘landi / Qoldiq (kassada) — from the server (app/booking-money.ts).
+  function moneyHtml(d, w) {
+    if (d.grandTotal == null || !(d.grandTotal > 0)) return '';
+    return '<dl class="rf-rc-sum"><div><dt>' + esc(w.sumTotal) + '</dt><dd>' + esc(money(d.grandTotal)) + '</dd></div><div class="paid"><dt>' + esc(w.sumPaid) + '</dt><dd>' + esc(money(d.paid || 0)) + '</dd></div><div class="due"><dt>' + esc(w.sumRest) + '</dt><dd>' + esc(money(d.remaining ?? d.grandTotal)) + '</dd></div></dl>';
+  }
+  // The QR on a pure white padded card (dark mode too), so a phone at a dim door reads it at once.
+  const qrCard = (d, w, size) => '<div class="rf-qr-card">' + qrSvg(d.pass.payload, size) + '<b>#' + esc(d.bookingCode || d.receiptNo) + '</b><small>' + esc(w.show) + '</small><code>' + esc(w.code) + ': ' + esc(d.pass.code.replace(/(.{4})/g, '$1 ').trim()) + '</code></div>';
   function receiptHtml(d, w) {
     const status = w.status[d.booking.status] || d.booking.status;
     const rows = d.items.length
@@ -141,13 +155,17 @@
     return (
       '<div class="rf-receipt-paper">' +
       '<header class="rf-rc-head"><img src="/brand-transparent.png" alt="RestaurantFoods" width="150" height="47"><b>restaurantfoods.online</b></header>' +
+      '<div class="rf-rc-top">' + badge(d, w) + '<span class="rf-rc-code">' + esc(w.bookingCode) + ' <b>#' + esc(d.bookingCode || d.receiptNo) + '</b></span></div>' +
+      (d.pass ? qrCard(d, w, 200) : '') +
       '<h2>' + esc(d.restaurant.name) + '</h2><p class="rf-rc-muted">' + esc(d.restaurant.address || '') + (d.restaurant.phone ? ' · ' + esc(d.restaurant.phone) : '') + '</p>' +
       '<div class="rf-rc-meta"><span>' + esc(w.receiptNo) + ' <b>' + esc(d.receiptNo) + '</b></span><span>' + esc(status) + (d.booking.checkedInAt ? ' · ' + esc(w.arrived) : '') + '</span></div>' +
-      '<dl class="rf-rc-grid"><div><dt>' + esc(w.date) + '</dt><dd>' + esc(d.booking.date) + '</dd></div><div><dt>' + esc(w.time) + '</dt><dd>' + esc(String(d.booking.slot).slice(0, 5)) + '–' + esc(String(d.booking.endSlot || '').slice(0, 5)) + '</dd></div><div><dt>' + esc(w.table) + '</dt><dd>' + esc((d.booking.table + (d.booking.mergedTable ? "+" + d.booking.mergedTable : ""))) + '</dd></div><div><dt>' + esc(w.guests) + '</dt><dd>' + esc(d.booking.guests) + '</dd></div></dl>' +
+      '<dl class="rf-rc-grid"><div><dt>' + esc(w.date) + '</dt><dd>' + esc(d.booking.date) + '</dd></div><div><dt>' + esc(w.time) + '</dt><dd>' + esc(String(d.booking.slot).slice(0, 5)) + '–' + esc(String(d.booking.endSlot || '').slice(0, 5)) + '</dd></div><div><dt>' + esc(w.table) + '</dt><dd>' + esc((d.booking.table + (d.booking.mergedTable ? "+" + d.booking.mergedTable : ""))) + (d.booking.floor ? ' · ' + esc(d.booking.floor) + '-' + esc(w.floor.toLowerCase()) : '') + '</dd></div><div><dt>' + esc(w.guests) + '</dt><dd>' + esc(d.booking.guests) + '</dd></div></dl>' +
+      (d.booking.note ? '<p class="rf-rc-note">📝 ' + esc(w.note) + ': ' + esc(d.booking.note) + '</p>' : '') +
       rows +
       '<dl class="rf-rc-totals"><div><dt>' + esc(w.subtotal) + '</dt><dd>' + esc(money(d.subtotal)) + '</dd></div>' + (d.discount ? '<div><dt>' + esc(discountLabel(d, w)) + '</dt><dd>' + (d.discount.applied === false ? '0' : '−' + esc(money(d.discount.amount))) + '</dd></div>' : '') + (d.gift ? '<div><dt>🎁 ' + esc(w.gift) + ': ' + esc(d.gift.text) + '</dt><dd>' + esc(money(0)) + '</dd></div>' : '') + (d.serviceFee ? '<div><dt>' + esc(w.fee) + ' (' + d.serviceFeePercent + '%)</dt><dd>' + esc(money(d.serviceFee)) + '</dd></div>' : '') + (d.deposit ? '<div><dt>' + esc(w.deposit) + (d.deposit.amount ? ' · ' + esc(money(d.deposit.amount)) : '') + '</dt><dd>' + esc(d.deposit.status === 'paid' ? w.paid : w.pending) + '</dd></div>' : '') + '<div class="rf-rc-total"><dt>' + esc(w.total) + '</dt><dd>' + esc(money(d.total)) + '</dd></div>' + (d.due != null && d.due !== d.total ? '<div><dt>' + esc(w.due) + '</dt><dd>' + esc(money(d.due)) + '</dd></div>' : '') + (d.flowers || []).map((f) => '<div><dt>💐 ' + esc(f.title) + ' × ' + f.quantity + ' · ' + esc(w.flowers) + '</dt><dd>' + esc(money(f.total)) + '</dd></div>').join('') + (d.flowersTotal ? '<div class="rf-rc-total"><dt>' + esc(w.grand) + '</dt><dd>' + esc(money(d.total + d.flowersTotal)) + '</dd></div>' : '') + '</dl>' +
       '<p class="rf-rc-muted">' + esc(w.payNote) + '</p>' +
-      (d.pass ? '<div class="rf-rc-pass">' + qrSvg(d.pass.payload, 168) + '<div><b>' + esc(w.pass) + '</b><p>' + esc(w.show) + '</p><code>' + esc(w.code) + ': ' + esc(d.pass.code.replace(/(.{4})/g, '$1 ').trim()) + '</code></div></div>' : '') +
+      moneyHtml(d, w) +
+
       '</div>'
     );
   }
@@ -169,7 +187,7 @@
     add('title', d.restaurant.name);
     if (d.restaurant.address) add('muted', d.restaurant.address + (d.restaurant.phone ? ' · ' + d.restaurant.phone : ''));
     add('rule');
-    add('pair', w.receiptNo + ' ' + d.receiptNo, w.status[d.booking.status] || d.booking.status);
+    add('pair', '#' + (d.bookingCode || d.receiptNo), w.status[d.booking.status] || d.booking.status);
     add('pair', w.date + ': ' + d.booking.date, w.time + ': ' + String(d.booking.slot).slice(0, 5) + '–' + String(d.booking.endSlot || '').slice(0, 5));
     add('pair', w.table + ': ' + (d.booking.table + (d.booking.mergedTable ? "+" + d.booking.mergedTable : "")), w.guests + ': ' + d.booking.guests);
     add('rule');
@@ -185,6 +203,7 @@
     if (d.due != null && d.due !== d.total) add('pair', w.due, money(d.due));
     for (const f of d.flowers || []) add('pair', '💐 ' + f.title.slice(0, 30) + ' × ' + f.quantity, money(f.total));
     if (d.flowersTotal) add('total', w.grand, money(d.total + d.flowersTotal));
+    if (d.grandTotal > 0) (add('rule'), add('pair', w.sumTotal, money(d.grandTotal)), add('pair', w.sumPaid, money(d.paid || 0)), add('total', w.sumRest, money(d.remaining ?? d.grandTotal)));
     add('muted', w.payNote);
     if (d.pass) add('qr', d.pass.payload, w.code + ': ' + d.pass.code.replace(/(.{4})/g, '$1 ').trim());
     const heightOf = (l) => ({ brand: 56, title: 40, muted: 24, rule: 22, pair: 28, item: 26, total: 44, qr: 250 })[l.kind];
@@ -267,16 +286,26 @@
     setTimeout(done, 60000);
   }
 
-  async function open(id, options = {}) {
+  // ⬇ / Ulashish: the PDF goes to the phone's share sheet where it can, else it is downloaded.
+  async function sharePdf(d) {
+    try {
+      const w = words(),
+        { canvas, width, height } = drawReceipt(d, w);
+      const data = atob(canvas.toDataURL('image/jpeg', 0.92).split(',')[1]);
+      const blob = pdfFromJpeg(Uint8Array.from(data, (ch) => ch.charCodeAt(0)), canvas.width, canvas.height, width / 2, Math.round(height / 2));
+      const file = new File([blob], 'restaurantfoods-chek-' + (d.bookingCode || d.receiptNo) + '.pdf', { type: 'application/pdf' });
+      if (navigator.canShare?.({ files: [file] })) return await navigator.share({ files: [file], title: d.restaurant.name });
+    } catch (e) {
+      if (e?.name === 'AbortError') return;
+    }
+    return downloadPdf(d);
+  }
+  // 🚕 Yandex Go to the restaurant (its pin; else the address in Yandex Maps).
+  const yandexGo = (r) =>
+    r.lat && r.lng ? 'https://3.redirect.appmetrica.yandex.com/route?end-lat=' + r.lat + '&end-lon=' + r.lng + '&appmetrica_tracking_id=1178268795219780156' : r.address ? 'https://yandex.uz/maps/?text=' + encodeURIComponent(r.name + ' ' + r.address) : '';
+
+  async function render(body, actions, id, options = {}) {
     const w = words();
-    document.querySelector('.rf-receipt-dialog')?.remove();
-    const dialog = document.createElement('dialog');
-    dialog.className = 'rf-receipt-dialog';
-    dialog.innerHTML = '<div class="rf-receipt-body"><p class="rf-rc-muted">…</p></div><div class="rf-receipt-actions"></div>';
-    document.body.append(dialog);
-    dialog.showModal();
-    dialog.addEventListener('close', () => dialog.remove());
-    const actions = dialog.querySelector('.rf-receipt-actions'), body = dialog.querySelector('.rf-receipt-body');
     const button = (text, cls, run) => {
       const b = document.createElement('button');
       b.type = 'button';
@@ -295,15 +324,44 @@
       // "No internet" only when the phone is really offline; otherwise the server did not answer.
       body.innerHTML = (data.offline ? '<p class="rf-rc-offline">📡 ' + esc(navigator.onLine === false ? w.offline : w.saved) + ' · ' + esc(new Date(data.offline.savedAt).toLocaleString()) + '</p>' : '') + (options.mode === 'pass' ? passHtml(data, w) : receiptHtml(data, w));
       if (options.mode !== 'pass') {
+        if (window.qrcode || !data.pass) button('⬇ ' + w.share, 'primary', () => sharePdf(data));
+        const go = yandexGo(data.restaurant);
+        if (go) {
+          const a = document.createElement('a');
+          a.className = 'quiet rf-rc-yandex';
+          a.href = go;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.textContent = '🚕 ' + w.yandex;
+          actions.append(a);
+        }
         button('🖨 ' + w.print, 'quiet', () => print(body.querySelector('.rf-receipt-paper')));
-        if (window.qrcode || !data.pass) button('⬇ ' + w.pdf, 'primary', () => downloadPdf(data));
       }
     } catch (e) {
       body.innerHTML = '<p>' + esc(e.message || w.error) + '</p>';
     }
+    return button;
+  }
+  async function open(id, options = {}) {
+    const w = words();
+    document.querySelector('.rf-receipt-dialog')?.remove();
+    const dialog = document.createElement('dialog');
+    dialog.className = 'rf-receipt-dialog';
+    dialog.innerHTML = '<div class="rf-receipt-body"><p class="rf-rc-muted">…</p></div><div class="rf-receipt-actions"></div>';
+    document.body.append(dialog);
+    dialog.showModal();
+    dialog.addEventListener('close', () => dialog.remove());
+    const button = await render(dialog.querySelector('.rf-receipt-body'), dialog.querySelector('.rf-receipt-actions'), id, options);
     button(w.close, 'quiet', () => dialog.close());
     return dialog;
   }
+  /** The same receipt inline (the booking wizard's last step), no dialog. */
+  async function mount(host, id, options = {}) {
+    host.innerHTML = '<div class="rf-receipt-body"><p class="rf-rc-muted">…</p></div><div class="rf-receipt-actions"></div>';
+    host.classList.add('rf-receipt-inline');
+    await render(host.querySelector('.rf-receipt-body'), host.querySelector('.rf-receipt-actions'), id, options);
+    return host;
+  }
 
-  window.RFReceipt = { open, prefetch, forget, clear: () => writeStore({}), cachedIds: () => Object.keys(prune(readStore())) };
+  window.RFReceipt = { open, mount, prefetch, forget, clear: () => writeStore({}), cachedIds: () => Object.keys(prune(readStore())) };
 })();

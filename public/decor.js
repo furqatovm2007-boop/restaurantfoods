@@ -102,7 +102,7 @@
     const rows = ids.map((id) => ({ d: hit?.list.find((y) => y.id === id), q: x.items[id] })).filter((r) => r.d);
     if (hit && !rows.length) return '';
     const total = rows.reduce((s, r) => s + r.d.price * r.q, 0);
-    return `<div class="rf-dec-sum" data-decor-sum><p class="rf-dec-sum-t">${SPARK}<b>${h(w('inBooking'))}</b><a href="#/dekor?r=${encodeURIComponent(rid)}">${h(w('change'))}</a></p>${rows.length ? `<ul>${rows.map((r) => `<li><span>${catIco(r.d.category)} ${h(r.d.name)}${r.q > 1 ? ' × ' + r.q : ''}</span><b>${money(r.d.price * r.q)}</b></li>`).join('')}</ul>` : `<p class="muted">${h(w('sel')(ids.length))}</p>`}${x.note ? `<p class="rf-dec-sum-note">💬 ${h(x.note)}</p>` : ''}${rows.length ? `<p class="rf-dec-sum-total"><span>${h(w('total'))}</span><b>${money(total)}</b></p>` : ''}</div>`;
+    return `<div class="rf-dec-sum" data-decor-sum><p class="rf-dec-sum-t">${SPARK}<b>${h(w('inBooking'))}</b><a href="#/restaurant/${encodeURIComponent(rid)}/decor">${h(w('change'))}</a></p>${rows.length ? `<ul>${rows.map((r) => `<li><span>${catIco(r.d.category)} ${h(r.d.name)}${r.q > 1 ? ' × ' + r.q : ''}</span><b>${money(r.d.price * r.q)}</b></li>`).join('')}</ul>` : `<p class="muted">${h(w('sel')(ids.length))}</p>`}${x.note ? `<p class="rf-dec-sum-note">💬 ${h(x.note)}</p>` : ''}${rows.length ? `<p class="rf-dec-sum-total"><span>${h(w('total'))}</span><b>${money(total)}</b></p>` : ''}</div>`;
   }
   // The block refreshes itself once the list arrives (the checkout is drawn before it).
   function hydrateSummary(rid) {
@@ -381,5 +381,5 @@
     draw();
   }
 
-  window.RFDecor = { clientPage, restaurantView, managePage, mountManager, payload, clear, summaryHtml, hydrateSummary, listOf, CATS, SPARK };
+  window.RFDecor = { clientPage, restaurantView, managePage, mountManager, payload, clear, summaryHtml, hydrateSummary, listOf, picksOf, setQty, CATS, SPARK };
 })();

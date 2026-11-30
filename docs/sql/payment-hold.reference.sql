@@ -10,7 +10,7 @@
 --                                 'expired'  + status 'cancelled' = cancelled_unpaid
 --                                 'refunded' + status 'cancelled' = refunded
 --                                 'refund_due' + status 'cancelled' = refund owed (admin is alerted)
---   payment_expires_at        → computed: MAX(MIN(created_at + 2h, booking_time − 2h), created_at + 15min)
+--   payment_expires_at        → computed: created_at + 20 minutes
 --                                 (app/payment-window.ts paymentDeadline; card transfers also keep it as
 --                                 `until` in app_settings 'p2p:<booking>'); GET /api/bookings returns it.
 --   payment_provider          → deposits.provider ('click' | 'payme'); NULL deposit = card transfer (P2P)
