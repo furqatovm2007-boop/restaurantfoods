@@ -54,7 +54,7 @@ dialog::backdrop {
   transform-origin: 0 0;
   will-change: transform, opacity;
   overflow: hidden;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 30px 80px rgb(11 11 12 / 0.45);
 }
 
 /* Food cards that open the 3D book at their dish. */
@@ -76,11 +76,11 @@ dialog::backdrop {
   .service-tile.cursor-lit,
   .booking-meal-card.cursor-lit {
     transform: perspective(900px) translate3d(0, -4px, 0) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(1.015);
-    border-color: #00c9a7;
+    border-color: var(--rf-acc);
     box-shadow:
-      0 20px 40px rgba(0, 0, 0, 0.35),
-      0 0 0 1px rgba(0, 201, 167, 0.35),
-      0 0 26px rgba(0, 168, 255, 0.18);
+      0 20px 40px rgb(11 11 12 / 0.35),
+      0 0 0 1px rgb(var(--rf-acc-rgb) / 0.3),
+      0 0 26px rgb(var(--rf-acc-rgb) / 0.18);
   }
 }
 

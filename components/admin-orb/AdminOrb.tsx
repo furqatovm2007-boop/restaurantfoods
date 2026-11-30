@@ -46,7 +46,7 @@ function OrbMesh({ signal, calm, level }: { signal: number; calm: boolean; level
   useEffect(() => {
     if (signal) pulse.current = 1;
   }, [signal]);
-  const uniforms = useMemo(() => ({ uTime: { value: 0 }, uPulse: { value: 0 }, uA: { value: new Color('#00c9a7') }, uB: { value: new Color('#00a8ff') }, uC: { value: new Color('#e0c791') } }), []);
+  const uniforms = useMemo(() => ({ uTime: { value: 0 }, uPulse: { value: 0 }, uA: { value: new Color('#C6F432') }, uB: { value: new Color('#B4E025') }, uC: { value: new Color('#6E6E77') } }), []);
   useFrame((state, delta) => {
     const m = material.current;
     if (!m) return;
@@ -316,7 +316,7 @@ export function AdminOrb({ lang: rawLang = 'uz', pollSeconds = 15, manageHref = 
         <li
           key={toast.id}
           className="rf-orb-toast rf:pointer-events-auto rf:flex rf:items-start rf:gap-2 rf:rounded-xl rf:border rf:bg-panel/95 rf:px-3 rf:py-2.5 rf:text-sm rf:text-text rf:shadow-2xl rf:backdrop-blur"
-          style={{ borderColor: toast.kind === 'booking' ? '#facc15' : '#00c9a7', boxShadow: `0 0 18px ${toast.kind === 'booking' ? 'rgba(250,204,21,.35)' : 'rgba(0,201,167,.35)'}` }}
+          style={{ borderColor: toast.kind === 'booking' ? '#F59E0B' : '#C6F432', boxShadow: `0 0 18px ${toast.kind === 'booking' ? 'rgba(250,204,21,.35)' : 'rgba(0,201,167,.35)'}` }}
         >
           <span aria-hidden="true">{toast.kind === 'booking' ? '' : ''}</span>
           <span className="rf:flex-1">{toast.text}</span>
@@ -355,7 +355,7 @@ export function AdminOrb({ lang: rawLang = 'uz', pollSeconds = 15, manageHref = 
         )}
         <ul className="rf:m-0 rf:list-none rf:space-y-1 rf:px-4 rf:pt-3 rf:pb-0 rf:text-[11px]">
           {feed.restaurants.map((r) => (
-            <li key={r.id} className={r.plan.status === 'payment_required' ? 'rf:text-[#f0a35e]' : 'rf:text-text/65'}>
+            <li key={r.id} className={r.plan.status === 'payment_required' ? 'rf:text-[#F59E0B]' : 'rf:text-text/65'}>
               {r.name}: {r.plan.status === 'payment_required' ? <a href={manageHref} className="rf:text-gold rf:underline">{planLine(r.plan)}</a> : planLine(r.plan)}
             </li>
           ))}
@@ -434,7 +434,7 @@ export function AdminOrb({ lang: rawLang = 'uz', pollSeconds = 15, manageHref = 
                   aria-pressed={listening}
                   aria-label={t.mic}
                   title={t.mic}
-                  className={`rf:grid rf:size-9 rf:shrink-0 rf:place-items-center rf:rounded-lg rf:border rf:text-sm rf:transition ${listening ? 'rf:animate-pulse rf:border-[#e0697a] rf:bg-[#e0697a] rf:text-white' : 'rf:border-line rf:bg-transparent rf:text-text'} rf:disabled:opacity-40`}
+                  className={`rf:grid rf:size-9 rf:shrink-0 rf:place-items-center rf:rounded-lg rf:border rf:text-sm rf:transition ${listening ? 'rf:animate-pulse rf:border-[#EF4444] rf:bg-[#EF4444] rf:text-white' : 'rf:border-line rf:bg-transparent rf:text-text'} rf:disabled:opacity-40`}
                 >
                  
                 </button>
@@ -462,7 +462,7 @@ export function AdminOrb({ lang: rawLang = 'uz', pollSeconds = 15, manageHref = 
           <OrbMesh signal={signal} calm={calm} level={level} />
         </Canvas>
         {unread > 0 && (
-          <span className="rf:absolute rf:-top-1 rf:-right-1 rf:grid rf:h-6 rf:min-w-6 rf:place-items-center rf:rounded-full rf:bg-[#e0697a] rf:px-1.5 rf:text-xs rf:font-bold rf:text-white">{unread}</span>
+          <span className="rf:absolute rf:-top-1 rf:-right-1 rf:grid rf:h-6 rf:min-w-6 rf:place-items-center rf:rounded-full rf:bg-[#EF4444] rf:px-1.5 rf:text-xs rf:font-bold rf:text-white">{unread}</span>
         )}
       </button>
     </div>

@@ -1,12 +1,12 @@
-/** RestaurantFoods palette (premium.css + menu-book.css), shared by canvas pages and Tailwind tokens. */
+/** RestaurantFoods palette (dark: Midnight #0B0B0C / #141416 + lime #C6F432; the book keeps its paper and gold), shared by canvas pages and Tailwind tokens. */
 export const palette = {
-  night: '#081521',
-  panel: '#102635',
-  card: '#153242',
-  line: '#294654',
-  teal: '#00C9A7',
-  blue: '#00A8FF',
-  text: '#F8FAFC',
+  night: '#0B0B0C',
+  panel: '#141416',
+  card: '#1C1C1F',
+  line: '#2A2A2F',
+  teal: '#C6F432',
+  blue: '#B4E025',
+  text: '#FFFFFF',
   coverLight: '#143b34',
   coverDark: '#082a26',
   coverSpine: '#08221e',
@@ -18,7 +18,7 @@ export const palette = {
   paperEdge: '#c1b39b',
   ink: '#203735',
   inkMuted: '#53655d',
-  accentInk: '#0f7f6c',
+  accentInk: '#15803D',
 } as const;
 
 export const bookFont = "RFBook, 'EB Garamond', Georgia, 'Times New Roman', serif";

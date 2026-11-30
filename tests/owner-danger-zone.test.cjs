@@ -11,6 +11,6 @@ assert.match(mvp,/box\.dataset\.wzCore = \[1, 2, 3\]\.every\(\(n\) => done\[n\]\
 assert.match(hub,/<section class="danger-zone own-danger" data-own-danger hidden>/);assert.match(hub,/z\.hidden = page\.querySelector\('\.wz'\)\?\.dataset\.wzCore !== '1';/);
 assert.match(hub,/box\.insertAdjacentHTML\('beforeend', `<section class="danger-zone own-danger"/,'after the hub cards');
 assert.match(mvp,/window\.RFDecor\.mountManager\(decorPanel/,'step 5 still manages decorations');
-assert.match(css,/body\[data-theme='light'\] button\.danger-button\{background:#DC2626!important;border-color:#B91C1C!important;color:#FFFFFF!important\}/);
-assert.match(css,/button\.danger-button\{font-weight:700;background:rgba\(239,68,68,\.2\)!important;border:1px solid rgba\(239,68,68,\.45\)!important;color:#FCA5A5!important/);
+assert.match(css,/body\[data-theme='light'\] button\.danger-button\{background:#DC2626!important;border-color:#DC2626!important;color:#FFFFFF!important\}/);
+assert.match(css,/button\.danger-button\{font-weight:700;background:rgb\(var\(--rf-danger-rgb\) \/ 0\.2\)!important;border:1px solid rgb\(var\(--rf-danger-rgb\) \/ 0\.45\)!important;color:var\(--rf-danger-text\)!important/);
 console.log('PASS owner danger zone: step 1 ends at save (no decorations, no delete), delete card at the hub bottom after steps 1–3, step 5 decorations intact, readable button in both themes');

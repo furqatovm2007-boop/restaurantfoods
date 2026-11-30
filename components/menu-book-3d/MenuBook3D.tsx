@@ -307,7 +307,7 @@ export function MenuBook3D({ data, lang, labels: labelOverrides, onAddToCart, on
 
   return (
     <section
-      className={`rf:relative rf:w-full rf:select-none rf:overflow-hidden rf:bg-[radial-gradient(ellipse_at_50%_0%,#153242_0%,#081521_70%)] rf:text-text ${fill ? 'rf:flex rf:h-full rf:flex-col' : 'rf:rounded-3xl rf:border rf:border-line'} ${className}`}
+      className={`rf:relative rf:w-full rf:select-none rf:overflow-hidden rf:bg-[radial-gradient(ellipse_at_50%_0%,#1C1C1F_0%,#0B0B0C_70%)] rf:text-text ${fill ? 'rf:flex rf:h-full rf:flex-col' : 'rf:rounded-3xl rf:border rf:border-line'} ${className}`}
       aria-roledescription="3D menu book"
       aria-label={`${data.restaurantName} — ${labels.menu}`}
     >

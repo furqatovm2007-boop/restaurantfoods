@@ -53,12 +53,12 @@
     const g = cv.getContext('2d');
     g.fillStyle = '#ffffff';
     g.fillRect(0, 0, W, H);
-    g.fillStyle = '#12131a';
+    g.fillStyle = '#0B0B0C';
     g.textAlign = 'center';
     g.font = '700 54px system-ui, sans-serif';
     g.fillText(String(r.name).slice(0, 34), W / 2, 120);
     g.font = '900 96px system-ui, sans-serif';
-    g.fillStyle = '#059669';
+    g.fillStyle = '#16A34A';
     g.fillText(`${w().table} #${n}`, W / 2, 245);
     const qr = modules(urlOf(r, n)),
       m = qr.getModuleCount(),
@@ -95,7 +95,7 @@
     const cards = list.map((n) => `<section class="c"><h1>${esc(r.name)}</h1><h2>${esc(w().table)} #${n}</h2>${svg(urlOf(r, n), 240)}<p>${esc(w().scan)}</p></section>`).join('');
     const win = window.open('', '_blank');
     if (!win) return;
-    win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(r.name)} — QR</title><style>*{box-sizing:border-box}body{margin:0;padding:10mm;font-family:system-ui,sans-serif;color:#12131a}main{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm}.c{border:1px dashed #bbb;border-radius:6mm;padding:6mm;text-align:center;break-inside:avoid}.c h1{margin:0;font-size:13pt}.c h2{margin:2mm 0;font-size:22pt;color:#059669}.c svg{width:100%;height:auto;max-width:60mm}.c p{margin:2mm 0 0;font-size:10pt;color:#6b665b}@media print{body{padding:6mm}}</style></head><body><main>${cards}</main><script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>`);
+    win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(r.name)} — QR</title><style>*{box-sizing:border-box}body{margin:0;padding:10mm;font-family:system-ui,sans-serif;color:#0B0B0C}main{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm}.c{border:1px dashed #bbb;border-radius:6mm;padding:6mm;text-align:center;break-inside:avoid}.c h1{margin:0;font-size:13pt}.c h2{margin:2mm 0;font-size:22pt;color:#16A34A}.c svg{width:100%;height:auto;max-width:60mm}.c p{margin:2mm 0 0;font-size:10pt;color:#6b665b}@media print{body{padding:6mm}}</style></head><body><main>${cards}</main><script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>`);
     win.document.close();
   }
   async function open(r, tables, n) {

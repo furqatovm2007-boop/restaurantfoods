@@ -33,5 +33,5 @@ z=tableZones(frames,[1,2,3,4,5],[1,2]);assert.equal(z.map(t=>t.table).join(),'3,
 assert.equal(tableZones(frames,[7]).length,1,'never more zones than tables');
 assert.equal(tableZones([[],[],[]],[1,2]).length,0,'nothing found');
 const svSrc=fs.readFileSync('public/smart-vision.js','utf8');
-assert.ok(svSrc.includes("free: '#10b981'")&&svSrc.includes("occupied: '#ef4444'"),'green/red box colours');
+assert.ok(svSrc.includes("free: '#C6F432'")&&svSrc.includes("occupied: '#EF4444'"),'lime (free) / red (occupied) box colours');
 console.log('PASS smart vision: one table per person, seated vs standing, cleaning state, AI table finder, no frame upload');

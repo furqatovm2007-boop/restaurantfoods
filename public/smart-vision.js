@@ -23,7 +23,7 @@
   const HOLD_MS = { occupied: 3000, cleaning: 1500, free: 3000 };
   const HEARTBEAT_MS = 60000, DETECT_EVERY_MS = 250, HANDLE = 18, SAVE_DELAY_MS = 800;
   const MOVE_WINDOW_MS = 1500, MOVE_LIMIT = 0.05, SEATED_RATIO = 2.0;
-  const COLOR = { free: '#10b981', occupied: '#ef4444', cleaning: '#facc15' };
+  const COLOR = { free: '#C6F432', occupied: '#EF4444', cleaning: '#F59E0B' };
   const SCAN_FRAMES = 10, SCAN_GAP_MS = 220;
   const RANK = { free: 0, cleaning: 1, occupied: 2 };
   const COPY = {
@@ -470,7 +470,7 @@ const defaults = (tables, taken = []) => {
         ctx.strokeRect(p.x * W, p.y * H, p.w * W, p.h * H);
         ctx.setLineDash([]);
         const text = (sit ? w.seated : w.standing) + ' ' + Math.round(p.score * 100) + '%', tw = ctx.measureText(text).width + 10 * k, tx = p.x * W, ty = Math.max(0, p.y * H - 20 * k);
-        ctx.fillStyle = 'rgba(8,21,33,.8)';
+        ctx.fillStyle = 'rgba(11,11,12,.8)';
         ctx.fillRect(tx, ty, tw, 18 * k);
         ctx.fillStyle = sit ? '#fca5a5' : '#fde68a';
         ctx.fillText(text, tx + 5 * k, ty + 13 * k);
@@ -479,7 +479,7 @@ const defaults = (tables, taken = []) => {
       for (const t of cam.found || []) {
         ctx.setLineDash([10 * k, 6 * k]);
         ctx.lineWidth = 2 * k;
-        ctx.strokeStyle = '#38bdf8';
+        ctx.strokeStyle = '#C6F432';
         ctx.strokeRect(t.x * W, t.y * H, t.w * W, t.h * H);
         ctx.setLineDash([]);
       }
@@ -504,7 +504,7 @@ const defaults = (tables, taken = []) => {
         const lx = Math.min(x, Math.max(0, W - tw)), ly = y >= 24 * k ? y - 22 * k : y;
         ctx.fillStyle = color;
         ctx.fillRect(lx, ly, tw, 22 * k);
-        ctx.fillStyle = s.status === 'cleaning' ? '#1f2937' : '#fff';
+        ctx.fillStyle = s.status === 'cleaning' ? '#1C1C1F' : '#fff';
         ctx.fillText(text, lx + 7 * k, ly + 15.5 * k);
         ctx.fillStyle = color;
         ctx.fillRect(x + zw - HANDLE * k, y + zh - HANDLE * k, HANDLE * k, HANDLE * k);

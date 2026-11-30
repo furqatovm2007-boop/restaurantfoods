@@ -31,12 +31,12 @@ export interface Hall3DProps {
 }
 
 const COLORS: Record<TableState | 'selected', string> = {
-  free: '#00c9a7',
-  booked: '#e0697a',
-  occupied: '#f0a35e',
-  cleaning: '#facc15',
-  unavailable: '#4b6470',
-  selected: '#e0c791',
+  free: '#E4E4E7',
+  booked: '#EF4444',
+  occupied: '#F59E0B',
+  cleaning: '#F59E0B',
+  unavailable: '#3F3F46',
+  selected: '#C6F432',
 };
 
 const LEGEND: Record<string, Record<TableState | 'selected', string>> = {
@@ -49,14 +49,14 @@ function numberTexture(n: number) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 128;
   const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = '#081521';
+  ctx.fillStyle = '#0B0B0C';
   ctx.beginPath();
   ctx.arc(64, 64, 58, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = '#e0c791';
+  ctx.strokeStyle = '#C6F432';
   ctx.lineWidth = 6;
   ctx.stroke();
-  ctx.fillStyle = '#f8fafc';
+  ctx.fillStyle = '#FFFFFF';
   ctx.font = '600 60px Inter, system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -130,7 +130,7 @@ function TableMesh({ table, w, l, state, selected, small, lite, onSelect }: { ta
       )}
       <mesh position={[0, 0.37, 0]} castShadow>
         <cylinderGeometry args={[0.06, 0.12, 0.72, lite ? 6 : 12]} />
-        <meshStandardMaterial color="#1c3440" roughness={0.6} />
+        <meshStandardMaterial color="#1C1C1F" roughness={0.6} />
       </mesh>
       {chairs.map(([cx, cz, rot], i) => (
         <group key={i} position={[cx, 0, cz]} rotation={[0, rot, 0]}>
@@ -148,7 +148,7 @@ function TableMesh({ table, w, l, state, selected, small, lite, onSelect }: { ta
               </mesh>
               <mesh position={[0, 0.22, 0]}>
                 <boxGeometry args={[0.05, 0.44, 0.05]} />
-                <meshStandardMaterial color="#1c3440" />
+                <meshStandardMaterial color="#1C1C1F" />
               </mesh>
             </>
           )}
@@ -247,9 +247,9 @@ export function Hall3D({ tables, width, length, floor = 1, states, selected, gue
   return (
     <div ref={box} className={`rf:relative rf:h-[min(62vh,520px)] rf:w-full rf:touch-none rf:overflow-hidden rf:rounded-2xl rf:border rf:border-line rf:bg-night ${className}`}>
       <Canvas resize={{ offsetSize: true }} shadows={lite || !shadowsAllowed() ? false : 'percentage'} dpr={canvasDpr()} frameloop={onScreen ? 'demand' : 'never'} camera={{ fov: 42, near: 0.1, far: 200, position: [radius, radius, radius] }} gl={{ antialias: true, alpha: false }}>
-        <color attach="background" args={['#0b1c28']} />
-        <fog attach="fog" args={['#0b1c28', radius * 1.8, radius * 3.5]} />
-        <hemisphereLight args={['#fff4e0', '#102635', 1.1]} />
+        <color attach="background" args={['#0B0B0C']} />
+        <fog attach="fog" args={['#0B0B0C', radius * 1.8, radius * 3.5]} />
+        <hemisphereLight args={['#fff4e0', '#141416', 1.1]} />
         <directionalLight position={[w * 0.3, 12, l * 0.4]} intensity={2} castShadow shadow-mapSize={[1024, 1024]} shadow-camera-left={-radius} shadow-camera-right={radius} shadow-camera-top={radius} shadow-camera-bottom={-radius} />
         <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
           <planeGeometry args={[w, l]} />
@@ -264,7 +264,7 @@ export function Hall3D({ tables, width, length, floor = 1, states, selected, gue
         ].map(([x, z, sx, sz], i) => (
           <mesh key={i} position={[x, 0.5, z]} receiveShadow>
             <boxGeometry args={[sx, 1, sz]} />
-            <meshStandardMaterial color="#153242" roughness={0.7} />
+            <meshStandardMaterial color="#1C1C1F" roughness={0.7} />
           </mesh>
         ))}
         {visible.map((t) => (

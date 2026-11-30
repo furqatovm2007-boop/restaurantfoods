@@ -49,11 +49,11 @@
 
   // ---------- drawing ----------
   const defs = `<defs>
-    <pattern id="hpFloor" width="44" height="44" patternUnits="userSpaceOnUse"><rect width="44" height="44" fill="#0b1f1a"/><path d="M0 22h44M22 0v44" stroke="rgba(234,179,8,.05)" stroke-width="1"/><path d="M0 0l44 44" stroke="rgba(16,185,129,.04)" stroke-width="1"/></pattern>
+    <pattern id="hpFloor" width="44" height="44" patternUnits="userSpaceOnUse"><rect width="44" height="44" fill="#141416"/><path d="M0 22h44M22 0v44" stroke="rgba(255,255,255,.04)" stroke-width="1"/><path d="M0 0l44 44" stroke="rgba(255,255,255,.03)" stroke-width="1"/></pattern>
     <linearGradient id="hpWood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b3a22"/><stop offset=".5" stop-color="#7a5232"/><stop offset="1" stop-color="#4a2f1b"/></linearGradient>
-    <radialGradient id="hpMarble" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#3a4a46"/><stop offset=".6" stop-color="#1d2a27"/><stop offset="1" stop-color="#121a18"/></radialGradient>
-    <linearGradient id="hpVelvet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14532d"/><stop offset="1" stop-color="#0b3320"/></linearGradient>
-    <linearGradient id="hpGlass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgba(56,189,248,.15)"/><stop offset=".5" stop-color="rgba(45,212,191,.75)"/><stop offset="1" stop-color="rgba(56,189,248,.15)"/></linearGradient>
+    <radialGradient id="hpMarble" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#3a3a3f"/><stop offset=".6" stop-color="#1f1f23"/><stop offset="1" stop-color="#141416"/></radialGradient>
+    <linearGradient id="hpVelvet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2a2f"/><stop offset="1" stop-color="#1c1c1f"/></linearGradient>
+    <linearGradient id="hpGlass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgba(198,244,50,.10)"/><stop offset=".5" stop-color="rgba(198,244,50,.55)"/><stop offset="1" stop-color="rgba(198,244,50,.10)"/></linearGradient>
     <radialGradient id="hpCandle"><stop offset="0" stop-color="rgba(250,204,21,.9)"/><stop offset="1" stop-color="rgba(250,204,21,0)"/></radialGradient>
   </defs>`;
   const chair = (x, y, rot) => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-11" y="-6" width="22" height="14" rx="5" class="hp-seat"/><path d="M-11 -5 Q0 -15 11 -5" class="hp-back"/></g>`;

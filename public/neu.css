@@ -9,26 +9,26 @@
  * The named classes can also be used directly in new markup.
  */
 html.rf-mvp {
-  --neu-surface: #16202a;
-  --neu-text: #e2e8f0;
-  --neu-accent: #34d399;
-  --neu-blue: #60a5fa;
+  --neu-surface: #141416;
+  --neu-text: #FFFFFF;
+  --neu-accent: var(--rf-acc-text);
+  --neu-blue: var(--rf-acc-text);
   --neu-border: rgba(255, 255, 255, 0.05);
-  --neu-out: 6px 6px 14px rgba(0, 0, 0, 0.55), -4px -4px 10px rgba(255, 255, 255, 0.04);
-  --neu-out-hover: 8px 8px 18px rgba(0, 0, 0, 0.6), -5px -5px 12px rgba(255, 255, 255, 0.05);
-  --neu-in: inset 4px 4px 8px rgba(0, 0, 0, 0.55), inset -3px -3px 7px rgba(255, 255, 255, 0.04);
-  --neu-field: #121a23;
+  --neu-out: 6px 6px 14px rgb(11 11 12 / 0.55), -4px -4px 10px rgba(255, 255, 255, 0.04);
+  --neu-out-hover: 8px 8px 18px rgb(11 11 12 / 0.6), -5px -5px 12px rgba(255, 255, 255, 0.05);
+  --neu-in: inset 4px 4px 8px rgb(11 11 12 / 0.55), inset -3px -3px 7px rgba(255, 255, 255, 0.04);
+  --neu-field: #141416;
 }
 html.rf-mvp body[data-theme='light'] {
-  --neu-surface: #eef2f6;
-  --neu-text: #1e293b;
-  --neu-accent: #059669;
-  --neu-blue: #2563eb;
+  --neu-surface: #F2F4F5;
+  --neu-text: #15803D;
+  --neu-accent: #15803D;
+  --neu-blue: #15803D;
   --neu-border: rgba(255, 255, 255, 0.7);
-  --neu-out: 6px 6px 14px rgba(163, 177, 198, 0.55), -6px -6px 14px rgba(255, 255, 255, 0.9);
-  --neu-out-hover: 8px 8px 18px rgba(163, 177, 198, 0.6), -7px -7px 16px rgba(255, 255, 255, 0.95);
-  --neu-in: inset 4px 4px 8px rgba(163, 177, 198, 0.5), inset -4px -4px 8px rgba(255, 255, 255, 0.85);
-  --neu-field: #e8edf3;
+  --neu-out: 6px 6px 14px rgba(163, 177, 198, 0.55), -6px -6px 14px #FFFFFF;
+  --neu-out-hover: 8px 8px 18px rgba(163, 177, 198, 0.6), -7px -7px 16px #FFFFFF;
+  --neu-in: inset 4px 4px 8px rgba(163, 177, 198, 0.5), inset -4px -4px 8px #FFFFFF;
+  --neu-field: #F2F4F5;
 }
 
 /* ---------- secondary / utility buttons ---------- */
@@ -61,7 +61,7 @@ html.rf-mvp body #content .row-actions > button:active {
 }
 html.rf-mvp body #content button.danger {
   background: var(--neu-surface) !important;
-  color: #f87171 !important;
+  color: var(--rf-danger-text) !important;
   border: 1px solid var(--neu-border) !important;
   box-shadow: var(--neu-out) !important;
   border-radius: 14px;
@@ -122,11 +122,11 @@ html.rf-mvp body #content button.quiet:disabled {
 }
 .neu-ico.green {
   color: var(--neu-accent);
-  box-shadow: var(--neu-in), 0 0 16px rgba(34, 197, 94, 0.35);
+  box-shadow: var(--neu-in), 0 0 16px rgb(var(--rf-acc-rgb) / 0.3);
 }
 .neu-ico.blue {
   color: var(--neu-blue);
-  box-shadow: var(--neu-in), 0 0 16px rgba(59, 130, 246, 0.35);
+  box-shadow: var(--neu-in), 0 0 16px rgb(var(--rf-acc-rgb) / 0.3);
 }
 html.rf-mvp body #content .primary .neu-ico.green ~ *,
 html.rf-mvp body #content .primary:has(.neu-ico.green) {
@@ -194,7 +194,7 @@ html.rf-mvp body #content select:focus-visible,
 html.rf-mvp body #content textarea:focus-visible,
 html.rf-mvp body .neu-input:focus-visible {
   outline: none;
-  box-shadow: var(--neu-in), 0 0 0 3px rgba(52, 211, 153, 0.35) !important;
+  box-shadow: var(--neu-in), 0 0 0 3px rgb(var(--rf-acc-rgb) / 0.3) !important;
 }
 /* Search: a magnifier inside the recessed field */
 html.rf-mvp body #content input[type='search'] {
@@ -241,7 +241,7 @@ html.rf-mvp body .rf-ai-launch {
   background: var(--neu-surface) !important;
   color: var(--neu-accent) !important;
   border: 1px solid var(--neu-border) !important;
-  box-shadow: var(--neu-out), 0 0 18px rgba(34, 197, 94, 0.25) !important;
+  box-shadow: var(--neu-out), 0 0 18px rgb(var(--rf-acc-rgb) / 0.25) !important;
   transition: all 0.2s ease;
 }
 html.rf-mvp body .rf-ai-launch:active {
@@ -253,7 +253,7 @@ html.rf-mvp body .rf-ai-launch:active {
 html.rf-mvp body .mobile-nav:not([hidden]) {
   background: var(--neu-surface) !important;
   border-top: 1px solid var(--neu-border) !important;
-  box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.28), 0 -1px 0 rgba(255, 255, 255, 0.03) !important;
+  box-shadow: 0 -6px 16px rgb(11 11 12 / 0.28), 0 -1px 0 rgba(255, 255, 255, 0.03) !important;
   gap: 6px;
   padding-top: 6px;
   padding-bottom: max(6px, env(safe-area-inset-bottom));
@@ -294,7 +294,7 @@ html.rf-mvp body .mobile-nav a:active {
 html.rf-mvp body .cabinet-tabs {
   background: var(--neu-surface) !important;
   border-bottom: 1px solid var(--neu-border) !important;
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25) !important;
+  box-shadow: 0 6px 14px rgb(11 11 12 / 0.25) !important;
   padding: 10px 8px !important;
   gap: 10px !important;
 }
@@ -364,7 +364,7 @@ html.rf-mvp body .mvp-modeswitch.big button {
 }
 html.rf-mvp body .mvp-modeswitch.big button[aria-pressed='true'] {
   color: var(--neu-accent) !important;
-  box-shadow: var(--neu-in), 0 0 16px rgba(34, 197, 94, 0.25) !important;
+  box-shadow: var(--neu-in), 0 0 16px rgb(var(--rf-acc-rgb) / 0.25) !important;
 }
 html.rf-mvp body .mvp-modeswitch.big button[aria-pressed='true'] small {
   color: var(--neu-text) !important;

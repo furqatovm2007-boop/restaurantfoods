@@ -128,10 +128,10 @@ export function AdminTableMap({ restaurantId, lang: rawLang = 'uz', pollSeconds 
       <svg viewBox={`0 0 100 ${H}`} className="rf:w-full rf:rounded-xl rf:border rf:border-line rf:bg-night" role="group" aria-label={t.title}>
         <defs>
           <pattern id="rf-map-grid" width="5" height="5" patternUnits="userSpaceOnUse">
-            <path d="M5 0H0V5" fill="none" stroke="#294654" strokeWidth="0.15" />
+            <path d="M5 0H0V5" fill="none" stroke="#2A2A2F" strokeWidth="0.15" />
           </pattern>
         </defs>
-        <rect x="1" y="1" width="98" height={H - 2} rx="2" fill="url(#rf-map-grid)" stroke="#294654" strokeWidth="0.4" />
+        <rect x="1" y="1" width="98" height={H - 2} rx="2" fill="url(#rf-map-grid)" stroke="#2A2A2F" strokeWidth="0.4" />
         {onFloor.map((x) => {
           const s = statusOf(x.number).status,
             color = STATUS_COLOR[s],
@@ -155,7 +155,7 @@ export function AdminTableMap({ restaurantId, lang: rawLang = 'uz', pollSeconds 
               ) : (
                 <rect x={cx - size * 0.65} y={cy - size * 0.4} width={size * 1.3} height={size * 0.8} rx="0.8" fill={color} fillOpacity={0.22} stroke={color} strokeWidth={active ? 0.9 : 0.5} style={{ filter: `drop-shadow(0 0 1.5px ${color})` }} />
               )}
-              <text x={cx} y={cy + 1.1} textAnchor="middle" fontSize="3" fontWeight="700" fill="#f8fafc">
+              <text x={cx} y={cy + 1.1} textAnchor="middle" fontSize="3" fontWeight="700" fill="#FFFFFF">
                 {x.number}
               </text>
             </g>

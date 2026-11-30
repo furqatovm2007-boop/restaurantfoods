@@ -2950,7 +2950,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
           const R = 54,
             len = 2 * Math.PI * R,
             f = d.revenue.total > 0 ? Math.max(0.08, Math.min(1, (Number(d.revenue.orders) || 0) / d.revenue.total + 0.3)) : 0.04;
-          return `<svg class="adm-ring-svg" viewBox="0 0 128 128" aria-hidden="true"><defs><linearGradient id="stRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A855F7"/><stop offset="1" stop-color="#22D3EE"/></linearGradient></defs><circle cx="64" cy="64" r="${R}" class="adm-ring-track"/><circle cx="64" cy="64" r="${R}" class="adm-ring-bar" style="stroke:url(#stRing)" stroke-dasharray="${(len * f).toFixed(1)} ${len.toFixed(1)}" transform="rotate(-90 64 64)"/></svg>`;
+          return `<svg class="adm-ring-svg" viewBox="0 0 128 128" aria-hidden="true"><defs><linearGradient id="stRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--rf-acc)"/><stop offset="1" style="stop-color:var(--rf-acc-hover)"/></linearGradient></defs><circle cx="64" cy="64" r="${R}" class="adm-ring-track"/><circle cx="64" cy="64" r="${R}" class="adm-ring-bar" style="stroke:url(#stRing)" stroke-dasharray="${(len * f).toFixed(1)} ${len.toFixed(1)}" transform="rotate(-90 64 64)"/></svg>`;
         })();
         const lbPrev = lb?.top?.length ? `#1 ${h(lb.top[0].name)}` : h(c('lbEmpty') || '—');
         const mine = lb?.mine ? `#${lb.mine}${lb.total ? ' / ' + lb.total : ''}` : '—';

@@ -125,7 +125,7 @@
     const r = 54,
       len = 2 * Math.PI * r,
       f = Math.max(0.04, Math.min(1, frac));
-    return `<svg class="adm-ring-svg" viewBox="0 0 128 128" aria-hidden="true"><defs><linearGradient id="admRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A855F7"/><stop offset="1" stop-color="#22D3EE"/></linearGradient></defs><circle cx="64" cy="64" r="${r}" class="adm-ring-track"/><circle cx="64" cy="64" r="${r}" class="adm-ring-bar" stroke-dasharray="${(len * f).toFixed(1)} ${len.toFixed(1)}" transform="rotate(-90 64 64)"/></svg>`;
+    return `<svg class="adm-ring-svg" viewBox="0 0 128 128" aria-hidden="true"><defs><linearGradient id="admRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--rf-acc)"/><stop offset="1" style="stop-color:var(--rf-acc-hover)"/></linearGradient></defs><circle cx="64" cy="64" r="${r}" class="adm-ring-track"/><circle cx="64" cy="64" r="${r}" class="adm-ring-bar" stroke-dasharray="${(len * f).toFixed(1)} ${len.toFixed(1)}" transform="rotate(-90 64 64)"/></svg>`;
   };
 
   // ---------- The hub ----------

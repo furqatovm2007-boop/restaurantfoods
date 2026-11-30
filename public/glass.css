@@ -5,15 +5,15 @@
  * opaque panels over the already-blurred picture. Dialogs (booking room, 3D menu, receipts) keep their
  * own solid backgrounds for reading.
  */
-:root{--glass:rgba(10,26,36,.58);--glass-strong:rgba(9,22,31,.74);--glass-line:rgba(255,255,255,.12);--glass-shine:rgba(255,255,255,.06)}
+:root{--glass:rgb(11 11 12 / 0.58);--glass-strong:rgb(11 11 12 / 0.74);--glass-line:rgba(255,255,255,.12);--glass-shine:rgba(255,255,255,.06)}
 body[data-theme=light]{--glass:rgba(255,255,255,.62);--glass-strong:rgba(255,255,255,.8);--glass-line:rgba(255,255,255,.75);--glass-shine:rgba(255,255,255,.5)}
-html{background:#081521}
+html{background:#0B0B0C}
 body{background:transparent!important}
-body:before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:#081521 url(/bg/room-dark.webp) center/cover no-repeat}
-body[data-theme=light]:before{background:#eef6f4 url(/bg/room-light.webp) center/cover no-repeat}
+body:before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:#0B0B0C url(/bg/room-dark.webp) center/cover no-repeat}
+body[data-theme=light]:before{background:#F2F4F5 url(/bg/room-light.webp) center/cover no-repeat}
 
 /* Frosted surfaces */
-.card,.panel,.service-tile,.market-promo,.partner-cta,.premium-card,.auth-card,.site-footer,.verify-card,.setup-card,.decor-panel,.plan-panel,#siteFooter{background:var(--glass)!important;border-color:var(--glass-line)!important;box-shadow:inset 0 1px 0 var(--glass-shine),0 10px 30px rgba(0,0,0,.12)}
+.card,.panel,.service-tile,.market-promo,.partner-cta,.premium-card,.auth-card,.site-footer,.verify-card,.setup-card,.decor-panel,.plan-panel,#siteFooter{background:var(--glass)!important;border-color:var(--glass-line)!important;box-shadow:inset 0 1px 0 var(--glass-shine),0 10px 30px rgb(11 11 12 / 0.12)}
 .market-hero{background:linear-gradient(135deg,var(--glass-strong),var(--glass))!important;border-color:var(--glass-line)!important}
 #topbar,.mobile-nav,.cabinet-tabs{background:var(--glass-strong)!important;border-color:var(--glass-line)!important}
 .premium-auth{background:transparent!important}
@@ -26,12 +26,12 @@ body:not([data-theme=light]) .card{background:var(--glass)!important}
 }
 /* Phones: the picture is already blurred; a little more opacity keeps text crisp without live blur. */
 @media (hover:none),(pointer:coarse){
- :root{--glass:rgba(10,26,36,.7)}
+ :root{--glass:rgb(11 11 12 / 0.7)}
  body[data-theme=light]{--glass:rgba(255,255,255,.74)}
 }
 /* People who ask for less transparency get solid panels. */
 @media (prefers-reduced-transparency:reduce){
- :root{--glass:#102635;--glass-strong:#0c1e2a}
- body[data-theme=light]{--glass:#fff;--glass-strong:#fff}
+ :root{--glass:#1C1C1F;--glass-strong:#141416}
+ body[data-theme=light]{--glass:#FFFFFF;--glass-strong:#FFFFFF}
 }
 @media print{body:before{display:none}.card,.panel{background:#fff!important}}
