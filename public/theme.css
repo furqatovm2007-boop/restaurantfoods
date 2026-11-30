@@ -3151,3 +3151,9 @@ dialog.rfhe .rfhe-zones{touch-action:pan-x}
 dialog.rfhe .rfhe-m{min-width:74px;min-height:28px}
 dialog.rfhe .rfhe-m.m-window{min-height:20px}
 dialog.rfhe .rfhe-m.m-vip{min-width:120px;min-height:90px}
+/* Admin list: "Butunlay o‘chirish" (hard delete) and the DEMO bulk wipe. */
+html:root body .cab-item .cab-purge{min-height:38px;padding:0 12px;font-size:13px}
+html:root body .cab-purge-all{margin:0 0 12px}
+html:root body .cab-purge-all .danger-button{width:100%}
+html:root body .cab-item .row-actions button.cab-purge{background:rgba(239,68,68,.16)!important;border:1px solid rgba(239,68,68,.45)!important;color:#FCA5A5!important;font-weight:700}
+html:root body[data-theme='light'] .cab-item .row-actions button.cab-purge{background:#FEF2F2!important;border-color:#FCA5A5!important;color:#B91C1C!important}

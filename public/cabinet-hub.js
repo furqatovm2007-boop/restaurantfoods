@@ -21,7 +21,7 @@
     uz: {
       promoT: 'Promokodlar', promoS: 'Platforma hisobidan: byudjet, limit, statistika',
       back: 'Orqaga', eyebrow: 'RESTAURANTFOODS · ADMIN', hubT: 'Restoranlar', hubT2: 'Dashboard', sub: 'Restoranlar, obunalar va sozlash',
-      total: 'Jami restoranlar', active: 'Faol', pending: 'Tasdiq kutmoqda', paid: 'Faol obunalar', all: 'Barchasi', fPending: 'Kutilmoqda', demo: 'DEMO', hidden: 'Yashirin', rejected: 'Rad etilgan',
+      purge: 'Butunlay o‘chirish', purgeNote: 'Restoran, uning menyusi, stollari, bronlari, buyurtmalari, sharhlari, xodimlari va rasmlari butunlay o‘chiriladi — tarix ham qolmaydi.', purgeDemo: (n) => `Barcha DEMO restoranlarni butunlay o‘chirish (${n})`, purgeDemoNote: 'Barcha test / DEMO restoranlar va ularning barcha ma’lumotlari butunlay o‘chiriladi.', purged: 'Butunlay o‘chirildi', total: 'Jami restoranlar', active: 'Faol', pending: 'Tasdiq kutmoqda', paid: 'Faol obunalar', all: 'Barchasi', fPending: 'Kutilmoqda', demo: 'DEMO', hidden: 'Yashirin', rejected: 'Rad etilgan',
       add: 'Restoran qo‘shish', addSub: '4 qadam: ma’lumot va egasi · zal · menyu · to‘lov', list: 'Restoranlar ro‘yxati', plans: 'Tariflar va obunalar', ins: 'AI Analitika & Smart Vision',
       paidN: 'Pullik', soon: 'Tez tugaydi', aiN: 'AI', camN: 'Kamera', topN: 'Reyting 4.5+',
       search: 'Nomi, manzil yoki egasi bo‘yicha qidirish', edit: 'Tahrirlash', approve: 'Tasdiqlash', reject: 'Rad etish', show: 'Faol qilish', hide: 'Yashirish', owner: 'Egasini biriktirish',
@@ -34,7 +34,7 @@
     ru: {
       promoT: 'Промокоды', promoS: 'За счёт платформы: бюджет, лимиты, статистика',
       back: 'Назад', eyebrow: 'RESTAURANTFOODS · ADMIN', hubT: 'Рестораны', hubT2: 'панель', sub: 'Рестораны, подписки и настройка',
-      total: 'Всего ресторанов', active: 'Активные', pending: 'Ждут подтверждения', paid: 'Активные подписки', all: 'Все', fPending: 'Ожидают', demo: 'DEMO', hidden: 'Скрыт', rejected: 'Отклонён',
+      purge: 'Удалить навсегда', purgeNote: 'Ресторан, его меню, столы, брони, заказы, отзывы, сотрудники и фото будут удалены полностью — без истории.', purgeDemo: (n) => `Удалить все DEMO-рестораны навсегда (${n})`, purgeDemoNote: 'Все тестовые / DEMO-рестораны и все их данные будут удалены навсегда.', purged: 'Удалено навсегда', total: 'Всего ресторанов', active: 'Активные', pending: 'Ждут подтверждения', paid: 'Активные подписки', all: 'Все', fPending: 'Ожидают', demo: 'DEMO', hidden: 'Скрыт', rejected: 'Отклонён',
       add: 'Добавить ресторан', addSub: '4 шага: данные и владелец · зал · меню · оплата', list: 'Список ресторанов', plans: 'Тарифы и подписки', ins: 'AI-аналитика и Smart Vision',
       paidN: 'Платные', soon: 'Скоро истекают', aiN: 'AI', camN: 'Камеры', topN: 'Рейтинг 4.5+',
       search: 'Поиск по названию, адресу или владельцу', edit: 'Изменить', approve: 'Подтвердить', reject: 'Отклонить', show: 'Активировать', hide: 'Скрыть', owner: 'Назначить владельца',
@@ -47,7 +47,7 @@
     en: {
       promoT: 'Promo codes', promoS: 'Platform-funded: budget, limits, stats',
       back: 'Back', eyebrow: 'RESTAURANTFOODS · ADMIN', hubT: 'Restaurants', hubT2: 'dashboard', sub: 'Restaurants, subscriptions and setup',
-      total: 'Total restaurants', active: 'Active', pending: 'Awaiting approval', paid: 'Paid subscriptions', all: 'All', fPending: 'Pending', demo: 'DEMO', hidden: 'Hidden', rejected: 'Rejected',
+      purge: 'Delete permanently', purgeNote: 'The restaurant, its menu, tables, bookings, orders, reviews, staff and photos are wiped for good — no history is kept.', purgeDemo: (n) => `Delete all DEMO restaurants permanently (${n})`, purgeDemoNote: 'Every test / DEMO restaurant and all of its data is deleted for good.', purged: 'Deleted permanently', total: 'Total restaurants', active: 'Active', pending: 'Awaiting approval', paid: 'Paid subscriptions', all: 'All', fPending: 'Pending', demo: 'DEMO', hidden: 'Hidden', rejected: 'Rejected',
       add: 'Add a restaurant', addSub: '4 steps: details & owner · hall · menu · payment', list: 'Restaurant list', plans: 'Plans & subscriptions', ins: 'AI Analytics & Smart Vision',
       paidN: 'Paid', soon: 'Expiring soon', aiN: 'AI', camN: 'Cameras', topN: 'Rating 4.5+',
       search: 'Search by name, address or owner', edit: 'Edit', approve: 'Approve', reject: 'Reject', show: 'Make active', hide: 'Hide', owner: 'Assign owner',
@@ -212,15 +212,18 @@
       const all = data?.restaurants || [];
       const s = q.toLowerCase();
       const rows = all.filter((r) => (!filter || (filter === 'demo' ? isDemo(r) : r.status === filter)) && (!s || [r.name, r.address, r.owner_name, r.owner_phone].join(' ').toLowerCase().includes(s)));
-      out.innerHTML = rows.length
+      const demos = all.filter(isDemo);
+      // Admin: the demo filter offers wiping every test / DEMO venue in one go (app/restaurant-purge.ts).
+      const bulk = filter === 'demo' && demos.length && typeof deleteRestaurantDialog === 'function' ? `<div class="cab-purge-all"><button type="button" class="danger-button" data-purge-demo>${h(c('purgeDemo')(demos.length))}</button></div>` : '';
+      out.innerHTML = bulk + (rows.length
         ? rows
             .map(
               (r) => `<article class="cab-item" data-rid="${h(r.id)}"><div class="cab-item-top"><div><b>${h(r.name)}</b>${isDemo(r) ? ' <span class="sh-demo">DEMO</span>' : ''}<small>${h([r.address, r.cuisine].filter(Boolean).join(' · '))}</small><small>${r.owner_id ? `${h(c('ownerT'))}: ${h(r.owner_name || '—')}${r.owner_phone ? ' · ' + h(r.owner_phone) : ''}` : h(c('noOwner'))}</small></div><span class="cab-st st-${h(r.status)}">${h(statusText(r.status))}</span></div>
-<div class="row-actions"><button type="button" class="quiet" data-act="edit">${h(c('edit'))}</button>${r.status === 'pending' ? `<button type="button" class="primary" data-act="active">${h(c('approve'))}</button><button type="button" class="quiet" data-act="rejected">${h(c('reject'))}</button>` : r.status === 'active' ? `<button type="button" class="quiet" data-act="paused">${h(c('hide'))}</button>` : `<button type="button" class="quiet" data-act="active">${h(c('show'))}</button>`}<button type="button" class="quiet" data-act="owner">${h(c('owner'))}</button></div>
+<div class="row-actions"><button type="button" class="quiet" data-act="edit">${h(c('edit'))}</button>${r.status === 'pending' ? `<button type="button" class="primary" data-act="active">${h(c('approve'))}</button><button type="button" class="quiet" data-act="rejected">${h(c('reject'))}</button>` : r.status === 'active' ? `<button type="button" class="quiet" data-act="paused">${h(c('hide'))}</button>` : `<button type="button" class="quiet" data-act="active">${h(c('show'))}</button>`}<button type="button" class="quiet" data-act="owner">${h(c('owner'))}</button><button type="button" class="danger-button cab-purge" data-act="purge">${h(c('purge'))}</button></div>
 <form class="cab-owner form" data-owner hidden><label>${h(c('ownerPh'))}<input name="contact" type="tel"></label><label>Telegram ID<input name="tgId" inputmode="numeric" maxlength="15" autocomplete="off" placeholder="123456789"></label><button class="primary">${h(c('save'))}</button></form></article>`,
             )
             .join('')
-        : `<p class="muted">${h(c('none'))}</p>`;
+        : `<p class="muted">${h(c('none'))}</p>`);
     };
     await load(true);
     if (!box.isConnected) return;
@@ -237,12 +240,24 @@
       box.querySelectorAll('.cab-filters [data-filter]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       draw();
     };
+    const purged = async (res) => {
+      await load(true);
+      draw();
+      toast(c('purged') + (res?.count != null ? ` (${res.count})` : ''));
+    };
     out.onclick = async (e) => {
+      if (e.target.closest('[data-purge-demo]'))
+        return deleteRestaurantDialog({ id: '', name: 'DEMO' }, () => purged(), { action: 'restaurant_purge_demo', title: c('purge'), note: c('purgeDemoNote'), word: 'DEMO' });
       const b = e.target.closest('[data-act]');
       if (!b) return;
       const item = b.closest('[data-rid]'),
         id = item.dataset.rid,
         act = b.dataset.act;
+      if (act === 'purge') {
+        const r = (data?.restaurants || []).find((x) => x.id === id);
+        if (r && typeof deleteRestaurantDialog === 'function') deleteRestaurantDialog(r, () => purged(), { action: 'restaurant_purge', title: c('purge'), note: c('purgeNote') });
+        return;
+      }
       if (act === 'edit') return openWizard(id);
       if (act === 'owner') {
         const f = item.querySelector('[data-owner]');

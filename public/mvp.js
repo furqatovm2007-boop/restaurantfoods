@@ -21,7 +21,7 @@
       search: 'Restoran, oshxona yoki taom qidirish…',
       book: 'Joy band qilish',
       none: 'Hech narsa topilmadi. Boshqa so‘z bilan qidiring.',
-      empty: 'Restoranlar hali qo‘shilmagan.',
+      empty: 'Hozircha restoranlar qo‘shilmagan.',
       back: '← Restoranlar',
       hall: '1. Stolni tanlang',
       hallHint: 'Sana va vaqtni belgilang, so‘ng zal xaritasidan bo‘sh stolni bosing.',
@@ -317,7 +317,7 @@
       search: 'Ресторан, кухня или блюдо…',
       book: 'Забронировать стол',
       none: 'Ничего не найдено. Попробуйте другой запрос.',
-      empty: 'Рестораны ещё не добавлены.',
+      empty: 'Пока рестораны не добавлены.',
       back: '← Рестораны',
       hall: '1. Выберите стол',
       hallHint: 'Укажите дату и время, затем нажмите свободный стол на схеме зала.',
@@ -613,7 +613,7 @@
       search: 'Search a restaurant, cuisine or dish…',
       book: 'Book a Table',
       none: 'Nothing found. Try another search.',
-      empty: 'No restaurants yet.',
+      empty: 'No restaurants have been added yet.',
       back: '← Restaurants',
       hall: '1. Choose your table',
       hallHint: 'Set the date and time, then tap a free table on the hall plan.',
@@ -1019,7 +1019,8 @@
     const place = [r.cuisine, r.city || '', r.address].filter(Boolean).join(' · ');
     return `<article class="mvp-card${r.id === AMANDA ? ' featured' : ''}" data-restaurant-id="${h(r.id)}"><a class="mvp-card-photo" href="#/restaurant/${encodeURIComponent(r.id)}" tabindex="-1" aria-hidden="true">${r.image_url ? `<img src="${h(r.image_url)}" alt="" loading="lazy" decoding="async" width="640" height="400">` : `<span>${h(r.name[0] || '')}</span>`}${isDemo(r) ? '<span class="mvp-demo-tag">DEMO</span>' : ''}${window.RFPromo?.badge(r) || ''}</a><div class="mvp-card-body"><h3>${h(r.name)}</h3><p>${h(place)}</p><a class="primary mvp-book" href="#/restaurant/${encodeURIComponent(r.id)}">${h(c('enter'))} →</a></div></article>`;
   }
-  const sorted = () => [...(state.catalog || [])].sort((a, b) => (a.id === AMANDA ? -1 : b.id === AMANDA ? 1 : isDemo(a) - isDemo(b)));
+  // No demo / test venue on the public list (the server leaves them out too: app/mvp.ts PUBLIC_DEMO).
+  const sorted = () => [...(state.catalog || [])].filter((r) => !isDemo(r));
   function matches(r, q) {
     if (!q) return true;
     const hay = [r.name, r.cuisine, r.address, r.city, ...(state.menu || []).filter((m) => m.restaurant_id === r.id).map((m) => m.name)].join(' ').toLowerCase();

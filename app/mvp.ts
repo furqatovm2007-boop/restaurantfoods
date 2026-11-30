@@ -68,6 +68,14 @@ const MENU: [string, string, number, string, string, string][] = [
  * have been undone by the next visitor. Set to true only for a demo / staging deployment.
  */
 export const DEMO_SEED_ENABLED = false;
+/*
+ * 🧹 The public catalog (home, search, restaurant pages, rankings, the bot) never lists demo / test restaurants
+ * ("rf-demo-*", is_demo = 1, "[DEMO] …") — whatever the demo switch in Supabase says. They stay visible to the admin
+ * in Restoranlarni boshqarish (filter DEMO) until purged with "Butunlay o‘chirish" (app/restaurant-purge.ts).
+ * true only for a demo / staging deployment.
+ */
+export const PUBLIC_DEMO = false;
+export const NOT_DEMO_SQL = (a: string) => `COALESCE(${a}.is_demo,0)=0 AND ${a}.id NOT LIKE 'rf-demo-%' AND ${a}.name NOT LIKE '[DEMO]%'`;
 export async function ensureDemoAmanda() {
   if (!SIMPLE_MVP_MODE || !DEMO_SEED_ENABLED) return false;
   if (await env.DB!.prepare('SELECT 1 FROM restaurants WHERE id=?').bind(AMANDA_ID).first()) return false;
