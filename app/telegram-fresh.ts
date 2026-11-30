@@ -3,7 +3,7 @@ import { telegram, FRESH_TEXT, freshKeyboard } from './telegram';
 import { chatLang, langChosen, type Lang } from './bot-i18n';
 
 /*
- * 🔄 Fresh start for wiped / unknown Telegram users (after the pre-launch reset, scripts/reset_to_production.sql).
+ * Fresh start for wiped / unknown Telegram users (after the pre-launch reset, scripts/reset_to_production.sql).
  * Runs first in the webhook (app/api/telegram/webhook/route.ts). In a PRIVATE chat, when the sender has no
  * RestaurantFoods account (or a Telegram-only account with no number at all):
  *  - an old inline button: answerCallbackQuery, then deleteMessage on that stale bot message (try/catch — Telegram
@@ -11,7 +11,7 @@ import { chatLang, langChosen, type Lang } from './bot-i18n';
  *  - any text or command (plain /start included): the fresh start.
  * Fresh start = the chat's cached bot state is cleared (the "old keyboard already removed" mark and a pending shared
  * contact; the chosen language is kept so the message is in it), then one message with the
- * “📱 Kontaktni yuborish” (request_contact) keyboard. The shared contact is handled by app/telegram.ts
+ * “ Kontaktni yuborish” (request_contact) keyboard. The shared contact is handled by app/telegram.ts
  * (freshRegistered → upsertTelegramAccount): the user is signed up with a verified number and gets the Mini App.
  * Not touched: /start with a payload (site / Mini App login l_…, account link c_…, booking claim book_…, staff and
  * owner invites), shared contacts, web_app_data, groups and channels, and every known user. A bot cannot clear a

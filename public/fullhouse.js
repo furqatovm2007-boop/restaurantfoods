@@ -7,9 +7,9 @@
 (() => {
   'use strict';
   const L = {
-    uz: { full: 'Bu vaqtda barcha stollar band.', btn: '🔔 Stol bo‘shasa xabar ber', in: (n, t) => `✓ Navbatdasiz (${n}-o‘rin, ${t}). Stol bo‘shasa Telegram orqali darhol xabar beramiz.`, leave: 'Navbatdan chiqish', tg: 'Xabar Telegram orqali keladi — Profilda Telegram’ni ulang.', profile: 'Profilga o‘tish', other: 'Yoki boshqa vaqtni tanlang.' },
-    ru: { full: 'На это время все столы заняты.', btn: '🔔 Сообщить, когда освободится стол', in: (n, t) => `✓ Вы в очереди (${n}-й, ${t}). Как только стол освободится, напишем в Telegram.`, leave: 'Выйти из очереди', tg: 'Сообщение придёт в Telegram — подключите Telegram в профиле.', profile: 'В профиль', other: 'Или выберите другое время.' },
-    en: { full: 'Every table is taken at this time.', btn: '🔔 Tell me when a table frees up', in: (n, t) => `✓ You are in line (#${n}, ${t}). We will message you in Telegram the moment a table frees up.`, leave: 'Leave the line', tg: 'The message comes in Telegram — connect Telegram in your profile.', profile: 'Open profile', other: 'Or pick another time.' },
+    uz: { full: 'Bu vaqtda barcha stollar band.', btn: 'Stol bo‘shasa xabar ber', in: (n, t) => `✓ Navbatdasiz (${n}-o‘rin, ${t}). Stol bo‘shasa Telegram orqali darhol xabar beramiz.`, leave: 'Navbatdan chiqish', tg: 'Xabar Telegram orqali keladi — Profilda Telegram’ni ulang.', profile: 'Profilga o‘tish', other: 'Yoki boshqa vaqtni tanlang.' },
+    ru: { full: 'На это время все столы заняты.', btn: 'Сообщить, когда освободится стол', in: (n, t) => `✓ Вы в очереди (${n}-й, ${t}). Как только стол освободится, напишем в Telegram.`, leave: 'Выйти из очереди', tg: 'Сообщение придёт в Telegram — подключите Telegram в профиле.', profile: 'В профиль', other: 'Или выберите другое время.' },
+    en: { full: 'Every table is taken at this time.', btn: 'Tell me when a table frees up', in: (n, t) => `✓ You are in line (#${n}, ${t}). We will message you in Telegram the moment a table frees up.`, leave: 'Leave the line', tg: 'The message comes in Telegram — connect Telegram in your profile.', profile: 'Open profile', other: 'Or pick another time.' },
   };
   const lang = () => ((typeof RF_I18N !== 'undefined' && RF_I18N.lang) || document.documentElement.lang || 'uz').slice(0, 2);
   const w = () => L[lang()] || L.uz;

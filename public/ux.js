@@ -22,8 +22,8 @@
     offline: '<path d="M12 20h.01M8.5 16.43a5 5 0 0 1 7 0M2 8.82a15 15 0 0 1 4.17-2.65M10.66 5c4.01-.36 8.14.9 11.34 3.76M16.85 11.25a10 10 0 0 1 2.22 1.68M5 13a10 10 0 0 1 5.24-2.76M2 2l20 20"/>',
   };
   const svg = (k) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
-  const SUCCESS = /(saqlandi|yuborildi|nusxalandi|qo[‘'’ʻ]shildi|tasdiqlandi|yangilandi|o[‘'’ʻ]chirildi|bekor qilindi|tiklandi|biriktirildi|o[‘'’ʻ]rnatildi|chaqirildi|so[‘'’ʻ]raldi|сохран|отправлен|скопирован|добавлен|подтвержд|обновлен|удален|отменен|saved|sent|copied|added|confirmed|updated|removed|cancelled|^\s*[✓✅])/i;
-  const ERROR = /(xato|noto[‘'’ʻ]g[‘'’ʻ]ri|topilmadi|ruxsat yo|kiriting|mumkin emas|bo[‘'’ʻ]lmadi|bajarilmadi|yetmadi|uzildi|ошиб|не удалось|неверн|не найден|нет доступа|error|failed|invalid|not found|denied|^\s*[❌⚠])/i;
+  const SUCCESS = /(saqlandi|yuborildi|nusxalandi|qo[‘'’ʻ]shildi|tasdiqlandi|yangilandi|o[‘'’ʻ]chirildi|bekor qilindi|tiklandi|biriktirildi|o[‘'’ʻ]rnatildi|chaqirildi|so[‘'’ʻ]raldi|сохран|отправлен|скопирован|добавлен|подтвержд|обновлен|удален|отменен|saved|sent|copied|added|confirmed|updated|removed|cancelled|^\s*[✓])/i;
+  const ERROR = /(xato|noto[‘'’ʻ]g[‘'’ʻ]ri|topilmadi|ruxsat yo|kiriting|mumkin emas|bo[‘'’ʻ]lmadi|bajarilmadi|yetmadi|uzildi|ошиб|не удалось|неверн|не найден|нет доступа|error|failed|invalid|not found|denied|^\s*[])/i;
   const guess = (m) => (SUCCESS.test(m) ? 'success' : ERROR.test(m) ? 'error' : 'info');
 
   let stack = null;

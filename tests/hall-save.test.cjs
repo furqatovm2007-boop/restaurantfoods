@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=require('node:sqlite'),{load,request}=require('./harness.cjs');
-// 🪑 POST /api/tables { action: 'hall_save' } (app/hall-save.ts) — the full-screen 2D editor saves the whole hall at once
+// POST /api/tables { action: 'hall_save' } (app/hall-save.ts) — the full-screen 2D editor saves the whole hall at once
 // on the real schema: new tables, moves, seats, Kabinka (meta kind 'vip'), removal (active = 0), number swaps without
 // tripping the unique index, a removed number used again, "Stollar soni" grows; upcoming bookings protected (409);
 // owner only; same columns as before (the guests' view is unchanged).
@@ -20,7 +20,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  assert.equal(R().tables,4,'"Stollar soni" grows with the hall');
  assert.equal((await layout.tableMetaOf('r1'))['2'].kind,'vip','Kabinka kept in the table meta');
  const id=n=>t.find(r=>r.number===n).id;
- // 2) Move + seats + swap numbers #1 ↔ #3 (unique index safe) + remove #4.
+ // 2) Move + seats + swap numbers #1 #3 (unique index safe) + remove #4.
  res=await hs.saveHall(R(),{tables:[{id:id(1),number:3,floor:1,seats:5,x:25,y:25,kind:'rect'},{id:id(2),number:2,floor:1,seats:6,x:61,y:31,kind:'vip'},{id:id(3),number:1,floor:1,seats:2,x:30,y:70,kind:'round'}],removed:[id(4)]},'own');
  const t2=rows();assert.deepEqual(t2.map(r=>[r.number,r.seats,r.x,r.y,r.active]),[[1,2,30,70,1],[2,6,61,31,1],[3,5,25,25,1],[4,12,50,50,0]]);
  assert.equal(t2.find(r=>r.number===3).id,id(1),'the same row, renumbered');
@@ -65,5 +65,5 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  for(const s of ['2D zalni kirgizing','2D zalni tahrirlash','Настроить 2D-зал','Set up 2D Hall','Necha kishilik?','На сколько персон?','How many seats?',"Tayyor",'Готово','Done','Surish uchun stolni bosib turing · Tahrirlash uchun bosing','Aylantirish','Nusxalash','360° rasm','Orientir','Kirish','Deraza','Sahna','VIP hudud','Asosiy zal','Teras','Kabinkalar'])assert.ok(ed.includes(s),s);
  assert.match(ed,/GRID = 2\.5/);assert.match(ed,/HISTORY = 10/);assert.ok(!/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(ed),'no emoji in the editor');
  assert.match(ed,/const PILLS = \[2, 4, 5, 6, 8, 10, 12\];/);assert.match(ed,/setPointerCapture/);assert.match(ed,/navigator\.vibrate\?\.\(15\)/);
- console.log('PASS hall save: rotation, zones (+ new zone), landmarks incl. VIP area, own 360° photo; whole hall in one batch (new, move, seats, Kabinka, removal, #1↔#3 swap, removed number reused, table count grows, positions clamped), bookings protected (409, unchanged), bad input refused, owner only; Step 2 card + localized full-screen editor');
+ console.log('PASS hall save: rotation, zones (+ new zone), landmarks incl. VIP area, own 360° photo; whole hall in one batch (new, move, seats, Kabinka, removal, #1#3 swap, removed number reused, table count grows, positions clamped), bookings protected (409, unchanged), bad input refused, owner only; Step 2 card + localized full-screen editor');
 })().catch(e=>{console.error(e);process.exitCode=1});

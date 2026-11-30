@@ -232,7 +232,7 @@ function drawCover(ctx: Ctx, w: number, h: number, state: PageDrawState, hot: Ho
   centered(ctx, state.labels.menu, h * 0.58, w, `italic 150px ${bookFont}`, palette.goldSoft);
   ornament(ctx, w / 2, h * 0.58 + 70, 200, palette.goldLine);
   centered(ctx, '✦', h - 230, w, `40px ${bookFont}`, palette.gold);
-  centered(ctx, state.labels.open + '  ↗', h - 150, w, `500 24px ${uiFont}`, palette.goldSoft, 1);
+  centered(ctx, state.labels.open + ' ', h - 150, w, `500 24px ${uiFont}`, palette.goldSoft, 1);
   hot.push({ x: 0, y: 0, w: 1, h: 1, action: { type: 'open' } });
 }
 

@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers';
 import { cookies } from 'next/headers';
 
 /*
- * 🔄 Stale sessions after the pre-launch reset (scripts/reset_to_production.sql) or a deleted account.
+ * Stale sessions after the pre-launch reset (scripts/reset_to_production.sql) or a deleted account.
  * Sign-in lives in HttpOnly cookies only (never localStorage): '__Host-rf-tg' (Telegram / Mini App session →
  * telegram_sessions) and '__Host-rf-access' / '__Host-rf-refresh' (Supabase → persistent_sessions).
  * When identity() finds nobody but the browser still sends one of them, this checks the database:

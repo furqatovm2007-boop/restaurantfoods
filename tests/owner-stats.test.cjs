@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=require('node:sqlite'),{load}=require('./harness.cjs');
-// 📊 Owner analytics: only the owner's own restaurant, period filter, revenue = paid advances + completed
+// Owner analytics: only the owner's own restaurant, period filter, revenue = paid advances + completed
 // orders, confirmed counts, top dishes from orders and pre-orders, public rating and latest reviews; empty state.
 (async()=>{
  const db=new DatabaseSync(':memory:');for(const f of fs.readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())db.exec(fs.readFileSync('drizzle/'+f,'utf8'));
@@ -31,7 +31,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  assert.equal(s.rating.average,4.5);assert.equal(s.rating.count,2);assert.equal(s.reviews[0].name.length>0,true);
  s=(await get('?period=month')).body;assert.equal(s.revenue.orders,114000,'30 days include the older order');assert.equal(s.count.bookings,2);assert.ok(s.top.some(t=>t.name==='Somsa'&&t.quantity===7));
  s=(await get('?period=week')).body;assert.equal(s.count.bookings,1,'10-day-old booking outside the week');
- // 🏆 Ranking: r1 has 2 served orders (b1 confirmed today, x1 completed, x3 completed, b4 completed) and 4.5★; r2 none.
+ // Ranking: r1 has 2 served orders (b1 confirmed today, x1 completed, x3 completed, b4 completed) and 4.5★; r2 none.
  s=(await get()).body;assert.equal(s.leaderboard.mine,1);assert.equal(s.leaderboard.top[0].name,'Osh Markazi');assert.equal(s.leaderboard.total,2);
  // Admin: combined figures and every restaurant ranked; owners are refused.
  assert.equal((await adminRoute.GET(new Request('https://x.test/api/admin/stats'))).status,403);

@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers';
 import { countedReview } from './review-rules';
 
 /*
- * Platform figures shared by the owner's 📊 Statistika (Top-3 and own rank) and the admin dashboard
+ * Platform figures shared by the owner's Statistika (Top-3 and own rank) and the admin dashboard
  * (combined revenue, every restaurant ranked). All from D1; demo and inactive restaurants are left out of
  * the ranking.
  *  - period revenue  = advances actually paid for bookings dated in the period (online deposits + approved

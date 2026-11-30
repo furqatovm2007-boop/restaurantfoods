@@ -16,7 +16,7 @@ import { BOT, COMMANDS_BY_LANG, MVP_COMMANDS, LANG_PICKER, chatLang, isLang, key
  *  the chat itself: restaurants (photo, rating, tables free right now), a restaurant's free tables and
  *  menu, the flower catalogue, and the customer's active bookings with their QR pass as a picture.
  * Commands (/restaurants, /menu, /flowers, /mybookings, /ai, /profile, /language) and the same sections
- * from the persistent keyboard next to 📎 (plain text labels, app/telegram.ts) open the section at once.
+ * from the persistent keyboard next to (plain text labels, app/telegram.ts) open the section at once.
  * Everything is in the chat's language (Uzbek, Russian or English, app/bot-i18n.ts); the Mini App opens in
  * the same language (?lang=).
  * Booking, ordering and paying always happen in the Mini App (online deposit, the phone, the rules), never
@@ -62,9 +62,9 @@ async function card(chatId: string, image: string, text: string, reply_markup: u
 /*
  * Restaurants step by step, so a booking never lands at the wrong place:
  *  1. the list (name, district / address, rating, tables free now), one button per restaurant;
- *  2. the chosen restaurant's card: "🪑 Shu restoran stollarini ko‘rish va Bron qilish" opens the Mini App with
- *     ?restaurant_id=ID&action=book (that restaurant's booking room only), "📖 Menyu", "⬅️ Orqaga";
- *  3. the booking room shows "📍 Siz tanlagan restoran: …" and accepts only that restaurant's tables (the
+ *  2. the chosen restaurant's card: "Shu restoran stollarini ko‘rish va Bron qilish" opens the Mini App with
+ *     ?restaurant_id=ID&action=book (that restaurant's booking room only), "Menyu", "Orqaga";
+ *  3. the booking room shows "Siz tanlagan restoran: …" and accepts only that restaurant's tables (the
  *     server checks the table id and number against the restaurant too).
  */
 const LIST_PAGE = 8;
@@ -91,11 +91,11 @@ async function restaurants(chatId: string, offset: number, l: Lang) {
   const lines = shown.map((r: any, i: number) => {
     const f = freeNow(live, r.id, r.booking_open, r.booking_close);
     const free = !f.total ? '' : f.free == null ? ' · ' + t.closed : ' · ' + t.freeShort(f.free);
-    return `${offset + i + 1}. <b>${html(r.name)}</b>${place(r) ? ' — 📍 ' + html(place(r)) : ''}\n    ${r.review_count ? '⭐ ' + Number(r.rating).toFixed(1) : '⭐ —'}${free}`;
+    return `${offset + i + 1}. <b>${html(r.name)}</b>${place(r) ? ' — ' + html(place(r)) : ''}\n    ${r.review_count ? '' + Number(r.rating).toFixed(1) : '—'}${free}`;
   });
   const buttons = shown.map((r: any) => {
     const f = freeNow(live, r.id, r.booking_open, r.booking_close);
-    const label = `🏢 ${r.name}${r.review_count ? ' · ⭐' + Number(r.rating).toFixed(1) : ''}${f.free != null && f.total ? ' · 🪑' + f.free : ''}`;
+    const label = `${r.name}${r.review_count ? ' ·' + Number(r.rating).toFixed(1) : ''}${f.free != null && f.total ? ' ·' + f.free : ''}`;
     return [{ text: label.length > 60 ? label.slice(0, 59) + '…' : label, callback_data: 'm:c:' + r.id }];
   });
   const nav = [...(offset ? [{ text: t.prev, callback_data: 'm:r:' + Math.max(0, offset - LIST_PAGE) }] : []), ...(rows.length > LIST_PAGE ? [{ text: t.next, callback_data: 'm:r:' + (offset + LIST_PAGE) }] : [])];
@@ -116,7 +116,7 @@ async function restaurantCard(chatId: string, id: string, l: Lang) {
   const f = freeNow(await liveTables(), r.id, r.booking_open, r.booking_close);
   const rating = r.review_count ? t.rating(Number(r.rating).toFixed(1), r.review_count) : t.noRating;
   const tables = !f.total ? t.noTables : f.free == null ? t.closedNow : t.freeNow(f.free, f.total);
-  const text = [`🏢 <b>${html(r.name)}</b>`, place(r) ? '📍 ' + html(place(r)) : '', rating, tables, r.cuisine ? '🍴 ' + html(r.cuisine) : ''].filter(Boolean).join('\n');
+  const text = [`<b>${html(r.name)}</b>`, place(r) ? '' + html(place(r)) : '', rating, tables, r.cuisine ? '' + html(r.cuisine) : ''].filter(Boolean).join('\n');
   await card(chatId, photoUrl(r.image_url), text, { inline_keyboard: [[bookButton(r.id, l)], [{ text: t.menuBtn, callback_data: 'm:m:' + r.id }, { text: t.freeBtn, callback_data: 'm:t:' + r.id }], [backToList(t)]] });
   return 'menu_restaurant';
 }
@@ -173,7 +173,7 @@ async function flowers(chatId: string, offset: number, l: Lang) {
     return 'menu_flowers_empty';
   }
   for (const f of rows.slice(0, PAGE)) {
-    const text = [`💐 <b>${html(f.title)}</b>`, [f.kind, f.size].filter(Boolean).map(html).join(' · '), '💰 ' + money(f.price, t), '🌸 ' + html(f.florist_name)].filter(Boolean).join('\n');
+    const text = [`<b>${html(f.title)}</b>`, [f.kind, f.size].filter(Boolean).map(html).join(' · '), '' + money(f.price, t), '' + html(f.florist_name)].filter(Boolean).join('\n');
     await card(chatId, photoUrl(f.image_url), text, { inline_keyboard: [[openButton(t.addFlowers, l, '/flowers')]] });
   }
   if (rows.length > PAGE) await telegram('sendMessage', { chat_id: chatId, text: t.moreFlowers, reply_markup: { inline_keyboard: [[{ text: t.next, callback_data: 'm:f:' + (offset + PAGE) }]] } });
@@ -196,7 +196,7 @@ async function bookings(chatId: string, l: Lang) {
     // SIMPLE_MVP_MODE: a cancel button until 1 hour before; then the restaurant's phone instead.
     const selfCancel = SIMPLE_MVP_MODE && canSelfCancel(b);
     const waitPay = b.deposit_status === 'p2p_wait' || b.deposit_status === 'p2p_review';
-    const caption = [`🧾 <b>${html(b.restaurant_name)}</b> · ${receiptNumber(b)}`, `📅 ${b.date} · ${b.slot}${b.end_slot ? '–' + b.end_slot : ''}`, groupLine(parseGroup(b.group_tables)) ? html(groupLine(parseGroup(b.group_tables))!) + ' · 👥 ' + b.guests : t.table(b.table_number, b.guests), waitPay ? t.payWait : b.status === 'confirmed' ? t.confirmed : t.waiting, '', t.showQr, ...(SIMPLE_MVP_MODE && !selfCancel ? ['', html(t.cancelLate(b.restaurant_phone || ''))] : [])].join('\n');
+    const caption = [`<b>${html(b.restaurant_name)}</b> · ${receiptNumber(b)}`, `${b.date} · ${b.slot}${b.end_slot ? '–' + b.end_slot : ''}`, groupLine(parseGroup(b.group_tables)) ? html(groupLine(parseGroup(b.group_tables))!) + ' · ' + b.guests : t.table(b.table_number, b.guests), waitPay ? t.payWait : b.status === 'confirmed' ? t.confirmed : t.waiting, '', t.showQr, ...(SIMPLE_MVP_MODE && !selfCancel ? ['', html(t.cancelLate(b.restaurant_phone || ''))] : [])].join('\n');
     const keyboard = { inline_keyboard: [[openButton(t.openReceipt, l, '/bookings')], ...(selfCancel ? [[{ text: t.cancelBtn, callback_data: 'bk:c:' + b.id }]] : [])] };
     if (!code || !(await sendPng(chatId, await qrPng(PASS_PREFIX + code), caption, keyboard))) await telegram('sendMessage', { chat_id: chatId, text: caption + (code ? `\n\n${t.code}: <code>${code}</code>` : ''), parse_mode: 'HTML', reply_markup: keyboard });
   }
@@ -209,7 +209,7 @@ async function menuPicker(chatId: string, l: Lang) {
   await telegram('sendMessage', {
     chat_id: chatId,
     text: rows.length ? t.whichMenu : t.noRestaurants,
-    reply_markup: { inline_keyboard: [...rows.map((r) => [{ text: '📖 ' + r.name.slice(0, 50), callback_data: 'm:m:' + r.id }]), [openButton(t.menuApp, l)]] },
+    reply_markup: { inline_keyboard: [...rows.map((r) => [{ text: '' + r.name.slice(0, 50), callback_data: 'm:m:' + r.id }]), [openButton(t.menuApp, l)]] },
   });
   return 'menu_picker';
 }
@@ -226,13 +226,13 @@ async function profile(chatId: string, l: Lang) {
   const a = await env.DB!.prepare('SELECT id,name,contact_phone,contact_phone_verified,birth_date FROM accounts WHERE telegram_chat_id=?').bind(chatId).first<{ id: string; name: string; contact_phone: string; contact_phone_verified: number; birth_date: string | null }>();
   if (!a) return signIn(chatId, '/account', t.profileSignIn, l);
   const birth = a.birth_date && /^\d{4}-\d{2}-\d{2}$/.test(a.birth_date) ? t.birthday(`${a.birth_date.slice(8, 10)}.${a.birth_date.slice(5, 7)}`) : t.noBirthday;
-  const phone = a.contact_phone_verified && maskPhone(a.contact_phone) ? '📱 ' + maskPhone(a.contact_phone) + ' ✅' : t.phoneUnverified;
-  await telegram('sendMessage', { chat_id: chatId, text: `👤 <b>${html(a.name || t.customer)}</b>\n${phone}\n${birth}`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[openButton(t.profileOpen, l, '/account')]] } });
+  const phone = a.contact_phone_verified && maskPhone(a.contact_phone) ? '' + maskPhone(a.contact_phone) + '' : t.phoneUnverified;
+  await telegram('sendMessage', { chat_id: chatId, text: `<b>${html(a.name || t.customer)}</b>\n${phone}\n${birth}`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[openButton(t.profileOpen, l, '/account')]] } });
   return 'menu_profile';
 }
 
 /*
- * "👤 Mening profilim" (SIMPLE_MVP_MODE): the Telegram name and @username, the saved phone (the linked
+ * "Mening profilim" (SIMPLE_MVP_MODE): the Telegram name and @username, the saved phone (the linked
  * account's, else the one given with the guest bookings this chat took) and how many bookings there are,
  * with a button that opens the profile in the Mini App.
  */
@@ -244,15 +244,15 @@ async function mvpProfile(chatId: string, from: { first_name?: string; last_name
   const phone = acc?.contact_phone || (await env.DB!.prepare(`SELECT b.phone FROM bookings b WHERE ${mine} ORDER BY b.created_at DESC LIMIT 1`).bind(acc?.id || '', chatId).first<{ phone: string }>())?.phone || '';
   const name = [from?.first_name, from?.last_name].filter(Boolean).join(' ') || acc?.name || t.customer;
   const text = [
-    `👤 <b>${html(name)}</b>${from?.username ? ' (@' + html(from.username) + ')' : ''}`,
-    `📞 ${phone ? html(phone) : t.noPhone}`,
-    `📅 ${t.bookingsCount(Number(stats?.n || 0), Number(stats?.active || 0))}`,
+    `<b>${html(name)}</b>${from?.username ? ' (@' + html(from.username) + ')' : ''}`,
+    `${phone ? html(phone) : t.noPhone}`,
+    `${t.bookingsCount(Number(stats?.n || 0), Number(stats?.active || 0))}`,
   ].join('\n');
   await telegram('sendMessage', { chat_id: chatId, text, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.profileOpen, web_app: { url: miniAppUrl('', l) + '&open=profile' } }], [{ text: t.mvpBookings, callback_data: 'my_bookings' }]] } });
   return 'menu_my_profile';
 }
 
-/** "❌ Bronni bekor qilish" under a booking: ask once, then cancel (app/guest-policy.ts). */
+/** "Bronni bekor qilish" under a booking: ask once, then cancel (app/guest-policy.ts). */
 async function guestCancel(chatId: string, data: string, l: Lang) {
   const t = BOT[l];
   const [, op, id] = data.split(':');
@@ -288,7 +288,7 @@ async function signIn(chatId: string, go: string, text: string, l: Lang) {
 /** The chat of a restaurant owner or manager (their account's Telegram, or a restaurant's linked chat). */
 async function isOwnerChat(chatId: string): Promise<boolean | 'admin'> {
   try {
-    // The administrator's own linked Telegram gets "🛡 Admin panel" (the Mini App signs it in, app/telegram-login.ts).
+    // The administrator's own linked Telegram gets "Admin panel" (the Mini App signs it in, app/telegram-login.ts).
     if (await env.DB!.prepare("SELECT 1 FROM accounts WHERE telegram_chat_id=? AND role='admin' AND status='active'").bind(chatId).first()) return 'admin';
     return !!(await env.DB!.prepare(
       "SELECT 1 FROM accounts a WHERE a.telegram_chat_id=? AND (a.role IN ('restaurant_owner','admin') OR EXISTS (SELECT 1 FROM restaurant_staff s WHERE s.user_id=a.id AND s.role='manager')) UNION SELECT 1 FROM restaurants WHERE telegram_chat_id=? AND status<>'deleted' LIMIT 1",
@@ -321,7 +321,7 @@ async function welcome(chatId: string, l: Lang) {
   return 'menu';
 }
 
-/** 🇺🇿 / 🇷🇺 / 🇬🇧 tapped: saved for the chat and the linked account, then the keyboard and menu in that language. */
+/** / / tapped: saved for the chat and the linked account, then the keyboard and menu in that language. */
 async function chooseLanguage(chatId: string, l: Lang, messageId?: number) {
   await setChatLang(chatId, l);
   if (messageId) await telegram('editMessageText', { chat_id: chatId, message_id: messageId, text: BOT[l].langSaved });
@@ -447,9 +447,9 @@ function chunk(type: string, data: Uint8Array) {
  * 'failed' when Telegram did not take it. Never throws.
  */
 const PASS_TEXT: Record<Lang, { title: string; show: string; code: string; open: string }> = {
-  uz: { title: '🎫 Bron chiptangiz', show: 'Restoran eshigida shu QR kodni ko‘rsating.', code: 'Kod', open: '🧾 Mening bronlarim' },
-  ru: { title: '🎫 Ваш билет брони', show: 'Покажите этот QR-код у входа в ресторан.', code: 'Код', open: '🧾 Мои брони' },
-  en: { title: '🎫 Your booking pass', show: 'Show this QR code at the restaurant’s door.', code: 'Code', open: '🧾 My bookings' },
+  uz: { title: 'Bron chiptangiz', show: 'Restoran eshigida shu QR kodni ko‘rsating.', code: 'Kod', open: 'Mening bronlarim' },
+  ru: { title: 'Ваш билет брони', show: 'Покажите этот QR-код у входа в ресторан.', code: 'Код', open: 'Мои брони' },
+  en: { title: 'Your booking pass', show: 'Show this QR code at the restaurant’s door.', code: 'Code', open: 'My bookings' },
 };
 export async function sendBookingPass(bookingId: string): Promise<'sent' | 'not_linked' | 'failed'> {
   try {
@@ -459,7 +459,7 @@ export async function sendBookingPass(bookingId: string): Promise<'sent' | 'not_
     const l = await chatLang(b.chat),
       t = PASS_TEXT[l];
     const code = await ensurePassCode(b.id, b.pass_code);
-    const caption = [`<b>${t.title}</b> · ${receiptNumber(b)}`, `🏠 ${html(b.restaurant_name)}`, `📅 ${html(b.date)} · 🕒 ${html(String(b.slot).slice(0, 5))}${b.end_slot ? '–' + html(String(b.end_slot).slice(0, 5)) : ''}`, `🍽 ${b.table_number}-stol · ${b.guests} 👥`, '', t.show].join('\n');
+    const caption = [`<b>${t.title}</b> · ${receiptNumber(b)}`, `${html(b.restaurant_name)}`, `${html(b.date)} · ${html(String(b.slot).slice(0, 5))}${b.end_slot ? '–' + html(String(b.end_slot).slice(0, 5)) : ''}`, `${b.table_number}-stol · ${b.guests}`, '', t.show].join('\n');
     const keyboard = { inline_keyboard: [[{ text: t.open, url: site() + '/#/bookings' }]] };
     if (code && (await sendPng(b.chat, await qrPng(PASS_PREFIX + code), caption, keyboard))) return 'sent';
     const ok = await telegram('sendMessage', { chat_id: b.chat, text: caption + (code ? `\n\n${t.code}: <code>${code}</code>` : ''), parse_mode: 'HTML', reply_markup: keyboard });
@@ -470,17 +470,17 @@ export async function sendBookingPass(bookingId: string): Promise<'sent' | 'not_
 }
 
 /*
- * ✅ "Broningiz tasdiqlandi!" to the guest's own Telegram, the moment a booking becomes confirmed (at once for a
+ * "Broningiz tasdiqlandi!" to the guest's own Telegram, the moment a booking becomes confirmed (at once for a
  * booking with no prepayment, or when the restaurant / owner approves the card transfer): restaurant, date and
  * time, table, guests, the booking code, the pre-ordered dishes and decorations, and the money breakdown
  * (Jami summa / To‘landi / Qoldiq — kassada to‘lanadi), with the QR pass as the photo and a Mini App button
  * "QR-kod va chekni ochish" straight to this booking's receipt (#/bookings?receipt=<id>). The result is the real
  * delivery, as sendBookingPass. Never throws.
  */
-const CONFIRMED_TEXT: Record<Lang, { head: string; code: string; table: string; guests: string; dishes: string; decor: string; total: string; paid: string; rest: string; open: string; show: string }> = {
-  uz: { head: '✅ Broningiz tasdiqlandi!', code: 'Bron kodi', table: 'stol', guests: 'kishi', dishes: 'Taomlar', decor: 'Dekoratsiyalar', total: 'Jami summa', paid: 'To‘landi', rest: 'Qoldiq (kassada to‘lanadi)', open: '🧾 QR-kod va chekni ochish', show: 'Restoranga kelganda shu QR kodni ko‘rsating.' },
-  ru: { head: '✅ Ваша бронь подтверждена!', code: 'Код брони', table: 'стол', guests: 'гостей', dishes: 'Блюда', decor: 'Декор', total: 'Итого', paid: 'Оплачено', rest: 'Остаток (оплата на кассе)', open: '🧾 Открыть QR-код и чек', show: 'Покажите этот QR-код в ресторане.' },
-  en: { head: '✅ Your booking is confirmed!', code: 'Booking code', table: 'table', guests: 'guests', dishes: 'Dishes', decor: 'Decorations', total: 'Total', paid: 'Paid', rest: 'Remaining (pay at the till)', open: '🧾 Open the QR code and receipt', show: 'Show this QR code at the restaurant.' },
+const CONFIRMED_TEXT: Record<Lang, { head: string; restaurant: string; when: string; table: string; guests: string; code: string; dishes: string; decor: string; total: string; paid: string; rest: string; open: string; show: string }> = {
+  uz: { head: 'Broningiz tasdiqlandi', restaurant: 'Restoran', when: 'Sana va vaqt', table: 'Stol', guests: 'Mehmonlar', code: 'Bron kodi', dishes: 'Taomlar', decor: 'Dekoratsiyalar', total: 'Jami summa', paid: 'To‘landi', rest: 'Qoldiq (kassada)', open: 'QR-kod va chekni ochish', show: 'Restoranga kelganda shu QR kodni ko‘rsating.' },
+  ru: { head: 'Ваша бронь подтверждена', restaurant: 'Ресторан', when: 'Дата и время', table: 'Стол', guests: 'Гости', code: 'Код брони', dishes: 'Блюда', decor: 'Декор', total: 'Итого', paid: 'Оплачено', rest: 'Остаток (на кассе)', open: 'Открыть QR-код и чек', show: 'Покажите этот QR-код в ресторане.' },
+  en: { head: 'Your booking is confirmed', restaurant: 'Restaurant', when: 'Date and time', table: 'Table', guests: 'Guests', code: 'Booking code', dishes: 'Dishes', decor: 'Decorations', total: 'Total', paid: 'Paid', rest: 'Remaining (at the till)', open: 'Open the QR code and receipt', show: 'Show this QR code at the restaurant.' },
 };
 const som = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' so‘m';
 export async function confirmedMessage(bookingId: string, l: Lang) {
@@ -490,16 +490,18 @@ export async function confirmedMessage(bookingId: string, l: Lang) {
     m = await bookingMoney(b),
     line = itemsLine(m.items);
   const group = parseGroup(b.group_tables || null);
+  // Pure text: a bold header, "Label: value" lines, a blank line between the blocks (no emoji).
   const head = [
     `<b>${t.head}</b>`,
-    `🏠 <b>${html(b.restaurant_name)}</b>`,
-    `📅 ${html(b.date)} · 🕒 ${html(String(b.slot).slice(0, 5))}${b.end_slot ? '–' + html(String(b.end_slot).slice(0, 5)) : ''}`,
-    `🪑 ${group ? group.tables.map((n: number) => '#' + n).join(', ') : '#' + b.table_number} ${t.table} · 👥 ${b.guests} ${t.guests}`,
-    `🔖 ${t.code}: <b>#${m.bookingCode}</b>`,
-    line.dishes ? `🍽 ${t.dishes}: ${html(line.dishes)}` : '',
-    line.decor ? `🎀 ${t.decor}: ${html(line.decor)}` : '',
+    `${t.restaurant}: ${html(b.restaurant_name)}`,
+    `${t.when}: ${html(b.date)} · ${html(String(b.slot).slice(0, 5))}${b.end_slot ? '–' + html(String(b.end_slot).slice(0, 5)) : ''}`,
+    `${t.table}: ${group ? group.tables.map((n: number) => '#' + n).join(', ') : '#' + b.table_number}`,
+    `${t.guests}: ${b.guests}`,
+    `${t.code}: <b>#${m.bookingCode}</b>`,
+    line.dishes ? `${t.dishes}: ${html(line.dishes)}` : '',
+    line.decor ? `${t.decor}: ${html(line.decor)}` : '',
   ].filter(Boolean);
-  const money = m.total ? [`🧾 ${t.total}: <b>${som(m.total)}</b>`, `✅ ${t.paid}: <b>${som(m.paid)}</b>`, `💳 ${t.rest}: <b>${som(m.remaining)}</b>`] : [];
+  const money = m.total ? [`${t.total}: <b>${som(m.total)}</b>`, `${t.paid}: <b>${som(m.paid)}</b>`, `${t.rest}: <b>${som(m.remaining)}</b>`] : [];
   const text = [head.join('\n'), money.join('\n'), t.show].filter(Boolean).join('\n\n');
   return { b, text, keyboard: { inline_keyboard: [[{ text: t.open, web_app: { url: miniAppUrl('/bookings?receipt=' + b.id, l) } }]] } };
 }
@@ -577,10 +579,10 @@ export async function setupMiniApp() {
  */
 // v6: SIMPLE_MVP_MODE — /start only ("Asosiy menyu"), old lists deleted first; the full list comes back with the full mode.
 const SETUP_VERSION = SIMPLE_MVP_MODE ? '6-mvp' : '5';
-// v2: the three-language bot (the 🌐 key and the keyboard in the chat's language).
+// v2: the three-language bot (the key and the keyboard in the chat's language).
 export const SYNC_KEY = 'tg:sync-old-users:v2';
 export const SYNC_TEXT =
-  '✨ Yangilanish! Bot endi 3 tilda: O‘zbekcha, Русский, English. Tilni pastdagi “🌐 Til / Язык / Language” tugmasi bilan tanlang 👇\n\n✨ Бот теперь на 3 языках — выберите язык кнопкой «🌐 Til / Язык / Language» внизу.\n\n✨ The bot now speaks 3 languages — pick yours with the “🌐 Til / Язык / Language” button below.';
+  'Yangilanish! Bot endi 3 tilda: O‘zbekcha, Русский, English. Tilni pastdagi “ Til / Язык / Language” tugmasi bilan tanlang\n\n Бот теперь на 3 языках — выберите язык кнопкой « Til / Язык / Language» внизу.\n\n The bot now speaks 3 languages — pick yours with the “ Til / Язык / Language” button below.';
 const setting = async (key: string) => (await env.DB!.prepare('SELECT value FROM app_settings WHERE key=?').bind(key).first<{ value: string }>())?.value ?? null;
 const saveSetting = (key: string, value: string) =>
   env.DB!.prepare('INSERT INTO app_settings (key,value,updated_at,updated_by) VALUES (?,?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at,updated_by=excluded.updated_by').bind(key, value, new Date().toISOString(), 'bot').run();

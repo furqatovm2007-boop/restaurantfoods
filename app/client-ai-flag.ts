@@ -1,5 +1,5 @@
 /*
- * 💤 The customer AI assistant / concierge (chat and voice) is switched off for the launch, to keep the AI bill at
+ * The customer AI assistant / concierge (chat and voice) is switched off for the launch, to keep the AI bill at
  * zero. Nothing is deleted: set CLIENT_AI_ENABLED = true here AND window.ENABLE_CLIENT_AI = true in
  * public/mvp-mode.js (tests/client-ai-off.test.cjs keeps the two equal) and everything comes back as it was.
  *

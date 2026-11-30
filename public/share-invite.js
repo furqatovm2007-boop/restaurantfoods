@@ -1,5 +1,5 @@
 /*
- * 🤝 "Do'stlarni taklif qilish" — share a booking with friends (the booking confirmation and every active
+ * "Do'stlarni taklif qilish" — share a booking with friends (the booking confirmation and every active
  * booking under "Mening bronlarim").
  *   RFInvite.button(info)   the "Do'stlarga yuborish" button (Share2 icon); info = { rid, name, date, slot, end,
  *                           table, tables, guests } — coordinates and address come from the catalogue
@@ -17,9 +17,9 @@
     en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
   };
   const L = {
-    uz: { btn: 'Do‘stlarga yuborish', title: 'Do‘stlarni taklif qilish', tg: 'Telegramda yuborish', copy: 'Matnni nusxalash', copied: 'Taklifnoma nusxalandi', close: 'Yopish', head: '🍽 Sizni restoranga taklif qilaman!', table: 'Stol', guests: (n) => `${n} kishi`, map: 'Xarita', page: 'Restoran sahifasi', date: (d, m, y) => `${d}-${m}, ${y}` },
-    ru: { btn: 'Отправить друзьям', title: 'Пригласить друзей', tg: 'Отправить в Telegram', copy: 'Скопировать текст', copied: 'Приглашение скопировано', close: 'Закрыть', head: '🍽 Приглашаю вас в ресторан!', table: 'Стол', guests: (n) => `${n} чел.`, map: 'Карта', page: 'Страница ресторана', date: (d, m, y) => `${d} ${m} ${y}` },
-    en: { btn: 'Send to friends', title: 'Invite friends', tg: 'Send in Telegram', copy: 'Copy the text', copied: 'Invitation copied', close: 'Close', head: '🍽 Join me at the restaurant!', table: 'Table', guests: (n) => `${n} ${n === 1 ? 'guest' : 'guests'}`, map: 'Map', page: 'Restaurant page', date: (d, m, y) => `${m} ${d}, ${y}` },
+    uz: { btn: 'Do‘stlarga yuborish', title: 'Do‘stlarni taklif qilish', tg: 'Telegramda yuborish', copy: 'Matnni nusxalash', copied: 'Taklifnoma nusxalandi', close: 'Yopish', head: 'Sizni restoranga taklif qilaman!', table: 'Stol', guests: (n) => `${n} kishi`, map: 'Xarita', page: 'Restoran sahifasi', date: (d, m, y) => `${d}-${m}, ${y}` },
+    ru: { btn: 'Отправить друзьям', title: 'Пригласить друзей', tg: 'Отправить в Telegram', copy: 'Скопировать текст', copied: 'Приглашение скопировано', close: 'Закрыть', head: 'Приглашаю вас в ресторан!', table: 'Стол', guests: (n) => `${n} чел.`, map: 'Карта', page: 'Страница ресторана', date: (d, m, y) => `${d} ${m} ${y}` },
+    en: { btn: 'Send to friends', title: 'Invite friends', tg: 'Send in Telegram', copy: 'Copy the text', copied: 'Invitation copied', close: 'Close', head: 'Join me at the restaurant!', table: 'Table', guests: (n) => `${n} ${n === 1 ? 'guest' : 'guests'}`, map: 'Map', page: 'Restaurant page', date: (d, m, y) => `${m} ${d}, ${y}` },
   };
   const lang = () => ((typeof RF_I18N !== 'undefined' && RF_I18N.lang) || document.documentElement.lang || 'uz').slice(0, 2);
   const w = () => L[lang()] || L.uz;
@@ -53,7 +53,7 @@
     const google = hasPoint ? `https://www.google.com/maps/search/?api=1&query=${lat},${lng}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(where)}`;
     const tables = Array.isArray(info.tables) && info.tables.length > 1 ? info.tables.map((n) => '#' + n).join(', ') : '#' + info.table;
     const time = String(info.slot || '').slice(0, 5) + (info.end ? '–' + String(info.end).slice(0, 5) : '');
-    const lines = [t.head, '', `📍 ${name}${r?.address ? ' — ' + r.address : ''}`, `📅 ${niceDate(info.date)} · 🕒 ${time}`, `🪑 ${t.table} ${tables} · 👥 ${t.guests(Number(info.guests) || 1)}`, '', `🗺 ${t.map}:`, `Yandex: ${yandex}`, `Google: ${google}`, '', `🔗 ${t.page}: ${url}`];
+    const lines = [t.head, '', `${name}${r?.address ? ' — ' + r.address : ''}`, `${niceDate(info.date)} · ${time}`, `${t.table} ${tables} · ${t.guests(Number(info.guests) || 1)}`, '', `${t.map}:`, `Yandex: ${yandex}`, `Google: ${google}`, '', `${t.page}: ${url}`];
     return { text: lines.join('\n'), url, name };
   }
 

@@ -107,7 +107,7 @@ html.rf-book-open .rf-ai-launch{visibility:hidden}
 .rf-phone-list li:hover,.rf-phone-list li:focus{background:rgba(16,185,129,.14);outline:0}
 .rf-phone-list li[aria-selected=true]{background:rgba(16,185,129,.2)}
 .rf-phone-list li b{font-variant-numeric:tabular-nums;opacity:.85}
-/* "👤 Profil / Bronlarim" in the top bar and its dialog */
+/* "Profil / Bronlarim" in the top bar and its dialog */
 .mvp-prof-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;margin-left:8px;padding:0 14px;border-radius:999px;border:1px solid var(--glass-line,rgba(16,185,129,.3));background:linear-gradient(135deg,#10b981,#0f766e);color:#fff;font:800 13px/1 inherit;cursor:pointer;white-space:nowrap}
 .mvp-prof-btn:focus-visible{outline:2px solid #f6d27a;outline-offset:2px}
 @media(max-width:560px){.mvp-prof-btn{padding:0 11px}.mvp-prof-label{display:none}.mvp-prof-btn span:first-child{font-size:18px}}
@@ -185,14 +185,14 @@ body[data-theme=dark] .mvp-done .quiet,body[data-theme=dark] .mvp-profile .quiet
 .mvp-balance{list-style:none;margin:8px 0 0;padding:8px 10px;border-radius:10px;background:rgba(16,185,129,.1);display:grid;gap:4px;font-size:.88rem}
 .mvp-balance li:nth-child(3) b{color:#fcd34d}
 .mvp-pay-sum small b,body[data-theme=dark] .mvp-pay-sum small b{font-size:inherit;color:#fcd34d}
-/* ☀️ / 🌙 theme button in the top bar; the custom-amount error */
+/* / theme button in the top bar; the custom-amount error */
 .mvp-theme{flex:none;display:grid;place-items:center;width:40px;height:40px;margin-left:8px;border-radius:999px;border:1px solid var(--glass-line,rgba(16,185,129,.3));background:var(--glass,rgba(255,255,255,.6));font-size:18px;line-height:1;cursor:pointer}
 body[data-theme=dark] .mvp-theme{background:#132035;border-color:#334155}
 .mvp-pay-err{margin:4px 0 0;color:#ef4444;font-weight:700;font-size:.86rem}
 body[data-theme=dark] .mvp-pay-err{color:#f87171}
 .mvp-pay .mvp-pay-send:disabled{opacity:.5;cursor:not-allowed}
 /*
- * Light theme (☀️): clean white / slate surfaces with dark text — the table details card (navy in the dark
+ * Light theme (): clean white / slate surfaces with dark text — the table details card (navy in the dark
  * theme) turns white so nothing is dark-on-dark; bars, inputs and the summary boxes follow.
  */
 body[data-theme=light] #topbar,body[data-theme=light] .mobile-nav{background:rgba(255,255,255,.97)!important;color:#0f172a;border-color:#e2e8f0!important}
@@ -235,7 +235,7 @@ body[data-theme=dark] .mvp-prof-logout{color:#f87171;border-color:rgba(248,113,1
 .mvp-chip{min-height:34px;padding:0 10px;border-radius:999px;border:1px solid rgba(234,179,8,.5);background:transparent;color:inherit;font:700 13px/1 inherit;cursor:pointer}
 .mvp-add-hint{margin:-4px 0 0;font-size:.82rem;color:var(--muted,#64748b)}
 body[data-theme=dark] .mvp-add-hint{color:#94a3b8}
-/* 3D dishes: the "🧊 3D" badge on the photo and the viewer */
+/* 3D dishes: the "3D" badge on the photo and the viewer */
 .mvp-dish-media{position:relative;width:96px;height:80px}
 .mvp-dish-media img,.mvp-dish-media .mvp-dish-ph{width:96px;height:80px}
 .mvp-3d{position:absolute;left:6px;bottom:6px;min-height:28px;padding:0 8px;border-radius:999px;border:0;background:rgba(6,41,31,.85);color:#f6d27a;font:800 12px/1 inherit;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
@@ -277,7 +277,7 @@ html.rf-book-open #content,html.rf-book-open #topbar,html.rf-book-open #mobileNa
 /* First open of the 3D book: an instant "preparing" layer */
 .mvp-book-wait{position:fixed;inset:0;z-index:2147482999;display:grid;place-content:center;justify-items:center;gap:16px;background:#081521;color:#e2e8f0;font-size:1rem}
 .mvp-book-spin{width:46px;height:46px;border-radius:50%;border:4px solid rgba(16,185,129,.25);border-top-color:#10b981;animation:mvpSpin .8s linear infinite;will-change:transform}
-/* 🛒 Korzinka: the floating bar above the bottom menu, and the #/cart page */
+/* Korzinka: the floating bar above the bottom menu, and the #/cart page */
 .mvp-cartbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:90;display:flex;align-items:center;gap:10px;width:min(92vw,460px);padding:10px 16px 10px 10px;border-radius:999px;background:linear-gradient(135deg,#00c9a7,#0ea5e9);color:#04121f;font-weight:700;text-decoration:none;box-shadow:0 12px 32px #0007;animation:mvpCartIn .28s ease-out}
 .mvp-cartbar[hidden]{display:none}
 .mvp-cartbar-ico{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#04121f;font-size:20px;flex:none}
@@ -303,7 +303,7 @@ html.rf-book-open .mvp-cartbar,body:has(dialog[open]) .mvp-cartbar{visibility:hi
 .mvp-cart-big{font-size:48px;margin:0}
 body[data-theme=light] .mvp-cart-row{border-color:#e2e8f0}
 @media (max-width:420px){.mvp-cart-row{grid-template-columns:48px 1fr auto;}.mvp-cart-row .mvp-cart-del{grid-column:3;grid-row:1}.mvp-cart-row .mvp-qty{grid-column:2/4}}
-/* 🛒 Korzinka tab in the bottom bar: the live count sits on the icon (the fly-to-cart target) */
+/* Korzinka tab in the bottom bar: the live count sits on the icon (the fly-to-cart target) */
 .mobile-nav .mvp-nav-cart-ico{position:relative;display:inline-grid;place-items:center}
 .mobile-nav .mvp-nav-cart-ico b{position:absolute;top:-7px;right:-11px;left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#facc15;color:#04121f;font-size:10.5px;font-weight:800;line-height:18px;text-align:center;box-shadow:0 0 0 2px #0b1526}
 .mobile-nav .mvp-nav-cart-ico b[hidden]{display:none}
@@ -317,7 +317,7 @@ html,body{max-width:100%;overflow-x:clip}
 #bookingPlan .hall-scroll,#bookingPlan .hall-map,#bookingPlan svg{max-width:100%}
 .mobile-nav{max-width:100vw}
 
-/* 🪑 Joy band qilish / 🛵 Yetkazib berish */
+/* Joy band qilish / Yetkazib berish */
 .mvp-modeswitch{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;margin:10px 0 14px;border-radius:16px;border:1px solid #1e293b;background:rgba(15,23,42,.6)}
 .mvp-modeswitch button{min-height:46px;border:0;border-radius:12px;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
 .mvp-modeswitch button[aria-pressed=true]{background:linear-gradient(135deg,#00c9a7,#0ea5e9);color:#04121f}
@@ -378,7 +378,7 @@ body[data-theme=light].rf-mvp input[type=checkbox]:not(:checked),html.rf-mvp bod
 .mvp-order{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #1e293b}
 .mvp-order>div{display:grid;gap:2px;min-width:0}
 .mvp-eta{font-size:1.05rem}
-/* 📊 Owner statistics */
+/* Owner statistics */
 .mvp-stats-periods{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px;border-radius:14px;border:1px solid #1e293b;background:rgba(15,23,42,.6);margin-bottom:14px}
 .mvp-stats-periods button{min-height:44px;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit;font-weight:700;font-size:.9rem;cursor:pointer}
 .mvp-stats-periods button[aria-pressed=true]{background:linear-gradient(135deg,#00c9a7,#0ea5e9);color:#04121f}
@@ -402,7 +402,7 @@ body[data-theme=light].rf-mvp input[type=checkbox]:not(:checked),html.rf-mvp bod
 .mvp-stars{color:#facc15;letter-spacing:1px}
 .mvp-stats-note{font-size:.8rem}
 body[data-theme=light] .mvp-kpi,body[data-theme=light] .mvp-stats-periods{background:#fff;border-color:#e2e8f0}
-/* Owner views of the dashboard: "📋 Zakazlar" = bookings + orders only; "🏪 Restoranim" = the restaurant itself */
+/* Owner views of the dashboard: "Zakazlar" = bookings + orders only; "Restoranim" = the restaurant itself */
 .cabinet-page.view-orders>:not([data-section=bookings]):not([data-section=orders]){display:none!important}
 .cabinet-page.view-restaurant>[data-section=bookings],.cabinet-page.view-restaurant>[data-section=orders],.cabinet-page.view-restaurant>[data-section=dashboard],.cabinet-page.view-restaurant .cabinet-tabs [data-tab=dashboard],.cabinet-page.view-restaurant .cabinet-tabs [data-tab=bookings],.cabinet-page.view-restaurant .cabinet-tabs [data-tab=orders]{display:none!important}
 .mvp-top h2,.mvp-revs h2{font-size:1.15rem}
@@ -450,7 +450,7 @@ body[data-theme=light] .mvp-kpi,body[data-theme=light] .mvp-stats-periods{backgr
 .mvp-ban>div{display:grid;gap:2px;min-width:0}
 .mvp-ban-add{margin-top:14px}
 .mvp-prof-group{margin:6px 0 0;font-weight:800}
-/* One user list: the 👥 Foydalanuvchilar list above has every action, so the old list in "Akkauntlarni boshqarish" is hidden */
+/* One user list: the Foydalanuvchilar list above has every action, so the old list in "Akkauntlarni boshqarish" is hidden */
 .rf-mvp #accountManagement .am-accounts{display:none}
 .mvp-user-acts{display:flex;flex-wrap:wrap;gap:8px}
 /* The address written from the map pin flashes once */
@@ -462,7 +462,7 @@ body[data-theme=light] .mvp-kpi,body[data-theme=light] .mvp-stats-periods{backgr
 .hall3d-quote{font-size:1.1rem;padding:10px 12px;border-radius:12px;background:rgba(250,204,21,.1);border:1px solid rgba(250,204,21,.4)}
 .hall3d-quote b{font-size:1.5rem;color:#facc15}
 
-/* 🏪 Restaurant setup steps */
+/* Restaurant setup steps */
 .wz{display:grid;gap:10px;margin:0 0 14px}
 .wz-top{display:grid;gap:6px;padding:12px 14px;border-radius:16px;border:1px solid #1e293b;background:rgba(15,23,42,.72)}
 .wz-top span{font-size:.9rem;opacity:.85}
@@ -543,7 +543,7 @@ body[data-theme=light] .wz-top,body[data-theme=light] .wz-step{background:#fff;b
 .hall3d-form .hall3d-cta{justify-self:start;width:auto;min-width:240px;max-width:100%}
 @media(max-width:520px){.hall3d-form .hall3d-cta{justify-self:stretch;width:100%}}
 
-/* ===== 🎨 Restaurant showcase (pizza / classic_plate / cozy_lamp) ===== */
+/* ===== Restaurant showcase (pizza / classic_plate / cozy_lamp) ===== */
 #content:has(.rf-show) .page-head,#content:has(.rf-show)>.link.back{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .rf-show{position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;align-items:center;margin:0 0 16px;padding:0 12px 10px;border-radius:26px;min-height:520px;color:#1f1300}
 .show-pizza,.show-classic_plate{background:#f8d22e;box-shadow:inset 0 -30px 60px rgba(180,120,0,.18),0 10px 30px rgba(0,0,0,.25)}

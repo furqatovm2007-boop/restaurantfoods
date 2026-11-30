@@ -160,9 +160,9 @@
       '<h2>' + esc(d.restaurant.name) + '</h2><p class="rf-rc-muted">' + esc(d.restaurant.address || '') + (d.restaurant.phone ? ' · ' + esc(d.restaurant.phone) : '') + '</p>' +
       '<div class="rf-rc-meta"><span>' + esc(w.receiptNo) + ' <b>' + esc(d.receiptNo) + '</b></span><span>' + esc(status) + (d.booking.checkedInAt ? ' · ' + esc(w.arrived) : '') + '</span></div>' +
       '<dl class="rf-rc-grid"><div><dt>' + esc(w.date) + '</dt><dd>' + esc(d.booking.date) + '</dd></div><div><dt>' + esc(w.time) + '</dt><dd>' + esc(String(d.booking.slot).slice(0, 5)) + '–' + esc(String(d.booking.endSlot || '').slice(0, 5)) + '</dd></div><div><dt>' + esc(w.table) + '</dt><dd>' + esc((d.booking.table + (d.booking.mergedTable ? "+" + d.booking.mergedTable : ""))) + (d.booking.floor ? ' · ' + esc(d.booking.floor) + '-' + esc(w.floor.toLowerCase()) : '') + '</dd></div><div><dt>' + esc(w.guests) + '</dt><dd>' + esc(d.booking.guests) + '</dd></div></dl>' +
-      (d.booking.note ? '<p class="rf-rc-note">📝 ' + esc(w.note) + ': ' + esc(d.booking.note) + '</p>' : '') +
+      (d.booking.note ? '<p class="rf-rc-note">' + esc(w.note) + ': ' + esc(d.booking.note) + '</p>' : '') +
       rows +
-      '<dl class="rf-rc-totals"><div><dt>' + esc(w.subtotal) + '</dt><dd>' + esc(money(d.subtotal)) + '</dd></div>' + (d.discount ? '<div><dt>' + esc(discountLabel(d, w)) + '</dt><dd>' + (d.discount.applied === false ? '0' : '−' + esc(money(d.discount.amount))) + '</dd></div>' : '') + (d.gift ? '<div><dt>🎁 ' + esc(w.gift) + ': ' + esc(d.gift.text) + '</dt><dd>' + esc(money(0)) + '</dd></div>' : '') + (d.serviceFee ? '<div><dt>' + esc(w.fee) + ' (' + d.serviceFeePercent + '%)</dt><dd>' + esc(money(d.serviceFee)) + '</dd></div>' : '') + (d.deposit ? '<div><dt>' + esc(w.deposit) + (d.deposit.amount ? ' · ' + esc(money(d.deposit.amount)) : '') + '</dt><dd>' + esc(d.deposit.status === 'paid' ? w.paid : w.pending) + '</dd></div>' : '') + '<div class="rf-rc-total"><dt>' + esc(w.total) + '</dt><dd>' + esc(money(d.total)) + '</dd></div>' + (d.due != null && d.due !== d.total ? '<div><dt>' + esc(w.due) + '</dt><dd>' + esc(money(d.due)) + '</dd></div>' : '') + (d.flowers || []).map((f) => '<div><dt>💐 ' + esc(f.title) + ' × ' + f.quantity + ' · ' + esc(w.flowers) + '</dt><dd>' + esc(money(f.total)) + '</dd></div>').join('') + (d.flowersTotal ? '<div class="rf-rc-total"><dt>' + esc(w.grand) + '</dt><dd>' + esc(money(d.total + d.flowersTotal)) + '</dd></div>' : '') + '</dl>' +
+      '<dl class="rf-rc-totals"><div><dt>' + esc(w.subtotal) + '</dt><dd>' + esc(money(d.subtotal)) + '</dd></div>' + (d.discount ? '<div><dt>' + esc(discountLabel(d, w)) + '</dt><dd>' + (d.discount.applied === false ? '0' : '−' + esc(money(d.discount.amount))) + '</dd></div>' : '') + (d.gift ? '<div><dt>' + esc(w.gift) + ': ' + esc(d.gift.text) + '</dt><dd>' + esc(money(0)) + '</dd></div>' : '') + (d.serviceFee ? '<div><dt>' + esc(w.fee) + ' (' + d.serviceFeePercent + '%)</dt><dd>' + esc(money(d.serviceFee)) + '</dd></div>' : '') + (d.deposit ? '<div><dt>' + esc(w.deposit) + (d.deposit.amount ? ' · ' + esc(money(d.deposit.amount)) : '') + '</dt><dd>' + esc(d.deposit.status === 'paid' ? w.paid : w.pending) + '</dd></div>' : '') + '<div class="rf-rc-total"><dt>' + esc(w.total) + '</dt><dd>' + esc(money(d.total)) + '</dd></div>' + (d.due != null && d.due !== d.total ? '<div><dt>' + esc(w.due) + '</dt><dd>' + esc(money(d.due)) + '</dd></div>' : '') + (d.flowers || []).map((f) => '<div><dt>' + esc(f.title) + ' × ' + f.quantity + ' · ' + esc(w.flowers) + '</dt><dd>' + esc(money(f.total)) + '</dd></div>').join('') + (d.flowersTotal ? '<div class="rf-rc-total"><dt>' + esc(w.grand) + '</dt><dd>' + esc(money(d.total + d.flowersTotal)) + '</dd></div>' : '') + '</dl>' +
       '<p class="rf-rc-muted">' + esc(w.payNote) + '</p>' +
       moneyHtml(d, w) +
 
@@ -201,7 +201,7 @@
     if (d.deposit) add('pair', w.deposit, d.deposit.status === 'paid' ? w.paid : w.pending);
     add('total', w.total, money(d.total));
     if (d.due != null && d.due !== d.total) add('pair', w.due, money(d.due));
-    for (const f of d.flowers || []) add('pair', '💐 ' + f.title.slice(0, 30) + ' × ' + f.quantity, money(f.total));
+    for (const f of d.flowers || []) add('pair', '' + f.title.slice(0, 30) + ' × ' + f.quantity, money(f.total));
     if (d.flowersTotal) add('total', w.grand, money(d.total + d.flowersTotal));
     if (d.grandTotal > 0) (add('rule'), add('pair', w.sumTotal, money(d.grandTotal)), add('pair', w.sumPaid, money(d.paid || 0)), add('total', w.sumRest, money(d.remaining ?? d.grandTotal)));
     add('muted', w.payNote);
@@ -286,7 +286,7 @@
     setTimeout(done, 60000);
   }
 
-  // ⬇ / Ulashish: the PDF goes to the phone's share sheet where it can, else it is downloaded.
+  // / Ulashish: the PDF goes to the phone's share sheet where it can, else it is downloaded.
   async function sharePdf(d) {
     try {
       const w = words(),
@@ -300,7 +300,7 @@
     }
     return downloadPdf(d);
   }
-  // 🚕 Yandex Go to the restaurant (its pin; else the address in Yandex Maps).
+  // Yandex Go to the restaurant (its pin; else the address in Yandex Maps).
   const yandexGo = (r) =>
     r.lat && r.lng ? 'https://3.redirect.appmetrica.yandex.com/route?end-lat=' + r.lat + '&end-lon=' + r.lng + '&appmetrica_tracking_id=1178268795219780156' : r.address ? 'https://yandex.uz/maps/?text=' + encodeURIComponent(r.name + ' ' + r.address) : '';
 
@@ -322,9 +322,9 @@
       if (!window.qrcode && !offlineQr && data.pass) throw new Error(w.error);
       if (!data.offline) remember(data);
       // "No internet" only when the phone is really offline; otherwise the server did not answer.
-      body.innerHTML = (data.offline ? '<p class="rf-rc-offline">📡 ' + esc(navigator.onLine === false ? w.offline : w.saved) + ' · ' + esc(new Date(data.offline.savedAt).toLocaleString()) + '</p>' : '') + (options.mode === 'pass' ? passHtml(data, w) : receiptHtml(data, w));
+      body.innerHTML = (data.offline ? '<p class="rf-rc-offline">' + esc(navigator.onLine === false ? w.offline : w.saved) + ' · ' + esc(new Date(data.offline.savedAt).toLocaleString()) + '</p>' : '') + (options.mode === 'pass' ? passHtml(data, w) : receiptHtml(data, w));
       if (options.mode !== 'pass') {
-        if (window.qrcode || !data.pass) button('⬇ ' + w.share, 'primary', () => sharePdf(data));
+        if (window.qrcode || !data.pass) button('' + w.share, 'primary', () => sharePdf(data));
         const go = yandexGo(data.restaurant);
         if (go) {
           const a = document.createElement('a');
@@ -332,10 +332,10 @@
           a.href = go;
           a.target = '_blank';
           a.rel = 'noopener';
-          a.textContent = '🚕 ' + w.yandex;
+          a.textContent = '' + w.yandex;
           actions.append(a);
         }
-        button('🖨 ' + w.print, 'quiet', () => print(body.querySelector('.rf-receipt-paper')));
+        button('' + w.print, 'quiet', () => print(body.querySelector('.rf-receipt-paper')));
       }
     } catch (e) {
       body.innerHTML = '<p>' + esc(e.message || w.error) + '</p>';

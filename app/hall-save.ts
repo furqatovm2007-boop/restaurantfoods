@@ -4,7 +4,7 @@ import { tableMetaOf, saveTableMeta, cleanMeta, cleanScene, cleanZones, saveScen
 import { imageUrl } from './geo';
 
 /*
- * 🪑 The full-screen 2D hall editor (public/hall-editor.js) saves the whole hall in ONE atomic batch:
+ * The full-screen 2D hall editor (public/hall-editor.js) saves the whole hall in ONE atomic batch:
  *   POST /api/tables { action: 'hall_save', restaurantId, tables: [{ id?, number, floor, seats, x, y, kind, rot?, viewUrl? }],
  *                     removed: [id], floors?, zones?: { "1": "Asosiy zal", … }, scene?: [{ id, type, floor, x, y }] }
  *  - floors: zones (floors) in use, 1–10 — a new zone raises restaurants.floors; zones names them; scene = the hall

@@ -12,7 +12,7 @@ import { issuePin } from '../../../handover';
 export const dynamic = 'force-dynamic';
 
 /*
- * 🛵 Yetkazib berish (SIMPLE_MVP_MODE cart, #/cart): a delivery order without a password — name, phone (E.164
+ * Yetkazib berish (SIMPLE_MVP_MODE cart, #/cart): a delivery order without a password — name, phone (E.164
  * from the country selector), address (map pin and comment optional) and the cart. Prices and the delivery fee
  * come from the database, never from the browser. The order lands in the same orders table the owner's
  * dashboard (#/manage) confirms or rejects, and the restaurant's Telegram chats get it at once. Payment: cash /
@@ -68,13 +68,13 @@ export async function POST(request: Request) {
       promo = await findPromo(restaurantId, b.promoCode, subtotal, who);
       if (!promo) throw new ApiError(400, 'Bunday promokod topilmadi.');
       off = promo.discount;
-      offLine = `🏷 Promokod (${promo.code})`;
+      offLine = `Promokod (${promo.code})`;
     }
     const quiet = quietAt(await quietOf(restaurantId), Date.now()),
       quietOff = Math.round((subtotal * quiet) / 100);
     if (quietOff > off) {
       off = quietOff;
-      offLine = `🌙 Sokin soatlar (−${quiet}%)`;
+      offLine = `Sokin soatlar (−${quiet}%)`;
       promo = null;
     }
     if (off) items.push({ id: 'discount:' + (promo ? 'platform' : 'sokin'), name: offLine, price: -off, quantity: 1 });
@@ -102,18 +102,18 @@ export async function POST(request: Request) {
       await claim?.release().catch(() => null);
       throw e;
     }
-    // 🔐 The handover PIN (app/handover.ts): only the client sees it; the courier asks for it at the door.
+    // The handover PIN (app/handover.ts): only the client sees it; the courier asks for it at the door.
     if (!table) await issuePin(id).catch(() => null);
     if (!u) await issueSession(userId);
     const money = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' so‘m';
     const textMsg = [
-      table ? `🍽 <b>Stoldan buyurtma — Stol #${table}</b> — ${html(r.name)}` : `🛵 <b>Yangi yetkazib berish buyurtmasi</b> — ${html(r.name)}`,
-      ...items.map((i: any) => `• ${html(i.name)} × ${i.quantity} — ${money(i.price * i.quantity)}${i.note ? `\n   💬 ${html(i.note)}` : ''}`),
+      table ? `<b>Stoldan buyurtma — Stol #${table}</b> — ${html(r.name)}` : `<b>Yangi yetkazib berish buyurtmasi</b> — ${html(r.name)}`,
+      ...items.map((i: any) => `• ${html(i.name)} × ${i.quantity} — ${money(i.price * i.quantity)}${i.note ? `\n   ${html(i.note)}` : ''}`),
       `Taomlar: ${money(subtotal)}${off && !promo ? ` · Chegirma: −${money(off)}` : ''} · Yetkazish: ${money(fee)}`,
-      ...(promo ? [`🏪 <b>Restoran summasi: ${money(subtotal + fee)}</b>`, `🏷 Promokod ${html(promo.code)}: chegirma RestaurantFoods hisobidan (−${money(off)})`, `Mijoz to‘laydi: ${money(total)} (${table ? 'restoranda' : 'yetkazilganda'})`] : [`<b>Jami: ${money(total)}</b> (${table ? 'restoranda to‘lanadi' : 'yetkazilganda to‘lanadi'})`]),
-      `👤 ${html(name)} · 📞 ${html(prettyPhone(contact))}`,
-      `📍 ${html(address)}${!table && lat !== null ? ` — https://maps.google.com/?q=${lat},${lng}` : ''}`,
-      ...(comment ? [`💬 ${html(comment)}`] : []),
+      ...(promo ? [`<b>Restoran summasi: ${money(subtotal + fee)}</b>`, `Promokod ${html(promo.code)}: chegirma RestaurantFoods hisobidan (−${money(off)})`, `Mijoz to‘laydi: ${money(total)} (${table ? 'restoranda' : 'yetkazilganda'})`] : [`<b>Jami: ${money(total)}</b> (${table ? 'restoranda to‘lanadi' : 'yetkazilganda to‘lanadi'})`]),
+      `${html(name)} · ${html(prettyPhone(contact))}`,
+      `${html(address)}${!table && lat !== null ? ` — https://maps.google.com/?q=${lat},${lng}` : ''}`,
+      ...(comment ? [`${html(comment)}`] : []),
       `Tasdiqlash / rad etish: ${site()}/#/manage`,
     ].join('\n');
     let notified = false;

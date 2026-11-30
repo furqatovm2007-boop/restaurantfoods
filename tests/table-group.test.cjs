@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=require('node:sqlite'),{load,request,integrationDeps}=require('./harness.cjs');
 // Several tables in one reservation: one booking (main) + linked hold rows that make the other tables busy,
 // all-or-nothing; status follows the main booking (trigger); guests up to the combined seats; the advance
-// scales with the tables; customer lists show one booking; Telegram shows "🪑 Stollar: #2, #3, #4 (Jami 14 o‘rin)".
+// scales with the tables; customer lists show one booking; Telegram shows "Stollar: #2, #3, #4 (Jami 14 o‘rin)".
 (async()=>{
  const db=new DatabaseSync(':memory:');for(const f of fs.readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())db.exec(fs.readFileSync('drizzle/'+f,'utf8'));
  const DB={prepare(sql){let args=[];return{bind(...v){args=v;return this},first:async()=>db.prepare(sql).get(...args)||null,all:async()=>({results:db.prepare(sql).all(...args)}),run:async()=>({meta:{changes:Number(db.prepare(sql).run(...args).changes)}})}}};
@@ -32,7 +32,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  const holds=rows.filter(x=>x.id!==d.id);assert.ok(holds.every(x=>x.deposit_status==='group_hold'&&x.status===rows.find(y=>y.id===d.id).status),'hold rows follow the booking (confirmed at once without prepayment)');
  assert.equal(JSON.parse(db.prepare("SELECT value FROM app_settings WHERE key=?").get('grpm:'+d.id).value).seats,14);
  // Restaurant card: one message, all tables on one line.
- const card=sent.find(s=>s.body?.chat_id==='900').body.text;assert.ok(card.includes("🪑 Stollar: #2, #3, #4 (Jami 14 o‘rin)"),card);assert.equal(sent.filter(s=>s.body?.chat_id==='900').length,1);
+ const card=sent.find(s=>s.body?.chat_id==='900').body.text;assert.ok(card.includes("Stollar: #2, #3, #4 (Jami 14 o‘rin)"),card);assert.equal(sent.filter(s=>s.body?.chat_id==='900').length,1);
  // The other tables are busy: another guest cannot take table 4 at that time.
  r=await post(off,{tableNumber:4,tableId:'t4',guests:2,phone:'+998 90 000 00 01'});assert.equal(r.status,409);
  // All or nothing: table 5 is free but table 3 is taken → nothing saved.
@@ -48,6 +48,6 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  // Prepayment on: the default advance is 100 000 × tables; the owner's receipt alert shows the tables.
  r=await post(quickFor(cfgOn),{tableNumber:1,tableId:'t1',guests:6,extraTables:[{number:2,id:'t2'}],phone:'+998 93 111 22 33',slot:'12:00',endSlot:'13:00'});const pd=await r.json();
  assert.equal(pd.payment.minDeposit,200000);assert.equal(pd.payment.total,200000);
- const b=await policy.loadGuestBooking(pd.id),cap=p2pFor(cfgOn).ownerCaption(b,200000,Date.now(),200000);assert.ok(cap.includes('Stollar: #1, #2'));assert.ok(cap.includes("🪑 Stollar: #1, #2 (Jami 8 o‘rin)"));
- console.log('PASS table groups: guests up to the combined seats, one booking + hold rows (all or nothing), other tables busy, status follows the main booking, one booking in the customer list, "🪑 Stollar: …" in restaurant / cancel / owner messages, advance 100 000 × tables');
+ const b=await policy.loadGuestBooking(pd.id),cap=p2pFor(cfgOn).ownerCaption(b,200000,Date.now(),200000);assert.ok(cap.includes('Stollar: #1, #2'));assert.ok(cap.includes("Stollar: #1, #2 (Jami 8 o‘rin)"));
+ console.log('PASS table groups: guests up to the combined seats, one booking + hold rows (all or nothing), other tables busy, status follows the main booking, one booking in the customer list, "Stollar: …" in restaurant / cancel / owner messages, advance 100 000 × tables');
 })().catch(e=>{console.error(e);process.exitCode=1});

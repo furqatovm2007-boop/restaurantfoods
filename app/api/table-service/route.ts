@@ -4,7 +4,7 @@ import { telegram, html, restaurantChats } from '../../telegram';
 export const dynamic = 'force-dynamic';
 
 /*
- * 🔔 "Ofitsiant chaqirish" from a table's QR menu (#/restaurant/<id>?table=<n>, public/mvp.js): no sign-in —
+ * "Ofitsiant chaqirish" from a table's QR menu (#/restaurant/<id>?table=<n>, public/mvp.js): no sign-in —
  * the guest is at the table. The request lands in service_requests (the same table as the booking-based calls,
  * booking_id '' for QR; kind 'waiter' only — guests pay at the cashier, so there is no "Hisob"), rings on the staff's screens (/api/manage/feed,
  * public/alerts.js) and goes to the restaurant's Telegram chats. Anti-spam: the table must exist and be active;
@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
  * minutes and 20 per table per hour. The site adds a 2-minute cooldown per button on top.
  */
 const KINDS: Record<string, { uz: string; icon: string }> = {
-  waiter: { uz: 'ofitsiant chaqiryapti', icon: '🔔' },
+  waiter: { uz: 'ofitsiant chaqiryapti', icon: '' },
 };
 
 export async function POST(request: Request) {
@@ -31,7 +31,7 @@ export async function POST(request: Request) {
     if (recent) return json({ ok: true, repeated: true, id: recent.id });
     const id = crypto.randomUUID();
     await env.DB!.prepare("INSERT INTO service_requests (id,restaurant_id,booking_id,table_number,kind,created_at) VALUES (?,?,'',?,?,?)").bind(id, restaurantId, table, kind, new Date().toISOString()).run();
-    for (const chat_id of await restaurantChats(restaurantId).catch(() => [] as string[])) await telegram('sendMessage', { chat_id, parse_mode: 'HTML', text: `${KINDS[kind].icon} <b>Stol #${table} ${KINDS[kind].uz}</b>\n🏠 ${html(t.name)}` });
+    for (const chat_id of await restaurantChats(restaurantId).catch(() => [] as string[])) await telegram('sendMessage', { chat_id, parse_mode: 'HTML', text: `${KINDS[kind].icon} <b>Stol #${table} ${KINDS[kind].uz}</b>\n ${html(t.name)}` });
     return json({ ok: true, id }, 201);
   } catch (e) {
     return failure(e);

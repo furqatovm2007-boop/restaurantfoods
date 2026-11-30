@@ -1,5 +1,5 @@
 /*
- * 📸 "Rasmdan menyu yuklash" — AI menu photo importer (server: /api/manage/menu-import, app/menu-import.ts).
+ * "Rasmdan menyu yuklash" — AI menu photo importer (server: /api/manage/menu-import, app/menu-import.ts).
  *   RFMenuImport.mount(host, restaurantId, { onSaved })   in the owner's Menyu (#menuEditor — also Step 3 of
  *       "Restoranni sozlash") and in the owner / manager Menyu screen (#/stoplist).
  *   1) "AI orqali rasmdan yuklash": 1–5 photos (JPG, PNG, WebP), compressed here (longest side ≤ 1400 px,

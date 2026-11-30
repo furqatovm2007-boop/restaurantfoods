@@ -10,7 +10,7 @@ import {aiUser,openAiDirect} from '../../ai-guest';
 import {SIMPLE_MVP_MODE} from '../../mvp';
 import {clientAiDisabled} from '../../client-ai-flag';
 export const dynamic='force-dynamic';
-export async function POST(request:Request){// 💤 Customer AI off (app/client-ai-flag.ts): 503 before anything else — zero AI spend.
+export async function POST(request:Request){// Customer AI off (app/client-ai-flag.ts): 503 before anything else — zero AI spend.
 const off=clientAiDisabled();if(off)return off;try{
  const b=await body(request),u=await aiUser(request);if(!u)throw new ApiError(401,'AI_LOGIN_REQUIRED');assertClientAiUser(u);
  const message=text(b.message,1,1400),lang=text(b.lang);if(!['uz','ru','en'].includes(lang))throw new ApiError(400,'AI_INVALID_LANGUAGE');

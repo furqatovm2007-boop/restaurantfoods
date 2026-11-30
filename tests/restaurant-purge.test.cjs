@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=require('node:sqlite'),{load}=require('./harness.cjs');
-// 🗑 Admin "Butunlay o‘chirish" (app/restaurant-purge.ts) on the real schema with foreign keys ON (like D1): a restaurant
+// Admin "Butunlay o‘chirish" (app/restaurant-purge.ts) on the real schema with foreign keys ON (like D1): a restaurant
 // with bookings, deposits, orders, reviews, menu, tables, staff, settings and photos is wiped in one batch (no FK error),
 // a flower order only loses its booking link, its photos leave R2, another restaurant is untouched; every migration-seeded
 // DEMO venue goes with "Barcha DEMO" — and the public catalog query never lists a demo venue.

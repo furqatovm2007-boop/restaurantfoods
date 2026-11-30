@@ -9,10 +9,10 @@
  *    (browser or server TTS) is used by the tour.
  *  - SIMPLE_MVP_MODE: three steps that match the simple flow (choose a restaurant → pick a table and, if
  *    wanted, dishes → book with Telegram), each spoken by the owner's recorded voice
- *    /audio/concierge/<uz|ru|en>-step<1|2|3>.mp3 in the site's language. "🔇 Mute" pauses and mutes it; a
+ *    /audio/concierge/<uz|ru|en>-step<1|2|3>.mp3 in the site's language. "Mute" pauses and mutes it; a
  *    new step stops the previous recording. No browser speech synthesis is used.
  *  - Full mode: the longer tour (restaurants, filters, 3D menu, flowers, AI assistant, Telegram bot); the
- *    words are typed with the mouth following the syllables, "🔊 Ovoz bilan" asks the server voice.
+ *    words are typed with the mouth following the syllables, "Ovoz bilan" asks the server voice.
  *  - Shown once per browser ('rf-guide-v1'), only on the home / catalogue page, never over a deep link
  *    (Telegram "book this restaurant") or while the AI assistant is open. "Skip" and Esc close it for good.
  *  - Uzbek, Russian and English, following the site's language. window.RFGuide.open() shows it again.
@@ -23,95 +23,95 @@
   const COPY = {
     uz: {
       steps: [
-        ['👋 Assalomu alaykum! Men RestaurantFoods konsyerjiman. Saytimizni 30 soniyada tanishtirib chiqaman.', null],
-        ['🍽️ Bu yerda shahringiz restoranlari. Restoranni tanlang, 2D yoki 3D zal xaritasidan aniq stolni tanlab, bron qiling.', '.restaurant-card'],
-        ['🔥 Tezkor filtrlar: hozir bo‘sh stollar, tug‘ilgan kunda 15% chegirma, oilaviy kabinalar — bir bosishda.', '.quick-chip'],
-        ['📖 Restoran ichida 3D menyu kitobi bor: taomni oldindan buyurtma qiling — kelganingizda tayyor bo‘ladi.', null],
-        ['💐 Yaqinlaringizni xursand qiling: guldastani to‘g‘ridan-to‘g‘ri stolingizga buyurtma qilish mumkin.', 'a[href="#/flowers"]'],
+        ['Assalomu alaykum! Men RestaurantFoods konsyerjiman. Saytimizni 30 soniyada tanishtirib chiqaman.', null],
+        ['Bu yerda shahringiz restoranlari. Restoranni tanlang, 2D yoki 3D zal xaritasidan aniq stolni tanlab, bron qiling.', '.restaurant-card'],
+        ['Tezkor filtrlar: hozir bo‘sh stollar, tug‘ilgan kunda 15% chegirma, oilaviy kabinalar — bir bosishda.', '.quick-chip'],
+        ['Restoran ichida 3D menyu kitobi bor: taomni oldindan buyurtma qiling — kelganingizda tayyor bo‘ladi.', null],
+        ['Yaqinlaringizni xursand qiling: guldastani to‘g‘ridan-to‘g‘ri stolingizga buyurtma qilish mumkin.', 'a[href="#/flowers"]'],
         ['✦ Savolingiz bo‘lsa, AI yordamchini bosing: restoran, taom va bo‘sh vaqt tanlashda ovoz bilan yordam beradi.', '.rf-ai-launch'],
-        ['✈️ Telegram botimizda ham hammasi bor: bronlar, QR-chek va eslatmalar. Yoqimli ishtaha!', null],
+        ['Telegram botimizda ham hammasi bor: bronlar, QR-chek va eslatmalar. Yoqimli ishtaha!', null],
       ],
       next: 'Keyingi ›',
       done: 'Boshlash ✓',
       skip: 'O‘tkazib yuborish',
-      voice: '🔊 Ovoz bilan',
-      voiceOff: '🔇 Ovozsiz',
+      voice: 'Ovoz bilan',
+      voiceOff: 'Ovozsiz',
       voiceLogin: 'Ovozli tanishtiruv uchun akkauntga kiring.',
       title: 'RestaurantFoods konsyerji',
       // SIMPLE_MVP_MODE: three steps, each read by the recorded voice /audio/concierge/uz-stepN.mp3.
       mvp: {
         steps: [
-          ['👋 Assalomu alaykum! Pastdagi ro‘yxatdan o‘zingizga yoqqan restoranni tanlab, ustiga bosing.', '.mvp-card'],
-          ['🪑 Endi zaldagi bo‘sh stollardan birini tanlang. Pastroqdagi menyudan ovqatlarni ham belgilashingiz mumkin.', '.mvp-book'],
-          ['✈️ Vaqtni belgilab, ko‘k Telegram tugmasini bosing — joyingiz darhol band bo‘ladi!', null],
+          ['Assalomu alaykum! Pastdagi ro‘yxatdan o‘zingizga yoqqan restoranni tanlab, ustiga bosing.', '.mvp-card'],
+          ['Endi zaldagi bo‘sh stollardan birini tanlang. Pastroqdagi menyudan ovqatlarni ham belgilashingiz mumkin.', '.mvp-book'],
+          ['Vaqtni belgilab, ko‘k Telegram tugmasini bosing — joyingiz darhol band bo‘ladi!', null],
         ],
         next: 'Keyingi ›',
         done: 'Boshladik ✓',
         skip: 'O‘tkazib yuborish',
-        mute: '🔇 Ovozni o‘chirish',
-        unmute: '🔊 Ovozni yoqish',
+        mute: 'Ovozni o‘chirish',
+        unmute: 'Ovozni yoqish',
       },
       close: 'Yopish',
     },
     ru: {
       steps: [
-        ['👋 Здравствуйте! Я консьерж RestaurantFoods. За 30 секунд покажу, как устроен сайт.', null],
-        ['🍽️ Здесь рестораны вашего города. Выберите ресторан, точный стол на 2D- или 3D-схеме зала и забронируйте.', '.restaurant-card'],
-        ['🔥 Быстрые фильтры: свободные столы прямо сейчас, скидка 15% в день рождения, семейные кабинки — в одно касание.', '.quick-chip'],
-        ['📖 Внутри ресторана — 3D-книга меню: закажите блюда заранее, и они будут готовы к вашему приходу.', null],
-        ['💐 Порадуйте близких: букет можно заказать прямо к вашему столу.', 'a[href="#/flowers"]'],
+        ['Здравствуйте! Я консьерж RestaurantFoods. За 30 секунд покажу, как устроен сайт.', null],
+        ['Здесь рестораны вашего города. Выберите ресторан, точный стол на 2D- или 3D-схеме зала и забронируйте.', '.restaurant-card'],
+        ['Быстрые фильтры: свободные столы прямо сейчас, скидка 15% в день рождения, семейные кабинки — в одно касание.', '.quick-chip'],
+        ['Внутри ресторана — 3D-книга меню: закажите блюда заранее, и они будут готовы к вашему приходу.', null],
+        ['Порадуйте близких: букет можно заказать прямо к вашему столу.', 'a[href="#/flowers"]'],
         ['✦ Есть вопросы — нажмите на AI-помощника: он голосом поможет выбрать ресторан, блюда и свободное время.', '.rf-ai-launch'],
-        ['✈️ В нашем Telegram-боте тоже всё есть: брони, QR-чек и напоминания. Приятного аппетита!', null],
+        ['В нашем Telegram-боте тоже всё есть: брони, QR-чек и напоминания. Приятного аппетита!', null],
       ],
       next: 'Далее ›',
       done: 'Начать ✓',
       skip: 'Пропустить',
-      voice: '🔊 Со звуком',
-      voiceOff: '🔇 Без звука',
+      voice: 'Со звуком',
+      voiceOff: 'Без звука',
       voiceLogin: 'Чтобы слушать голосом, войдите в аккаунт.',
       title: 'Консьерж RestaurantFoods',
       mvp: {
         steps: [
-          ['👋 Здравствуйте! Выберите нужный ресторан из списка ниже и нажмите на него.', '.mvp-card'],
-          ['🪑 Нажмите на любой свободный столик в зале. Чуть ниже можно сразу выбрать блюда из меню.', '.mvp-book'],
-          ['✈️ Укажите время и нажмите синюю кнопку Telegram — столик сразу забронируется!', null],
+          ['Здравствуйте! Выберите нужный ресторан из списка ниже и нажмите на него.', '.mvp-card'],
+          ['Нажмите на любой свободный столик в зале. Чуть ниже можно сразу выбрать блюда из меню.', '.mvp-book'],
+          ['Укажите время и нажмите синюю кнопку Telegram — столик сразу забронируется!', null],
         ],
         next: 'Далее ›',
         done: 'Поехали ✓',
         skip: 'Пропустить',
-        mute: '🔇 Без звука',
-        unmute: '🔊 Со звуком',
+        mute: 'Без звука',
+        unmute: 'Со звуком',
       },
       close: 'Закрыть',
     },
     en: {
       steps: [
-        ['👋 Hello! I’m the RestaurantFoods concierge. Let me show you around in 30 seconds.', null],
-        ['🍽️ Here are the restaurants in your city. Pick one, choose the exact table on the 2D or 3D hall plan and book it.', '.restaurant-card'],
-        ['🔥 Quick filters: tables free right now, 15% off on your birthday, family booths — in one tap.', '.quick-chip'],
-        ['📖 Inside each restaurant there is a 3D menu book: order your dishes ahead and they’ll be ready when you arrive.', null],
-        ['💐 Make someone happy: a bouquet can be ordered straight to your table.', 'a[href="#/flowers"]'],
+        ['Hello! I’m the RestaurantFoods concierge. Let me show you around in 30 seconds.', null],
+        ['Here are the restaurants in your city. Pick one, choose the exact table on the 2D or 3D hall plan and book it.', '.restaurant-card'],
+        ['Quick filters: tables free right now, 15% off on your birthday, family booths — in one tap.', '.quick-chip'],
+        ['Inside each restaurant there is a 3D menu book: order your dishes ahead and they’ll be ready when you arrive.', null],
+        ['Make someone happy: a bouquet can be ordered straight to your table.', 'a[href="#/flowers"]'],
         ['✦ Any questions? Tap the AI assistant: it helps you choose a restaurant, dishes and a free time by voice.', '.rf-ai-launch'],
-        ['✈️ Our Telegram bot has it all too: bookings, QR receipts and reminders. Enjoy your meal!', null],
+        ['Our Telegram bot has it all too: bookings, QR receipts and reminders. Enjoy your meal!', null],
       ],
       next: 'Next ›',
       done: 'Let’s go ✓',
       skip: 'Skip',
-      voice: '🔊 With voice',
-      voiceOff: '🔇 Mute',
+      voice: 'With voice',
+      voiceOff: 'Mute',
       voiceLogin: 'Sign in to hear the voice tour.',
       title: 'RestaurantFoods concierge',
       mvp: {
         steps: [
-          ['👋 Hello! Scroll down, pick a restaurant you like, and tap on it.', '.mvp-card'],
-          ['🪑 Tap on any free table in the hall. Scroll down to the menu if you want to pre-order food.', '.mvp-book'],
-          ['✈️ Pick your time and tap the blue Telegram button — your table is booked instantly!', null],
+          ['Hello! Scroll down, pick a restaurant you like, and tap on it.', '.mvp-card'],
+          ['Tap on any free table in the hall. Scroll down to the menu if you want to pre-order food.', '.mvp-book'],
+          ['Pick your time and tap the blue Telegram button — your table is booked instantly!', null],
         ],
         next: 'Next ›',
         done: 'Let’s go ✓',
         skip: 'Skip',
-        mute: '🔇 Mute',
-        unmute: '🔊 Unmute',
+        mute: 'Mute',
+        unmute: 'Unmute',
       },
       close: 'Close',
     },
@@ -330,7 +330,7 @@
         intro = false;
         return playClip(n);
       }
-      // Autoplay blocked or no recording: the typed words carry the step; one tap on 🔊 plays it.
+      // Autoplay blocked or no recording: the typed words carry the step; one tap on plays it.
     }
   }
   function renderMute() {
@@ -429,9 +429,9 @@
   }
   // ---------- language (SIMPLE_MVP_MODE) ----------
   const LANGS = [
-    ['uz', '🇺🇿 O‘zbekcha'],
-    ['ru', '🇷🇺 Русский'],
-    ['en', '🇬🇧 English'],
+    ['uz', 'O‘zbekcha'],
+    ['ru', 'Русский'],
+    ['en', 'English'],
   ];
   /** The whole site in this language (saved like the site's own switcher), then the widget's own words. */
   function setLang(l) {

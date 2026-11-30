@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=require('node:sqlite'),{load,request}=require('./harness.cjs');
-// 🔒 Kunlik hisobot is financial data: the OWNER ONLY. With the real access rules (app/staff.ts) and every role
+// Kunlik hisobot is financial data: the OWNER ONLY. With the real access rules (app/staff.ts) and every role
 // linked to its own Telegram chat, "Sinov hisobotini yuborish" and the 23:30 cron send exactly one message, to the
 // owner's private chat — zero to the waiter, chef, hostess, manager, courier, client or the restaurant's group
 // chat; staff get 403 on GET / toggle / test; a group chat or a non-owner account as "owner" gets nothing.

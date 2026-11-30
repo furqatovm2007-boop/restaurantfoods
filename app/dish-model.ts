@@ -22,7 +22,7 @@ export async function saveDishModel(menuId: string, restaurantId: string, raw: u
     return;
   }
   const m = value.match(/^\/api\/media\/model\?key=(models(?:%2F|\/)[a-f0-9-]{36}\.glb)$/);
-  if (!m) throw new ApiError(400, '3D model: “🧊 .glb faylni yuklash” tugmasi bilan yuklang (saytning o‘z omboridagi havola bo‘lishi kerak).');
+  if (!m) throw new ApiError(400, '3D model: “ .glb faylni yuklash” tugmasi bilan yuklang (saytning o‘z omboridagi havola bo‘lishi kerak).');
   const key = decodeURIComponent(m[1]);
   const object = await env.BUCKET?.head(key);
   if (!object || object.customMetadata?.restaurantId !== restaurantId) throw new ApiError(403, '3D model bu restoranga tegishli emas.');

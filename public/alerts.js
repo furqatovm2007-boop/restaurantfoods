@@ -131,7 +131,7 @@
           window.RFToast?.show(text, 'info', { onClick: go, priority: true, duration: 8000 });
         }
         if (news.length) chime();
-        // 🍽 "Tayyor — Stol #5": a second ring, so the waiter hears it over the hall.
+        // "Tayyor — Stol #5": a second ring, so the waiter hears it over the hall.
         if (news.some(([k, x]) => k === 'q' && x.kind === 'food_ready')) setTimeout(chime, 450);
         if (news.some(([k]) => k !== 'q') && typeof render === 'function' && /^#\/(zakazlar|manage)\b/.test(location.hash) && !document.querySelector('dialog[open],input:focus,textarea:focus,select:focus')) render();
       } else for (const x of [...(d.bookings || []).map((b) => 'b' + b.id), ...(d.orders || []).map((o) => 'o' + o.id), ...(d.requests || []).map((q) => 'q' + q.id)]) seen.add(x);
@@ -141,13 +141,13 @@
     } catch {}
     timer = setTimeout(poll, 10000);
   }
-  // A table calling (public/table-service.js, app/api/table-service): "🔔 Stol #5 ofitsiant chaqiryapti".
+  // A table calling (public/table-service.js, app/api/table-service): "Stol #5 ofitsiant chaqiryapti".
   const CALL = {
-    uz: { food_ready: (n) => (n ? `🍽 Stol #${n}: taom tayyor — olib boring` : '🍽 Taom tayyor — olib boring'), waiter: (n) => `🔔 Stol #${n} ofitsiant chaqiryapti` },
-    ru: { food_ready: (n) => (n ? `🍽 Стол #${n}: блюда готовы — отнесите` : '🍽 Блюда готовы — отнесите'), waiter: (n) => `🔔 Стол #${n} зовёт официанта` },
-    en: { food_ready: (n) => (n ? `🍽 Table #${n}: food is ready — serve it` : '🍽 Food is ready — serve it'), waiter: (n) => `🔔 Table #${n} is calling the waiter` },
+    uz: { food_ready: (n) => (n ? `Stol #${n}: taom tayyor — olib boring` : 'Taom tayyor — olib boring'), waiter: (n) => `Stol #${n} ofitsiant chaqiryapti` },
+    ru: { food_ready: (n) => (n ? `Стол #${n}: блюда готовы — отнесите` : 'Блюда готовы — отнесите'), waiter: (n) => `Стол #${n} зовёт официанта` },
+    en: { food_ready: (n) => (n ? `Table #${n}: food is ready — serve it` : 'Food is ready — serve it'), waiter: (n) => `Table #${n} is calling the waiter` },
   };
-  const BANQ = { uz: (q) => `🎉 Banket so‘rovi: ${q.guests} kishi · ${q.date} ${q.time}`, ru: (q) => `🎉 Заявка на банкет: ${q.guests} гостей · ${q.date} ${q.time}`, en: (q) => `🎉 Banquet inquiry: ${q.guests} guests · ${q.date} ${q.time}` };
+  const BANQ = { uz: (q) => `Banket so‘rovi: ${q.guests} kishi · ${q.date} ${q.time}`, ru: (q) => `Заявка на банкет: ${q.guests} гостей · ${q.date} ${q.time}`, en: (q) => `Banquet inquiry: ${q.guests} guests · ${q.date} ${q.time}` };
   const banquetText = (q) => (BANQ[(document.documentElement.lang || 'uz').slice(0, 2)] || BANQ.uz)(q);
   const callText = (q) => ((CALL[(document.documentElement.lang || 'uz').slice(0, 2)] || CALL.uz)[q.kind] || CALL.uz.waiter)(q.table_number);
   function check() {

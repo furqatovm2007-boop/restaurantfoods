@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
  * 30 minutes before the booking until 30 minutes after it ends (or once checked in), at most once a
  * minute per kind. The request appears on the restaurant's staff panel and goes to its Telegram chat.
  */
-const KINDS: Record<string, string> = { waiter: '🔔 Ofitsiantni chaqirmoqda' };
+const KINDS: Record<string, string> = { waiter: 'Ofitsiantni chaqirmoqda' };
 const minutesOf = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
 
 export async function POST(request: Request) {
@@ -30,7 +30,7 @@ export async function POST(request: Request) {
     const recent = await env.DB!.prepare('SELECT 1 FROM service_requests WHERE booking_id=? AND kind=? AND resolved_at IS NULL AND created_at>?').bind(bk.id, kind, new Date(Date.now() - 60000).toISOString()).first();
     if (recent) return json({ ok: true, repeated: true });
     await env.DB!.prepare('INSERT INTO service_requests (id,restaurant_id,booking_id,table_number,kind,created_at) VALUES (?,?,?,?,?,?)').bind(crypto.randomUUID(), bk.restaurant_id, bk.id, bk.table_number, kind, new Date().toISOString()).run();
-    for (const chat_id of await restaurantChats(bk.restaurant_id)) await telegram('sendMessage', { chat_id, parse_mode: 'HTML', text: `<b>${bk.table_number}-stol: ${KINDS[kind]}</b>\n🏠 ${html(bk.restaurant_name)}` });
+    for (const chat_id of await restaurantChats(bk.restaurant_id)) await telegram('sendMessage', { chat_id, parse_mode: 'HTML', text: `<b>${bk.table_number}-stol: ${KINDS[kind]}</b>\n ${html(bk.restaurant_name)}` });
     return json({ ok: true });
   } catch (e) {
     return failure(e);

@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers';
 import { distanceKm } from './courier-dispatch';
 
 /*
- * 💰 Courier earnings (public/courier-shift.js): delivered food orders of this courier in the Tashkent day,
+ * Courier earnings (public/courier-shift.js): delivered food orders of this courier in the Tashkent day,
  * the last 7 days or the current month. The courier's payout is the order's delivery fee (the rule the
  * "Daromad" tab always used). The delivery time is recorded when the courier taps "Yetkazib berdim"
  * ('cdone:<orderId>' in app_settings — no migration); older deliveries fall back to the order's time.

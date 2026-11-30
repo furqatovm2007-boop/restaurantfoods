@@ -8,9 +8,9 @@
 (() => {
   'use strict';
   const COPY = {
-    uz: { incoming: 'Kiruvchi qo‘ng‘iroq', caller: 'RestaurantFoods AI', accept: 'Ko‘tarish', decline: 'Rad etish', speaking: 'AI gapirmoqda…', listening: 'Tinglayapman… “Ha, boraman” yoki “Yo‘q” deng', yes: '✅ Ha, boraman', no: '❌ Bora olmayman', again: 'Kechirasiz, tushunmadim. “Ha” yoki “Yo‘q” deng yoki tugmani bosing.', ended: 'Qo‘ng‘iroq tugadi', declined: 'Qo‘ng‘iroq rad etildi. Javobni tugma bilan berishingiz mumkin:', confirmed: 'Bron tasdiqlandi', call: 'Restoranga qo‘ng‘iroq', gone: 'Havola eskirgan yoki qo‘ng‘iroq topilmadi.', inactive: 'Bu bron faol emas.', mic: 'Mikrofonga ruxsat bering yoki tugmani bosing.', table: 'stol', you: 'Siz' },
-    ru: { incoming: 'Входящий звонок', caller: 'RestaurantFoods AI', accept: 'Ответить', decline: 'Отклонить', speaking: 'AI говорит…', listening: 'Слушаю… скажите «Да, приду» или «Нет»', yes: '✅ Да, приду', no: '❌ Не смогу прийти', again: 'Извините, не понял. Скажите «Да» или «Нет» или нажмите кнопку.', ended: 'Звонок завершён', declined: 'Звонок отклонён. Ответить можно кнопкой:', confirmed: 'Бронь подтверждена', call: 'Позвонить в ресторан', gone: 'Ссылка устарела или звонок не найден.', inactive: 'Эта бронь неактивна.', mic: 'Разрешите микрофон или нажмите кнопку.', table: 'стол', you: 'Вы' },
-    en: { incoming: 'Incoming call', caller: 'RestaurantFoods AI', accept: 'Answer', decline: 'Decline', speaking: 'AI is speaking…', listening: 'Listening… say “Yes, I’m coming” or “No”', yes: '✅ Yes, I’ll be there', no: '❌ Cancel visit', again: 'Sorry, I didn’t catch that. Say “Yes” or “No” or tap a button.', ended: 'Call ended', declined: 'Call declined. You can still answer with a button:', confirmed: 'Booking confirmed', call: 'Call the restaurant', gone: 'The link has expired or the call was not found.', inactive: 'This booking is not active.', mic: 'Allow the microphone or tap a button.', table: 'table', you: 'You' },
+    uz: { incoming: 'Kiruvchi qo‘ng‘iroq', caller: 'RestaurantFoods AI', accept: 'Ko‘tarish', decline: 'Rad etish', speaking: 'AI gapirmoqda…', listening: 'Tinglayapman… “Ha, boraman” yoki “Yo‘q” deng', yes: 'Ha, boraman', no: 'Bora olmayman', again: 'Kechirasiz, tushunmadim. “Ha” yoki “Yo‘q” deng yoki tugmani bosing.', ended: 'Qo‘ng‘iroq tugadi', declined: 'Qo‘ng‘iroq rad etildi. Javobni tugma bilan berishingiz mumkin:', confirmed: 'Bron tasdiqlandi', call: 'Restoranga qo‘ng‘iroq', gone: 'Havola eskirgan yoki qo‘ng‘iroq topilmadi.', inactive: 'Bu bron faol emas.', mic: 'Mikrofonga ruxsat bering yoki tugmani bosing.', table: 'stol', you: 'Siz' },
+    ru: { incoming: 'Входящий звонок', caller: 'RestaurantFoods AI', accept: 'Ответить', decline: 'Отклонить', speaking: 'AI говорит…', listening: 'Слушаю… скажите «Да, приду» или «Нет»', yes: 'Да, приду', no: 'Не смогу прийти', again: 'Извините, не понял. Скажите «Да» или «Нет» или нажмите кнопку.', ended: 'Звонок завершён', declined: 'Звонок отклонён. Ответить можно кнопкой:', confirmed: 'Бронь подтверждена', call: 'Позвонить в ресторан', gone: 'Ссылка устарела или звонок не найден.', inactive: 'Эта бронь неактивна.', mic: 'Разрешите микрофон или нажмите кнопку.', table: 'стол', you: 'Вы' },
+    en: { incoming: 'Incoming call', caller: 'RestaurantFoods AI', accept: 'Answer', decline: 'Decline', speaking: 'AI is speaking…', listening: 'Listening… say “Yes, I’m coming” or “No”', yes: 'Yes, I’ll be there', no: 'Cancel visit', again: 'Sorry, I didn’t catch that. Say “Yes” or “No” or tap a button.', ended: 'Call ended', declined: 'Call declined. You can still answer with a button:', confirmed: 'Booking confirmed', call: 'Call the restaurant', gone: 'The link has expired or the call was not found.', inactive: 'This booking is not active.', mic: 'Allow the microphone or tap a button.', table: 'table', you: 'You' },
   };
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const SPEECH_LANG = { uz: 'uz-UZ', ru: 'ru-RU', en: 'en-US' };
@@ -58,7 +58,7 @@
     };
   }
 
-  // Sound on/off for the AI voice (🔊 / 🔇), remembered on this device; the text is always on screen.
+  // Sound on/off for the AI voice (/), remembered on this device; the text is always on screen.
   const muted = () => {
     try {
       return localStorage.getItem('rf-call-muted') === '1';
@@ -92,7 +92,7 @@
     // No browser speechSynthesis fallback: its robotic voice sounds unnatural. The caption stays on screen.
   }
   function soundButton() {
-    return `<button type="button" class="rf-call-sound" data-sound aria-pressed="${!muted()}" aria-label="${muted() ? 'Ovozni yoqish' : 'Ovozni o‘chirish'}">${muted() ? '🔇' : '🔊'}</button>`;
+    return `<button type="button" class="rf-call-sound" data-sound aria-pressed="${!muted()}" aria-label="${muted() ? 'Ovozni yoqish' : 'Ovozni o‘chirish'}">${muted() ? 'Ovozni yoqish' : 'Ovozni o‘chirish'}</button>`;
   }
   function bindSound(root) {
     const b = root.querySelector('[data-sound]');
@@ -105,7 +105,7 @@
       if (off) {
         playing?.pause();
       }
-      b.textContent = off ? '🔇' : '🔊';
+      b.textContent = off ? 'Ovozni yoqish' : 'Ovozni o‘chirish';
       b.setAttribute('aria-pressed', String(!off));
       b.setAttribute('aria-label', off ? 'Ovozni yoqish' : 'Ovozni o‘chirish');
     };
@@ -174,7 +174,7 @@
     let busy = false;
     const answerButtons = `<div class="rf-call-answers"><button type="button" class="rf-call-yes" data-v="yes">${esc(c.yes)}</button><button type="button" class="rf-call-no" data-v="no">${esc(c.no)}</button></div>`;
     const finish = (message, verdict) => {
-      root.innerHTML = `<div class="rf-call-card ${verdict === 'yes' ? 'ok' : 'warn'}"><div class="rf-call-avatar small" aria-hidden="true">${verdict === 'yes' ? '✓' : '!'}</div><h1>${esc(verdict === 'yes' ? c.confirmed : c.ended)}</h1><p>${esc(message)}</p><p class="rf-call-muted">${info}</p>${verdict === 'no' && call.restaurantPhone ? `<a class="rf-call-link" href="tel:${esc(call.restaurantPhone)}">📞 ${esc(c.call)}: ${esc(call.restaurantPhone)}</a>` : ''}</div>`;
+      root.innerHTML = `<div class="rf-call-card ${verdict === 'yes' ? 'ok' : 'warn'}"><div class="rf-call-avatar small" aria-hidden="true">${verdict === 'yes' ? '✓' : '!'}</div><h1>${esc(verdict === 'yes' ? c.confirmed : c.ended)}</h1><p>${esc(message)}</p><p class="rf-call-muted">${info}</p>${verdict === 'no' && call.restaurantPhone ? `<a class="rf-call-link" href="tel:${esc(call.restaurantPhone)}">${esc(c.call)}: ${esc(call.restaurantPhone)}</a>` : ''}</div>`;
     };
     const send = async (payload) => {
       if (busy) return null;

@@ -1,8 +1,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),zlib=require('node:zlib'),{DatabaseSync}=require('node:sqlite'),{load}=require('./harness.cjs');
-// 🧭 4-step booking wizard + 20-minute card-transfer window + receipt / QR + Telegram confirmation:
+// 4-step booking wizard + 20-minute card-transfer window + receipt / QR + Telegram confirmation:
 //  - "To‘lov qildim" without a picture → p2p_review; money sent to the RESTAURANT's card reaches the restaurant's
-//    chats with "✅ To‘lovni tasdiqlash / ❌ Rad etish" (no ban), the platform owner keeps all buttons;
-//  - the restaurant's ✅ confirms (paid / remaining saved, the guest's "✅ Broningiz tasdiqlandi!" sent), ❌ cancels;
+//    chats with "To‘lovni tasdiqlash / Rad etish" (no ban), the platform owner keeps all buttons;
+//  - the restaurant's approve confirms (paid / remaining saved, the guest's "Broningiz tasdiqlandi" sent), reject cancels;
 //    a stranger's chat is refused; Zakazlar has the same two actions (manage 'p2p_decide');
 //  - the confirmation message: header, code #RF-…, dishes, decorations, Jami / To‘landi / Qoldiq, Mini App button;
 //  - the page: the same wizard for every theme (Oddiy included), the Oddiy page has no inline hall any more.
@@ -23,11 +23,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),zlib=require('n
  db.exec("INSERT INTO accounts(id,email,name,created_at,role,telegram_chat_id) VALUES ('owner','o@x','O','now','restaurant_owner','900'),('tg:7','','Aziz','now','customer','7')");
  db.exec("INSERT INTO restaurants(id,name,owner_id,status,tables,floors,booking_open,booking_close,phone,deposit_amount) VALUES ('r','Osh Markazi','owner','active',9,1,'08:00','23:00','+998 66 233 44 55',100000)");
  db.prepare("INSERT INTO app_settings(key,value,updated_at,updated_by) VALUES ('pay:r',?,'now','t')").run(JSON.stringify({clickPayUrl:'',card:'5614 6812 3456 7890',holder:'OSH MARKAZI'}));
- const items=JSON.stringify([{id:'m1',name:'Osh',price:65000,quantity:2},{id:'decor:d1',name:'🎀 Sharlar',price:80000,quantity:1}]);
+ const items=JSON.stringify([{id:'m1',name:'Osh',price:65000,quantity:2},{id:'decor:d1',name:'Sharlar',price:80000,quantity:1}]);
  const day=new Date(Date.now()+5*3600000+86400000).toISOString().slice(0,10);
  let tableN=0;const book=id=>db.prepare("INSERT INTO bookings(id,restaurant_id,user_id,date,slot,end_slot,table_number,guests,phone,status,created_at,deposit_status,preorder_items,preorder_total) VALUES (?,'r','tg:7',?,'19:00','21:00',?,2,'+998901112233','pending',?,'p2p_wait',?,210000)").run(id,day,++tableN,new Date().toISOString(),items);
  const req=(body='')=>new Request('https://rf.test/api/bookings/p2p',{method:'POST',body:body||'',headers:{'Content-Type':'application/octet-stream'}});
- const cb=(chat,data)=>({callback_query:{id:'q',data,message:{chat:{id:chat},message_id:5,text:'🧾 …'}}});
+ const cb=(chat,data)=>({callback_query:{id:'q',data,message:{chat:{id:chat},message_id:5,text:'…'}}});
 
  // 20-minute window from the booking itself.
  const now=Date.now();book('b1');const info=await p2p.startP2P('b1',210000,100000,now,'r');
@@ -42,23 +42,23 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),zlib=require('n
  assert.equal(pw.paymentExpiresAt({status:'pending',deposit_status:'p2p_review',created_at:new Date(now).toISOString(),date:day,slot:'19:00'}),'','a submitted payment is never expired by the timer');
  // A stranger's chat is refused; the restaurant cannot ban.
  assert.equal(await p2p.handleP2P(cb(555,'pp:ok:b1')),'p2p_denied');assert.equal(await p2p.handleP2P(cb(900,'pp:ban:b1')),'p2p_denied');
- // The restaurant's ✅: confirmed + paid / remaining + the guest's confirmation (QR photo with the money lines).
+ // The restaurant's: confirmed + paid / remaining + the guest's confirmation (QR photo with the money lines).
  sent.length=0;assert.equal(await p2p.handleP2P(cb(900,'pp:ok:b1')),'p2p_confirmed');
  assert.deepEqual({...db.prepare("SELECT status,deposit_status FROM bookings WHERE id='b1'").get()},{status:'confirmed',deposit_status:'p2p_paid'});
  const st=await p2p.p2pState('b1');assert.deepEqual([st.paid,st.remaining,st.paymentStatus],[100000,110000,'partially_paid']);
  const guest=sent.find(s=>s.chat==='7');assert.ok(guest,'the guest got the confirmation');const gt=guest.caption||guest.text;
- assert.match(gt,/✅ Broningiz tasdiqlandi!/);assert.match(gt,/#RF-\d{6}-B1/);assert.match(gt,/Osh × 2/);assert.match(gt,/Sharlar × 1/);
- for(const line of ['Jami summa: <b>210 000 so‘m</b>','To‘landi: <b>100 000 so‘m</b>','Qoldiq (kassada to‘lanadi): <b>110 000 so‘m</b>'])assert.ok(gt.includes(line),line);
- const btn=guest.markup.inline_keyboard[0][0];assert.equal(btn.text,'🧾 QR-kod va chekni ochish');assert.match(btn.web_app.url,/go=%2Fbookings%3Freceipt%3Db1/);
+ assert.match(gt,/^<b>Broningiz tasdiqlandi<\/b>\nRestoran: Osh Markazi\nSana va vaqt: /);assert.doesNotMatch(gt,/\p{Extended_Pictographic}/u,'text only');assert.match(gt,/#RF-\d{6}-B1/);assert.match(gt,/Osh × 2/);assert.match(gt,/Sharlar × 1/);
+ for(const line of ['Jami summa: <b>210 000 so‘m</b>','To‘landi: <b>100 000 so‘m</b>','Qoldiq (kassada): <b>110 000 so‘m</b>'])assert.ok(gt.includes(line),line);
+ const btn=guest.markup.inline_keyboard[0][0];assert.equal(btn.text,'QR-kod va chekni ochish');assert.match(btn.web_app.url,/go=%2Fbookings%3Freceipt%3Db1/);
  assert.equal(guest.method,'sendPhoto','the QR pass as the photo');
  // The receipt's money (paid from the approved transfer).
  const m=await money.bookingMoney(db.prepare("SELECT * FROM bookings WHERE id='b1'").get());assert.deepEqual([m.total,m.paid,m.remaining],[210000,100000,110000]);
  assert.equal(await p2p.handleP2P(cb(900,'pp:ok:b1')),'p2p_stale','pressed once');
- // The restaurant's ❌: cancelled, table freed, the guest told.
+ // The restaurant's: cancelled, table freed, the guest told.
  book('b2');await p2p.startP2P('b2',210000,100000,Date.now(),'r');
  const png=seed=>{const chunk=(t,data)=>{const b=Buffer.alloc(12+data.length);b.writeUInt32BE(data.length,0);b.write(t,4,'ascii');data.copy(b,8);b.writeUInt32BE(zlib.crc32(Buffer.concat([Buffer.from(t,'ascii'),data]))>>>0,8+data.length);return b};const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(1,0);ihdr.writeUInt32BE(1,4);ihdr[8]=8;ihdr[9]=0;return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',ihdr),chunk('IDAT',zlib.deflateSync(Buffer.from([0,seed]))),chunk('IEND',Buffer.alloc(0))])};
  r=await p2p.submitReceipt('b2','tg:7',req(png(3)),Date.now(),210000);assert.equal(r.receipt,true);assert.ok(Object.keys(stored).some(k=>k.startsWith('receipts/b2-')),'the picture kept privately in R2');
- sent.length=0;assert.equal(await p2p.handleP2P({callback_query:{id:'q',data:'pp:no:b2',message:{chat:{id:900},message_id:6,caption:'🧾',photo:[{}]}}}),'p2p_rejected');
+ sent.length=0;assert.equal(await p2p.handleP2P({callback_query:{id:'q',data:'pp:no:b2',message:{chat:{id:900},message_id:6,caption:'',photo:[{}]}}}),'p2p_rejected');
  assert.deepEqual({...db.prepare("SELECT status,deposit_status FROM bookings WHERE id='b2'").get()},{status:'cancelled',deposit_status:'p2p_fake'});
  assert.ok(sent.some(s=>s.chat==='7'&&/to‘lovni topmadi/.test(s.text)));assert.ok(sent.some(s=>s.method==='editMessageCaption'),'a photo keeps its caption edited');
  // Expiry: an unpaid hold past 20 minutes is cancelled (cron / lazy).
@@ -77,9 +77,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),zlib=require('n
  assert.ok(ui.indexOf("return bookingWizard(")<ui.indexOf('if (showTheme(r)) return restaurantHub('),'before the themed hub');
  assert.match(ui,/steps: \['Menyu', 'Vaqt va stol', 'Tasdiqlash', 'To‘lov'\]/);assert.match(ui,/next1: 'Keyingi: Vaqt va stol', skip: 'Taomsiz davom etish', next2: 'Keyingi: Tasdiqlash'/);assert.match(ui,/confirm: 'Bronni tasdiqlash'/);
  assert.match(ui,/total: 'Jami summa', prepay: 'Oldindan to‘lov \(zaklad\)', rest: 'Qolgan summa \(kassada to‘lanadi\)'/);
- assert.match(ui,/paySend: '✅ To‘lov qildim'/);assert.match(ui,/body: file \|\| ''/,'the receipt picture is optional');
+ assert.match(ui,/paySend: 'To‘lov qildim'/);assert.match(ui,/body: file \|\| ''/,'the receipt picture is optional');
  assert.match(ui,/rfw-entry-go" href="\$\{hubHref\(r, 'booking'\)\}"/,'Oddiy: "Bron qilish" opens the wizard, no inline hall');
  const rj=fs.readFileSync('public/receipt.js','utf8');assert.match(rj,/<div class="rf-qr-card">/);assert.match(rj,/window\.RFReceipt = \{ open, mount,/);assert.match(rj,/sumTotal: 'Jami summa', sumPaid: 'To‘landi', sumRest: 'Qoldiq \(kassada\)'/);
  assert.match(fs.readFileSync('public/theme.css','utf8'),/\.rf-qr-card\{background:#fff;padding:16px;border-radius:16px/,'QR on pure white in both themes');
- console.log('PASS booking wizard: 20-min window, "To‘lov qildim" with or without a picture (R2), restaurant ✅ / ❌ from its own chats (no ban) and Zakazlar, stranger refused, guest "✅ Broningiz tasdiqlandi!" with QR, #RF code, dishes, decorations, Jami / To‘landi / Qoldiq and the Mini App receipt button, expiry, 0-deposit confirmed at once, the same 4-step wizard for every theme, receipt QR on white');
+ console.log('PASS booking wizard: 20-min window, "To‘lov qildim" with or without a picture (R2), restaurant approve / reject from its own chats (no ban) and Zakazlar, stranger refused, guest "Broningiz tasdiqlandi!" with QR, #RF code, dishes, decorations, Jami / To‘landi / Qoldiq and the Mini App receipt button, expiry, 0-deposit confirmed at once, the same 4-step wizard for every theme, receipt QR on white');
 })().catch(e=>{console.error(e);process.exitCode=1});

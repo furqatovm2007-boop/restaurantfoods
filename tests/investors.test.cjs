@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),{load}=require('./harness.cjs');
 (async()=>{
  const content=load('app/plan-content.ts',{});
  const page=load('app/investors/route.ts',{'../investors':load('app/investors.ts',{'./plan-content':content})});
- for(const [lang,must] of [['uz',['0 so‘m / oy','📥 PDF shaklida yuklab olish / Chop etish','prognoz','1-bosqich — Ishga tushirish','$10 / m²']],['ru',['0 сум / мес','📥 Скачать PDF / Печать','Фаза 2 — POS и автоматизация']],['en',['0 UZS / month','📥 Download PDF / Print','Phase 3 — Tourism and scale']]]){
+ for(const [lang,must] of [['uz',['0 so‘m / oy','PDF shaklida yuklab olish / Chop etish','prognoz','1-bosqich — Ishga tushirish','$10 / m²']],['ru',['0 сум / мес','Скачать PDF / Печать','Фаза 2 — POS и автоматизация']],['en',['0 UZS / month','Download PDF / Print','Phase 3 — Tourism and scale']]]){
   const r=await page.GET(new Request('https://x.test/investors?lang='+lang));assert.equal(r.status,200);
   const csp=r.headers.get('content-security-policy');assert.match(csp,/script-src 'self'/);assert.match(csp,/style-src 'self'/);assert.doesNotMatch(csp,/unsafe-inline/);
   const html=await r.text();assert.ok(html.includes(`<html lang="${lang}"`));

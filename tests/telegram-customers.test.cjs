@@ -66,7 +66,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  calls.length=0;assert.equal(await notifyCustomer('b1','confirmed'),true);
  assert.ok(last().body.text.includes('Real &lt;Osh&gt; restorani joyingizni tasdiqladi! Sizni kutamiz.'),'the restaurant is named in the confirmation');assert.equal(last().body.reply_markup.inline_keyboard[0][0].url,'https://restaurantfoods.online/#/bookings');
  assert.equal(await notifyCustomer('b2','confirmed'),false,'no Telegram linked: nothing sent');
- // The restaurant's "❌ Joy band (Reject)" button in Telegram tells the customer the table is full.
+ // The restaurant's "Joy band (Reject)" button in Telegram tells the customer the table is full.
  db.exec("UPDATE restaurants SET telegram_chat_id='777' WHERE id='r'");calls.length=0;
  await update({callback_query:{id:'q',data:'b:x:b1',message:{chat:{id:777},message_id:1}}});
  assert.ok(calls.some(c=>c.body.chat_id==='500'&&c.body.text.includes('bu vaqtga joy band')));

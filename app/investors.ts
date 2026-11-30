@@ -1,6 +1,6 @@
 import { planSections, planHead, planLang, langLinks } from './plan-content';
 /*
- * /investors — "💼 Investorlar va Biznes-reja": the public pitch (what the platform is, the revenue model and
+ * /investors — "Investorlar va Biznes-reja": the public pitch (what the platform is, the revenue model and
  * unit economics, the 12-month growth plan, answers to investors' questions). Static HTML in plain Uzbek,
  * printable on A4 / savable as PDF (public/investors.js). Figures are the company's plan, marked as such.
  */

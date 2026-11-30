@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=require('node:sqlite'),{load,request}=require('./harness.cjs');
-// 🪑 Table QR orders: POST /api/orders/quick with table: N — saved as fulfillment 'table' with "Stol #N", no fee,
+// Table QR orders: POST /api/orders/quick with table: N — saved as fulfillment 'table' with "Stol #N", no fee,
 // no map point, even when the restaurant does not deliver; the Telegram text names the table. Delivery unchanged.
 (async()=>{
  const db=new DatabaseSync(':memory:');for(const f of fs.readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())db.exec(fs.readFileSync('drizzle/'+f,'utf8'));db.exec('PRAGMA foreign_keys=OFF');

@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers';
 import { paymentLinks, depositProviders, type Provider } from './deposits';
 
 /*
- * 💳 One adapter for the online booking payments (Click / Payme), keys only from Worker secrets:
+ * One adapter for the online booking payments (Click / Payme), keys only from Worker secrets:
  *   CLICK_SERVICE_ID, CLICK_MERCHANT_ID, CLICK_SECRET_KEY, CLICK_MERCHANT_USER_ID (reversal)
  *   PAYME_MERCHANT_ID, PAYME_KEY
  *  createPayment(depositId, amount, returnUrl)  → the provider checkout links (deposits.paymentLinks)
@@ -14,7 +14,7 @@ import { paymentLinks, depositProviders, type Provider } from './deposits';
  *                                                 Payme: receipts.cancel with the merchant key (the transaction id
  *                                                 is the receipt id). Card transfers (P2P) cannot be refunded by an
  *                                                 API: they are returned as 'manual' (an admin sends the money back).
- * ⚠️ The refund calls follow the providers' published APIs but were not run against live merchant accounts here:
+ * The refund calls follow the providers' published APIs but were not run against live merchant accounts here:
  * test one small refund per provider after the keys are set. A failed / unconfigured refund never loses the
  * money silently: the booking is marked 'refund_due' and the administrator is told.
  */

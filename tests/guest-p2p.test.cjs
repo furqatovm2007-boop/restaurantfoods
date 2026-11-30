@@ -1,9 +1,9 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),zlib=require('node:zlib'),{DatabaseSync}=require('node:sqlite'),{load,request}=require('./harness.cjs');
 // SIMPLE_MVP_MODE guest policy + central-card prepayment:
-//  - self-cancel until 1 hour before (site PATCH and the bot), the restaurant told "⚠️ Bron bekor qilindi! …",
+//  - self-cancel until 1 hour before (site PATCH and the bot), the restaurant told "Bron bekor qilindi! …",
 //    the last hour locked with the restaurant's phone; 2 cancellations in 7 days restrict 1-click booking;
 //  - prepayment: the booking is held (p2p_wait, restaurant not told), the receipt goes to the owner's Telegram
-//    once (same picture refused), ✅ confirms + tells the restaurant and the guest, ⚠️ asks again, 🚫 bans.
+//    once (same picture refused), confirms + tells the restaurant and the guest, asks again, bans.
 (async()=>{
  const db=new DatabaseSync(':memory:');for(const f of fs.readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())db.exec(fs.readFileSync('drizzle/'+f,'utf8'));
  const DB={prepare(sql){let args=[];return{bind(...v){args=v;return this},first:async()=>db.prepare(sql).get(...args)||null,all:async()=>({results:db.prepare(sql).all(...args)}),run:async()=>({meta:{changes:Number(db.prepare(sql).run(...args).changes)}})}}};
@@ -32,7 +32,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),zlib=require('n
  ins('c1','guest:a',day,'19:00',1,'+998901112233');
  sent.length=0;let r=await bookingsRoute.PATCH(request('/api/bookings',{id:'c1'},'PATCH'));assert.equal(r.status,200);
  assert.equal(db.prepare("SELECT status FROM bookings WHERE id='c1'").get().status,'cancelled','table free again');
- const alert=sent.find(s=>s.body?.chat_id==='900').body.text;assert.ok(alert.startsWith('⚠️ <b>Bron bekor qilindi!</b> Mijoz: Dilnoza (+998901112233), Stol #1, Vaqt: 19:00. Stol yana bo‘sh.'),alert);
+ const alert=sent.find(s=>s.body?.chat_id==='900').body.text;assert.ok(alert.startsWith('<b>Bron bekor qilindi!</b> Mijoz: Dilnoza (+998901112233), Stol #1, Vaqt: 19:00. Stol yana bo‘sh.'),alert);
  assert.equal(await policy.strikeCount(['ph:+998901112233']),1);
  // Last hour: locked, the restaurant's phone shown.
  ins('c2','guest:a',soonDate,soonSlot,2,'+998901112233');r=await bookingsRoute.PATCH(request('/api/bookings',{id:'c2'},'PATCH'));assert.equal(r.status,400);
@@ -76,25 +76,25 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),zlib=require('n
  await assert.rejects(up(pre.id,png(9),userId,50000),e=>e.status===400,'advance below the minimum');await assert.rejects(up(pre.id,png(9),userId,300000),e=>e.status===400,'more than the bill');
  sent.length=0;const out=await up(pre.id,png(1),userId,100000);assert.equal(out.status,'p2p_review');assert.equal(out.remaining,170000);
  const photo=sent.find(s=>s.method==='sendPhoto');assert.equal(photo.chat,'4242');
- for(const part of ['💰 Kutilayotgan summa: <b>100 000 UZS</b>','🧾 Jami zakaz summasi: <b>270 000 UZS</b>','✅ Hozir o‘tkazilgan avans (Depozit): <b>100 000 UZS</b>','💳 Qoldiq (Restoranda to‘lanadi): <b>170 000 UZS</b>','🕒 Zakaz vaqti: <b>','(chekdagi vaqt bilan solishtiring!)','🏪 Restoran: <b>Amanda</b> | Stol #3','👤 Mijoz: Dilnoza (+998970001122)','🍽 Taomlar: Osh × 6'])assert.ok(photo.caption.includes(part),part);
+ for(const part of ['Kutilayotgan summa: <b>100 000 UZS</b>','Jami zakaz summasi: <b>270 000 UZS</b>','Hozir o‘tkazilgan avans (Depozit): <b>100 000 UZS</b>','Qoldiq (Restoranda to‘lanadi): <b>170 000 UZS</b>','Zakaz vaqti: <b>','(chekdagi vaqt bilan solishtiring!)','Restoran: <b>Amanda</b> | Stol #3','Mijoz: Dilnoza (+998970001122)','Taomlar: Osh × 6'])assert.ok(photo.caption.includes(part),part);
  assert.deepEqual([...photo.markup.inline_keyboard.map(r=>r[0].callback_data)],['pp:ok:'+pre.id,'pp:re:'+pre.id,'pp:ban:'+pre.id]);
- assert.deepEqual(photo.markup.inline_keyboard.map(r=>r[0].text),['✅ Pul tushdi (Tasdiqlash)','⚠️ Chek noaniq (Qayta so‘rash)','🚫 Soxta chek (Bloklash)']);
+ assert.deepEqual(photo.markup.inline_keyboard.map(r=>r[0].text),['Pul tushdi (Tasdiqlash)','Chek noaniq (Qayta so‘rash)','Soxta chek (Bloklash)']);
  const userId2=db.prepare('SELECT user_id FROM bookings WHERE id=?').get(d.id).user_id;
  await assert.rejects(p2p.submitReceipt(d.id,userId2,new Request('https://test/x',{method:'POST',body:png(1)})),e=>e.status===409&&e.message===p2p.DUPLICATE_RECEIPT,'same picture for another booking');
 
- // 5) Owner buttons: only the owner's chat; ⚠️ asks again; ✅ confirms and tells restaurant + guest.
- const ownerCb=(data,chat='4242')=>({callback_query:{id:'q',data,message:{chat:{id:Number(chat)},message_id:5,caption:'🧾 …'}}});
+ // 5) Owner buttons: only the owner's chat; asks again; confirms and tells restaurant + guest.
+ const ownerCb=(data,chat='4242')=>({callback_query:{id:'q',data,message:{chat:{id:Number(chat)},message_id:5,caption:'…'}}});
  assert.equal(await p2p.handleP2P(ownerCb('pp:ok:'+pre.id,'999')),'p2p_denied');
  db.prepare("INSERT INTO app_settings(key,value,updated_at,updated_by) VALUES (?,?,'now','t')").run('bookchat:'+pre.id,'77');
  sent.length=0;assert.equal(await p2p.handleP2P(ownerCb('pp:re:'+pre.id)),'p2p_again');assert.equal(db.prepare('SELECT deposit_status FROM bookings WHERE id=?').get(pre.id).deposit_status,'p2p_wait');assert.match(sent.find(s=>s.body?.chat_id==='77').body.text,/noaniq/);
  sent.length=0;await up(pre.id,png(2),userId,100000);sent.length=0;assert.equal(await p2p.handleP2P(ownerCb('pp:ok:'+pre.id)),'p2p_confirmed');
  {const st=await p2p.p2pState(pre.id);assert.equal(st.paid,100000);assert.equal(st.remaining,170000);assert.equal(st.paymentStatus,'partially_paid');}
  let row=db.prepare('SELECT status,deposit_status FROM bookings WHERE id=?').get(pre.id);assert.equal(row.status,'confirmed');assert.equal(row.deposit_status,'p2p_paid');
- const rCard=sent.find(s=>s.body?.chat_id==='900').body.text;assert.match(rCard,/Oldindan to‘lov markaziy hisobga qabul qilindi/);for(const line of ['🧾 Jami hisob: <b>270 000 UZS</b>','✅ Oldindan to‘langan: <b>100 000 UZS</b>','💳 Restoranda qolgan to‘lov: <b>170 000 UZS</b>'])assert.ok(rCard.includes(line),line);
- assert.ok(confirmedTo.includes(pre.id),'the guest gets “✅ Broningiz tasdiqlandi!” (QR + paid / remaining, app/telegram-menu.ts)');
+ const rCard=sent.find(s=>s.body?.chat_id==='900').body.text;assert.match(rCard,/Oldindan to‘lov markaziy hisobga qabul qilindi/);for(const line of ['Jami hisob: <b>270 000 UZS</b>','Oldindan to‘langan: <b>100 000 UZS</b>','Restoranda qolgan to‘lov: <b>170 000 UZS</b>'])assert.ok(rCard.includes(line),line);
+ assert.ok(confirmedTo.includes(pre.id),'the guest gets “ Broningiz tasdiqlandi!” (QR + paid / remaining, app/telegram-menu.ts)');
  {const listed=await (await load('app/api/bookings/route.ts',{...bdeps,'../../access':{identity:async()=>({userId,role:'customer'})},'../../mvp':{SIMPLE_MVP_MODE:true},'../../guest-policy':policy,'../../telegram':tg}).GET()).json();const ps=JSON.parse(listed.find(b=>b.id===pre.id).p2p_state);assert.equal(ps.paid,100000);assert.equal(ps.total,270000);}
  assert.equal(await p2p.handleP2P(ownerCb('pp:ok:'+pre.id)),'p2p_stale','pressed once');
- // 🚫 fake: cancelled, phone + Telegram banned, the next booking refused.
+ // fake: cancelled, phone + Telegram banned, the next booking refused.
  await up(d.id,png(3),userId2);assert.equal((await p2p.p2pState(d.id)).deposit,100000,'no advance choice: the full amount');db.prepare("INSERT INTO app_settings(key,value,updated_at,updated_by) VALUES (?,?,'now','t')").run('bookchat:'+d.id,'88');
  sent.length=0;assert.equal(await p2p.handleP2P(ownerCb('pp:ban:'+d.id)),'p2p_banned');assert.equal(db.prepare('SELECT status FROM bookings WHERE id=?').get(d.id).status,'cancelled');
  assert.equal(await policy.banned(['ph:+998901112233']),true);assert.equal(await policy.banned(['tg:88']),true);assert.ok(!sent.some(s=>s.body?.chat_id==='900'),'restaurant never bothered');

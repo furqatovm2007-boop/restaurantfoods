@@ -3,16 +3,16 @@ import { telegram, html, restaurantChats, site } from './telegram';
 import { afterResponse } from '../lib/after-response';
 
 /*
- * 🛵 Courier offers in Telegram, 10 seconds each.
+ * Courier offers in Telegram, 10 seconds each.
  * When a delivery order is confirmed by the restaurant and has no courier, the first free courier (approved,
  * active, "online" in the app, with a linked Telegram chat, no delivery in progress, not asked yet for this
- * order) gets: the restaurant (pickup), the drop-off address, the delivery fee, "⏱ 10 soniya" and
- * ✅ Qabul qilish / ❌ Rad etish. The offer lives in app_settings "offer:<orderId>" =
+ * order) gets: the restaurant (pickup), the drop-off address, the delivery fee, "10 soniya" and
+ * Qabul qilish / Rad etish. The offer lives in app_settings "offer:<orderId>" =
  * { courier, chat, msg, expires, tried[] }.
- *  - ✅ within 10 s: the order is assigned to that courier at once (same rule as a manual assignment: only an
+ *  - within 10 s: the order is assigned to that courier at once (same rule as a manual assignment: only an
  *    unassigned, confirmed order, and only a courier with no other active delivery); the restaurant is told.
- *  - ❌, or 10 s without an answer: the message becomes "⏱ Vaqt tugadi / O‘tkazib yuborildi" and the next
- *    courier is asked. A late ✅ is refused.
+ *  -, or 10 s without an answer: the message becomes "Vaqt tugadi / O‘tkazib yuborildi" and the next
+ *    courier is asked. A late is refused.
  * The timer runs after the response (afterResponse → ctx.waitUntil, at most ~25 s per request); offers still
  * open after that are moved on by advanceOffers(), called by the cron and by incoming requests.
  * No free courier: the restaurant hears so once and can assign one by hand in its dashboard.
@@ -117,12 +117,12 @@ async function nextCourier(tried: string[], from?: { lat?: number | null; lng?: 
 
 const offerText = (o: OrderRow) =>
   [
-    '🛵 <b>Yangi yetkazib berish!</b>',
-    `🍽 Olish: <b>${html(o.restaurant_name)}</b>${o.restaurant_address ? ' — ' + html(o.restaurant_address) : ''}`,
-    `🏠 Yetkazish: ${html(o.delivery_address || '—')}`,
-    `💵 Yetkazish haqi: <b>${money(o.delivery_fee)}</b> · Buyurtma: ${money(o.total)}`,
+    '<b>Yangi yetkazib berish!</b>',
+    `Olish: <b>${html(o.restaurant_name)}</b>${o.restaurant_address ? ' — ' + html(o.restaurant_address) : ''}`,
+    `Yetkazish: ${html(o.delivery_address || '—')}`,
+    `Yetkazish haqi: <b>${money(o.delivery_fee)}</b> · Buyurtma: ${money(o.total)}`,
     '',
-    '⏱ <b>10 soniya</b> ichida javob bering — keyin taklif keyingi kuryerga o‘tadi.',
+    '<b>10 soniya</b> ichida javob bering — keyin taklif keyingi kuryerga o‘tadi.',
   ].join('\n');
 
 /** Ask the next free courier (or record that there is none). Returns the new offer, or null. */
@@ -138,7 +138,7 @@ async function offerNext(id: string, prev: Offer | null): Promise<Offer | null> 
     const none: Offer = { courier: null, chat: null, msg: null, expires: 0, tried, none: true };
     if (!prev?.none) {
       await putOffer(id, none);
-      for (const chat_id of await restaurantChats(o!.restaurant_id)) await telegram('sendMessage', { chat_id, text: `⚠️ Hozir bo‘sh kuryer topilmadi — buyurtma #${id.slice(0, 8)} uchun kuryerni kabinetda o‘zingiz biriktiring: ${site()}/#/zakazlar` });
+      for (const chat_id of await restaurantChats(o!.restaurant_id)) await telegram('sendMessage', { chat_id, text: `Hozir bo‘sh kuryer topilmadi — buyurtma #${id.slice(0, 8)} uchun kuryerni kabinetda o‘zingiz biriktiring: ${site()}/#/zakazlar` });
     }
     return null;
   }
@@ -146,19 +146,19 @@ async function offerNext(id: string, prev: Offer | null): Promise<Offer | null> 
     chat_id: c.chat,
     text: offerText(o!),
     parse_mode: 'HTML',
-    reply_markup: { inline_keyboard: [[{ text: '✅ Qabul qilish', callback_data: 'co:a:' + id }, { text: '❌ Rad etish', callback_data: 'co:r:' + id }]] },
+    reply_markup: { inline_keyboard: [[{ text: 'Qabul qilish', callback_data: 'co:a:' + id }, { text: 'Rad etish', callback_data: 'co:r:' + id }]] },
   })) as { message_id?: number } | null;
   const offer: Offer = { courier: c.id, chat: c.chat, msg: sent?.message_id ?? null, expires: Date.now() + OFFER_MS, tried: [...tried, c.id] };
   await putOffer(id, offer);
   return offer;
 }
 
-const expiredText = (o: OrderRow | null) => (o ? offerText(o).split('\n').slice(0, 4).join('\n') : '🛵') + '\n\n⏱ <b>Vaqt tugadi / O‘tkazib yuborildi</b>';
+const expiredText = (o: OrderRow | null) => (o ? offerText(o).split('\n').slice(0, 4).join('\n') : '') + '\n\n <b>Vaqt tugadi / O‘tkazib yuborildi</b>';
 async function closeMessage(of: Offer, text: string) {
   if (of.chat && of.msg) await telegram('editMessageText', { chat_id: of.chat, message_id: of.msg, text, parse_mode: 'HTML', reply_markup: { inline_keyboard: [] } });
 }
 
-/** Expire the current offer (timeout or ❌) and ask the next courier. */
+/** Expire the current offer (timeout or) and ask the next courier. */
 async function expireAndNext(id: string, of: Offer) {
   const moved: Offer = { ...of, courier: null, expires: 0 };
   if (!(await swapOffer(id, of, moved))) return null; // someone else moved it already
@@ -210,7 +210,7 @@ export async function advanceOffers(force = false) {
   }
 }
 
-/** ✅ / ❌ from the courier's chat; null for any other update. */
+/** / from the courier's chat; null for any other update. */
 export async function handleCourierOffer(update: any): Promise<string | null> {
   const cb = update?.callback_query;
   if (typeof cb?.data !== 'string' || !cb.data.startsWith('co:') || !cb.message) return null;
@@ -219,12 +219,12 @@ export async function handleCourierOffer(update: any): Promise<string | null> {
   const of = id ? await getOffer(id) : null;
   const order = id ? await loadOrder(id) : null;
   if (!of || of.chat !== chat || !of.courier || (op !== 'a' && op !== 'r')) {
-    await telegram('answerCallbackQuery', { callback_query_id: cb.id, text: '⏱ Vaqt tugadi' });
+    await telegram('answerCallbackQuery', { callback_query_id: cb.id, text: 'Vaqt tugadi' });
     await telegram('editMessageText', { chat_id: chat, message_id: cb.message.message_id, text: expiredText(order), parse_mode: 'HTML', reply_markup: { inline_keyboard: [] } });
     return 'offer_stale';
   }
   if (op === 'r' || Date.now() > of.expires) {
-    await telegram('answerCallbackQuery', { callback_query_id: cb.id, text: op === 'r' ? '❌ Rad etildi' : '⏱ Vaqt tugadi' });
+    await telegram('answerCallbackQuery', { callback_query_id: cb.id, text: op === 'r' ? 'Rad etildi' : 'Vaqt tugadi' });
     runTimer(id, await expireAndNext(id, of));
     return op === 'r' ? 'offer_rejected' : 'offer_late';
   }
@@ -239,9 +239,9 @@ export async function handleCourierOffer(update: any): Promise<string | null> {
     await closeMessage(of, expiredText(order));
     return 'offer_taken';
   }
-  await telegram('answerCallbackQuery', { callback_query_id: cb.id, text: '✅ Qabul qilindi' });
-  await closeMessage(of, (order ? offerText(order).split('\n').slice(0, 4).join('\n') : '🛵') + `\n\n✅ <b>Siz qabul qildingiz.</b> Restoranga boring va taomni oling.\n${site()}/#/courier/active`);
+  await telegram('answerCallbackQuery', { callback_query_id: cb.id, text: 'Qabul qilindi' });
+  await closeMessage(of, (order ? offerText(order).split('\n').slice(0, 4).join('\n') : '') + `\n\n <b>Siz qabul qildingiz.</b> Restoranga boring va taomni oling.\n${site()}/#/courier/active`);
   const name = (await env.DB!.prepare('SELECT name FROM accounts WHERE id=?').bind(of.courier).first<{ name: string }>())?.name || 'Kuryer';
-  if (order) for (const chat_id of await restaurantChats(order.restaurant_id)) await telegram('sendMessage', { chat_id, text: `🛵 ${name} buyurtma #${id.slice(0, 8)} ni qabul qildi — taomni tayyorlab qo‘ying.` });
+  if (order) for (const chat_id of await restaurantChats(order.restaurant_id)) await telegram('sendMessage', { chat_id, text: `${name} buyurtma #${id.slice(0, 8)} ni qabul qildi — taomni tayyorlab qo‘ying.` });
   return 'offer_accepted';
 }

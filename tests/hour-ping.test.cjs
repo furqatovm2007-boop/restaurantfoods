@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=require('node:sqlite'),{load}=require('./harness.cjs');
-// 1 hour before the table: the bot asks the guest "Kelasizmi?" (✅ Ha, yo‘ldaman / ❌ Bekor qilish) once; the
+// 1 hour before the table: the bot asks the guest "Kelasizmi?" (Ha, yo‘ldaman / Bekor qilish) once; the
 // answer reaches the restaurant at once with the guest's Telegram profile and phone; cancel frees the table.
 // A guest who takes a site booking with the t.me link: the restaurant gets their Telegram profile too.
 (async()=>{
@@ -19,8 +19,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  // Cron: b1 (account chat) and b2 (t.me link) get it; b3 is 3 h away; b4 has no Telegram chat.
  let r=await ping.runHourPing(NOW);assert.equal(r.sent,2);
  const asks=sent.filter(s=>s.method==='sendMessage');assert.deepEqual(asks.map(s=>s.body.chat_id).sort(),['55','7']);
- const a7=asks.find(s=>s.body.chat_id==='7').body;assert.match(a7.text,/^🔔 Eslatma: (Bugun|Ertaga) soat \d\d:\d\d da Amanda restoranida broningiz bor \(Stol #\d+\)\. Sizni kutamiz!\nKelasizmi\?$/);
- assert.deepEqual(a7.reply_markup.inline_keyboard[0].map(b=>[b.text,b.callback_data]),[['✅ Ha, yo‘ldaman','hp:y:b1'],['❌ Bekor qilish','hp:n:b1']]);
+ const a7=asks.find(s=>s.body.chat_id==='7').body;assert.match(a7.text,/^Eslatma: (Bugun|Ertaga) soat \d\d:\d\d da Amanda restoranida broningiz bor \(Stol #\d+\)\. Sizni kutamiz!\nKelasizmi\?$/);
+ assert.deepEqual(a7.reply_markup.inline_keyboard[0].map(b=>[b.text,b.callback_data]),[['Ha, yo‘ldaman','hp:y:b1'],['Bekor qilish','hp:n:b1']]);
  sent.length=0;r=await ping.runHourPing(NOW+5*60000);assert.equal(r.sent,0,'once per booking');assert.equal(sent.length,0);
  // Russian chat gets it in Russian.
  db.prepare("INSERT INTO bookings(id,restaurant_id,user_id,date,slot,table_number,guests,phone,status,created_at) VALUES ('b5','r','guest:g','2026-11-19','13:00',5,2,'+998901112233','pending','now')").run();db.exec("INSERT INTO app_settings(key,value,updated_at,updated_by) VALUES ('bookchat:b5','66','now','t'),('tglang:66','ru','now','t')");
@@ -29,13 +29,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  const cb=(data,chat)=>({callback_query:{id:'q',data,from:{id:Number(chat)},message:{chat:{id:Number(chat),type:'private'},message_id:9}}});
  // Only the guest's own chat may answer.
  sent.length=0;assert.equal(await ping.handleHourPing(cb('hp:y:b1','55')),'ping_denied');assert.equal(sent.filter(s=>s.method==='sendMessage').length,0);
- // ✅ → thanks to the guest, "Mijoz yo‘lda" to the restaurant with the Telegram link and phone.
+ // → thanks to the guest, "Mijoz yo‘lda" to the restaurant with the Telegram link and phone.
  sent.length=0;assert.equal(await ping.handleHourPing(cb('hp:y:b1','7')),'ping_yes');
  const toR=sent.find(s=>s.method==='sendMessage'&&s.body.chat_id==='900').body.text;assert.match(toR,/Mijoz yo‘lda/);assert.match(toR,/<a href="tg:\/\/user\?id=7">Aziz<\/a> \(@aziz_k\)/);assert.match(toR,/\+998 99 384 73 84/);assert.match(toR,/2-stol/);
  assert.match(sent.find(s=>s.method==='sendMessage'&&s.body.chat_id==='7').body.text,/Rahmat/);assert.ok(sent.some(s=>s.method==='editMessageReplyMarkup'),'buttons removed');
  assert.equal(db.prepare("SELECT status FROM bookings WHERE id='b1'").get().status,'confirmed');
  sent.length=0;assert.equal(await ping.handleHourPing(cb('hp:n:b1','7')),'ping_stale','one answer only');assert.equal(db.prepare("SELECT status FROM bookings WHERE id='b1'").get().status,'confirmed');
- // ❌ → booking cancelled, the restaurant told the table is free.
+ // → booking cancelled, the restaurant told the table is free.
  sent.length=0;assert.equal(await ping.handleHourPing(cb('hp:n:b2','55')),'ping_no');assert.equal(db.prepare("SELECT status FROM bookings WHERE id='b2'").get().status,'cancelled');
  const toR2=sent.find(s=>s.body.chat_id==='900').body.text;assert.match(toR2,/bekor qildi/);assert.match(toR2,/stol bo‘shadi/);assert.match(toR2,/tg:\/\/user\?id=55/);assert.match(toR2,/\+998 90 111 22 33/);
  assert.equal(await ping.handleHourPing({message:{chat:{id:1}}}),null,'other updates pass through');

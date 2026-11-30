@@ -71,9 +71,9 @@ export async function runHealthCheck(now = Date.now()) {
   };
   for (const p of problems) {
     next[p.kind] = prev[p.kind] && now - prev[p.kind] < REPEAT_MS ? prev[p.kind] : now;
-    if (next[p.kind] === now) await send(`⚠️ <b>RestaurantFoods: muammo</b>\n${html(p.text)}`);
+    if (next[p.kind] === now) await send(`<b>RestaurantFoods: muammo</b>\n${html(p.text)}`);
   }
-  for (const kind of Object.keys(prev)) if (!next[kind]) await send(`✅ <b>RestaurantFoods:</b> ${kind === 'telegram' ? 'Telegram bot' : 'API xatolari'} yana normal.`);
+  for (const kind of Object.keys(prev)) if (!next[kind]) await send(`<b>RestaurantFoods:</b> ${kind === 'telegram' ? 'Telegram bot' : 'API xatolari'} yana normal.`);
   await save('health:alerts', JSON.stringify(next));
   await save('health:last', JSON.stringify({ at: new Date(now).toISOString(), problems, alertChats: chats.length }));
   if (problems.length && !chats.length) console.error(JSON.stringify({ event: 'health_alert_no_admin_chat', kinds: problems.map((p) => p.kind) }));

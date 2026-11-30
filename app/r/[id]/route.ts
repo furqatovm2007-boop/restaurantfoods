@@ -3,7 +3,7 @@ import { countedReview } from '../../review-rules';
 export const dynamic = 'force-dynamic';
 
 /*
- * 🔗 Shareable restaurant link: /r/<restaurant id> ("Do‘stlarga yuborish", public/share-invite.js).
+ * Shareable restaurant link: /r/<restaurant id> ("Do‘stlarga yuborish", public/share-invite.js).
  * Telegram, WhatsApp and other link-preview bots read real Open Graph tags here (the SPA's #/restaurant/<id>
  * is invisible to them — a fragment never reaches the server): og:title "{Name} — RestaurantFoods",
  * og:description (cuisine · rating · address, Samarqand · "3D zalda stol band qiling"), og:image (the
@@ -29,7 +29,7 @@ export async function GET(request: Request) {
   if (r) {
     const demo = !!r.is_demo || String(r.id).startsWith('rf-demo-');
     const rate = demo ? null : await env.DB!.prepare(`SELECT AVG(rv.stars) AS avg,COUNT(*) AS n FROM reviews rv JOIN restaurants r ON r.id=rv.restaurant_id WHERE rv.restaurant_id=? AND ${countedReview('rv', 'r')}`).bind(r.id).first<{ avg: number | null; n: number }>().catch(() => null);
-    const stars = rate?.n ? `⭐ ${Number(rate.avg).toFixed(1)} (${rate.n})` : '';
+    const stars = rate?.n ? `${Number(rate.avg).toFixed(1)} (${rate.n})` : '';
     const where = [String(r.address || '').trim(), /samarqand|samarkand|самарканд/i.test(String(r.address || '')) ? '' : 'Samarqand'].filter(Boolean).join(', ');
     title = `${demo ? '[DEMO] ' : ''}${String(r.name).replace(/^\[DEMO\]\s*/i, '')} — RestaurantFoods`;
     description = [r.cuisine, stars, where].filter(Boolean).join(' · ') + ' · 3D zalda stol band qiling';

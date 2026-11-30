@@ -23,10 +23,10 @@ type Lang = 'uz' | 'ru' | 'en';
 const TEXT = {
   uz: {
     ask: (name: string, restaurant = 'restoran', time = '') => `Assalomu alaykum, ${name}! Soat ${time} da ${restaurant} restoranida stolingiz band qilingan. Tashrifingizni tasdiqlaysizmi?`,
-    web: '📞 Jonli AI suhbat',
-    yes: '✅ Ha, boraman',
-    no: '❌ Bora olmayman',
-    thanks: 'Rahmat, broningiz tasdiqlandi! Sizni kutamiz! 🙌',
+    web: 'Jonli AI suhbat',
+    yes: 'Ha, boraman',
+    no: 'Bora olmayman',
+    thanks: 'Rahmat, broningiz tasdiqlandi! Sizni kutamiz!',
     sorry: 'Tushundim, restoranga xabar berdim. Bron vaqtiga 2 soatdan kam qolganda uni ilova orqali bekor qilib bo‘lmaydi — restoranga telefon qiling; oldindan kelishilgan jarima kartangizdan yechiladi.',
     phone: 'Restoran telefoni',
     unclear: 'Kechirasiz, tushunmadim. “Ha” yoki “Yo‘q” deb javob bering yoki tugmani bosing.',
@@ -35,10 +35,10 @@ const TEXT = {
   },
   ru: {
     ask: (name: string, restaurant = 'ресторан', time = '') => `Здравствуйте, ${name}! Напоминаем, что сегодня в ${time} для вас забронирован столик в ресторане ${restaurant}. Вы подтверждаете свой визит?`,
-    web: '📞 Живой звонок с ИИ',
-    yes: '✅ Да, приду',
-    no: '❌ Не смогу прийти',
-    thanks: 'Спасибо, бронь подтверждена! Ждём вас! 🙌',
+    web: 'Живой звонок с ИИ',
+    yes: 'Да, приду',
+    no: 'Не смогу прийти',
+    thanks: 'Спасибо, бронь подтверждена! Ждём вас!',
     sorry: 'Понял, сообщил ресторану. Менее чем за 2 часа бронь нельзя отменить в приложении — позвоните в ресторан; согласованный штраф спишется с вашей карты.',
     phone: 'Телефон ресторана',
     unclear: 'Извините, не понял. Ответьте «Да» или «Нет» или нажмите кнопку.',
@@ -47,10 +47,10 @@ const TEXT = {
   },
   en: {
     ask: (name: string, restaurant = 'the restaurant', time = '') => `Hello ${name}! This is a reminder for your table reservation at ${restaurant} today at ${time}. Do you confirm your visit?`,
-    web: '📞 Live AI Call',
-    yes: '✅ Yes, I’ll be there',
-    no: '❌ Cancel visit',
-    thanks: 'Thank you, your booking is confirmed! See you soon! 🙌',
+    web: 'Live AI Call',
+    yes: 'Yes, I’ll be there',
+    no: 'Cancel visit',
+    thanks: 'Thank you, your booking is confirmed! See you soon!',
     sorry: 'Understood, I have told the restaurant. Less than 2 hours before, the booking cannot be cancelled in the app — phone the restaurant; the agreed penalty is charged to your card.',
     phone: 'Restaurant phone',
     unclear: 'Sorry, I didn’t catch that. Reply “Yes” or “No”, or tap a button.',
@@ -143,16 +143,16 @@ export const SELECT_CALL = SELECT;
 export const callAiEnabled = (r: Pick<CallRow, 'plan' | 'trial_ends_at' | 'paid_until' | 'restaurant_status'>) => r.restaurant_status === 'active' && planState(r).features.callAi;
 
 const REPORT: Record<string, string> = {
-  confirmed: '✅ <b>Call AI:</b> mijoz kelishini tasdiqladi.',
-  declined: '❌ <b>Call AI:</b> mijoz kela olmasligini aytdi. Bekor qilish va jarima — kabinetda “Bekor qilish va jarimani yechish”.',
-  no_answer: '⚠️ <b>Call AI:</b> mijoz ' + NO_ANSWER_MINUTES + ' daqiqa ichida javob bermadi. Mijozga o‘zingiz qo‘ng‘iroq qiling.',
-  unreachable: '⚠️ <b>Call AI:</b> mijozning Telegrami ulanmagan va telefon qo‘ng‘iroq xizmati sozlanmagan — mijoz faqat saytga kirsa javob bera oladi. Mijozga o‘zingiz qo‘ng‘iroq qiling.',
+  confirmed: '<b>Call AI:</b> mijoz kelishini tasdiqladi.',
+  declined: '<b>Call AI:</b> mijoz kela olmasligini aytdi. Bekor qilish va jarima — kabinetda “Bekor qilish va jarimani yechish”.',
+  no_answer: '<b>Call AI:</b> mijoz ' + NO_ANSWER_MINUTES + ' daqiqa ichida javob bermadi. Mijozga o‘zingiz qo‘ng‘iroq qiling.',
+  unreachable: '<b>Call AI:</b> mijozning Telegrami ulanmagan va telefon qo‘ng‘iroq xizmati sozlanmagan — mijoz faqat saytga kirsa javob bera oladi. Mijozga o‘zingiz qo‘ng‘iroq qiling.',
 };
 
 /** Tells the restaurant on Telegram (its chat, or the owner's own when none is linked); the dashboard shows the same call_status badge. */
 async function report(b: CallRow, outcome: keyof typeof REPORT) {
   if (!telegramConfigured()) return;
-  for (const chat_id of await restaurantChats(b.restaurant_id)) await telegram('sendMessage', { chat_id, parse_mode: 'HTML', text: `${REPORT[outcome]}\n🏠 ${html(b.restaurant_name)} · ${b.table_number}-stol · ${b.guests} kishi\n📅 ${html(b.date)} ${html(String(b.slot).slice(0, 5))}\n📞 ${html(b.phone)}` });
+  for (const chat_id of await restaurantChats(b.restaurant_id)) await telegram('sendMessage', { chat_id, parse_mode: 'HTML', text: `${REPORT[outcome]}\n ${html(b.restaurant_name)} · ${b.table_number}-stol · ${b.guests} kishi\n ${html(b.date)} ${html(String(b.slot).slice(0, 5))}\n ${html(b.phone)}` });
 }
 
 /** Real phone call through Vapi, or a generic provider webhook. Returns true when the provider accepted it. */
@@ -204,7 +204,7 @@ export async function callBooking(b: CallRow, force = false) {
     const sent = await telegram('sendMessage', {
       chat_id: b.customer_chat,
       parse_mode: 'HTML',
-      text: `📞 <b>${html(question)}</b>\n🏠 ${html(b.restaurant_name)} · ${t.table(b.table_number, b.guests)}\n🕒 ${html(b.date)} ${html(String(b.slot).slice(0, 5))}`,
+      text: `<b>${html(question)}</b>\n ${html(b.restaurant_name)} · ${t.table(b.table_number, b.guests)}\n ${html(b.date)} ${html(String(b.slot).slice(0, 5))}`,
       reply_markup: { inline_keyboard: [[{ text: t.yes, callback_data: 'cc:y:' + b.id }], [{ text: t.no, callback_data: 'cc:n:' + b.id }], [{ text: t.web, url: callUrl(b.id, token) }]] },
     });
     if (sent) channels.push('telegram');
@@ -246,7 +246,7 @@ export async function answerCall(b: CallRow, verdict: 'yes' | 'no', chatId: stri
     return { result: 'call_confirmed', message: t.thanks };
   }
   await env.DB!.prepare("UPDATE bookings SET call_status='declined',call_answered_at=? WHERE id=?").bind(now, b.id).run();
-  const sorry = t.sorry + (b.restaurant_phone ? `\n📞 ${t.phone}: ${b.restaurant_phone}` : '');
+  const sorry = t.sorry + (b.restaurant_phone ? `\n ${t.phone}: ${b.restaurant_phone}` : '');
   if (chatId) await telegram('sendMessage', { chat_id: chatId, text: sorry });
   await report(b, 'declined');
   return { result: 'call_declined', message: sorry };

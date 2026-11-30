@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),{load,request}=require('./harness.cjs');
-// 💤 Customer AI off for the launch (app/client-ai-flag.ts + public/mvp-mode.js): /api/ai, /api/ai/stream,
+// Customer AI off for the launch (app/client-ai-flag.ts + public/mvp-mode.js): /api/ai, /api/ai/stream,
 // /api/ai-voice and /api/ai/tts answer 503 { disabled: true } FIRST — before sign-in, the body, quotas, the
 // catalogue, Supabase or any model (every other import is a trap here, and fetch is watched); the browser flag
 // matches the server flag; the AI menu photo importer is untouched.

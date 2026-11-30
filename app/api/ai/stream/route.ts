@@ -18,7 +18,7 @@ export const dynamic='force-dynamic';
  * same server-side validation as the JSON endpoint. When a verified availability check
  * rewrites the answer, `done.replaced` tells the client to show `done.reply` instead.
  */
-export async function POST(request:Request){// 💤 Customer AI off (app/client-ai-flag.ts): 503 before anything else — zero AI spend.
+export async function POST(request:Request){// Customer AI off (app/client-ai-flag.ts): 503 before anything else — zero AI spend.
 const off=clientAiDisabled();if(off)return off;try{
  const b=await body(request),u=await aiUser(request);if(!u)throw new ApiError(401,'AI_LOGIN_REQUIRED');assertClientAiUser(u);
  const message=text(b.message,1,1400),lang=text(b.lang);if(!['uz','ru','en'].includes(lang))throw new ApiError(400,'AI_INVALID_LANGUAGE');

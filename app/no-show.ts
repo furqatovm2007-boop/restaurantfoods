@@ -79,21 +79,21 @@ export async function markNoShow(restaurantId: string, bookingId: string, opts: 
 }
 
 const NOTICE = {
-  uz: (r: string, t: string) => `🕒 <b>${r}</b>: siz ${t} ga band qilgan stol 20 daqiqa kutildi va boshqa mehmonlarga berildi.\nRejalaringiz o‘zgargan bo‘lsa, tushunamiz. Keyingi safar kela olmasangiz, bronni oldindan bekor qiling — bu boshqa mehmonlarga yordam beradi. 🙏`,
-  ru: (r: string, t: string) => `🕒 <b>${r}</b>: ваш стол на ${t} ждал вас 20 минут и был передан другим гостям.\nЕсли планы изменились — мы понимаем. В следующий раз, пожалуйста, отмените бронь заранее — это поможет другим гостям. 🙏`,
-  en: (r: string, t: string) => `🕒 <b>${r}</b>: your table for ${t} was held for 20 minutes and has been given to other guests.\nWe understand plans change. Next time, please cancel in advance — it helps other guests. 🙏`,
+  uz: (r: string, t: string) => `<b>${r}</b>: siz ${t} ga band qilgan stol 20 daqiqa kutildi va boshqa mehmonlarga berildi.\nRejalaringiz o‘zgargan bo‘lsa, tushunamiz. Keyingi safar kela olmasangiz, bronni oldindan bekor qiling — bu boshqa mehmonlarga yordam beradi.`,
+  ru: (r: string, t: string) => `<b>${r}</b>: ваш стол на ${t} ждал вас 20 минут и был передан другим гостям.\nЕсли планы изменились — мы понимаем. В следующий раз, пожалуйста, отмените бронь заранее — это поможет другим гостям.`,
+  en: (r: string, t: string) => `<b>${r}</b>: your table for ${t} was held for 20 minutes and has been given to other guests.\nWe understand plans change. Next time, please cancel in advance — it helps other guests.`,
 };
 const BAN = {
-  uz: (d: string) => `\n\n⚠️ Bu 3-marta kelmaslik edi, shuning uchun ${d} gacha yangi bron qilib bo‘lmaydi.`,
-  ru: (d: string) => `\n\n⚠️ Это уже третья неявка, поэтому новые брони недоступны до ${d}.`,
-  en: (d: string) => `\n\n⚠️ This was the third no-show, so new bookings are paused until ${d}.`,
+  uz: (d: string) => `\n\n Bu 3-marta kelmaslik edi, shuning uchun ${d} gacha yangi bron qilib bo‘lmaydi.`,
+  ru: (d: string) => `\n\n Это уже третья неявка, поэтому новые брони недоступны до ${d}.`,
+  en: (d: string) => `\n\n This was the third no-show, so new bookings are paused until ${d}.`,
 };
 export const untilText = (iso: string) => new Date(Date.parse(iso) + TZ).toISOString().replace('T', ' ').slice(0, 16);
 async function releasedNotice(chat: string, restaurant: string, slot: string, restrictedUntil: string | null) {
   if (!telegramConfigured()) return false;
   const l = await chatLang(chat).catch(() => 'uz' as const);
   const text = NOTICE[l](html(restaurant), slot) + (restrictedUntil ? BAN[l](untilText(restrictedUntil)) : '');
-  return !!(await telegram('sendMessage', { chat_id: chat, text, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: l === 'ru' ? '🍽 Рестораны' : l === 'en' ? '🍽 Restaurants' : '🍽 Restoranlar', url: site() + '/#/discover' }]] } }));
+  return !!(await telegram('sendMessage', { chat_id: chat, text, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: l === 'ru' ? 'Рестораны' : l === 'en' ? 'Restaurants' : 'Restoranlar', url: site() + '/#/discover' }]] } }));
 }
 
 /** The guest's booking restriction end (ISO) when it is still in force, else null. */

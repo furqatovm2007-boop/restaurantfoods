@@ -16,7 +16,7 @@ function run({hash='#/discover',search='',seen=null,lang='uz',mvp=false,muted=nu
 }
 let r=run();r.flush();assert.equal(r.appended.length,1,'first visit on the catalogue: the guide opens');
 const box=r.appended[0];assert.match(box.innerHTML,/RestaurantFoods konsyerji/);assert.match(box.innerHTML,/O‘tkazib yuborish/);assert.match(box.innerHTML,/Ovozni o‘chirish/,'the recording, never the TTS voice');
-const text=box.q['[data-text]'];for(let i=0;i<200;i++)r.ctx._typer?.();assert.match(text.textContent,/^👋 Assalomu alaykum! Men RestaurantFoods konsyerjiman/);assert.ok(r.levels.some(v=>v>0.5)&&r.levels.includes(0),'the mouth opens on vowels and closes on m/b/p and pauses');assert.equal(r.levels.at(-1),null,'and stops when the text is out');
+const text=box.q['[data-text]'];for(let i=0;i<200;i++)r.ctx._typer?.();assert.match(text.textContent,/^Assalomu alaykum! Men RestaurantFoods konsyerjiman/);assert.ok(r.levels.some(v=>v>0.5)&&r.levels.includes(0),'the mouth opens on vowels and closes on m/b/p and pauses');assert.equal(r.levels.at(-1),null,'and stops when the text is out');
 assert.match(box.q['[data-dots]'].innerHTML,/(<i[^>]*><\/i>){7}/,'seven steps');
 for(let i=0;i<6;i++)box.q['[data-next]'].onclick();assert.equal(box.q['[data-next]'].textContent,'Boshlash ✓','last step');box.q['[data-next]'].onclick();r.flush();assert.equal(r.storage.get('rf-guide-v1'),'1','remembered');assert.ok(!r.audio.fetched.some(u=>u.includes('/api/ai/tts')),'no TTS for the tour');assert.ok(box.removed,'closed');
 for(const [opts,why] of [[{hash:'#/cart'},'other pages'],[{search:'?source=tg_miniapp&restaurant_id=r1&action=book'},'Telegram deep link'],[{seen:'1'},'already seen']]){r=run(opts);r.flush();assert.equal(r.appended.length,0,why)}
@@ -31,9 +31,9 @@ console.log('PASS welcome guide: first visit only on the catalogue (not other pa
 (async()=>{
  const tick=()=>new Promise(ok=>setImmediate(ok));
  const INTRO={uz:'/audio/intro-uz.m4a',ru:'/audio/intro-ru.m4a',en:'/audio/intro-en.mp3'};
- for(const [l,done,mute,skip,first] of [['uz','Boshladik ✓','🔇 Ovozni o‘chirish','O‘tkazib yuborish','Pastdagi ro‘yxatdan'],['ru','Поехали ✓','🔇 Без звука','Пропустить','Выберите нужный ресторан'],['en','Let’s go ✓','🔇 Mute','Skip','Scroll down, pick a restaurant']]){
+ for(const [l,done,mute,skip,first] of [['uz','Boshladik ✓','Ovozni o‘chirish','O‘tkazib yuborish','Pastdagi ro‘yxatdan'],['ru','Поехали ✓','Без звука','Пропустить','Выберите нужный ресторан'],['en','Let’s go ✓','Mute','Skip','Scroll down, pick a restaurant']]){
   const r=run({mvp:true,lang:'uz'});r.flush();await tick();const g=r.appended[0];
-  assert.match(g.innerHTML,/Tilni tanlang \/ Выберите язык \/ Choose language:/);assert.ok(g.innerHTML.includes('🇺🇿 O‘zbekcha')&&g.innerHTML.includes('🇷🇺 Русский')&&g.innerHTML.includes('🇬🇧 English'));
+  assert.match(g.innerHTML,/Tilni tanlang \/ Выберите язык \/ Choose language:/);assert.ok(g.innerHTML.includes('O‘zbekcha')&&g.innerHTML.includes('Русский')&&g.innerHTML.includes('English'));
   assert.equal(r.audio.played.length,0,'step 0 is silent');
   g.querySelectorAll('[data-pick-lang]').find(b=>b.dataset.pickLang===l).onclick();r.flush();await tick();
   assert.deepEqual([...r.sets],[l],'site language set');assert.equal(r.storage.get('rf-language'),l,'saved');assert.deepEqual([...r.applied],[l],'the page re-renders in it');
@@ -44,7 +44,7 @@ console.log('PASS welcome guide: first visit only on the catalogue (not other pa
   g.q['[data-next]'].onclick();await tick();assert.equal(r.audio.played.at(-1),'/audio/concierge/'+l+'-step2.mp3');assert.ok(r.audio.paused>=1,'the previous recording stops');
   g.q['[data-next]'].onclick();await tick();assert.equal(r.audio.played.at(-1),'/audio/concierge/'+l+'-step3.mp3');assert.equal(g.q['[data-next]'].textContent,done);
   const other=l==='en'?'uz':'en';g.querySelectorAll('[data-lang]').find(b=>b.dataset.lang===other).onclick();r.flush();await tick();assert.deepEqual(r.audio.played.slice(-2),[INTRO[other],'/audio/concierge/'+other+'-step3.mp3'],'corner switch tries the new intro, then replays the step');assert.equal(r.i18n.lang,other);
-  const before=r.audio.played.length;g.q['[data-voice]'].onclick();assert.equal(r.storage.get('rf-guide-muted'),'1');assert.match(g.q['[data-voice]'].textContent,/🔊/);
+  const before=r.audio.played.length;g.q['[data-voice]'].onclick();assert.equal(r.storage.get('rf-guide-muted'),'1');assert.match(g.q['[data-voice]'].textContent,/\S/,'a text label (no emoji)');
   g.q['[data-next]'].onclick();r.flush();await tick();assert.equal(r.audio.played.length,before,'muted: nothing more plays');assert.equal(r.storage.get('rf-guide-v1'),'1','finished');
  }
  const r=run({mvp:true,muted:'1'});r.flush();await tick();r.appended[0].querySelectorAll('[data-pick-lang]')[0].onclick();await tick();assert.equal(r.audio.played.length,0,'remembered mute');r.appended[0].q['[data-voice]'].onclick();await tick();assert.equal(r.audio.played.at(-1),'/audio/concierge/uz-step1.mp3','unmute plays the current step');

@@ -1,4 +1,4 @@
-/* /investors: "📥 PDF / Chop etish" opens the print dialog (A4, all answers expanded). */
+/* /investors: "PDF / Chop etish" opens the print dialog (A4, all answers expanded). */
 (() => {
   const open = () => document.querySelectorAll('.inv-faq details').forEach((d) => (d.open = true));
   window.addEventListener('beforeprint', open);

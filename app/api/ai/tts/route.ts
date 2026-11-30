@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
  * unavailable the page shows the text instead — the browser's robotic Uzbek voice is not used.
  */
 export async function POST(request: Request) {
-  // 💤 Customer AI off (app/client-ai-flag.ts): only the customer pages use this route; 503 before anything else.
+  // Customer AI off (app/client-ai-flag.ts): only the customer pages use this route; 503 before anything else.
   const off = clientAiDisabled();
   if (off) return off;
   try {

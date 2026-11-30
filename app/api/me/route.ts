@@ -7,7 +7,7 @@ import { phoneOtpEnabled,telegramOtpConfigured,smsConfigured } from '../../sms';
 import { staffMemberships } from '../../staff';
 import { hasDevice,rememberDevice } from '../../telegram-login';
 export const dynamic='force-dynamic';
-export async function GET(){const user=await identity();if(!user){// 🔄 A session the database no longer knows (pre-launch reset / deleted account): cookies cleared, 401 SESSION_RESET (app/session-reset.ts).
+export async function GET(){const user=await identity();if(!user){// A session the database no longer knows (pre-launch reset / deleted account): cookies cleared, 401 SESSION_RESET (app/session-reset.ts).
 if(await staleSession().catch(()=>false)){await clearSessionCookies();return Response.json({user:null,code:SESSION_RESET,error:SESSION_RESET},{status:401,headers:privateHeaders})}return Response.json({user:null},{headers:privateHeaders})}
 try{// Telegram sessions already have their account row (created by the bot); provider data comes from Supabase only.
 if(user.source!=='telegram')await env.DB!.prepare('INSERT INTO accounts (id,email,name,created_at,phone,email_verified,phone_verified,provider) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET email=excluded.email,name=excluded.name,phone=excluded.phone,email_verified=excluded.email_verified,phone_verified=excluded.phone_verified,provider=excluded.provider').bind(user.userId,user.email,user.displayName,new Date().toISOString(),user.phone||'',user.emailVerified?1:0,user.phoneVerified?1:0,user.providerName||'supabase').run();

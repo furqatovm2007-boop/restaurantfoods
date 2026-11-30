@@ -24,10 +24,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  r=await book({decorationId:'missing'});assert.equal(r.status,409,'unknown decoration');
  r=await book({decorationId:marry.id,preorderItems:[{id:'dish',quantity:2}]});assert.equal(r.status,201);const res=await r.json();
  const row=db.prepare('SELECT preorder_items,preorder_total FROM bookings WHERE id=?').get(res.id),items=JSON.parse(row.preorder_items);
- assert.deepEqual(items.map(i=>[i.name,i.price,i.quantity]),[['Plov',45000,2],['🎀 Marry me',450000,1]]);assert.equal(row.preorder_total,540000);
+ assert.deepEqual(items.map(i=>[i.name,i.price,i.quantity]),[['Plov',45000,2],['Marry me',450000,1]]);assert.equal(row.preorder_total,540000);
  assert.equal(res.deposit.amount,540000,'deposit = dishes + decoration (within 100 000–600 000)');
  // The restaurant's Telegram card names the decoration.
- const telegram=deps['../../telegram'];assert.match(telegram.bookingText({...db.prepare('SELECT * FROM bookings WHERE id=?').get(res.id),restaurant_name:'Real'}),/🎀 <b>Dekoratsiya:<\/b> Marry me · 450 000 so‘m/);
+ const telegram=deps['../../telegram'];assert.match(telegram.bookingText({...db.prepare('SELECT * FROM bookings WHERE id=?').get(res.id),restaurant_name:'Real'}),/<b>Dekoratsiya:<\/b> Marry me · 450 000 so‘m/);
  // Removing it: owner only.
  user={userId:'owner',role:'restaurant_owner'};r=await route.POST(request('/api/decorations',{restaurantId:'r',action:'delete',id:marry.id}));assert.deepEqual((await r.json()).decorations.map(d=>d.name),['Tug‘ilgan kun']);
  // "Dekoratsiya" section: 4 categories, photo (own uploads only), on/off, preparation time; several picks + one note.
@@ -48,8 +48,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  r=await book({decorations:[{id:candles.id,quantity:1}],date:new Date(Date.now()+86400000).toISOString().slice(0,10)});assert.equal(r.status,409,'48 h preparation not met');assert.match((await r.json()).error,/kamida 48 soat oldin/);
  r=await book({decorations:[{id:balloons.id,quantity:3},{id:candles.id,quantity:1}],decorationNote:'  «Tug‘ilgan kuning bilan!» yozuvi,   pushti  ',slot:'21:00',endSlot:'23:00',tableNumber:1});assert.equal(r.status,201);
  const row2=db.prepare('SELECT * FROM bookings WHERE id=?').get((await r.json()).id),items2=JSON.parse(row2.preorder_items);
- assert.deepEqual(items2.map(i=>[i.name,i.price,i.quantity,i.note||'']),[['🎀 Sharlar',100000,3,'«Tug‘ilgan kuning bilan!» yozuvi, pushti'],['🎀 Shamlar',80000,1,'']],'any categories together, quantities, one note');assert.equal(row2.preorder_total,380000,'prices from the restaurant’s list');
- assert.match(telegram.bookingText({...row2,restaurant_name:'Real'}),/Sharlar × 3 · 300 000 so‘m\n   💬 «Tug‘ilgan kuning bilan!» yozuvi, pushti/);
+ assert.deepEqual(items2.map(i=>[i.name,i.price,i.quantity,i.note||'']),[['Sharlar',100000,3,'«Tug‘ilgan kuning bilan!» yozuvi, pushti'],['Shamlar',80000,1,'']],'any categories together, quantities, one note');assert.equal(row2.preorder_total,380000,'prices from the restaurant’s list');
+ assert.match(telegram.bookingText({...row2,restaurant_name:'Real'}),/Sharlar × 3 · 300 000 so‘m\n   «Tug‘ilgan kuning bilan!» yozuvi, pushti/);
  assert.equal((await book({decorations:[{id:balloons.id,quantity:11}],slot:'21:00',endSlot:'22:00'})).status,400,'quantity 1–10');
  console.log('PASS decorations: owner-only list (validate, edit, delete), public list, booking line + deposit, restaurant Telegram card; 4 categories, own photos, on/off, preparation time, catalogue, several decorations with quantities and a note');
 })().catch(e=>{console.error(e);process.exit(1)});

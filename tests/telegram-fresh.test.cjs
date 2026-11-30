@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=require('node:sqlite'),{load}=require('./harness.cjs');
-// 🔄 Fresh start after the pre-launch reset (app/telegram-fresh.ts + app/telegram.ts): an unknown Telegram user's
+// Fresh start after the pre-launch reset (app/telegram-fresh.ts + app/telegram.ts): an unknown Telegram user's
 // old inline button is answered and its message deleted (a refused delete is fine), any text or plain /start gets
 // "Tizim yangilandi…" with the request_contact keyboard and the chat's cached bot state cleared; the shared contact
 // signs them up (verified +998 number) and opens the Mini App; known users, /start payloads and groups untouched.
@@ -35,13 +35,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  assert.equal(r,'fresh_start_callback');
  assert.deepEqual(methods(),['answerCallbackQuery','deleteMessage','sendMessage']);
  assert.deepEqual(sent[1].body,{chat_id:'700',message_id:42});
- let m=lastText();assert.match(m.text,/Система обновлена/,'the chat’s chosen language');assert.equal(m.reply_markup.keyboard[0][0].request_contact,true);assert.equal(m.reply_markup.keyboard[0][0].text,'📱 Отправить контакт');
+ let m=lastText();assert.match(m.text,/Система обновлена/,'the chat’s chosen language');assert.equal(m.reply_markup.keyboard[0][0].request_contact,true);assert.equal(m.reply_markup.keyboard[0][0].text,'Отправить контакт');
  assert.ok(!has('tgkbd-gone:700')&&!has('tgcontact:700'),'stale bot state cleared');assert.ok(has('tglang:700'),'language kept');
  // A button older than 48 h: the delete fails, the flow still goes on.
  sent.length=0;deleteFails=true;
  r=await fresh.handleFreshStart({callback_query:{id:'q2',from:{id:701},data:'my_bookings',message:{message_id:1,chat:{id:701,type:'private'}}}});
  assert.equal(r,'fresh_start_callback');assert.deepEqual(methods(),['answerCallbackQuery','deleteMessage','sendMessage']);deleteFails=false;
- assert.match(lastText().text,/^🔄 Tizim yangilandi\. Davom etish uchun/,'Uzbek by default');assert.equal(lastText().reply_markup.keyboard[0][0].text,'📱 Kontaktni yuborish');
+ assert.match(lastText().text,/^Tizim yangilandi\. Davom etish uchun/,'Uzbek by default');assert.equal(lastText().reply_markup.keyboard[0][0].text,'Kontaktni yuborish');
  // Plain /start and any text from an unknown user: the fresh start.
  for(const text of ['/start','salom','/mybookings']){sent.length=0;assert.equal(await fresh.handleFreshStart({message:{chat:{id:702,type:'private'},from:{id:702,language_code:'en'},text}}),'fresh_start',text);assert.match(lastText().text,/The system was updated/)}
  // The shared contact (the webhook's normal path) signs the user up and opens the Mini App.

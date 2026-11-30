@@ -40,7 +40,7 @@ export async function restaurantAccess(restaurantId: string, u: Who | null, need
 }
 
 /** Restaurants where the user works as staff (for the dashboard and navigation). */
-/** ⛔ Stop-list edits: the owner, the manager and the chef only (not the waiter or the hostess). */
+/** Stop-list edits: the owner, the manager and the chef only (not the waiter or the hostess). */
 export async function stopListAccess(restaurantId: string, u: Who | null) {
   const a = await restaurantAccess(restaurantId, u, 'chef');
   if (a.level !== 'owner' && a.level !== 'manager' && a.level !== 'chef') throw new ApiError(403, 'Stop-list faqat egasi, menejer yoki oshpaz uchun.');

@@ -1,9 +1,9 @@
 /*
- * ⏰ Late guests — "Kelmadi — Stolni bo‘shatish" (server: app/no-show.ts, /api/manage/grace).
+ * Late guests — "Kelmadi — Stolni bo‘shatish" (server: app/no-show.ts, /api/manage/grace).
  * For the restaurant's owner, manager, hostess and waiter on Zakazlar (#/zakazlar), Zal xaritasi (#/stollar) and
  * the owner's dashboard (#/manage with the hall): every 30 s the confirmed bookings for today that are 20+ minutes
  * past their start (Asia/Tashkent) with no QR check-in are shown on top — an amber pulsing "20+ daq kechikdi"
- * badge, "⚠️ N marta kelmagan" when the guest missed before, and the release button with a 1-click confirmation
+ * badge, "N marta kelmagan" when the guest missed before, and the release button with a 1-click confirmation
  * (the first tap asks, the second releases; it resets after 4 s). The server marks the no-show, frees the table,
  * counts it (7-day restriction from the 3rd), tells the waitlists and sends the guest a polite Telegram notice.
  * The Kassa hall panel (public/hall-pos.js) has the same release in its own "Onlayn bron mehmonlari" block.
@@ -11,9 +11,9 @@
 (() => {
   'use strict';
   const L = {
-    uz: { title: 'Kechikkan bronlar', late: (m) => `${m}+ daq kechikdi`, release: 'Kelmadi — Stolni bo‘shatish', sure: 'Tasdiqlang: stolni bo‘shatish', guests: (n) => `${n} kishi`, table: (n) => `${n}-stol`, missed: (n) => `⚠️ ${n} marta kelmagan`, call: '📞 Call AI: kelishini tasdiqlagan', done: 'Stol bo‘shatildi. Mijoz va navbatdagilar xabardor qilindi.', banned: 'Mijoz 3 marta kelmadi — 7 kun bron qila olmaydi.', guest: 'Mehmon', callQ: 'Mijoz Call AI orqali kelishini tasdiqlagan. Baribir stolni bo‘shatasizmi?' },
-    ru: { title: 'Опаздывающие брони', late: (m) => `Опоздание ${m}+ мин`, release: 'Не пришёл — освободить стол', sure: 'Подтвердите: освободить стол', guests: (n) => `${n} гостей`, table: (n) => `Стол ${n}`, missed: (n) => `⚠️ Не пришёл ${n} раз`, call: '📞 Call AI: обещал прийти', done: 'Стол освобождён. Гость и очередь уведомлены.', banned: 'Гость не пришёл 3 раза — 7 дней без брони.', guest: 'Гость', callQ: 'Гость подтвердил приход через Call AI. Всё равно освободить стол?' },
-    en: { title: 'Late bookings', late: (m) => `${m}+ min late`, release: 'No-show — release table', sure: 'Confirm: release the table', guests: (n) => `${n} guests`, table: (n) => `Table ${n}`, missed: (n) => `⚠️ Missed ${n} time(s)`, call: '📞 Call AI: said they are coming', done: 'Table released. The guest and the waitlist were notified.', banned: 'Third no-show — the guest cannot book for 7 days.', guest: 'Guest', callQ: 'The guest confirmed through Call AI. Release the table anyway?' },
+    uz: { title: 'Kechikkan bronlar', late: (m) => `${m}+ daq kechikdi`, release: 'Kelmadi — Stolni bo‘shatish', sure: 'Tasdiqlang: stolni bo‘shatish', guests: (n) => `${n} kishi`, table: (n) => `${n}-stol`, missed: (n) => `${n} marta kelmagan`, call: 'Call AI: kelishini tasdiqlagan', done: 'Stol bo‘shatildi. Mijoz va navbatdagilar xabardor qilindi.', banned: 'Mijoz 3 marta kelmadi — 7 kun bron qila olmaydi.', guest: 'Mehmon', callQ: 'Mijoz Call AI orqali kelishini tasdiqlagan. Baribir stolni bo‘shatasizmi?' },
+    ru: { title: 'Опаздывающие брони', late: (m) => `Опоздание ${m}+ мин`, release: 'Не пришёл — освободить стол', sure: 'Подтвердите: освободить стол', guests: (n) => `${n} гостей`, table: (n) => `Стол ${n}`, missed: (n) => `Не пришёл ${n} раз`, call: 'Call AI: обещал прийти', done: 'Стол освобождён. Гость и очередь уведомлены.', banned: 'Гость не пришёл 3 раза — 7 дней без брони.', guest: 'Гость', callQ: 'Гость подтвердил приход через Call AI. Всё равно освободить стол?' },
+    en: { title: 'Late bookings', late: (m) => `${m}+ min late`, release: 'No-show — release table', sure: 'Confirm: release the table', guests: (n) => `${n} guests`, table: (n) => `Table ${n}`, missed: (n) => `Missed ${n} time(s)`, call: 'Call AI: said they are coming', done: 'Table released. The guest and the waitlist were notified.', banned: 'Third no-show — the guest cannot book for 7 days.', guest: 'Guest', callQ: 'The guest confirmed through Call AI. Release the table anyway?' },
   };
   const lang = () => ((typeof RF_I18N !== 'undefined' && RF_I18N.lang) || document.documentElement.lang || 'uz').slice(0, 2);
   const w = (k) => (L[lang()] || L.uz)[k];
@@ -46,7 +46,7 @@
     } catch {}
     return (staff.find((m) => m.restaurantId === saved) || staff[0])?.restaurantId || '';
   }
-  const card = (b) => `<article class="ns-card" data-ns="${h(b.id)}"><div class="ns-card-b"><div class="ns-top"><b>${h(w('table')(b.table))}${b.mergedTable ? '+' + Number(b.mergedTable) : ''} · ${h(b.slot)}</b><span class="ns-late-badge">${h(w('late')(minutes))}</span></div><span class="ns-who">${h(b.name || w('guest'))} · ${h(w('guests')(b.guests))}${b.phone ? ` · <a href="tel:${h(b.phone)}">${h(b.phone)}</a>` : ''}</span><span class="ns-chips">${b.noShows > 0 ? `<span class="ns-chip warn">${h(w('missed')(b.noShows))}</span>` : ''}${b.callConfirmed ? `<span class="ns-chip">${h(w('call'))}</span>` : ''}</span></div><button type="button" class="ns-release" data-ns-release>🔓 ${h(w('release'))}</button></article>`;
+  const card = (b) => `<article class="ns-card" data-ns="${h(b.id)}"><div class="ns-card-b"><div class="ns-top"><b>${h(w('table')(b.table))}${b.mergedTable ? '+' + Number(b.mergedTable) : ''} · ${h(b.slot)}</b><span class="ns-late-badge">${h(w('late')(minutes))}</span></div><span class="ns-who">${h(b.name || w('guest'))} · ${h(w('guests')(b.guests))}${b.phone ? ` · <a href="tel:${h(b.phone)}">${h(b.phone)}</a>` : ''}</span><span class="ns-chips">${b.noShows > 0 ? `<span class="ns-chip warn">${h(w('missed')(b.noShows))}</span>` : ''}${b.callConfirmed ? `<span class="ns-chip">${h(w('call'))}</span>` : ''}</span></div><button type="button" class="ns-release" data-ns-release>${h(w('release'))}</button></article>`;
   function paint() {
     const content = document.getElementById('content');
     if (!content) return;
@@ -96,7 +96,7 @@
       clearTimeout(b._t);
       b._t = setTimeout(() => {
         b.classList.remove('confirm');
-        b.textContent = '🔓 ' + w('release');
+        b.textContent = '' + w('release');
       }, 4000);
       return;
     }
@@ -120,7 +120,7 @@
     } catch (err) {
       b.disabled = false;
       b.classList.remove('confirm');
-      b.textContent = '🔓 ' + w('release');
+      b.textContent = '' + w('release');
       toast(err.message, 'error');
     }
   });

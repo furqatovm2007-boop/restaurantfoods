@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers';
 import { receiptNumber, receiptTotals } from './booking-pass';
 
 /*
- * 🧾 One money picture of a booking, shared by the receipt (GET /api/bookings/receipt), the guest's Telegram
+ * One money picture of a booking, shared by the receipt (GET /api/bookings/receipt), the guest's Telegram
  * confirmation (app/telegram-menu.ts sendBookingConfirmed) and the staff check-in card:
  *   total     — Jami summa: the pre-ordered dishes + decorations after discounts and the service fee; when nothing
  *               was ordered and a deposit was asked, the deposit itself is the bill (it is counted towards it);
@@ -22,10 +22,13 @@ export interface MoneyRow {
   deposit_status?: string | null;
 }
 
+/** Text only: emoji / pictographs in stored names (older bookings saved decorations with an icon prefix) are dropped. */
+export const plainText = (v: unknown) => String(v ?? '').replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u200D\u20E3]/gu, '').replace(/\s{2,}/g, ' ').trim();
+
 export function itemsOf(raw: string | null | undefined): { id?: string; name: string; price: number; quantity: number; note?: string }[] {
   try {
     const v = JSON.parse(raw || '[]');
-    return Array.isArray(v) ? v.filter((i) => i && i.name) : [];
+    return Array.isArray(v) ? v.filter((i) => i && i.name).map((i) => ({ ...i, name: plainText(i.name) })) : [];
   } catch {
     return [];
   }
@@ -52,10 +55,10 @@ export async function bookingMoney(b: MoneyRow) {
   return { totals, items, total, paid, remaining: Math.max(0, total - paid), prepayment, bookingCode: receiptNumber(b) };
 }
 
-/** "Osh × 2, Somsa × 3 · 🎀 Sharlar" — the pre-order in one line (dishes, then decorations). */
+/** "Osh × 2, Somsa × 3 · Sharlar" — the pre-order in one line (dishes, then decorations). */
 export function itemsLine(items: { id?: string; name: string; quantity: number }[], max = 6) {
   const dishes = items.filter((i) => !String(i.id || '').startsWith('decor:')),
     decor = items.filter((i) => String(i.id || '').startsWith('decor:'));
-  const fmt = (list: typeof items) => list.slice(0, max).map((i) => `${String(i.name).replace(/^🎀\s*/, '')} × ${Number(i.quantity) || 1}`).join(', ') + (list.length > max ? ` +${list.length - max}` : '');
+  const fmt = (list: typeof items) => list.slice(0, max).map((i) => `${String(i.name).replace(/^\s*/, '')} × ${Number(i.quantity) || 1}`).join(', ') + (list.length > max ? ` +${list.length - max}` : '');
   return { dishes: dishes.length ? fmt(dishes) : '', decor: decor.length ? fmt(decor) : '' };
 }

@@ -116,7 +116,7 @@
     const fitFor = (guests) => data.tables.filter((t) => t.status === 'free' && t.seats >= guests).sort((a, b) => a.seats - b.seats)[0] || null;
     function queueBlock() {
       const free = data.tables.filter((t) => t.status === 'free');
-      return `<section class="panel hp-queue"><h3>👥 Jonli navbat <span class="muted">${queue.length ? queue.length + ' ta guruh kutmoqda' : 'hozir hech kim kutmayapti'}</span></h3>${queue.length ? `<ol class="hp-queue-list">${queue.map((e, i) => { const fit = fitFor(e.guests); return `<li><span class="hp-q-main"><b>#${i + 1} ${esc(e.name)}</b> · ${e.guests} kishi${e.phone ? ` · <a href="tel:${esc(e.phone)}">${esc(e.phone)}</a>` : ''}<small>⏱ ${waited(e.createdAt)} daqiqa kutmoqda${fit ? ` · mos stol: <b>${esc(label(fit))}</b>` : ' · mos bo‘sh stol yo‘q'}</small></span><span class="hp-q-actions"><select data-seat-table="${esc(e.id)}" aria-label="Stol tanlash"><option value="">Stol…</option>${free.map((t) => `<option value="${t.number}" ${fit && fit.number === t.number ? 'selected' : ''}>${esc(label(t))} · ${t.seats} o‘rin</option>`).join('')}</select><button type="button" class="primary" data-seat="${esc(e.id)}" ${free.length ? '' : 'disabled'}>🪑 O‘tqazish</button><button type="button" class="quiet" data-unqueue="${esc(e.id)}" aria-label="Navbatdan chiqarish">✕</button></span></li>`; }).join('')}</ol>` : ''}<form class="hp-queue-form" data-queue-form><input name="name" required maxlength="40" placeholder="Ism yoki belgi"><input name="guests" type="number" min="1" max="30" value="2" required aria-label="Kishi soni"><input name="phone" type="tel" inputmode="tel" placeholder="+998… (ixtiyoriy)"><button class="quiet">＋ Navbatga qo‘shish</button></form></section>`;
+      return `<section class="panel hp-queue"><h3>Jonli navbat <span class="muted">${queue.length ? queue.length + ' ta guruh kutmoqda' : 'hozir hech kim kutmayapti'}</span></h3>${queue.length ? `<ol class="hp-queue-list">${queue.map((e, i) => { const fit = fitFor(e.guests); return `<li><span class="hp-q-main"><b>#${i + 1} ${esc(e.name)}</b> · ${e.guests} kishi${e.phone ? ` · <a href="tel:${esc(e.phone)}">${esc(e.phone)}</a>` : ''}<small>${waited(e.createdAt)} daqiqa kutmoqda${fit ? ` · mos stol: <b>${esc(label(fit))}</b>` : ' · mos bo‘sh stol yo‘q'}</small></span><span class="hp-q-actions"><select data-seat-table="${esc(e.id)}" aria-label="Stol tanlash"><option value="">Stol…</option>${free.map((t) => `<option value="${t.number}" ${fit && fit.number === t.number ? 'selected' : ''}>${esc(label(t))} · ${t.seats} o‘rin</option>`).join('')}</select><button type="button" class="primary" data-seat="${esc(e.id)}" ${free.length ? '' : 'disabled'}>O‘tqazish</button><button type="button" class="quiet" data-unqueue="${esc(e.id)}" aria-label="Navbatdan chiqarish">✕</button></span></li>`; }).join('')}</ol>` : ''}<form class="hp-queue-form" data-queue-form><input name="name" required maxlength="40" placeholder="Ism yoki belgi"><input name="guests" type="number" min="1" max="30" value="2" required aria-label="Kishi soni"><input name="phone" type="tel" inputmode="tel" placeholder="+998… (ixtiyoriy)"><button class="quiet">＋ Navbatga qo‘shish</button></form></section>`;
     }
     function bindQueue() {
       const post = async (payload) => {
@@ -165,7 +165,7 @@
     // ---- Online guests at the door: grace timer, release to walk-ins, coffee bonus ----
     /** The booking's start in Tashkent time (UTC+5), as a timestamp. */
     const startAt = (slot) => Date.parse(new Date(Date.now() + 5 * 3600000).toISOString().slice(0, 10) + 'T' + slot + ':00+05:00');
-    const CALL = { confirmed: '📞 Call AI: kelishini tasdiqladi', declined: '📞 Call AI: kelmaydi', no_answer: '📞 Call AI: javob bermadi', unreachable: '📞 Call AI: bog‘lanib bo‘lmadi', calling: '📞 Call AI qo‘ng‘iroq qilmoqda…' };
+    const CALL = { confirmed: 'Call AI: kelishini tasdiqladi', declined: 'Call AI: kelmaydi', no_answer: 'Call AI: javob bermadi', unreachable: 'Call AI: bog‘lanib bo‘lmadi', calling: 'Call AI qo‘ng‘iroq qilmoqda…' };
     /** Today's online bookings that have started (or start within 15 minutes) and whose guest has not arrived yet. */
     function arrivals() {
       const seen = new Set();
@@ -184,12 +184,12 @@
     function graceBlock() {
       const list = arrivals();
       if (!list.length) return '';
-      return `<section class="panel hp-grace"><h3>⏱️ Onlayn bron mehmonlari <span class="muted">${data.graceMinutes || 20} daqiqa kutiladi, keyin stol jonli mehmonga beriladi</span></h3><ul class="hp-grace-list">${list
+      return `<section class="panel hp-grace"><h3>Onlayn bron mehmonlari <span class="muted">${data.graceMinutes || 20} daqiqa kutiladi, keyin stol jonli mehmonga beriladi</span></h3><ul class="hp-grace-list">${list
         .map((t) => {
           const b = t.booking,
             ms = left(b),
             started = startAt(b.slot) <= Date.now();
-          return `<li data-grace="${esc(b.id)}" data-slot="${esc(b.slot)}"><span class="hp-q-main"><b>${esc(label(t))} · ${esc(b.name || 'Mehmon')}</b> · ${b.guests} kishi · 🕒 ${esc(b.slot)}${b.phone ? ` · <a href="tel:${esc(b.phone)}">${esc(b.phone)}</a>` : ''}<small>${CALL[b.callStatus] ? `<span class="hp-call ${b.callStatus === 'confirmed' ? 'ok' : ''}">${CALL[b.callStatus]}</span> ` : ''}<span class="hp-grace-left ns-late-badge-host ${ms <= 0 ? 'over ns-late-badge' : ''}" data-left>${ms <= 0 ? `${data.graceMinutes || 20}+ daq kechikdi` : started ? `⏱️ ${mmss(ms)} kutish vaqti` : `⏱️ Bron ${esc(b.slot)} da boshlanadi`}</span></small></span><span class="hp-q-actions">${b.telegram ? `<button type="button" class="quiet" data-coffee="${esc(b.id)}">☕ 5 daqiqa kutish + Kofe bonusi yuborish</button>` : ''}<button type="button" class="primary" data-release="${esc(b.id)}" ${ms > 0 ? 'disabled' : ''}>🔓 Kelmadi — Stolni bo‘shatish</button></span></li>`;
+          return `<li data-grace="${esc(b.id)}" data-slot="${esc(b.slot)}"><span class="hp-q-main"><b>${esc(label(t))} · ${esc(b.name || 'Mehmon')}</b> · ${b.guests} kishi · ${esc(b.slot)}${b.phone ? ` · <a href="tel:${esc(b.phone)}">${esc(b.phone)}</a>` : ''}<small>${CALL[b.callStatus] ? `<span class="hp-call ${b.callStatus === 'confirmed' ? 'ok' : ''}">${CALL[b.callStatus]}</span> ` : ''}<span class="hp-grace-left ns-late-badge-host ${ms <= 0 ? 'over ns-late-badge' : ''}" data-left>${ms <= 0 ? `${data.graceMinutes || 20}+ daq kechikdi` : started ? `${mmss(ms)} kutish vaqti` : `Bron ${esc(b.slot)} da boshlanadi`}</span></small></span><span class="hp-q-actions">${b.telegram ? `<button type="button" class="quiet" data-coffee="${esc(b.id)}">5 daqiqa kutish + Kofe bonusi yuborish</button>` : ''}<button type="button" class="primary" data-release="${esc(b.id)}" ${ms > 0 ? 'disabled' : ''}>Kelmadi — Stolni bo‘shatish</button></span></li>`;
         })
         .join('')}</ul></section>`;
     }
@@ -221,7 +221,7 @@
             b.disabled = true;
             try {
               const r = await send({ action: 'coffee', bookingId: b.dataset.coffee });
-              toast('☕ Mehmonga Telegram orqali yuborildi. Kupon: ' + r.code);
+              toast('Mehmonga Telegram orqali yuborildi. Kupon: ' + r.code);
             } catch (err) {
               b.disabled = false;
               toast(err.message);
@@ -240,7 +240,7 @@
             el = li.querySelector('[data-left]'),
             btn = li.querySelector('[data-release]');
           if (startAt(b.slot) > Date.now()) return;
-          el.textContent = ms <= 0 ? `${data.graceMinutes || 20}+ daq kechikdi` : `⏱️ ${mmss(ms)} kutish vaqti`;
+          el.textContent = ms <= 0 ? `${data.graceMinutes || 20}+ daq kechikdi` : `${mmss(ms)} kutish vaqti`;
           el.classList.toggle('over', ms <= 0);
           el.classList.toggle('ns-late-badge', ms <= 0);
           if (ms <= 0 && btn.disabled) btn.disabled = false;
@@ -253,7 +253,7 @@
       if (!c && !b) return '';
       const name = c?.name || b?.name || '';
       const phone = c?.phone || b?.phone || '';
-      return `<div class="hp-customer">${name ? `<span>👤 ${esc(name)}</span>` : ''}${phone ? `<span>📞 <a href="tel:${esc(phone)}">${esc(phone)}</a></span>` : ''}${b ? `<span>🕒 ${esc(b.slot)}–${esc(b.endSlot)} · ${b.guests} kishi</span><span>${b.telegram ? '✈️ Telegram ulangan' : '✈️ Telegram ulanmagan'}</span>` : ''}</div>`;
+      return `<div class="hp-customer">${name ? `<span>${esc(name)}</span>` : ''}${phone ? `<span><a href="tel:${esc(phone)}">${esc(phone)}</a></span>` : ''}${b ? `<span>${esc(b.slot)}–${esc(b.endSlot)} · ${b.guests} kishi</span><span>${b.telegram ? 'Telegram ulangan' : 'Telegram ulanmagan'}</span>` : ''}</div>`;
     }
     function drawGrid() {
       const counts = { free: 0, busy: 0, reserved: 0 };
@@ -265,7 +265,7 @@
                 const o = t.order,
                   b = t.booking;
                 const status = t.status === 'busy' ? 'Band · aktiv zakaz' : t.status === 'reserved' ? 'Bron qilingan' : 'Bo‘sh';
-                return `<button type="button" class="hp-table ${t.status}" data-table="${t.number}"><span class="hp-table-top"><b>${esc(label(t))}</b><small>${t.seats} o‘rin</small></span><span class="hp-status">${status}</span>${t.walkin ? '<span class="hp-walkin-tag">🚶 Faqat jonli</span>' : ''}${o ? `<span class="hp-bill">🧾 ${o.items.reduce((n, i) => n + i.qty, 0)} ta taom · <b>${esc(money(o.total))}</b></span><span class="hp-since">⏱ ${esc(since(o.openedAt))} · ${esc(o.waiter || '')}</span>` : ''}${customerCard(o?.customer, t.status === 'free' && b && !b.soon ? null : b)}${t.status === 'free' && b && !b.soon ? `<span class="hp-next">Keyingi bron: ${esc(b.slot)}</span>` : ''}</button>`;
+                return `<button type="button" class="hp-table ${t.status}" data-table="${t.number}"><span class="hp-table-top"><b>${esc(label(t))}</b><small>${t.seats} o‘rin</small></span><span class="hp-status">${status}</span>${t.walkin ? '<span class="hp-walkin-tag">Faqat jonli</span>' : ''}${o ? `<span class="hp-bill">${o.items.reduce((n, i) => n + i.qty, 0)} ta taom · <b>${esc(money(o.total))}</b></span><span class="hp-since">${esc(since(o.openedAt))} · ${esc(o.waiter || '')}</span>` : ''}${customerCard(o?.customer, t.status === 'free' && b && !b.soon ? null : b)}${t.status === 'free' && b && !b.soon ? `<span class="hp-next">Keyingi bron: ${esc(b.slot)}</span>` : ''}</button>`;
               })
               .join('')}</div>`
           : '<div class="panel"><p>Restoranda hali stollar kiritilmagan. Kabinet → “Qavatlar va stollar” bo‘limida qo‘shing.</p></div>'
@@ -307,7 +307,7 @@
     function drawWorkspace() {
       const t = table(ws.table);
       const cats = ['Barchasi', ...new Set(data.menu.map((m) => m.category || 'Boshqalar'))];
-      root.innerHTML = `<div class="hp-ws"><div class="hp-ws-head"><button type="button" class="quiet" data-back>← Stollar</button><h2>${esc(label(t))} <small class="hp-badge ${t.status}">${t.status === 'busy' ? 'Band' : t.status === 'reserved' ? 'Bron qilingan' : 'Bo‘sh'}</small></h2></div>${customerCard(t.order?.customer, t.booking && (t.booking.soon || t.status !== 'free') ? t.booking : null)}<div class="hp-ws-body"><section class="hp-menu"><div class="hp-cats">${cats.map((c) => `<button type="button" data-cat="${esc(c)}" aria-pressed="${ws.category === c}">${esc(c)}</button>`).join('')}</div><input type="search" class="hp-search" data-search placeholder="Taom qidirish..." value="${esc(ws.search)}" autocomplete="off"><div class="hp-dishes" data-dishes></div></section><aside class="hp-order"><h3>Zakaz</h3><div data-lines></div><div class="hp-service"><span>Xizmat haqi</span><div class="hp-seg">${[0, 10, 15].map((p) => `<button type="button" data-pct="${p}" aria-pressed="${ws.percent === p}">${p}%</button>`).join('')}</div></div><dl class="hp-sums" data-sums></dl><p class="hp-dirty" data-dirty hidden>● Saqlanmagan o‘zgarishlar bor</p><button type="button" class="primary hp-save" data-save>💾 Zakazni saqlash</button><div class="hp-pay"><span>To‘lov turi</span><div class="hp-seg">${Object.entries(PAY).map(([k, v]) => `<button type="button" data-pay="${k}" aria-pressed="${ws.payment === k}">${v}</button>`).join('')}</div></div><button type="button" class="hp-close" data-close>🧾 Hisobni yopish va Chek chiqarish</button>${ws.orderId ? `<button type="button" class="link hp-cancel" data-cancel>Zakazni bekor qilish</button>` : ''}</aside></div><a class="hp-jump" href="#" data-jump hidden></a></div>`;
+      root.innerHTML = `<div class="hp-ws"><div class="hp-ws-head"><button type="button" class="quiet" data-back>← Stollar</button><h2>${esc(label(t))} <small class="hp-badge ${t.status}">${t.status === 'busy' ? 'Band' : t.status === 'reserved' ? 'Bron qilingan' : 'Bo‘sh'}</small></h2></div>${customerCard(t.order?.customer, t.booking && (t.booking.soon || t.status !== 'free') ? t.booking : null)}<div class="hp-ws-body"><section class="hp-menu"><div class="hp-cats">${cats.map((c) => `<button type="button" data-cat="${esc(c)}" aria-pressed="${ws.category === c}">${esc(c)}</button>`).join('')}</div><input type="search" class="hp-search" data-search placeholder="Taom qidirish..." value="${esc(ws.search)}" autocomplete="off"><div class="hp-dishes" data-dishes></div></section><aside class="hp-order"><h3>Zakaz</h3><div data-lines></div><div class="hp-service"><span>Xizmat haqi</span><div class="hp-seg">${[0, 10, 15].map((p) => `<button type="button" data-pct="${p}" aria-pressed="${ws.percent === p}">${p}%</button>`).join('')}</div></div><dl class="hp-sums" data-sums></dl><p class="hp-dirty" data-dirty hidden>● Saqlanmagan o‘zgarishlar bor</p><button type="button" class="primary hp-save" data-save>Zakazni saqlash</button><div class="hp-pay"><span>To‘lov turi</span><div class="hp-seg">${Object.entries(PAY).map(([k, v]) => `<button type="button" data-pay="${k}" aria-pressed="${ws.payment === k}">${v}</button>`).join('')}</div></div><button type="button" class="hp-close" data-close>Hisobni yopish va Chek chiqarish</button>${ws.orderId ? `<button type="button" class="link hp-cancel" data-cancel>Zakazni bekor qilish</button>` : ''}</aside></div><a class="hp-jump" href="#" data-jump hidden></a></div>`;
       root.querySelector('[data-back]').onclick = () => {
         if (ws.dirty && !confirm('Saqlanmagan o‘zgarishlar yo‘qoladi. Stollarga qaytasizmi?')) return;
         ws = null;
@@ -343,7 +343,7 @@
       const list = data.menu.filter((m) => (ws.search ? m.name.toLowerCase().includes(ws.search) : ws.category === 'Barchasi' || (m.category || 'Boshqalar') === ws.category));
       const host = root.querySelector('[data-dishes]');
       host.innerHTML = list.length
-        ? list.map((m) => `<button type="button" class="hp-dish" data-dish="${esc(m.id)}">${m.image_url ? `<img src="${esc(m.image_url)}" alt="" loading="lazy" width="96" height="72">` : '<span class="hp-dish-ico" aria-hidden="true">🍽</span>'}<b>${esc(m.name)}</b><span>${esc(money(m.price))}</span></button>`).join('')
+        ? list.map((m) => `<button type="button" class="hp-dish" data-dish="${esc(m.id)}">${m.image_url ? `<img src="${esc(m.image_url)}" alt="" loading="lazy" width="96" height="72">` : '<span class="hp-dish-ico" aria-hidden="true"></span>'}<b>${esc(m.name)}</b><span>${esc(money(m.price))}</span></button>`).join('')
         : `<p class="muted">${data.menu.length ? 'Taom topilmadi.' : 'Menyu hali kiritilmagan. Kabinet → “Menyu” bo‘limida taom qo‘shing.'}</p>`;
       host.querySelectorAll('[data-dish]').forEach((b) => (b.onclick = () => {
         const m = data.menu.find((x) => x.id === b.dataset.dish);
@@ -360,7 +360,7 @@
       const host = root.querySelector('[data-lines]');
       host.innerHTML = ws.lines.length
         ? `<ul class="hp-lines">${ws.lines
-            .map((l, i) => `<li><div class="hp-line-top"><b>${esc(l.name)}</b><button type="button" class="hp-x" data-del="${i}" aria-label="O‘chirish">×</button></div><div class="hp-line-mid"><div class="hp-qty"><button type="button" data-dec="${i}" aria-label="Kamaytirish">−</button><output>${l.qty}</output><button type="button" data-inc="${i}" aria-label="Ko‘paytirish">+</button></div><span>${esc(money(l.price))}</span><strong>${esc(money(l.price * l.qty))}</strong></div><input class="hp-comment" data-comment="${i}" maxlength="80" placeholder="💬 Izoh: Muzsiz, Piyozsiz…" value="${esc(l.comment)}"></li>`)
+            .map((l, i) => `<li><div class="hp-line-top"><b>${esc(l.name)}</b><button type="button" class="hp-x" data-del="${i}" aria-label="O‘chirish">×</button></div><div class="hp-line-mid"><div class="hp-qty"><button type="button" data-dec="${i}" aria-label="Kamaytirish">−</button><output>${l.qty}</output><button type="button" data-inc="${i}" aria-label="Ko‘paytirish">+</button></div><span>${esc(money(l.price))}</span><strong>${esc(money(l.price * l.qty))}</strong></div><input class="hp-comment" data-comment="${i}" maxlength="80" placeholder="Izoh: Muzsiz, Piyozsiz…" value="${esc(l.comment)}"></li>`)
             .join('')}</ul>`
         : '<p class="muted hp-empty">Zakaz bo‘sh. Chapdagi menyudan taom tanlang.</p>';
       host.querySelectorAll('[data-inc]').forEach((b) => (b.onclick = () => ((ws.lines[b.dataset.inc].qty = Math.min(99, ws.lines[b.dataset.inc].qty + 1)), changed())));
@@ -383,7 +383,7 @@
       const jump = root.querySelector('[data-jump]'),
         count = ws.lines.reduce((n, l) => n + l.qty, 0);
       jump.hidden = !count;
-      jump.textContent = `🧾 Zakaz: ${count} ta · ${money(s.total)}`;
+      jump.textContent = `Zakaz: ${count} ta · ${money(s.total)}`;
     }
     function changed() {
       ws.dirty = true;
@@ -461,7 +461,7 @@
       const d = document.createElement('dialog');
       d.className = 'hp-receipt-dialog';
       // The preview is the printed page itself (its own frame), so the site's styles never change it.
-      d.innerHTML = `<iframe class="hp-receipt-frame" title="Chek"></iframe><div class="hp-receipt-actions"><button type="button" class="quiet" data-reprint>🖨 Qayta chop etish</button><button type="button" class="primary" data-ok>Yopish</button></div>`;
+      d.innerHTML = `<iframe class="hp-receipt-frame" title="Chek"></iframe><div class="hp-receipt-actions"><button type="button" class="quiet" data-reprint>Qayta chop etish</button><button type="button" class="primary" data-ok>Yopish</button></div>`;
       document.body.append(d);
       d.addEventListener('close', () => d.remove());
       d.querySelector('[data-ok]').onclick = () => d.close();

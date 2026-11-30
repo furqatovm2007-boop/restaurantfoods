@@ -66,12 +66,12 @@ export async function runBirthdays(nowMs = Date.now(), force = false) {
         if (!promo) continue;
         const offer = birthdayOffer({ birthday_kind: promo.discount_type, birthday_percent: promo.percent, birthday_amount: promo.amount, birthday_min_order: promo.min_order, birthday_gift: promo.gift });
         const name = String(p.name || '').split(/\s+/)[0] || 'Aziz mehmon';
-        const head = ahead ? `🎉 <b>${html(name)}, tug‘ilgan kuningiz yaqinlashmoqda!</b>\n\n<b>${html(r.name)}</b> sizni oldindan tabriklaydi va bayramingiz uchun ${offerText(offer)} sovg‘a qiladi.` : `🎂 <b>${html(name)}, tug‘ilgan kuningiz muborak!</b>\n\n<b>${html(r.name)}</b> jamoasi sizni chin qalbdan tabriklaydi. Bayram sovg‘angiz — ${offerText(offer)} — sizni kutmoqda.`;
+        const head = ahead ? `<b>${html(name)}, tug‘ilgan kuningiz yaqinlashmoqda!</b>\n\n<b>${html(r.name)}</b> sizni oldindan tabriklaydi va bayramingiz uchun ${offerText(offer)} sovg‘a qiladi.` : `<b>${html(name)}, tug‘ilgan kuningiz muborak!</b>\n\n<b>${html(r.name)}</b> jamoasi sizni chin qalbdan tabriklaydi. Bayram sovg‘angiz — ${offerText(offer)} — sizni kutmoqda.`;
         await telegram('sendMessage', {
           chat_id: p.telegram_chat_id,
           parse_mode: 'HTML',
-          text: `${head}\n\n🎁 Promokod: <code>${promo.code}</code>\n📅 ${String(promo.expires_at).slice(0, 10)} gacha amal qiladi — bron qilishda kiriting.`,
-          reply_markup: { inline_keyboard: [[{ text: '📅 Stol bron qilish', url: site() + '/#/restaurant/' + encodeURIComponent(r.id) }]] },
+          text: `${head}\n\n Promokod: <code>${promo.code}</code>\n ${String(promo.expires_at).slice(0, 10)} gacha amal qiladi — bron qilishda kiriting.`,
+          reply_markup: { inline_keyboard: [[{ text: 'Stol bron qilish', url: site() + '/#/restaurant/' + encodeURIComponent(r.id) }]] },
         });
         sent++;
       }

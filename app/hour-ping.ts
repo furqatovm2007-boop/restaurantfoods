@@ -6,7 +6,7 @@ import { bookingFreed } from './full-waitlist';
 
 /*
  * One hour before the table (every restaurant, no SMS): the bot asks the guest in Telegram "Kelasizmi?" with
- * "✅ Ha, yo‘ldaman" / "❌ Bekor qilish". The answer goes to the restaurant's chats at once, with the guest's
+ * "Ha, yo‘ldaman" / "Bekor qilish". The answer goes to the restaurant's chats at once, with the guest's
  * Telegram profile and phone; "Bekor qilish" frees the table. Only guests whose Telegram chat is known get it
  * (booked through Telegram, or took the booking with the t.me link). Sent once per booking (app_settings
  * "ping1h:<id>": sent → yes / no), from the Worker's cron every 5 minutes; skipped for demo restaurants and
@@ -17,30 +17,30 @@ const WINDOW = [48, 66]; // minutes before the start: the 5-minute cron always l
 
 const TEXT: Record<Lang, { remind: (r: string, slot: string, n: number, today: boolean) => string; ask: string; yes: string; no: string; thanks: string; cancelled: string; gone: string }> = {
   uz: {
-    remind: (r, slot, n, today) => `🔔 Eslatma: ${today ? 'Bugun' : 'Ertaga'} soat ${slot} da ${r} restoranida broningiz bor (Stol #${n}). Sizni kutamiz!`,
+    remind: (r, slot, n, today) => `Eslatma: ${today ? 'Bugun' : 'Ertaga'} soat ${slot} da ${r} restoranida broningiz bor (Stol #${n}). Sizni kutamiz!`,
     ask: 'Kelasizmi?',
-    yes: '✅ Ha, yo‘ldaman',
-    no: '❌ Bekor qilish',
-    thanks: '✅ Rahmat! Restoranga xabar berdik — sizni kutishmoqda. 🙌',
-    cancelled: '❌ Bron bekor qilindi, restoranga xabar berdik.',
+    yes: 'Ha, yo‘ldaman',
+    no: 'Bekor qilish',
+    thanks: 'Rahmat! Restoranga xabar berdik — sizni kutishmoqda.',
+    cancelled: 'Bron bekor qilindi, restoranga xabar berdik.',
     gone: 'Bu bron endi faol emas.',
   },
   ru: {
-    remind: (r, slot, n, today) => `🔔 Напоминание: ${today ? 'сегодня' : 'завтра'} в ${slot} у вас бронь в ресторане ${r} (стол #${n}). Ждём вас!`,
+    remind: (r, slot, n, today) => `Напоминание: ${today ? 'сегодня' : 'завтра'} в ${slot} у вас бронь в ресторане ${r} (стол #${n}). Ждём вас!`,
     ask: 'Вы придёте?',
-    yes: '✅ Да, уже еду',
-    no: '❌ Отменить',
-    thanks: '✅ Спасибо! Мы сообщили ресторану — вас ждут. 🙌',
-    cancelled: '❌ Бронь отменена, ресторан предупреждён.',
+    yes: 'Да, уже еду',
+    no: 'Отменить',
+    thanks: 'Спасибо! Мы сообщили ресторану — вас ждут.',
+    cancelled: 'Бронь отменена, ресторан предупреждён.',
     gone: 'Эта бронь уже не активна.',
   },
   en: {
-    remind: (r, slot, n, today) => `🔔 Reminder: ${today ? 'today' : 'tomorrow'} at ${slot} you have a booking at ${r} (Table #${n}). We look forward to seeing you!`,
+    remind: (r, slot, n, today) => `Reminder: ${today ? 'today' : 'tomorrow'} at ${slot} you have a booking at ${r} (Table #${n}). We look forward to seeing you!`,
     ask: 'Are you coming?',
-    yes: '✅ Yes, on my way',
-    no: '❌ Cancel',
-    thanks: '✅ Thank you! We told the restaurant — they are expecting you. 🙌',
-    cancelled: '❌ Booking cancelled, the restaurant has been told.',
+    yes: 'Yes, on my way',
+    no: 'Cancel',
+    thanks: 'Thank you! We told the restaurant — they are expecting you.',
+    cancelled: 'Booking cancelled, the restaurant has been told.',
     gone: 'This booking is no longer active.',
   },
 };
@@ -92,13 +92,13 @@ export async function runHourPing(nowMs = Date.now()) {
 
 const restaurantText = (b: PingRow, yes: boolean) =>
   [
-    yes ? '✅ <b>Mijoz yo‘lda</b> (1 soatlik eslatmaga javob)' : '❌ <b>Mijoz bronni bekor qildi</b> (1 soatlik eslatmaga javob) — stol bo‘shadi',
-    `🏠 ${html(b.restaurant_name)} · 🍽 ${b.table_number}-stol · ${b.guests} kishi`,
-    `📅 ${html(b.date)} · 🕒 ${html(String(b.slot).slice(0, 5))}`,
+    yes ? '<b>Mijoz yo‘lda</b> (1 soatlik eslatmaga javob)' : '<b>Mijoz bronni bekor qildi</b> (1 soatlik eslatmaga javob) — stol bo‘shadi',
+    `${html(b.restaurant_name)} · ${b.table_number}-stol · ${b.guests} kishi`,
+    `${html(b.date)} · ${html(String(b.slot).slice(0, 5))}`,
     ...customerLines(b),
   ].join('\n');
 
-/** "✅ Ha, yo‘ldaman" / "❌ Bekor qilish" from the guest's chat; null for any other update. */
+/** "Ha, yo‘ldaman" / "Bekor qilish" from the guest's chat; null for any other update. */
 export async function handleHourPing(update: any): Promise<string | null> {
   const cb = update?.callback_query;
   if (typeof cb?.data !== 'string' || !cb.data.startsWith('hp:') || !cb.message) return null;

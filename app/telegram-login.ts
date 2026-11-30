@@ -59,7 +59,7 @@ export async function pollTelegramLogin() {
 }
 
 /*
- * "🚀 Saytga kirish" in the bot: the button opens in Telegram's own browser (or another one), not in the
+ * "Saytga kirish" in the bot: the button opens in Telegram's own browser (or another one), not in the
  * browser that polls, so it carries a one-time sign-in link of its own: 10 minutes, one use, sent only to
  * the chat that just proved the phone number (only the code's hash is kept). Never for the administrator.
  */
@@ -171,7 +171,7 @@ export async function endTelegramSession() {
 }
 
 /*
- * Telegram Mini App (the site opened inside Telegram from the bot's "🍽️" button): zero-click sign-in.
+ * Telegram Mini App (the site opened inside Telegram from the bot's "" button): zero-click sign-in.
  * Telegram hands the page signed launch data (initData). Only the server checks it: HMAC-SHA256 with the
  * key HMAC("WebAppData", bot token), fresh (24 h), from a real user; the browser's own copy
  * (initDataUnsafe) is never trusted. The Telegram user is the chat the bot talks to, so the account linked

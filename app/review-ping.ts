@@ -11,9 +11,9 @@ import { chatLang, type Lang } from './bot-i18n';
  */
 const WINDOW = [120, 180]; // minutes after the check-in
 const TEXT: Record<Lang, { ask: (r: string) => string; thanks: (n: number) => string; more: string; gone: string }> = {
-  uz: { ask: (r) => `⭐ <b>${r}</b>: tashrifingiz qanday o‘tdi? Baholang:`, thanks: (n) => `Rahmat! Bahoyingiz: ${'⭐'.repeat(n)}`, more: '✍️ Izoh qoldirish', gone: 'Bu so‘rov endi faol emas.' },
-  ru: { ask: (r) => `⭐ <b>${r}</b>: как прошёл ваш визит? Оцените:`, thanks: (n) => `Спасибо! Ваша оценка: ${'⭐'.repeat(n)}`, more: '✍️ Оставить отзыв', gone: 'Этот запрос больше не активен.' },
-  en: { ask: (r) => `⭐ <b>${r}</b>: how was your visit? Rate it:`, thanks: (n) => `Thank you! Your rating: ${'⭐'.repeat(n)}`, more: '✍️ Add a comment', gone: 'This request is no longer active.' },
+  uz: { ask: (r) => `<b>${r}</b>: tashrifingiz qanday o‘tdi? Baholang:`, thanks: (n) => `Rahmat! Bahoyingiz: ${''.repeat(n)}`, more: 'Izoh qoldirish', gone: 'Bu so‘rov endi faol emas.' },
+  ru: { ask: (r) => `<b>${r}</b>: как прошёл ваш визит? Оцените:`, thanks: (n) => `Спасибо! Ваша оценка: ${''.repeat(n)}`, more: 'Оставить отзыв', gone: 'Этот запрос больше не активен.' },
+  en: { ask: (r) => `<b>${r}</b>: how was your visit? Rate it:`, thanks: (n) => `Thank you! Your rating: ${''.repeat(n)}`, more: 'Add a comment', gone: 'This request is no longer active.' },
 };
 const esc = (s: string) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
 const CHAT = "COALESCE(NULLIF(a.telegram_chat_id,''),bc.value)";
@@ -36,7 +36,7 @@ export async function runReviewPing(nowMs = Date.now()) {
       chat_id: b.chat,
       text: t.ask(esc(b.restaurant_name)),
       parse_mode: 'HTML',
-      reply_markup: { inline_keyboard: [[1, 2, 3, 4, 5].map((n) => ({ text: `${n} ⭐`, callback_data: `rv:${n}:${b.id}` }))] },
+      reply_markup: { inline_keyboard: [[1, 2, 3, 4, 5].map((n) => ({ text: `${n}`, callback_data: `rv:${n}:${b.id}` }))] },
     });
     if (ok) sent++;
   }

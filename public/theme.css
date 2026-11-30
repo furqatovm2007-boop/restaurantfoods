@@ -1973,7 +1973,7 @@ html:root body[data-theme='light'] .rf-alert-bell {
   }
 }
 
-/* ---------- 🪑 Table QR menus (public/table-qr.js, ui/tables.js, cabinet-hub Stollar, mvp table badge) ---------- */
+/* ---------- Table QR menus (public/table-qr.js, ui/tables.js, cabinet-hub Stollar, mvp table badge) ---------- */
 .tqr-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
 .tqr-row-t{font-weight:800;font-size:13px;opacity:.8}
 html:root body .tqr-btn{min-height:36px;padding:6px 12px;font-size:13px;border-radius:10px}
@@ -2000,7 +2000,7 @@ html:root body[data-theme='light'] .tqr-code{border:1px solid #E6E0D4}
 html:root body[data-theme='light'] .tqr-badge{background:rgba(5,150,105,.08);border-color:rgba(5,150,105,.3)}
 html:root body[data-theme='light'] .tqr-mini{background:#EDE8DC;border-color:#E6E0D4;color:#1E1F26}
 
-/* ---------- 🔄 360° table view (public/pano360.js; ui/tables.js badge, button and owner field) ---------- */
+/* ---------- 360° table view (public/pano360.js; ui/tables.js badge, button and owner field) ---------- */
 .pano360{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#12131A;color:#F2F2F5;overflow:hidden}
 .pano360::backdrop{background:#000}
 .p360-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none;opacity:0;transition:opacity .35s ease}
@@ -2097,7 +2097,7 @@ html:root body .hours-pick [aria-pressed="true"]{background:#10B981;border-color
 html:root body[data-theme='light'] .hours-pick .hours-chip,html:root body[data-theme='light'] .hours-pick .hours-day{border-color:#A3A3A3;background:#FAF7F2;color:#1E1F26}
 html:root body[data-theme='light'] .hours-pick [aria-pressed="true"]{background:#059669;border-color:#059669;color:#fff}
 
-/* ---------- 🎀 Dekoratsiya (public/decor.js) ---------- */
+/* ---------- Dekoratsiya (public/decor.js) ---------- */
 .rf-dec{display:grid;gap:14px;padding-bottom:10px}
 .rf-dec-head{display:flex;align-items:center;gap:12px}
 .rf-dec-head h1{margin:0;font-size:24px}
@@ -2204,7 +2204,7 @@ html:root body .rf-dec-bar .rf-dec-go{grid-column:1/-1;justify-content:center;wi
 html:root body.rf-dec-has-bar .rf-ai-launch{bottom:calc(250px + env(safe-area-inset-bottom))!important}
 @media (min-width:768px){html:root body.rf-dec-has-bar .rf-ai-launch{bottom:calc(140px + env(safe-area-inset-bottom))!important}}
 
-/* ---------- 🏷 Aksiya va Promokodlar (public/promos.js) ---------- */
+/* ---------- Aksiya va Promokodlar (public/promos.js) ---------- */
 /* "-15% Sokin soatlar" on restaurant cards */
 .rf-quiet-badge{position:absolute;left:10px;bottom:10px;z-index:2;display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:999px;font:800 12px/1.1 system-ui,sans-serif;color:#062b1f;background:linear-gradient(135deg,#34D399,#22D3EE);box-shadow:0 0 0 2px rgba(52,211,153,.25),0 0 16px rgba(52,211,153,.7);animation:rfQuietGlow 2.6s ease-in-out infinite;white-space:nowrap}
 @keyframes rfQuietGlow{50%{box-shadow:0 0 0 3px rgba(52,211,153,.18),0 0 24px rgba(52,211,153,.95)}}
@@ -2269,7 +2269,7 @@ html:root body[data-theme='light'] .rf-promo-type span{border-color:#A3A3A3}
 html:root body[data-theme='light'] .rf-promo-type input:checked+span{background:#059669;border-color:#059669}
 #content:has(.rf-promo-admin) .page-head{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* ---------- 🤝 Do'stlarni taklif qilish (public/share-invite.js) ---------- */
+/* ---------- Do'stlarni taklif qilish (public/share-invite.js) ---------- */
 .rf-invite-row{display:flex;justify-content:center;margin:10px 0 4px}
 html:root body .rf-invite-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid rgba(16,185,129,.55);background:rgba(16,185,129,.1);color:#34D399;font-weight:800;font-size:14px;box-shadow:none}
 html:root body .mvp-bk .rf-invite-btn{margin:8px 0 2px}
@@ -2292,7 +2292,7 @@ html:root body[data-theme='light'] .rf-invite-preview{background:#FFFFFF;border-
 html:root body .mvp-bk .rf-invite-btn.quiet,html:root body .rf-invite-row .rf-invite-btn.quiet{border:1.5px solid rgba(16,185,129,.55);background:rgba(16,185,129,.1);color:#34D399}
 html:root body[data-theme='light'] .mvp-bk .rf-invite-btn.quiet,html:root body[data-theme='light'] .rf-invite-row .rf-invite-btn.quiet{border-color:rgba(5,150,105,.5);background:rgba(5,150,105,.08);color:#047857}
 
-/* ---------- ⭐ Verified reviews (public/reviews.js) + 🔔 full-house waitlist (public/fullhouse.js) ---------- */
+/* ---------- Verified reviews (public/reviews.js) + full-house waitlist (public/fullhouse.js) ---------- */
 .rf-rate{display:grid;gap:8px;margin:10px 0 4px;padding:12px;border-radius:14px;border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.07)}
 .rf-rate-q{margin:0;font-weight:800}
 .rf-rate-stars{display:flex;gap:4px}
@@ -2374,7 +2374,7 @@ html:root body[data-theme='light'] .rf-tgauth-spin{border-color:#E6E0D4;border-t
 html:root body[data-theme='light'] .rf-deliv{border-color:rgba(217,119,6,.4);background:rgba(251,191,36,.1)}
 html:root body[data-theme='light'] .rf-deliv-t{color:#B45309}
 
-/* ---------- ⛔ Stop-list (public/stoplist.js) + "Bugun tugadi" on the client menu ---------- */
+/* ---------- Stop-list (public/stoplist.js) + "Bugun tugadi" on the client menu ---------- */
 .rf-stop{display:grid;gap:12px}
 .rf-stop-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .rf-stop-pills{display:flex;gap:8px;flex-wrap:wrap}
@@ -2423,7 +2423,7 @@ html:root body[data-theme='light'] .rf-stop-sw{background:#D6D0C4}
 html:root body[data-theme='light'] .rf-stop-sw[aria-checked="true"]{background:#059669}
 #content:has(.rf-stop) .page-head{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* ---------- 📊 Kunlik Telegram hisoboti (public/daily-report.js) in Restoranim ---------- */
+/* ---------- Kunlik Telegram hisoboti (public/daily-report.js) in Restoranim ---------- */
 .own-report{display:grid;gap:10px;margin-top:12px}
 .own-report-top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px}
 .own-report-l{display:grid;gap:2px;min-width:0}
@@ -2437,7 +2437,7 @@ html:root body .own-report-test{justify-self:start;min-height:42px;padding:0 16p
 html:root body[data-theme='light'] .own-report-msg.ok{color:#047857}
 html:root body[data-theme='light'] .own-report-msg.err{color:#DC2626}
 
-/* ---------- 🔔 Table service: QR-menu "Ofitsiant" / "Hisob" + the staff queue on Zakazlar (public/table-service.js) ---------- */
+/* ---------- Table service: QR-menu "Ofitsiant" / "Hisob" + the staff queue on Zakazlar (public/table-service.js) ---------- */
 .ts-bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 html:root body .ts-pill{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(52,211,153,.55);background:rgba(16,185,129,.12);color:#6EE7B7;font-weight:800;font-size:13px;box-shadow:none;transform:none}
 html:root body .ts-pill:hover:not(:disabled){background:rgba(16,185,129,.22)}
@@ -2578,7 +2578,7 @@ html:root body[data-theme='light'] .rf-promo-bar{background:#ECE7DE}
 html:root body[data-theme='light'] .rf-promo-fs{border-top-color:#E6E0D4}
 html:root body[data-theme='light'] .rf-funded-badge{color:#1D4ED8;background:rgba(37,99,235,.07);border-color:rgba(37,99,235,.25)}
 
-/* 📸 Rasmdan menyu yuklash (public/menu-import.js) — Obsidian dark and Warm Cream light. */
+/* Rasmdan menyu yuklash (public/menu-import.js) — Obsidian dark and Warm Cream light. */
 .rf-mi{display:block;margin:0 0 14px}
 .rf-mi-start{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:center;padding:14px;border-radius:18px;background:linear-gradient(135deg,rgba(16,185,129,.1),rgba(139,92,246,.08));border:1px dashed rgba(16,185,129,.45)}
 .rf-mi-ico{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;color:#34D399;background:rgba(16,185,129,.14)}
@@ -2641,7 +2641,7 @@ html:root body[data-theme='light'] #content .rf-mi-btn{color:#FFFFFF;background:
 @media (max-width:640px){.rf-mi-row{gap:6px;padding:8px}.rf-mi-fields{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}html:root body .rf-mi-del{min-width:36px;min-height:36px}html:root body .rf-mi-f input{padding:8px}}
 @media (max-width:640px){html:root body #content .rf-mi-bar button{min-height:46px;padding:8px 12px;font-size:14px;line-height:1.2}html:root body #content .rf-mi-bar .quiet{flex:0 0 auto}}
 
-/* ⏰ Late guests strip (public/no-show.js) + the amber "20+ daq kechikdi" badge (also in public/hall-pos.js). */
+/* Late guests strip (public/no-show.js) + the amber "20+ daq kechikdi" badge (also in public/hall-pos.js). */
 .ns-late{display:grid;gap:10px;margin:0 0 14px;padding:14px;border-radius:18px;background:#1B1D26;border:1px solid rgba(245,158,11,.4);box-shadow:0 0 0 1px rgba(245,158,11,.08) inset}
 .ns-late-h{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px}
 .ns-late-h b{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:999px;font-size:13px;color:#1A1205;background:#F59E0B}
@@ -2676,7 +2676,7 @@ html:root body[data-theme='light'] .ns-late-badge::before,html:root body[data-th
 html:root body[data-theme='light'] #content .ns-release{color:#fff;background:#D97706;box-shadow:0 4px 12px rgba(217,119,6,.22)}
 html:root body[data-theme='light'] #content .ns-release.confirm{background:#DC2626}
 
-/* 🧊 3D zal va 360° calculator (public/hall-plan.js) — Obsidian dark / Warm Cream light. */
+/* 3D zal va 360° calculator (public/hall-plan.js) — Obsidian dark / Warm Cream light. */
 .v3d{display:grid;gap:14px}
 .v3d-head h3{margin:2px 0 4px;font-size:19px}
 .v3d-head .muted{margin:0;font-size:13.5px;line-height:1.5}
@@ -2748,7 +2748,7 @@ html:root body[data-theme='light'] .v3d-p3d-h span{color:#57534E;opacity:1}
 html:root body[data-theme='light'] .v3d-p3d-btn.call{color:#047857;background:rgba(5,150,105,.07);border-color:rgba(5,150,105,.35)}
 html:root body[data-theme='light'] .v3d-p3d-btn.tg{color:#0369A1;background:rgba(2,132,199,.07);border-color:rgba(2,132,199,.35)}
 
-/* 🛵 Courier shift card + earnings (public/courier-shift.js) — Obsidian dark / Warm Cream light. */
+/* Courier shift card + earnings (public/courier-shift.js) — Obsidian dark / Warm Cream light. */
 .cs-root{display:grid;gap:12px;margin:0 0 14px}
 .cs-shift{display:grid;gap:12px;padding:16px;border-radius:20px;background:#1B1D26;border:1px solid rgba(255,255,255,.08)}
 .cs-shift.on{border-color:rgba(16,185,129,.45);background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(16,185,129,.03)),#1B1D26}
@@ -2800,7 +2800,7 @@ html:root body[data-theme='light'] .cs-metrics div:last-child b,html:root body[d
 html:root body[data-theme='light'] .cs-list li{border-top-color:#E6E0D4}
 .cs-metrics b{font-size:clamp(17px,5.2vw,22px);white-space:nowrap}
 
-/* 🔐 Handover PIN (public/handover.js): the client's card and the courier's 4-box window. */
+/* Handover PIN (public/handover.js): the client's card and the courier's 4-box window. */
 .hp-card{display:grid;justify-items:center;gap:8px;margin:0 0 14px;padding:16px;border-radius:20px;text-align:center;background:linear-gradient(135deg,rgba(16,185,129,.14),rgba(16,185,129,.04)),#1B1D26;border:1.5px solid rgba(16,185,129,.5)}
 .hp-label{display:inline-flex;align-items:center;gap:8px;margin:0;font-weight:800;font-size:14px;color:#6EE7B7}
 .hp-digits{display:flex;gap:10px;margin:2px 0;font-variant-numeric:tabular-nums}
@@ -2828,7 +2828,7 @@ html:root body[data-theme='light'] .hp-dialog{background:#FAF7F2;color:#1E1F26}
 html:root body[data-theme='light'] .hp-boxes input{background:#FFFFFF;color:#12131A;border-color:#D6CFC2}
 html:root body[data-theme='light'] .hp-msg{color:#DC2626}
 
-/* 👨‍🍳 Oshxona ekrani (public/kitchen.js) — big, high-contrast tickets; Obsidian dark / Warm Cream light. */
+/* Oshxona ekrani (public/kitchen.js) — big, high-contrast tickets; Obsidian dark / Warm Cream light. */
 body.kds-mode #content{max-width:none}
 .kds{display:grid;gap:14px}
 .kds-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -2921,7 +2921,7 @@ html:root body[data-theme='light'] .kds-line{color:#92400E;background:#FEF3C7;bo
 html:root body[data-theme='light'] .kds-age.amber{color:#1A1205;background:#F59E0B}
 html:root body[data-theme='light'] .kds-age.red{color:#FFFFFF;background:#DC2626}
 
-/* 📷 QR check-in — true full screen (public/checkin.js): top-layer <dialog>, camera edge to edge, glass HUD. */
+/* QR check-in — true full screen (public/checkin.js): top-layer <dialog>, camera edge to edge, glass HUD. */
 html:root body dialog.rfqr{position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#000;color:#fff;z-index:9999}
 html:root body dialog.rfqr::backdrop{background:#000}
 .rfqr-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
@@ -2969,7 +2969,7 @@ html:root body[data-theme='light'] #content .g-kds-open{background:#F59E0B}
 /* Narrow phones: the full XXXX XXXX XXXX XXXX code gets its own row, the button goes under it. */
 @media (max-width:520px){html:root body dialog.rfqr .rfqr-sheet{grid-template-columns:1fr}html:root body dialog.rfqr .rfqr-sheet button{width:100%}}
 
-/* 🍽 "Tayyor — Stol #5" (public/table-service.js): ready food, emerald, first in the Zakazlar queue. */
+/* "Tayyor — Stol #5" (public/table-service.js): ready food, emerald, first in the Zakazlar queue. */
 html:root body .ts-card.ts-ready{grid-template-columns:1fr;align-items:stretch;gap:10px;padding:14px;border:2px solid #10B981;background:linear-gradient(180deg,rgba(16,185,129,.16),rgba(16,185,129,.06)),#1B1D26;box-shadow:0 0 0 4px rgba(16,185,129,.14),0 10px 28px rgba(16,185,129,.18)}
 html:root body .ts-ready-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
 html:root body .ts-ready-badge{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:#10B981;color:#04130D;font-size:16px;font-weight:900;letter-spacing:.01em}
@@ -2988,10 +2988,10 @@ html:root body[data-theme='light'] .ts-ready-items li b{color:#047857}
 html:root body[data-theme='light'] .ts-ready-items li em{color:#B45309}
 html:root body[data-theme='light'] button.ts-served{background:#059669 !important;color:#FFFFFF !important;box-shadow:0 6px 16px rgba(5,150,105,.3) !important}
 
-/* 💤 Customer AI off (public/mvp-mode.js ENABLE_CLIENT_AI = false): nothing of the assistant shows, in any theme. */
+/* Customer AI off (public/mvp-mode.js ENABLE_CLIENT_AI = false): nothing of the assistant shows, in any theme. */
 html.rf-no-client-ai .rf-ai-launch,html.rf-no-client-ai .rf-robot,html.rf-no-client-ai .rf-robot-panel,html.rf-no-client-ai .rf-ai-backdrop{display:none!important}
 
-/* 🗑 "Restoranni o‘chirish" at the bottom of the Restoranim hub: its own card, readable in both themes. */
+/* "Restoranni o‘chirish" at the bottom of the Restoranim hub: its own card, readable in both themes. */
 html:root body .own-danger{margin:18px 0 calc(24px + env(safe-area-inset-bottom));padding:16px;border-radius:18px}
 html:root body .own-danger[hidden]{display:none}
 html:root body .danger-zone h4{font-weight:800}
@@ -3005,7 +3005,7 @@ html:root body[data-theme='light'] .danger-zone p{color:#57534E}
 html:root body[data-theme='light'] button.danger-button{background:#DC2626!important;border-color:#B91C1C!important;color:#FFFFFF!important}
 html:root body[data-theme='light'] button.danger-button:hover:not(:disabled){background:#B91C1C!important;color:#FFFFFF!important}
 
-/* 🪑 Full-screen 2D hall editor (public/hall-editor.js) — Obsidian dark by default, Warm Cream in light. */
+/* Full-screen 2D hall editor (public/hall-editor.js) — Obsidian dark by default, Warm Cream in light. */
 html.rfhe-open,html.rfhe-open body{overflow:hidden!important}
 html:root body dialog.rfhe{--he-bg:#12131A;--he-surf:#1B1D26;--he-line:rgba(255,255,255,.08);--he-text:#F1F5F9;--he-mute:#94A3B8;--he-tbl:#262A36;--he-tbl-b:rgba(255,255,255,.16);--he-em:#10B981;--he-em-ink:#04130D;position:fixed;inset:0;z-index:9999;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);border:0;border-radius:0;display:flex;flex-direction:column;overflow:hidden;background:var(--he-bg);color:var(--he-text);overscroll-behavior:none}
 html:root body dialog.rfhe::backdrop{background:#000}
@@ -3164,7 +3164,7 @@ html:root body .mvp-card-body h3{display:-webkit-box;-webkit-line-clamp:2;-webki
 html:root body .amen-filters,html:root body .mvp-tabs,html:root body .quick-filters,html:root body .hp-cats,html:root body .mm-cats,html:root body .meal-category-tabs,html:root body .rf-dec-pills,html:root body .cabinet-tabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);padding-right:28px}
 
 html:root body .mvp-pay-left{margin:6px 0;font-weight:700;font-variant-numeric:tabular-nums;color:#b45309;font-size:.88rem;line-height:1.35}html:root body .mvp-pay-left.is-urgent{color:#dc2626}html:root body:not([data-theme='light']) .mvp-pay-left{color:#fcd34d}html:root body:not([data-theme='light']) .mvp-pay-left.is-urgent{color:#fca5a5}html:root body .mvp-refund-rule{margin:6px 0 10px;font-size:.8rem;line-height:1.4;opacity:.85}
-/* 🧭 4-step booking wizard (public/mvp.js bookingWizard) — dark #12131A / #1B1D26, light #F4F0E8 / #FAF7F2 */
+/* 4-step booking wizard (public/mvp.js bookingWizard) — dark #12131A / #1B1D26, light #F4F0E8 / #FAF7F2 */
 html:root body .rfw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
 html:root body .rfw>*,html:root body .rfw-step>*{min-width:0;max-width:100%}
 html:root body .rfw-step{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
@@ -3285,3 +3285,6 @@ html:root body[data-theme='light'] .rfw-entry .rfw-mini{color:#6b6457}
 html:root body[data-theme='light'] .rfw-entry .rfw-mini b{background:#d1fae5;color:#047857}
 html:root body[data-theme='light'] .rf-scan-money .due dd{color:#b45309}
 html:root body .rfw-paybox h2{font-size:20px;line-height:1.25;margin:0 0 8px}html:root body .rfw-done h2{font-size:22px}
+/* Text only (no emoji): empty icon slots left by removed emoji take no space */
+html:root body .rfw-dec-ph,html:root body .mvp-cart-big:empty,html:root body .rf-dec-ph:empty,html:root body .flower-placeholder:empty{display:none}
+html:root body .rfw-dec:has(.rfw-dec-ph){grid-template-columns:minmax(0,1fr) auto}

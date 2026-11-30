@@ -38,7 +38,7 @@
     const w = words();
     const r = await call('POST', { restaurantId, tableNumber: Number(tableNumber), guests: Number(guests) || 2 });
     flag(true);
-    toast('🔔 ' + w.joined + (r.position ? ' · ' + r.position + '-' + w.place : ''));
+    toast('' + w.joined + (r.position ? ' · ' + r.position + '-' + w.place : ''));
     if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
     start();
     return r;
@@ -55,7 +55,7 @@
       document.body.append(el);
     }
     const left = Math.max(0, Date.parse(entry.hold_until) - Date.now()), mm = Math.floor(left / 60000), ss = String(Math.floor((left % 60000) / 1000)).padStart(2, '0');
-    el.innerHTML = '<b>🔔 ' + esc(entry.restaurant_name) + ': ' + esc(w.table) + ' ' + esc(entry.table_number) + ' — ' + esc(w.ready) + '</b><span>' + esc(w.hold) + ': ' + mm + ':' + ss + '</span><a class="primary" href="#/restaurant/' + encodeURIComponent(entry.restaurant_id) + '">' + esc(w.book) + '</a><button type="button" class="quiet" data-leave="' + esc(entry.id) + '">' + esc(w.leave) + '</button>';
+    el.innerHTML = '<b>' + esc(entry.restaurant_name) + ': ' + esc(w.table) + ' ' + esc(entry.table_number) + ' — ' + esc(w.ready) + '</b><span>' + esc(w.hold) + ': ' + mm + ':' + ss + '</span><a class="primary" href="#/restaurant/' + encodeURIComponent(entry.restaurant_id) + '">' + esc(w.book) + '</a><button type="button" class="quiet" data-leave="' + esc(entry.id) + '">' + esc(w.leave) + '</button>';
     el.querySelector('[data-leave]').onclick = async () => {
       await call('POST', { action: 'leave', id: entry.id }).catch(() => {});
       el.remove();

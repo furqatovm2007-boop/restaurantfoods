@@ -23,7 +23,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  assert.equal((await send({guests:9})).status,400,'10+ only');assert.equal((await send({guests:201})).status,400);assert.equal((await send({occasion:'party'})).status,400);assert.equal((await send({date:'2001-01-01'})).status,400);assert.equal((await send({phone:'12'})).status,400);
  assert.equal((await send({restaurantId:'rf-demo-x'})).body.demo,true,'demo: nothing saved');
  let r=await send({},{userId:'guest',role:'customer'});assert.equal(r.status,201);assert.equal(r.body.notified,true);
- const msg=told.at(-1).text;assert.match(msg,/🎉 <b>Banket so‘rovi — Oqsaroy<\/b>/);assert.match(msg,/👥 25 kishi · Tug‘ilgan kun/);assert.match(msg,/💰 Byudjet: 150 000 so‘m \/ kishi \(≈ 3 750 000 so‘m\)/);assert.match(msg,/👤 Dilnoza · 📞 \+998905556677 · ✈️ <a href="tg:\/\/user\?id=777">Telegram<\/a>/);
+ const msg=told.at(-1).text;assert.match(msg,/<b>Banket so‘rovi — Oqsaroy<\/b>/);assert.match(msg,/25 kishi · Tug‘ilgan kun/);assert.match(msg,/Byudjet: 150 000 so‘m \/ kishi \(≈ 3 750 000 so‘m\)/);assert.match(msg,/Dilnoza · \+998905556677 · <a href="tg:\/\/user\?id=777">Telegram<\/a>/);
  // Staff list: owner and manager yes, waiter no; a stranger no.
  user={userId:'mgr',role:'customer'};let g=await (await route.GET(new Request('https://x/api/banquet'))).json();assert.equal(g.requests.length,1);assert.equal(g.requests[0].chat,undefined,'the guest’s chat id is not shown');
  user={userId:'wtr',role:'customer'};assert.equal((await route.GET(new Request('https://x/api/banquet?restaurantId=r1'))).status,403,'a waiter cannot');

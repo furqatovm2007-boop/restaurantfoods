@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers';
 import { ApiError } from './http';
 
 /*
- * 🗑 "Butunlay o‘chirish" — the administrator's hard delete of a restaurant (test / demo venues), with everything
+ * "Butunlay o‘chirish" — the administrator's hard delete of a restaurant (test / demo venues), with everything
  * that belongs to it, in ONE D1 batch (children before the restaurant, so no foreign-key error can stop it half-way):
  *   bookings and their deposits, holds, payments, orders, table orders, reviews, waitlist, table service requests and
  *   alerts, live table states, cameras, menu, tables, peak rules, POS products and sales, Telegram links, staff;

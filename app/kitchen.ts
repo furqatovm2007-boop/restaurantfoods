@@ -6,7 +6,7 @@ import { telegram, telegramConfigured, html } from './telegram';
 import { startDispatch } from './courier-dispatch';
 
 /*
- * 👨‍🍳 Oshxona ekrani (KDS, public/kitchen.js; route /api/kitchen) — the restaurant's chef, and the owner,
+ * Oshxona ekrani (KDS, public/kitchen.js; route /api/kitchen) — the restaurant's chef, and the owner,
  * manager and waiter on a kitchen tablet. Tickets:
  *  - online orders (delivery, table QR, pickup) still being made: pending or confirmed, not handed to the courier;
  *  - today's bookings with pre-ordered dishes, from 90 minutes before the visit (or once the guest checked in).
@@ -122,7 +122,7 @@ export async function readyTicket(restaurantId: string, kind: string, id: string
   const prev = (await states([id]))[id] || {};
   await put(id, { ...prev, state: 'ready', readyAt }, by);
   if (o.fulfillment === 'delivery') {
-    if (o.courier_chat && telegramConfigured()) await telegram('sendMessage', { chat_id: o.courier_chat, parse_mode: 'HTML', text: `✅ <b>Olib ketishga tayyor!</b>\n🍽 ${html(o.restaurant_name)} — buyurtma #${html(String(id).slice(0, 4).toUpperCase())}` }).catch(() => null);
+    if (o.courier_chat && telegramConfigured()) await telegram('sendMessage', { chat_id: o.courier_chat, parse_mode: 'HTML', text: `<b>Olib ketishga tayyor!</b>\n ${html(o.restaurant_name)} — buyurtma #${html(String(id).slice(0, 4).toUpperCase())}` }).catch(() => null);
     return { ok: true, notified: o.courier_id ? 'courier' : 'none' };
   }
   const table = Number(String(o.delivery_address || '').match(/Stol #(\d+)/)?.[1]) || 0;

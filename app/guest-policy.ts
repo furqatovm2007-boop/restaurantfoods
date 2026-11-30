@@ -7,7 +7,7 @@ import { groupLine, parseGroup } from './table-group';
  * Guest cancellation & anti-spam (SIMPLE_MVP_MODE, site "Profil / Bronlarim" and the bot's "Mening bronlarim"):
  *  - a guest cancels up to 1 hour before the start: the booking becomes "cancelled" at once (the table is free
  *    on the hall map again, every availability query counts only pending/confirmed) and the restaurant gets
- *    "⚠️ Bron bekor qilindi! …" in Telegram; in the last hour only the restaurant can cancel (its phone shown);
+ *    "Bron bekor qilindi! …" in Telegram; in the last hour only the restaurant can cancel (its phone shown);
  *  - every self-cancel is a strike on the phone number and on the guest's Telegram chat; 2 strikes within 7
  *    days stop 1-click booking for that phone / chat (with the central card prepayment on, they may still book
  *    by paying in advance — app/p2p.ts);
@@ -88,8 +88,8 @@ export async function tellRestaurantCancelled(b: GuestBooking) {
   if (b.deposit_status === 'p2p_wait' || b.deposit_status === 'p2p_review') return;
   const name = b.customer_name && !b.customer_name.startsWith('guest:') ? b.customer_name : 'Mijoz';
   const text = [
-    `⚠️ <b>Bron bekor qilindi!</b> Mijoz: ${html(name)} (${html(b.phone)}), ${groupLine(parseGroup(b.group_tables))?.replace(/^🪑 /, '') || 'Stol #' + b.table_number}, Vaqt: ${html(String(b.slot).slice(0, 5))}. Stol yana bo‘sh.`,
-    `🏠 ${html(b.restaurant_name)} · 📅 ${html(b.date)}`,
+    `<b>Bron bekor qilindi!</b> Mijoz: ${html(name)} (${html(b.phone)}), ${groupLine(parseGroup(b.group_tables))?.replace(/^/, '') || 'Stol #' + b.table_number}, Vaqt: ${html(String(b.slot).slice(0, 5))}. Stol yana bo‘sh.`,
+    `${html(b.restaurant_name)} · ${html(b.date)}`,
     customerLines(b)[2],
   ].join('\n');
   for (const chat_id of await restaurantChats(b.restaurant_id)) await telegram('sendMessage', { chat_id, text, parse_mode: 'HTML' });
@@ -146,7 +146,7 @@ async function settleRefund(b: GuestBooking, now: number): Promise<'refunded' | 
     await saveRefund(b.id, { at: new Date(now).toISOString(), provider: b.deposit_status === 'paid' ? 'online' : 'p2p', manual: true });
     // The administrator returns it by hand (or retries the provider).
     const { adminChats } = await import('./health');
-    const text = `💸 <b>Zaklad qaytarilishi kerak</b>\n${html(b.restaurant_name)} · ${html(b.date)} ${html(String(b.slot).slice(0, 5))} · Stol #${b.table_number}\nMijoz: ${html(b.phone)}\nSabab: mijoz 2 soatdan oldin bekor qildi. ${html(detail)}`;
+    const text = `<b>Zaklad qaytarilishi kerak</b>\n${html(b.restaurant_name)} · ${html(b.date)} ${html(String(b.slot).slice(0, 5))} · Stol #${b.table_number}\nMijoz: ${html(b.phone)}\nSabab: mijoz 2 soatdan oldin bekor qildi. ${html(detail)}`;
     for (const chat_id of await adminChats().catch(() => [] as string[])) await telegram('sendMessage', { chat_id, text, parse_mode: 'HTML' }).catch(() => null);
   }
   await notifyCustomer(b.id, outcome).catch(() => false);

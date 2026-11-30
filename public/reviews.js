@@ -1,5 +1,5 @@
 /*
- * ⭐ Verified reviews (server: /api/reviews — only guests whose booking was completed or whose QR pass was
+ * Verified reviews (server: /api/reviews — only guests whose booking was completed or whose QR pass was
  * scanned at the door; one review per guest and restaurant, a later visit updates it).
  *   RFReviews.card(b)        "Tashrifingiz qanday o'tdi?" for a visited booking in "Mening bronlarim" (last 14
  *                            days, not rated yet): 1–5 stars + a short comment
@@ -78,7 +78,7 @@
       avg = Number(d.summary?.average) || 0;
     const list = (d.reviews || []).slice(0, 6);
     const fmt = (iso) => String(iso || '').slice(0, 10);
-    box.innerHTML = `<div class="rf-rev-head"><h2>${h(t.title)}</h2>${n ? `<div class="rf-rev-avg"><b>${avg.toFixed(1)}</b><span class="rf-rev-stars" aria-label="${avg.toFixed(1)} / 5">${stars(Math.floor(avg + 0.25))}</span><small>${h(t.count(n))}</small></div>` : ''}</div>${list.length ? `<ul class="rf-rev-list">${list.map((v) => `<li><div class="rf-rev-top"><b>${h(v.name)}</b><span class="rf-rev-stars">${stars(v.stars)}</span></div>${v.comment ? `<p>${h(v.comment)}</p>` : ''}<small>${v.is_demo ? 'DEMO' : `✓ ${h(t.verified)}`} · ${h(fmt(v.updated_at || v.created_at))}</small></li>`).join('')}</ul>` : `<p class="muted">${h(t.none)}</p>`}<p class="muted rf-rev-note">🛡 ${h(t.only)}</p>`;
+    box.innerHTML = `<div class="rf-rev-head"><h2>${h(t.title)}</h2>${n ? `<div class="rf-rev-avg"><b>${avg.toFixed(1)}</b><span class="rf-rev-stars" aria-label="${avg.toFixed(1)} / 5">${stars(Math.floor(avg + 0.25))}</span><small>${h(t.count(n))}</small></div>` : ''}</div>${list.length ? `<ul class="rf-rev-list">${list.map((v) => `<li><div class="rf-rev-top"><b>${h(v.name)}</b><span class="rf-rev-stars">${stars(v.stars)}</span></div>${v.comment ? `<p>${h(v.comment)}</p>` : ''}<small>${v.is_demo ? 'DEMO' : `✓ ${h(t.verified)}`} · ${h(fmt(v.updated_at || v.created_at))}</small></li>`).join('')}</ul>` : `<p class="muted">${h(t.none)}</p>`}<p class="muted rf-rev-note">${h(t.only)}</p>`;
   }
   window.RFReviews = { card, due, section };
 })();

@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
-// Step 1 of "Restoranni sozlash" ends at "Restoranni saqlash": no legacy 🎀 Dekoratsiyalar block (decorations live
+// Step 1 of "Restoranni sozlash" ends at "Restoranni saqlash": no legacy Dekoratsiyalar block (decorations live
 // in step 5 / the Dekoratsiya card) and no "Restoranni o‘chirish" inside the wizard. The delete card sits at the
 // very bottom of the Restoranim hub, only once steps 1–3 are done (public/mvp.js data-wz-core), readable in both themes.
 const ui=fs.readFileSync('ui/restaurant.js','utf8'),hub=fs.readFileSync('public/cabinet-hub.js','utf8'),mvp=fs.readFileSync('public/mvp.js','utf8'),css=fs.readFileSync('public/theme.css','utf8');

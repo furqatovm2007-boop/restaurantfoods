@@ -5,7 +5,7 @@ const DB={prepare(sql){return{bind(...args){return{first:async()=>sql.includes('
 const http=load('app/http.ts',{'cloudflare:workers':{env:{DB}}});
 for(const value of [null,[],1,'x'])await assert.rejects(()=>http.body(request('/api/orders',value)),e=>e.status===400);
 await assert.rejects(()=>http.body(request('/api/orders',{},'POST','https://evil.example')),e=>e.status===403);
-await assert.rejects(()=>http.body(request('/api/orders',{x:'😀'.repeat(6000)})),e=>e.status===413);
+await assert.rejects(()=>http.body(request('/api/orders',{x:'\u{1F600}'.repeat(6000)})),e=>e.status===413);
 assert.equal((await http.body(request('/api/orders',{x:'ok'}))).x,'ok');
 const auth=load('app/auth-service.ts',{'cloudflare:workers':{env:{DB,AUTH_SETUP_COMPLETE:'true',SUPABASE_URL:'https://test.supabase.co',SUPABASE_ANON_KEY:'test',TURNSTILE_SITE_KEY:'test'}},'next/headers':{cookies:async()=>({get:()=>current?{value:current}:null,set:(k,v)=>current=v})},'./http':http},{fetch:async(url)=>{providerCalls++;if(url.includes('/logout'))throw Error('Provider offline');return Response.json({id:'u',email:'person@example.com',email_confirmed_at:'now'})}});
 assert.ok(await auth.customerIdentity());await auth.revokeSession();assert.equal(current,'');const before=providerCalls;current='real-token';assert.equal(await auth.customerIdentity(),null);assert.equal(providerCalls,before,'revoked token must be rejected before provider call');

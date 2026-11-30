@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=require('node:sqlite'),{load}=require('./harness.cjs');
-// ⏳ Payment window + refund rule (app/payment-window.ts, app/payment-gateway.ts, app/guest-policy.ts): the deadline is
+// Payment window + refund rule (app/payment-window.ts, app/payment-gateway.ts, app/guest-policy.ts): the deadline is
 // created + 20 minutes; the gateway calls Click reversal / Payme receipts.cancel with
 // the merchant secrets; the guest's own cancel ≥ 2 h before refunds automatically (refunded + record + Telegram),
 // a failed / P2P refund becomes refund_due with an admin alert, < 2 h keeps the deposit with the restaurant.

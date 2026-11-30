@@ -59,7 +59,8 @@
   }
 
   function track(host) {
-    const ICON = { courier: '🛵', home: '🏠', restaurant: '🍽️' };
+    // Text marks on the map pins (no emoji): K — courier, U — home, R — restaurant.
+    const ICON = { courier: 'K', home: 'U', restaurant: 'R' };
     host.classList.add('rf-map-picker', 'rf-map-track');
     host.innerHTML = '<div class="rf-map-tiles"></div><div class="rf-map-marks"></div><a class="rf-map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>';
     const paint = tileLayer(host.querySelector('.rf-map-tiles')), layer = host.querySelector('.rf-map-marks'), marks = new Map();
@@ -91,7 +92,7 @@
         if (!el) {
           el = document.createElement('div');
           el.className = 'rf-map-mark rf-map-' + m.kind;
-          el.textContent = ICON[m.kind] || '📍';
+          el.textContent = ICON[m.kind] || '•';
           marks.set(m.kind, el);
           layer.append(el);
         }
@@ -116,7 +117,7 @@
       '<a class="rf-map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>';
     host.querySelector('[data-z="1"]').setAttribute('aria-label', w.zin);
     host.querySelector('[data-z="-1"]').setAttribute('aria-label', w.zout);
-    host.querySelector('.rf-map-me').textContent = '📍 ' + w.me;
+    host.querySelector('.rf-map-me').textContent = '' + w.me;
     host.querySelector('.rf-map-hint').textContent = w.hint;
 
     const paint = tileLayer(host.querySelector('.rf-map-tiles'));

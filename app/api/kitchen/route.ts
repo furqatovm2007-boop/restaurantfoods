@@ -5,7 +5,7 @@ import { kitchenAccess, stopListAccess, tickets, startTicket, readyTicket } from
 export const dynamic = 'force-dynamic';
 
 /*
- * 👨‍🍳 Oshxona ekrani (app/kitchen.ts) — chef, waiter, manager, owner of the restaurant.
+ * Oshxona ekrani (app/kitchen.ts) — chef, waiter, manager, owner of the restaurant.
  *  GET  ?restaurantId=…                                  tickets (Yangi / Tayyorlanmoqda) + the menu for the stop-list
  *  POST { action: 'start', restaurantId, kind, id, minutes }   Tayyorlashni boshlash (15 / 20 / 30 …)
  *  POST { action: 'ready', restaurantId, kind, id }            Tayyor bo'ldi

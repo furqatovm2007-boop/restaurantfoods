@@ -84,11 +84,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require(
  const cards=sent.filter(s=>s.method==='sendPhoto'||s.method==='sendMessage');const text=cards.map(s=>s.body.caption||s.body.text).join('\n');
  assert.ok(text.includes('Osh Markazi')&&text.includes('Broken Photo'));assert.ok(!text.includes('Demo')&&!text.includes('Closed'),'demo and inactive restaurants are not listed');
  // Step 1: one list message, a button per restaurant (no demo / inactive ones).
- const list=sent.find(s=>s.method==='sendMessage'&&/Restoranni tanlang/.test(s.body.text));assert.ok(list);assert.match(list.body.text,/Osh Markazi/);assert.match(list.body.text,/🪑 2 bo‘sh/);
+ const list=sent.find(s=>s.method==='sendMessage'&&/Restoranni tanlang/.test(s.body.text));assert.ok(list);assert.match(list.body.text,/Osh Markazi/);assert.match(list.body.text,/2 bo‘sh/);
  assert.deepEqual(list.body.reply_markup.inline_keyboard.map(r=>r[0].callback_data),['m:c:r2','m:c:r1'],'one button per restaurant, by name');assert.equal(sent.filter(s=>s.method==='sendPhoto').length,0,'no photo flood in the list');
  // Step 2: the chosen restaurant's card — its own booking deep link, menu, free tables and the way back.
  sent.length=0;assert.equal(await menu.handleMenu(cb('m:c:r1')),'menu_restaurant');
- const osh=sent.find(s=>s.method==='sendPhoto');assert.equal(osh.body.photo,'https://restaurantfoods.online/api/media?key=photos/x.jpg');assert.match(osh.body.caption,/bo‘sh stollar: <b>2<\/b> \/ 3/);assert.match(osh.body.caption,/⭐/);
+ const osh=sent.find(s=>s.method==='sendPhoto');assert.equal(osh.body.photo,'https://restaurantfoods.online/api/media?key=photos/x.jpg');assert.match(osh.body.caption,/bo‘sh stollar: <b>2<\/b> \/ 3/);assert.doesNotMatch(osh.body.caption,/\p{Extended_Pictographic}/u,'text only, no emoji');
  const kb=osh.body.reply_markup.inline_keyboard;assert.equal(kb[0][0].web_app.url,'https://restaurantfoods.online/?source=tg_miniapp&lang=uz&restaurant_id=r1&action=book');assert.match(kb[0][0].text,/Shu restoran stollarini ko‘rish va Bron qilish/);assert.deepEqual([kb[1][0].callback_data,kb[1][1].callback_data,kb[2][0].callback_data],['m:m:r1','m:t:r1','m:r:0']);assert.match(kb[2][0].text,/Orqaga \(Barcha restoranlar\)/);
  assert.equal(await menu.handleMenu(cb('m:c:rf-demo-1')),'menu_gone','demo restaurants have no card');assert.equal(await menu.handleMenu(cb('m:c:r3')),'menu_gone','inactive restaurants have no card');
  sent.length=0;await menu.handleMenu(cb('m:c:r2'));assert.ok(sent.some(s=>s.method==='sendMessage'&&(s.body.text||'').includes('Broken Photo')),'a photo Telegram refuses falls back to text');
@@ -113,27 +113,27 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require(
  // Admin setup of the menu button.
  sent.length=0;const setup=await menu.setupMiniApp();assert.equal(setup.menuButton,true);assert.deepEqual({...sent.find(s=>s.method==='setChatMenuButton').body.menu_button},{type:'commands'});const cmds=sent.find(s=>s.method==='setMyCommands').body;assert.equal(cmds.scope.type,'default');assert.deepEqual(cmds.commands.map(c=>c.command),['start','restaurants','menu','flowers','mybookings','ai','profile','language']);assert.deepEqual(sent.filter(s=>s.method==='setMyCommands').map(s=>s.body.language_code||'default').sort(),['default','en','ru'],'commands in each language');
  // Commands and the keyboard's plain-text labels open the same sections; other text brings the keyboard back.
- for(const [input,expect] of [['/restaurants','menu_restaurants'],['🏢 Restoranlar ro‘yxati','menu_restaurants'],['/menu','menu_picker'],['📖 Menyu','menu_picker'],['/flowers','menu_flowers'],['💐 Gullar','menu_flowers'],['/mybookings','menu_bookings'],['📅 Bronlarim va QR','menu_bookings'],['/ai','menu_ai'],['🤖 AI Yordamchi','menu_ai'],['/profile','menu_profile'],['👤 Profilim','menu_profile'],['/restaurants@rf_bot','menu_restaurants'],['salom','menu_hint']]){sent.length=0;assert.equal(await menu.handleMenu(msg(42,{text:input})),expect,input)}
- sent.length=0;await menu.handleMenu(msg(42,{text:'/menu'}));assert.deepEqual(sent[0].body.reply_markup.inline_keyboard.find(r=>r[0].callback_data==='m:m:r1')[0].text,'📖 Osh Markazi');
- sent.length=0;await menu.handleMenu(msg(42,{text:'/profile'}));let prof=sent[0].body.text;assert.match(prof,/\+998 90 \*\*\* \*\* 67 ✅/);assert.ok(!prof.includes('901234567'),'phone masked');assert.match(prof,/15% chegirma/);
+ for(const [input,expect] of [['/restaurants','menu_restaurants'],['Restoranlar ro‘yxati','menu_restaurants'],['/menu','menu_picker'],['Menyu','menu_picker'],['/flowers','menu_flowers'],['Gullar','menu_flowers'],['/mybookings','menu_bookings'],['Bronlarim va QR','menu_bookings'],['/ai','menu_ai'],['AI Yordamchi','menu_ai'],['/profile','menu_profile'],['Profilim','menu_profile'],['/restaurants@rf_bot','menu_restaurants'],['salom','menu_hint']]){sent.length=0;assert.equal(await menu.handleMenu(msg(42,{text:input})),expect,input)}
+ sent.length=0;await menu.handleMenu(msg(42,{text:'/menu'}));assert.deepEqual(sent[0].body.reply_markup.inline_keyboard.find(r=>r[0].callback_data==='m:m:r1')[0].text,'Osh Markazi');
+ sent.length=0;await menu.handleMenu(msg(42,{text:'/profile'}));let prof=sent[0].body.text;assert.match(prof,/\+998 90 \*\*\* \*\* 67/);assert.ok(!prof.includes('901234567'),'phone masked');assert.match(prof,/15% chegirma/);
  assert.equal(await menu.handleMenu(msg(999,{text:'/profile'})),'menu_signin');
  for(const t of ['/stop','/start c_abcdefghijklmnopqrstuvwx','/start l_abc'])assert.equal(await menu.handleMenu(msg(42,{text:t})),null,t+' stays with the regular bot');
  assert.equal(await menu.handleMenu({message:{chat:{id:-5,type:'group'},text:'salom'}}),null,'groups are never answered by the menu');
  // Contact flows bring the menu keyboard back instead of removing it.
  sent.length=0;await login.startWebAppContact('tg:42');await telegram.handleUpdate(msg(42,{contact:{phone_number:'998901234567',user_id:42}}));assert.equal(sent.find(s=>s.method==='sendMessage').body.reply_markup.remove_keyboard,true);
- // Language: /language and the 🌐 key show the picker; a choice is saved for the chat and the linked account,
+ // Language: /language and the key show the picker; a choice is saved for the chat and the linked account,
  // and the keyboard, the menus and the Mini App links follow it. Old keyboard labels keep working.
  sent.length=0;assert.equal(await menu.handleMenu(msg(42,{text:'/language'})),'menu_language');assert.equal(sent[0].body.reply_markup.inline_keyboard[0].length,3);
- assert.equal(await menu.handleMenu(msg(42,{text:'🌐 Til / Язык / Language'})),'menu_language');
+ assert.equal(await menu.handleMenu(msg(42,{text:'Til / Язык / Language'})),'menu_language');
  sent.length=0;assert.equal(await menu.handleMenu(cb('m:l:ru')),'menu_language_ru');
- assert.equal(sent.find(s=>s.method==='editMessageText').body.text,'✅ Язык сохранён: Русский');
+ assert.equal(sent.find(s=>s.method==='editMessageText').body.text,'Язык сохранён: Русский');
  assert.ok(!sent.some(s=>s.body?.reply_markup?.keyboard),'no reply keyboard');assert.match(sent.find(s=>s.body?.reply_markup?.inline_keyboard?.[0]?.[0]?.web_app).body.reply_markup.inline_keyboard[0][0].web_app.url,/lang=ru/);
  assert.equal(db.prepare("SELECT preferred_language FROM accounts WHERE telegram_chat_id='42'").get().preferred_language,'ru','saved on the linked account');
- sent.length=0;assert.equal(await menu.handleMenu(msg(42,{text:'🍽️ Рестораны'})),'menu_restaurants');assert.match(sent[0].body.text,/Выберите ресторан/);
- sent.length=0;assert.equal(await menu.handleMenu(msg(42,{text:'🏢 Restoranlar ro‘yxati'})),'menu_restaurants','old keyboard label');
+ sent.length=0;assert.equal(await menu.handleMenu(msg(42,{text:'Рестораны'})),'menu_restaurants');assert.match(sent[0].body.text,/Выберите ресторан/);
+ sent.length=0;assert.equal(await menu.handleMenu(msg(42,{text:'Restoranlar ro‘yxati'})),'menu_restaurants','old keyboard label');
  sent.length=0;await menu.handleMenu(cb('m:c:r1'));const ruCard=sent.find(s=>s.method==='sendPhoto');assert.match(ruCard.body.reply_markup.inline_keyboard[0][0].web_app.url,/lang=ru&restaurant_id=r1/);assert.match(ruCard.body.caption,/Свободных столов сейчас/);
  sent.length=0;await menu.handleMenu(msg(42,{text:'salom'}));assert.match(sent[0].body.text,/Выберите кнопку/);assert.equal(sent[0].body.reply_markup.remove_keyboard,true);
- sent.length=0;await menu.handleMenu(cb('m:l:en'));await menu.handleMenu(msg(42,{text:'📅 My Bookings'}));assert.ok(sent.some(s=>s.form&&/Confirmed/.test(s.caption)),'bookings in English');
+ sent.length=0;await menu.handleMenu(cb('m:l:en'));await menu.handleMenu(msg(42,{text:'My Bookings'}));assert.ok(sent.some(s=>s.form&&/Confirmed/.test(s.caption)),'bookings in English');
  assert.equal(await menu.handleMenu(cb('m:l:xx')),'menu_unknown');
  // The site's language switch moves the bot too; contact flows keep the chat's keyboard language.
  const i18n=load('app/bot-i18n.ts',cf);await i18n.syncAccountLang('tg:42','ru');assert.equal(await i18n.chatLang('42'),'ru');
@@ -157,26 +157,26 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require(
   const del=sent.filter(s=>s.method==='deleteMyCommands').map(s=>s.body.scope.type+':'+(s.body.language_code||''));assert.deepEqual(del.sort(),['all_private_chats:','all_private_chats:en','all_private_chats:ru','default:','default:en','default:ru']);
   const firstSet=sent.findIndex(s=>s.method==='setMyCommands');assert.ok(sent.slice(firstSet).every(s=>s.method!=='deleteMyCommands'),'deleted before set');
   const lists=sent.filter(s=>s.method==='setMyCommands');assert.deepEqual(lists.map(l=>l.body.scope.type).sort(),['all_private_chats','default']);
-  for(const l of lists)assert.equal(JSON.stringify(l.body.commands),JSON.stringify([{command:'start',description:'🚀 Asosiy menyu (Main menu)'}]));
+  for(const l of lists)assert.equal(JSON.stringify(l.body.commands),JSON.stringify([{command:'start',description:'Asosiy menyu (Main menu)'}]));
   await m.menu.handleMenu(cb('m:l:uz'));
   sent.length=0;assert.equal(await m.menu.handleMenu(msg(42,{text:'/start'})),'menu');
   const chatCmds=sent.find(s=>s.method==='setMyCommands'&&s.body.scope.type==='chat');assert.equal(String(chatCmds.body.scope.chat_id),'42');assert.equal(chatCmds.body.commands.length,1);
   const out=sent.filter(s=>s.method==='sendMessage');assert.equal(out.length,2);
   assert.equal(JSON.stringify(out[0].body.reply_markup),JSON.stringify({remove_keyboard:true}),'keyboard removed first');
   assert.match(out[1].body.text,/Assalomu alaykum/);const rows=out[1].body.reply_markup.inline_keyboard;assert.equal(rows.length,2,'two rows');
-  assert.equal(rows[0][0].text,'🪑 Restoran tanlash va 3D bron (Mini App)');assert.match(rows[0][0].web_app.url,/^https:\/\/restaurantfoods\.online\/\?source=tg_miniapp&lang=uz/);
-  assert.equal(JSON.stringify(rows[1][0]),JSON.stringify({text:'📅 Mening bronlarim',callback_data:'my_bookings'}));
+  assert.equal(rows[0][0].text,'Restoran tanlash va 3D bron (Mini App)');assert.match(rows[0][0].web_app.url,/^https:\/\/restaurantfoods\.online\/\?source=tg_miniapp&lang=uz/);
+  assert.equal(JSON.stringify(rows[1][0]),JSON.stringify({text:'Mening bronlarim',callback_data:'my_bookings'}));
   sent.length=0;assert.equal(await m.menu.handleMenu(cb('my_bookings')),'menu_bookings','my_bookings button');
   // Any other message: the keyboard is removed once per chat, then not again.
   db.exec("DELETE FROM app_settings WHERE key LIKE 'tgkbd-gone:%'");
-  sent.length=0;assert.equal(await m.menu.handleMenu(msg(42,{text:'📅 Мои брони'})),'menu_bookings','an old key still works');assert.equal(sent[0].body.reply_markup.remove_keyboard,true,'and removes the old keyboard first');
+  sent.length=0;assert.equal(await m.menu.handleMenu(msg(42,{text:'Мои брони'})),'menu_bookings','an old key still works');assert.equal(sent[0].body.reply_markup.remove_keyboard,true,'and removes the old keyboard first');
   sent.length=0;await m.menu.handleMenu(msg(42,{text:'/mybookings'}));assert.ok(!sent.some(s=>s.body?.reply_markup?.remove_keyboard),'only once');
   sent.length=0;await m.menu.handleMenu(msg(42,{text:'salom'}));assert.ok(sent.some(s=>s.body?.reply_markup?.remove_keyboard)&&sent.some(s=>s.body?.reply_markup?.inline_keyboard),'any text: greeting again');
   sent.length=0;await m.menu.handleMenu(cb('m:l:ru'));assert.ok(sent.some(s=>/Здравствуйте/.test(s.body?.text||'')));
   await m.menu.handleMenu(cb('m:l:uz'));
   // /start: Book (Mini App) on top, My bookings + My profile side by side.
   sent.length=0;await m.menu.handleMenu(msg(42,{text:'/start'}));const r3=sent.filter(s=>s.method==='sendMessage').pop().body.reply_markup.inline_keyboard;
-  assert.equal(JSON.stringify(r3[1].map(b=>b.callback_data)),JSON.stringify(['my_bookings','my_profile']));assert.equal(r3[1][1].text,'👤 Mening profilim');
+  assert.equal(JSON.stringify(r3[1].map(b=>b.callback_data)),JSON.stringify(['my_bookings','my_profile']));assert.equal(r3[1][1].text,'Mening profilim');
   // A guest booking (site, name + phone) taken by chat 555 with the t.me link: profile and bookings see it.
   db.prepare("INSERT INTO accounts(id,email,name,created_at,role,provider,contact_phone) VALUES ('guest:g1','','Malika','now','customer','guest','+15551234567')").run();
   db.prepare("INSERT INTO bookings(id,restaurant_id,user_id,date,slot,table_number,guests,phone,status,created_at) VALUES ('gb1','r1','guest:g1',?,'18:00',2,2,'+15551234567','pending','2026-02-01')").run(day);

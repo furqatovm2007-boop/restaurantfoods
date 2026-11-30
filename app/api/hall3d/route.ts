@@ -46,8 +46,8 @@ export async function POST(request: Request) {
       const acc = await env.DB!.prepare('SELECT name,contact_phone,telegram_phone FROM accounts WHERE id=?').bind(u.userId).first<{ name: string; contact_phone: string | null; telegram_phone: string | null }>();
       const phone = (typeof b.phone === 'string' && b.phone.trim()) || acc?.contact_phone || acc?.telegram_phone || r.phone || '';
       const lead = await addLead({ restaurantId, restaurantName: name, ownerId: u.userId, service: b.service, area: b.area, tables: b.tables, phone, note: b.note });
-      const what = lead.package === 'pano360' ? `🔄 360° stol ko‘rinishi — ${lead.tables} ta stol` : `🧊 3D zal yaratish — ${lead.area} m² × $${HALL3D_USD_PER_M2}`;
-      const msg = [`✨ <b>3D / 360° uchun yangi ariza</b>`, `🏢 ${html(name)}`, `👤 ${html(acc?.name || '')} · 📱 ${html(lead.phone || '—')}`, what, `💵 <b>$${(lead.usd || 0).toLocaleString('en-US')}</b>`, ...(lead.note ? [`📝 ${html(lead.note)}`] : []), 'Admin panel → 3D / 360° arizalar'].join('\n');
+      const what = lead.package === 'pano360' ? `360° stol ko‘rinishi — ${lead.tables} ta stol` : `3D zal yaratish — ${lead.area} m² × $${HALL3D_USD_PER_M2}`;
+      const msg = [`<b>3D / 360° uchun yangi ariza</b>`, `${html(name)}`, `${html(acc?.name || '')} · ${html(lead.phone || '—')}`, what, `<b>$${(lead.usd || 0).toLocaleString('en-US')}</b>`, ...(lead.note ? [`${html(lead.note)}`] : []), 'Admin panel → 3D / 360° arizalar'].join('\n');
       for (const chat_id of await adminChats()) await telegram('sendMessage', { chat_id, text: msg, parse_mode: 'HTML' });
       return json({ ok: true, lead }, 201);
     }

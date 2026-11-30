@@ -408,7 +408,7 @@ export function MenuBook3D({ data, lang, labels: labelOverrides, onAddToCart, on
           {spread !== 0 && (
             <button type="button" className={control} onClick={close} aria-label={labels.close}>
               <span className="rf:hidden rf:sm:inline">{labels.close}</span>
-              <span className="rf:sm:hidden" aria-hidden="true">📕</span>
+              <span className="rf:sm:hidden" aria-hidden="true"></span>
             </button>
           )}
         </div>

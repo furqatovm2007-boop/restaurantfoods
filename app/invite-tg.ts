@@ -70,8 +70,8 @@ export async function handleTelegramInvite(update: any): Promise<string | null> 
     await say('Rolni berib bo‘lmadi: ' + ((e as Error).message || 'xato') + ' Administrator bilan bog‘laning.');
     return 'invite_failed';
   }
-  await say(`✅ Siz RestaurantFoods’ga ${LABEL[inv.role]} sifatida qo‘shildingiz!\nPastdagi tugma orqali panelingizni oching.`, {
-    inline_keyboard: [[{ text: '🚀 Panelni ochish', web_app: { url: site() + '/?source=tg_miniapp&lang=uz&go=' + encodeURIComponent(HOME[inv.role]) } }]],
+  await say(`Siz RestaurantFoods’ga ${LABEL[inv.role]} sifatida qo‘shildingiz!\nPastdagi tugma orqali panelingizni oching.`, {
+    inline_keyboard: [[{ text: 'Panelni ochish', web_app: { url: site() + '/?source=tg_miniapp&lang=uz&go=' + encodeURIComponent(HOME[inv.role]) } }]],
   });
   return 'invite_accepted';
 }

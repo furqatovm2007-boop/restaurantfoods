@@ -1,5 +1,5 @@
 /*
- * ⛔ Stop-list (#/stoplist) — 1-tap dish availability for the restaurant's owner, manager and chef.
+ * Stop-list (#/stoplist) — 1-tap dish availability for the restaurant's owner, manager and chef.
  * Each dish has a switch: off = "Bugun tugadi" for guests (dimmed, no "+"), on = back on sale. The change shows at
  * once (optimistic) and is saved with POST /api/manage { action: 'menu_stock' } (owner / manager / chef; the
  * server refuses anyone else); a failure flips it back with the reason. "Barchasi / Stop-listdagilar" filters,
@@ -47,7 +47,7 @@
     const place = await placeOf().catch(() => null);
     if (typeof state !== 'undefined' && seq !== state.seq) return;
     if (!place) return (box.innerHTML = `<p class="notice">${h(w('noPlace'))}</p>`);
-    // 📸 Rasmdan menyu yuklash (public/menu-import.js): the owner and the manager (not the waiter).
+    // Rasmdan menyu yuklash (public/menu-import.js): the owner and the manager (not the waiter).
     const imp = document.querySelector('[data-menu-import]');
     if (imp && window.RFMenuImport && (typeof staffRole !== 'function' || staffRole() !== 'waiter')) {
       imp.hidden = false;
@@ -63,7 +63,7 @@
       const m = (state.menu || []).find((x) => x.id === id);
       if (m) m.available = on ? 1 : 0;
     };
-    const row = (m) => `<li class="rf-stop-row${m.available ? '' : ' off'}" data-dish="${h(m.id)}"><span class="rf-stop-media">${m.image_url ? `<img src="${h(m.image_url)}" alt="" loading="lazy" decoding="async">` : '🍽'}</span><span class="rf-stop-b"><b>${h(m.name)}</b><small>${money(m.price)}${m.category ? ' · ' + h(m.category) : ''}</small></span><span class="rf-stop-state">${h(m.available ? w('on') : w('out'))}</span><button type="button" role="switch" class="rf-stop-sw" aria-checked="${!!m.available}" aria-label="${h(m.name)}: ${h(m.available ? w('on') : w('out'))}" data-toggle><i></i></button></li>`;
+    const row = (m) => `<li class="rf-stop-row${m.available ? '' : ' off'}" data-dish="${h(m.id)}"><span class="rf-stop-media">${m.image_url ? `<img src="${h(m.image_url)}" alt="" loading="lazy" decoding="async">` : ''}</span><span class="rf-stop-b"><b>${h(m.name)}</b><small>${money(m.price)}${m.category ? ' · ' + h(m.category) : ''}</small></span><span class="rf-stop-state">${h(m.available ? w('on') : w('out'))}</span><button type="button" role="switch" class="rf-stop-sw" aria-checked="${!!m.available}" aria-label="${h(m.name)}: ${h(m.available ? w('on') : w('out'))}" data-toggle><i></i></button></li>`;
     const draw = () => {
       const offN = dishes.filter((d) => !d.available).length;
       const list = dishes.filter((d) => (filter === 'all' || !d.available) && (!q || d.name.toLowerCase().includes(q))).sort((a, b) => a.available - b.available || String(a.name).localeCompare(String(b.name)));

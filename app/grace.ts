@@ -31,7 +31,7 @@ export async function releaseBooking(restaurantId: string, bookingId: string, fo
   return markNoShow(restaurantId, bookingId, { force, now });
 }
 
-/** "☕ 5 daqiqa kutish + Kofe bonusi": one Telegram message per booking with a free-drink coupon. */
+/** "5 daqiqa kutish + Kofe bonusi": one Telegram message per booking with a free-drink coupon. */
 export async function coffeeBonus(restaurantId: string, bookingId: string, by: string) {
   const b = await activeBooking(restaurantId, bookingId);
   if (!b.telegram_chat_id) throw new ApiError(409, 'Mijoz Telegram’ga ulanmagan — bonusni og‘zaki ayting.');
@@ -42,7 +42,7 @@ export async function coffeeBonus(restaurantId: string, bookingId: string, by: s
   const name = String(b.customer_name || '').split(/\s+/)[0] || 'Hurmatli mehmon';
   const ok = await telegram('sendMessage', {
     chat_id: b.telegram_chat_id,
-    text: `☕ <b>${html(name)}, stolingiz tayyorlanmoqda!</b>\nIltimos, taxminan 5 daqiqa kuting — ${html(b.restaurant_name)} jamoasi joyingizni hozirlayapti.\n\n🎁 Kutganingiz uchun bar hisobidan <b>bepul ichimlik</b>: kupon <code>${code}</code>\nKuponni barmen yoki ofitsiantga ko‘rsating.`,
+    text: `<b>${html(name)}, stolingiz tayyorlanmoqda!</b>\nIltimos, taxminan 5 daqiqa kuting — ${html(b.restaurant_name)} jamoasi joyingizni hozirlayapti.\n\n Kutganingiz uchun bar hisobidan <b>bepul ichimlik</b>: kupon <code>${code}</code>\nKuponni barmen yoki ofitsiantga ko‘rsating.`,
     parse_mode: 'HTML',
   });
   if (!ok) throw new ApiError(502, 'Telegram xabari yetkazilmadi. Bonusni og‘zaki ayting.');

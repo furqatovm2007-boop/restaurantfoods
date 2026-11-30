@@ -27,7 +27,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  const info=await p2p.startP2P('b1',250000,100000,Date.now(),'r1');
  assert.equal(info.clickPayUrl,got.clickPayUrl);assert.equal(info.card,'8600 1234 5678 9012');assert.equal(info.payee,'restaurant');assert.equal(info.minDeposit,100000);
  assert.equal((await p2p.paymentInfo(await p2p.p2pState('b1'))).clickPayUrl,got.clickPayUrl,'same info later (profile re-upload)');
- assert.match(p2p.ownerCaption({restaurant_name:'Amanda',table_number:1,phone:'+998',customer_name:'A',date:'2030-01-01',slot:'19:00',guests:2},100000,Date.now(),250000,'Click (restoran hisobi)'),/🏦 Qabul qiluvchi: <b>Click \(restoran hisobi\)<\/b>/);
+ assert.match(p2p.ownerCaption({restaurant_name:'Amanda',table_number:1,phone:'+998',customer_name:'A',date:'2030-01-01',slot:'19:00',guests:2},100000,Date.now(),250000,'Click (restoran hisobi)'),/Qabul qiluvchi: <b>Click \(restoran hisobi\)<\/b>/);
  // Clearing both: back to the central card.
  await save({clickPayUrl:'',cardNumber:'',cardHolder:''});assert.equal(db.prepare("SELECT COUNT(*) n FROM app_settings WHERE key='pay:r1'").get().n,0);assert.equal(await p2p.p2pEnabled('r1'),false);
  // The page adds amount + transaction_param to the link.

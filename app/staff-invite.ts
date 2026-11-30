@@ -101,8 +101,8 @@ export async function handleStaffInvite(update: any): Promise<string | null> {
     env.DB!.prepare('INSERT INTO restaurant_staff (restaurant_id,user_id,role,created_by,created_at) VALUES (?,?,?,?,?) ON CONFLICT(restaurant_id,user_id) DO UPDATE SET role=excluded.role').bind(restaurantId, acc.id, role, inv.created_by, new Date().toISOString()),
     audit(inv.created_by, restaurantId, 'staff-invite-accepted', { role, user: acc.id }),
   ]);
-  await say(`✅ Siz «${r.name}» restoraniga ${LABEL[role]} sifatida qo‘shildingiz!\nPastdagi tugma orqali xodim panelini oching.`, {
-    inline_keyboard: [[{ text: '🚀 Panelni ochish', web_app: { url: site() + '/?source=tg_miniapp&lang=uz&go=' + encodeURIComponent('/manage') } }]],
+  await say(`Siz «${r.name}» restoraniga ${LABEL[role]} sifatida qo‘shildingiz!\nPastdagi tugma orqali xodim panelini oching.`, {
+    inline_keyboard: [[{ text: 'Panelni ochish', web_app: { url: site() + '/?source=tg_miniapp&lang=uz&go=' + encodeURIComponent('/manage') } }]],
   });
   return 'staff_invite_accepted';
 }

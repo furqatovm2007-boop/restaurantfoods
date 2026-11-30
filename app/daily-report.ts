@@ -4,7 +4,7 @@ import { chatLang, type Lang } from './bot-i18n';
 import { platformOff } from './promos';
 
 /*
- * 📊 "Kunlik hisobot" — every evening at 23:30 Tashkent (Worker cron "30 18 * * *", build/sites-worker.ts) each
+ * "Kunlik hisobot" — every evening at 23:30 Tashkent (Worker cron "30 18 * * *", build/sites-worker.ts) each
  * active restaurant's owner gets today's numbers in their own Telegram chat, in their bot language:
  *   bookings today (confirmed / completed / cancelled / no-show), guests who came, the money of today's booking
  *   pre-orders and orders, and the most ordered dish.
@@ -12,7 +12,7 @@ import { platformOff } from './promos';
  * migration). Sent once per restaurant and day ('dailyrep-sent:<id>:<date>', claimed first). Demo restaurants
  * and owners without a linked Telegram are skipped. "Sinov hisobotini yuborish" sends today's report at once.
  *
- * 🔒 Financial data — the OWNER ONLY. The one recipient is resolved by reportRecipient(): restaurants.owner_id →
+ * Financial data — the OWNER ONLY. The one recipient is resolved by reportRecipient(): restaurants.owner_id →
  * that account's own Telegram chat. Never restaurantChats() (the restaurant's shared chat + managers), never
  * restaurant_staff (hostess / waiter / chef / manager), never couriers or clients. The account must be an owner
  * ('restaurant_owner') or an admin and active, and the chat must be a private one (a positive id — group and
@@ -89,9 +89,9 @@ export async function dayStats(restaurantId: string, nowMs = Date.now()): Promis
 
 const money = (n: number) => Math.round(n).toLocaleString('ru-RU').replace(/[\s,]/g, ' ');
 const TEXT: Record<Lang, (name: string, s: DayStats) => string> = {
-  uz: (name, s) => [`📊 <b>Kunlik hisobot — ${name}</b> (${s.date})`, `• Bronlar: ${s.total} ta (${s.completed} keldi, ${s.confirmed} tasdiqlangan, ${s.cancelled} bekor, ${s.noShow} kelmadi)`, `• Mehmonlar: ${s.guests} kishi`, `• Buyurtmalar summasi: ${money(s.revenue)} so‘m${s.orders ? ` (${s.orders} ta buyurtma)` : ''}`, `• Eng ko‘p buyurtma: ${s.top ? `${html(s.top.name)} × ${s.top.quantity}` : '—'}`].join('\n'),
-  ru: (name, s) => [`📊 <b>Отчёт за день — ${name}</b> (${s.date})`, `• Брони: ${s.total} (${s.completed} пришли, ${s.confirmed} подтверждены, ${s.cancelled} отменены, ${s.noShow} не пришли)`, `• Гости: ${s.guests}`, `• Сумма заказов: ${money(s.revenue)} сум${s.orders ? ` (заказов: ${s.orders})` : ''}`, `• Чаще всего заказывали: ${s.top ? `${html(s.top.name)} × ${s.top.quantity}` : '—'}`].join('\n'),
-  en: (name, s) => [`📊 <b>Daily report — ${name}</b> (${s.date})`, `• Bookings: ${s.total} (${s.completed} came, ${s.confirmed} confirmed, ${s.cancelled} cancelled, ${s.noShow} no-show)`, `• Guests: ${s.guests}`, `• Orders total: ${money(s.revenue)} UZS${s.orders ? ` (${s.orders} orders)` : ''}`, `• Most ordered: ${s.top ? `${html(s.top.name)} × ${s.top.quantity}` : '—'}`].join('\n'),
+  uz: (name, s) => [`<b>Kunlik hisobot — ${name}</b> (${s.date})`, `• Bronlar: ${s.total} ta (${s.completed} keldi, ${s.confirmed} tasdiqlangan, ${s.cancelled} bekor, ${s.noShow} kelmadi)`, `• Mehmonlar: ${s.guests} kishi`, `• Buyurtmalar summasi: ${money(s.revenue)} so‘m${s.orders ? ` (${s.orders} ta buyurtma)` : ''}`, `• Eng ko‘p buyurtma: ${s.top ? `${html(s.top.name)} × ${s.top.quantity}` : '—'}`].join('\n'),
+  ru: (name, s) => [`<b>Отчёт за день — ${name}</b> (${s.date})`, `• Брони: ${s.total} (${s.completed} пришли, ${s.confirmed} подтверждены, ${s.cancelled} отменены, ${s.noShow} не пришли)`, `• Гости: ${s.guests}`, `• Сумма заказов: ${money(s.revenue)} сум${s.orders ? ` (заказов: ${s.orders})` : ''}`, `• Чаще всего заказывали: ${s.top ? `${html(s.top.name)} × ${s.top.quantity}` : '—'}`].join('\n'),
+  en: (name, s) => [`<b>Daily report — ${name}</b> (${s.date})`, `• Bookings: ${s.total} (${s.completed} came, ${s.confirmed} confirmed, ${s.cancelled} cancelled, ${s.noShow} no-show)`, `• Guests: ${s.guests}`, `• Orders total: ${money(s.revenue)} UZS${s.orders ? ` (${s.orders} orders)` : ''}`, `• Most ordered: ${s.top ? `${html(s.top.name)} × ${s.top.quantity}` : '—'}`].join('\n'),
 };
 
 /** The owner's own private Telegram chat — the only place the report may go (see the note at the top). */

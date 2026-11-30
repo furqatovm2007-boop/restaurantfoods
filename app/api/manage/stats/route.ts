@@ -7,7 +7,7 @@ import { platformOff } from '../../../promos';
 export const dynamic = 'force-dynamic';
 
 /*
- * 📊 Owner analytics (#/stats): one restaurant of the signed-in owner / manager (the admin: any), for today,
+ * Owner analytics (#/stats): one restaurant of the signed-in owner / manager (the admin: any), for today,
  * the last 7 or the last 30 days (Tashkent days). Everything comes from D1:
  *  - revenue  = advances actually paid for bookings in the period (online deposits + approved receipt
  *               transfers) + totals of completed orders created in the period;
@@ -49,7 +49,7 @@ export async function GET(request: Request) {
       env.DB!.prepare('SELECT id,status,total,items,fulfillment FROM orders WHERE restaurant_id=? AND created_at>=?').bind(r.id, sinceIso).all<any>(),
       env.DB!.prepare(`SELECT AVG(stars) AS avg,COUNT(*) AS n FROM reviews rv JOIN restaurants r ON r.id=rv.restaurant_id WHERE rv.restaurant_id=? AND ${countedReview('rv', 'r')}`).bind(r.id).first<{ avg: number | null; n: number }>(),
       env.DB!.prepare(`SELECT rv.stars,rv.comment,rv.created_at,a.name FROM reviews rv JOIN restaurants r ON r.id=rv.restaurant_id LEFT JOIN accounts a ON a.id=rv.user_id WHERE rv.restaurant_id=? AND ${countedReview('rv', 'r')} ORDER BY rv.created_at DESC LIMIT 10`).bind(r.id).all<any>(),
-      // 🏆 The platform's Top-3 and this restaurant's place (app/platform-stats.ts ranking).
+      // The platform's Top-3 and this restaurant's place (app/platform-stats.ts ranking).
       ranking().catch(() => []),
     ]);
 

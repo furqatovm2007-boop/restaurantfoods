@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=require('node:sqlite'),{load}=require('./harness.cjs');
-// 🔄 Stale sign-in after the pre-launch reset (app/session-reset.ts): a Telegram cookie whose session / account is
+// Stale sign-in after the pre-launch reset (app/session-reset.ts): a Telegram cookie whose session / account is
 // gone, or a refresh cookie whose persistent session is gone, is stale → /api/me clears the cookies and answers
 // 401 { code: 'SESSION_RESET' }; a live session or a normal renewable expiry is not; the page wipes the old user's
 // stored data (display preferences stay) and opens a fresh Telegram sign-in.

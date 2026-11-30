@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=require('node:sqlite');
-// 🧹 scripts/reset_to_production.sql, run for real on the full D1 schema (every migration, foreign keys ON like D1)
+// scripts/reset_to_production.sql, run for real on the full D1 schema (every migration, foreign keys ON like D1)
 // with a row in every table: without the right admin Telegram ID it stops at the guard and nothing changes (also when a
 // run goes on past the error, statement by statement); with it, every restaurant / order / user / session is gone,
 // the admin and the platform configuration stay, triggers survive, and no table of the schema is forgotten.

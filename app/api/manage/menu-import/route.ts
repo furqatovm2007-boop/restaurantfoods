@@ -8,7 +8,7 @@ import { geminiBody, openAiBody, readDishes, mapCategory, extractJson, cleanImag
 export const dynamic = 'force-dynamic';
 
 /*
- * 📸 "Rasmdan menyu yuklash" (public/menu-import.js) — the restaurant's owner, manager or the administrator only.
+ * "Rasmdan menyu yuklash" (public/menu-import.js) — the restaurant's owner, manager or the administrator only.
  *  POST { action: 'parse', restaurantId, images: [{ mimeType, data }] }   1–5 compressed photos → dishes to review
  *       Gemini Vision with a response schema (Worker secret GEMINI_API_KEY, model GEMINI_MODEL); without it the
  *       platform's OpenAI key (OPENAI_VISION_MODEL). No key ever reaches the browser; a photo that is not a

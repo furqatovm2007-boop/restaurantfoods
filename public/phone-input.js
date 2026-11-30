@@ -6,17 +6,17 @@
  */
 (function () {
   const COUNTRIES = [
-    { id: 'uz', flag: '🇺🇿', dial: '998', len: [9], mask: 'XX XXX XX XX', name: { uz: 'O‘zbekiston', ru: 'Узбекистан', en: 'Uzbekistan' } },
-    { id: 'ru', flag: '🇷🇺', dial: '7', len: [10], mask: 'XXX XXX XX XX', name: { uz: 'Rossiya / Qozog‘iston', ru: 'Россия / Казахстан', en: 'Russia / Kazakhstan' } },
-    { id: 'us', flag: '🇺🇸', dial: '1', len: [10], mask: 'XXX XXX XXXX', name: { uz: 'AQSH / Kanada', ru: 'США / Канада', en: 'USA / Canada' } },
-    { id: 'gb', flag: '🇬🇧', dial: '44', len: [10], mask: 'XXXX XXX XXX', name: { uz: 'Buyuk Britaniya', ru: 'Великобритания', en: 'UK' } },
-    { id: 'tr', flag: '🇹🇷', dial: '90', len: [10], mask: 'XXX XXX XX XX', name: { uz: 'Turkiya', ru: 'Турция', en: 'Turkey' } },
-    { id: 'ae', flag: '🇦🇪', dial: '971', len: [9], mask: 'XX XXX XXXX', name: { uz: 'BAA', ru: 'ОАЭ', en: 'UAE' } },
-    { id: 'de', flag: '🇩🇪', dial: '49', len: [10, 11], mask: 'XXX XXXX XXXX', name: { uz: 'Germaniya', ru: 'Германия', en: 'Germany' } },
-    { id: 'kr', flag: '🇰🇷', dial: '82', len: [9, 10], mask: 'XX XXXX XXXX', name: { uz: 'Janubiy Koreya', ru: 'Южная Корея', en: 'South Korea' } },
-    { id: 'tj', flag: '🇹🇯', dial: '992', len: [9], mask: 'XX XXX XXXX', name: { uz: 'Tojikiston', ru: 'Таджикистан', en: 'Tajikistan' } },
-    { id: 'kg', flag: '🇰🇬', dial: '996', len: [9], mask: 'XXX XXX XXX', name: { uz: 'Qirg‘iziston', ru: 'Киргизия', en: 'Kyrgyzstan' } },
-    { id: 'cn', flag: '🇨🇳', dial: '86', len: [11], mask: 'XXX XXXX XXXX', name: { uz: 'Xitoy', ru: 'Китай', en: 'China' } },
+    { id: 'uz', flag: '', dial: '998', len: [9], mask: 'XX XXX XX XX', name: { uz: 'O‘zbekiston', ru: 'Узбекистан', en: 'Uzbekistan' } },
+    { id: 'ru', flag: '', dial: '7', len: [10], mask: 'XXX XXX XX XX', name: { uz: 'Rossiya / Qozog‘iston', ru: 'Россия / Казахстан', en: 'Russia / Kazakhstan' } },
+    { id: 'us', flag: '', dial: '1', len: [10], mask: 'XXX XXX XXXX', name: { uz: 'AQSH / Kanada', ru: 'США / Канада', en: 'USA / Canada' } },
+    { id: 'gb', flag: '', dial: '44', len: [10], mask: 'XXXX XXX XXX', name: { uz: 'Buyuk Britaniya', ru: 'Великобритания', en: 'UK' } },
+    { id: 'tr', flag: '', dial: '90', len: [10], mask: 'XXX XXX XX XX', name: { uz: 'Turkiya', ru: 'Турция', en: 'Turkey' } },
+    { id: 'ae', flag: '', dial: '971', len: [9], mask: 'XX XXX XXXX', name: { uz: 'BAA', ru: 'ОАЭ', en: 'UAE' } },
+    { id: 'de', flag: '', dial: '49', len: [10, 11], mask: 'XXX XXXX XXXX', name: { uz: 'Germaniya', ru: 'Германия', en: 'Germany' } },
+    { id: 'kr', flag: '', dial: '82', len: [9, 10], mask: 'XX XXXX XXXX', name: { uz: 'Janubiy Koreya', ru: 'Южная Корея', en: 'South Korea' } },
+    { id: 'tj', flag: '', dial: '992', len: [9], mask: 'XX XXX XXXX', name: { uz: 'Tojikiston', ru: 'Таджикистан', en: 'Tajikistan' } },
+    { id: 'kg', flag: '', dial: '996', len: [9], mask: 'XXX XXX XXX', name: { uz: 'Qirg‘iziston', ru: 'Киргизия', en: 'Kyrgyzstan' } },
+    { id: 'cn', flag: '', dial: '86', len: [11], mask: 'XXX XXXX XXXX', name: { uz: 'Xitoy', ru: 'Китай', en: 'China' } },
   ];
   const byId = (id) => COUNTRIES.find((c) => c.id === id) || COUNTRIES[0];
   const max = (c) => Math.max(...c.len);

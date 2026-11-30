@@ -1,4 +1,4 @@
--- ⏳ Booking payment window, auto-cancel and auto-refund — REFERENCE ONLY (Cloudflare D1, not Supabase).
+-- Booking payment window, auto-cancel and auto-refund — REFERENCE ONLY (Cloudflare D1, not Supabase).
 -- Nothing here has to be run: the feature works on the existing schema. Bookings and deposits live in D1;
 -- Supabase holds only Auth and the demo rooms, so no Supabase migration is needed.
 --

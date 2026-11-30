@@ -1,5 +1,5 @@
 /*
- * 📊 "Kunlik Telegram hisoboti (23:30)" in the owner's Restoranim (server: /api/daily-report, app/daily-report.ts).
+ * "Kunlik Telegram hisoboti (23:30)" in the owner's Restoranim (server: /api/daily-report, app/daily-report.ts).
  *   RFDaily.mount(el, restaurantId)   a switch (on by default) and "Sinov hisobotini yuborish" — today's report
  *                                     now; "Yuborildi" only when the server says Telegram took it. Without a
  *                                     linked Telegram the sign-in modal (public/tg-auth.js) opens, then it retries.
@@ -19,7 +19,7 @@
 
   async function mount(el, rid) {
     if (!el || !rid || el.dataset.mounted === rid) return;
-    // 🔒 Financial report: the restaurant owner (or the admin) only — never a staff account (the server says 403 too).
+    // Financial report: the restaurant owner (or the admin) only — never a staff account (the server says 403 too).
     const u = typeof state !== 'undefined' ? state.user : null;
     // (isOwnerUser() is not enough here: it also says yes for managers.)
     if (!(u?.role === 'admin' || u?.role === 'restaurant_owner')) return el.remove();
@@ -32,7 +32,7 @@
     }
     if (!el.isConnected) return;
     el.className = 'adm-card own-report';
-    el.innerHTML = `<div class="own-report-top"><span class="adm-ico cyan">${ICO}</span><label class="own-report-l"><b>${h(w('title'))}</b><small>${h(w('sub'))}</small></label><button type="button" role="switch" class="rf-stop-sw" aria-checked="${!!st.enabled}" aria-label="${h(w('title'))}" data-rep-on><i></i></button></div><button type="button" class="quiet own-report-test" data-rep-test>📊 ${h(w('test'))}</button><p class="own-report-msg" data-rep-msg role="status"></p>`;
+    el.innerHTML = `<div class="own-report-top"><span class="adm-ico cyan">${ICO}</span><label class="own-report-l"><b>${h(w('title'))}</b><small>${h(w('sub'))}</small></label><button type="button" role="switch" class="rf-stop-sw" aria-checked="${!!st.enabled}" aria-label="${h(w('title'))}" data-rep-on><i></i></button></div><button type="button" class="quiet own-report-test" data-rep-test>${h(w('test'))}</button><p class="own-report-msg" data-rep-msg role="status"></p>`;
     const msg = el.querySelector('[data-rep-msg]');
     el.querySelector('[data-rep-on]').onclick = async (e) => {
       const b = e.currentTarget,

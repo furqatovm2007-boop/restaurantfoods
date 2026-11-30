@@ -41,12 +41,12 @@ export async function POST(request: Request) {
     if (customer?.telegram_chat_id) {
       const lines = items.map((i) => `• ${html(i.name)}${i.comment ? ` <i>(${html(i.comment)})</i>` : ''} — ${i.qty} × ${money(i.price)} = <b>${money(i.price * i.qty)}</b>`).join('\n');
       const textMsg =
-        `🧾 <b>${html(r?.name || 'RestaurantFoods')}</b> — elektron chek\n` +
+        `<b>${html(r?.name || 'RestaurantFoods')}</b> — elektron chek\n` +
         `Chek № <b>${html(order.receipt_no || '')}</b> · ${order.table_number}-stol\n\n${lines}\n\n` +
         `Taomlar summasi: ${money(order.subtotal)}\n` +
         (order.service ? `Xizmat haqi (${order.service_percent}%): ${money(order.service)}\n` : '') +
-        `<b>Jami to‘lov: ${money(order.total)}</b>\n\nTashrifingiz uchun rahmat! Yana kutib qolamiz 😊`;
-      const sent = await telegram('sendMessage', { chat_id: customer.telegram_chat_id, text: textMsg, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: '🧾 Elektron chekni ochish', url }]] } });
+        `<b>Jami to‘lov: ${money(order.total)}</b>\n\nTashrifingiz uchun rahmat! Yana kutib qolamiz`;
+      const sent = await telegram('sendMessage', { chat_id: customer.telegram_chat_id, text: textMsg, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: 'Elektron chekni ochish', url }]] } });
       tg = sent ? 'sent' : 'failed';
     }
 

@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers';
 import { bookingStartMs } from './booking-rules';
 
 /*
- * ⏳ The booking payment window (deposit / prepayment / decoration payment).
+ * The booking payment window (deposit / prepayment / decoration payment).
  *
  * Lifecycle (no new status values: ~40 queries treat status IN ('pending','confirmed') as "holds the table", so the
  * payment stage lives in deposit_status, which already exists):

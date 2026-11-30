@@ -149,7 +149,7 @@ export async function guestDossier(restaurantId: string, userId: string) {
     vip = isVip(count, spend),
     last = visits.results[0]?.date ?? null;
   const name = String(account?.name || '').split(' ')[0] || 'Mehmon';
-  const parts = [`${vip ? '⭐ VIP. ' : ''}${name}: ${count} marta kelgan`];
+  const parts = [`${vip ? 'VIP. ' : ''}${name}: ${count} marta kelgan`];
   if (favoriteTable) parts.push(`odatda ${favoriteTable}-stolni tanlaydi`);
   if (favorites.length) parts.push('sevimli taomlari: ' + favorites.map((f) => f.name).join(', '));
   if (last) parts.push('oxirgi tashrif: ' + last);
@@ -188,7 +188,7 @@ export async function checkServiceTimer(restaurantId: string, nowMs = Date.now()
     const waited = Math.max(r.service_timer_min, Math.round((nowMs - Date.parse(t.seated_at)) / 60000));
     await env.DB!.prepare('INSERT INTO service_alerts (id,restaurant_id,table_number,minutes,created_at) VALUES (?,?,?,?,?)').bind(crypto.randomUUID(), restaurantId, t.table_number, waited, now).run();
     if (!telegramConfigured()) continue;
-    const text = `⚠️ <b>${t.table_number}-stolda mijoz ${waited} daqiqadan beri kutmoqda!</b>\n🏠 ${html(r.name)}`;
+    const text = `<b>${t.table_number}-stolda mijoz ${waited} daqiqadan beri kutmoqda!</b>\n ${html(r.name)}`;
     // The restaurant chat (or the owner's own) and every manager who linked Telegram.
     for (const chat of await restaurantChats(restaurantId)) await telegram('sendMessage', { chat_id: chat, text, parse_mode: 'HTML' });
   }

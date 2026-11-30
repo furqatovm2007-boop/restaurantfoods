@@ -183,7 +183,7 @@ export function legacyBusinessPlanHtml(today = new Date()) {
     ['Asosiy xavf nima va uni qanday kamaytirasiz?', 'Sotuv tezligi. Shuning uchun byudjetning 29% marketing va B2B sotuvga, 11% pilot uskunalarga ajratilgan: birinchi 10 restoranga noutbuk (har 5–6 restoranga bittadan — kamera, kassa va hostess ekrani), chek printeri va skanerni bepul o‘rnatib, natijani keyingi mijozlarga ko‘rsatamiz. Texnik xavf past — infratuzilma Cloudflare’da, AI uchun ichki zaxira bor, xarajat foydalanishga qarab o‘sadi.'],
   ];
   return `<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>RestaurantFoods — Biznes-reja</title><link rel="stylesheet" href="/business-plan.css?v=2"></head><body>
-<div class="toolbar no-print"><a href="/#/admin">← Admin panel</a><button type="button" id="printPlan">📥 PDF yuklab olish / Chop etish</button></div>
+<div class="toolbar no-print"><a href="/#/admin">← Admin panel</a><button type="button" id="printPlan">PDF yuklab olish / Chop etish</button></div>
 <main class="doc">
 <section class="page cover">
   <p class="eyebrow">Investorlar uchun · Startap himoyasi</p>
@@ -206,7 +206,7 @@ export function legacyBusinessPlanHtml(today = new Date()) {
     <tr><th>Yangilanish</th><td>Jonli xarita har <b>15 soniyada</b> yangilanadi; kamera holati o‘zgarganda darhol yuboriladi.</td></tr>
     <tr><th>Band stolni bloklash</th><td>Kamera “band” deb ko‘rgan stolni keyingi 2 soatga onlayn bron qilib bo‘lmaydi — to‘qnashuv yo‘q.</td></tr>
     <tr><th>Multi-camera</th><td>Bir nechta kamera (qurilma kamerasi yoki IP-oqim), har birining zonalari ma’lumotlar bazasida <b>avtomatik saqlanadi</b>, uzilishda avtomatik qayta ulanadi.</td></tr>
-    <tr><th>AI Service Timer</th><td>Mijoz o‘tirgach taymer ishga tushadi; <b>7 daqiqa</b> ichida ofitsiant yaqinlashmasa, egasi va menejerga Telegram hamda kabinetda signal: “⚠️ 5-stolda mijoz 7 daqiqadan beri kutmoqda!”.</td></tr>
+    <tr><th>AI Service Timer</th><td>Mijoz o‘tirgach taymer ishga tushadi; <b>7 daqiqa</b> ichida ofitsiant yaqinlashmasa, egasi va menejerga Telegram hamda kabinetda signal: “ 5-stolda mijoz 7 daqiqadan beri kutmoqda!”.</td></tr>
   </tbody></table>
   <h3>Bozor va daromad modeli</h3>
   <p>Birinchi bosqich — Samarqand va Toshkentdagi o‘rta va premium segment restoranlari, kafelar, choyxonalar. Daromad: oylik obuna (Start / Business / Premium), Premium uchun bir martalik Smart Vision o‘rnatish to‘lovi, Gullar bo‘limidan 3% komissiya. Zal kassasi va POS barcha tariflarda bor — restoran bitta tizimdan chiqmaydi, bu esa obunani uzoq saqlaydi.</p>
@@ -260,12 +260,12 @@ export function legacyBusinessPlanHtml(today = new Date()) {
   <h3>Bron himoyasi va mijoz tajribasi</h3>
   <table class="grid-table"><tbody>
     <tr><th>Ish vaqti</th><td>Bron faqat restoran ish vaqtida, 30 daqiqalik qadamlarda; o‘tgan vaqt va eng yaqin 30 daqiqa tanlanmaydi.</td></tr>
-    <tr><th>70/30 qoidasi (walk-in bufer)</th><td>Egasi istalgan stolni <b>“🚶 Faqat jonli mehmonlar (Walk-in) uchun”</b> deb belgilaydi (tavsiya: stollarning ≈30%). Bunday stol xaritada ko‘rinadi, lekin onlayn bron va ushlab turish qabul qilinmaydi — uni faqat hostess yoki ofitsiant eshikdan kelgan mehmonga ochadi.</td></tr>
-    <tr><th>10 daqiqa kutish vaqti</th><td>Onlayn bron boshlangach hostess panelida <b>⏱️ 10:00</b> taymer yuradi. Mijoz 10 daqiqa ichida kelmasa (QR yoki hisob ochilmagan), <b>“🔓 Stolni jonli mehmonga bo‘shatish”</b> tugmasi faollashadi: bron “kelmadi” deb belgilanadi, kutish ro‘yxatidagilarga xabar boradi. Call AI orqali kelishini tasdiqlagan mijoz uchun qayta tasdiqlash so‘raladi.</td></tr>
-    <tr><th>Virtual kutish zali</th><td>Bron mijozi kelganda stol hali tayyor bo‘lmasa, hostess <b>“☕ 5 daqiqa kutish + Kofe bonusi”</b> tugmasini bosadi: mijozga Telegram’da “stolingiz tayyorlanmoqda” xabari va bardan bepul ichimlik kuponi (bir bronga bir marta) boradi. Mijoz kutishdan norozi bo‘lmaydi, restoran esa jonli mehmonni ham yo‘qotmaydi.</td></tr>
+    <tr><th>70/30 qoidasi (walk-in bufer)</th><td>Egasi istalgan stolni <b>“ Faqat jonli mehmonlar (Walk-in) uchun”</b> deb belgilaydi (tavsiya: stollarning ≈30%). Bunday stol xaritada ko‘rinadi, lekin onlayn bron va ushlab turish qabul qilinmaydi — uni faqat hostess yoki ofitsiant eshikdan kelgan mehmonga ochadi.</td></tr>
+    <tr><th>10 daqiqa kutish vaqti</th><td>Onlayn bron boshlangach hostess panelida <b>10:00</b> taymer yuradi. Mijoz 10 daqiqa ichida kelmasa (QR yoki hisob ochilmagan), <b>“ Stolni jonli mehmonga bo‘shatish”</b> tugmasi faollashadi: bron “kelmadi” deb belgilanadi, kutish ro‘yxatidagilarga xabar boradi. Call AI orqali kelishini tasdiqlagan mijoz uchun qayta tasdiqlash so‘raladi.</td></tr>
+    <tr><th>Virtual kutish zali</th><td>Bron mijozi kelganda stol hali tayyor bo‘lmasa, hostess <b>“ 5 daqiqa kutish + Kofe bonusi”</b> tugmasini bosadi: mijozga Telegram’da “stolingiz tayyorlanmoqda” xabari va bardan bepul ichimlik kuponi (bir bronga bir marta) boradi. Mijoz kutishdan norozi bo‘lmaydi, restoran esa jonli mehmonni ham yo‘qotmaydi.</td></tr>
     <tr><th>Stolni ushlab turish</th><td>Tanlangan stol <b>5 daqiqa</b> shu mijoz uchun saqlanadi (ekranda taymer), boshqalar uni band ko‘radi.</td></tr>
     <tr><th>Stop-list</th><td>Egasi taomni, gulchi gulni bir bosishda “Vaqtincha tugadi” qiladi — mijoz uni buyurtma qila olmaydi.</td></tr>
-    <tr><th>Jonli kuzatuv</th><td>✅ Qabul qilindi → 👨‍🍳 Tayyorlanmoqda → 🛵 Yetkazilmoqda → 🍽️ Stolga tayyor — xodim bosganda mijoz ekranida darhol yangilanadi.</td></tr>
+    <tr><th>Jonli kuzatuv</th><td>Qabul qilindi → Tayyorlanmoqda → Yetkazilmoqda → Stolga tayyor — xodim bosganda mijoz ekranida darhol yangilanadi.</td></tr>
     <tr><th>Offline QR chipta</th><td>Aktiv bron va QR chek telefonda saqlanadi: internet bo‘lmasa ham eshikda 1 soniyada ochiladi.</td></tr>
     <tr><th>Tug‘ilgan kun himoyasi</th><td>Sana bir marta saqlanib qulflanadi; chegirma yiliga bir marta, tug‘ilgan kunning ±3 kuni ichida.</td></tr>
     <tr><th>Stol xizmati</th><td>Mijoz stoldan “Ofitsiantni chaqirish” yoki “Hisobni so‘rash” tugmasini bosadi — xodimga ovozli signal va Telegram xabar.</td></tr>

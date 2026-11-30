@@ -36,8 +36,8 @@ export function parseGroup(raw: string | null | undefined): GroupInfo | null {
     return null;
   }
 }
-/** "🪑 Stollar: #2, #3, #4 (Jami 14 o‘rin)" — or null for a one-table booking. */
-export const groupLine = (g: GroupInfo | null) => (g ? `🪑 Stollar: ${g.tables.map((n) => '#' + n).join(', ')} (Jami ${g.seats} o‘rin)` : null);
+/** "Stollar: #2, #3, #4 (Jami 14 o‘rin)" — or null for a one-table booking. */
+export const groupLine = (g: GroupInfo | null) => (g ? `Stollar: ${g.tables.map((n) => '#' + n).join(', ')} (Jami ${g.seats} o‘rin)` : null);
 
 /**
  * The hold rows for the other tables of a booking that was just inserted (same restaurant, date, time, guest,

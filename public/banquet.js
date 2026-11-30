@@ -1,5 +1,5 @@
 /*
- * 🎉 "Katta davra / Banket" (10–200 guests) — server: /api/banquet, app/banquets.ts.
+ * "Katta davra / Banket" (10–200 guests) — server: /api/banquet, app/banquets.ts.
  *   RFBanquet.button(r)          "Katta davra (10+ kishi)" for the restaurant / booking page
  *   RFBanquet.open(r, { guests }) the modal: date, time, guests 10–200, occasion, budget per person, comment,
  *                                name and phone (public/phone-input.js, the signed-in number filled in)
@@ -95,7 +95,7 @@
     let s = content.querySelector(':scope > .bq-section');
     if (!onZak() || !allowed() || !rows) return s?.remove();
     const t = w();
-    const item = (q) => `<article class="bq-item st-${h(q.status)}" data-bq="${h(q.id)}" data-rid="${h(q.restaurantId)}"><div class="bq-item-top"><b>👥 ${q.guests} ${h(t.people)} · ${h(t.o[q.occasion] || q.occasion)}</b><span class="bq-st">${h(q.status === 'new' ? t.newT : q.status === 'confirmed' ? t.okD : t.noD)}</span></div><small>📅 ${h(q.date)} · 🕒 ${h(q.time)} · ${h(q.restaurantName || '')}</small>${q.budget ? `<small>💰 ${money(q.budget)} ${h(t.per)}</small>` : ''}${q.comment ? `<p>💬 ${h(q.comment)}</p>` : ''}<small>👤 ${h(q.name)} · <a href="tel:${h(q.phone)}">${h(q.phone)}</a></small>${q.status === 'new' ? `<div class="bq-act"><button type="button" class="primary" data-bq-st="confirmed">${h(t.ok)}</button><button type="button" class="quiet" data-bq-st="cancelled">${h(t.no)}</button></div>` : ''}</article>`;
+    const item = (q) => `<article class="bq-item st-${h(q.status)}" data-bq="${h(q.id)}" data-rid="${h(q.restaurantId)}"><div class="bq-item-top"><b>${q.guests} ${h(t.people)} · ${h(t.o[q.occasion] || q.occasion)}</b><span class="bq-st">${h(q.status === 'new' ? t.newT : q.status === 'confirmed' ? t.okD : t.noD)}</span></div><small>${h(q.date)} · ${h(q.time)} · ${h(q.restaurantName || '')}</small>${q.budget ? `<small>${money(q.budget)} ${h(t.per)}</small>` : ''}${q.comment ? `<p>${h(q.comment)}</p>` : ''}<small>${h(q.name)} · <a href="tel:${h(q.phone)}">${h(q.phone)}</a></small>${q.status === 'new' ? `<div class="bq-act"><button type="button" class="primary" data-bq-st="confirmed">${h(t.ok)}</button><button type="button" class="quiet" data-bq-st="cancelled">${h(t.no)}</button></div>` : ''}</article>`;
     const fresh = rows.filter((q) => q.status === 'new').length;
     const html = `<details class="bq-wrap" ${fresh ? 'open' : ''}><summary>${PARTY}<span>${h(t.list)}</span>${fresh ? `<b>${fresh}</b>` : ''}</summary>${rows.length ? `<div class="bq-items">${rows.slice(0, 30).map(item).join('')}</div>` : `<p class="muted">${h(t.none)}</p>`}</details>`;
     if (!s) {

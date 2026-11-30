@@ -29,7 +29,7 @@ export const dynamic = 'force-dynamic';
  * tables, tables held or occupied right now and overlapping bookings are all refused as in /api/bookings.
  * Abuse guard instead of the code: same-origin JSON only, at most 5 bookings per phone and 10 per network an
  * hour. The booking is made under the Telegram account (a guest record by phone in "guest" mode).
- * The restaurant gets its Telegram card at once (✅ Tasdiqlash / ❌ Joy band) and the guest a Telegram message
+ * The restaurant gets its Telegram card at once (Tasdiqlash / Joy band) and the guest a Telegram message
  * with the details and a map link; the restaurant's answer reaches the guest in Telegram too.
  * Demo restaurants run the same checks and answer with a sample pass, but nothing is saved or sent.
  */
@@ -147,7 +147,7 @@ export async function POST(request: Request) {
       /*
        * A guest record of this browser (not of the phone number: the number is not verified, so another
        * browser typing the same number never sees these bookings). The browser gets a site session (HttpOnly
-       * cookie, 30 days, only the hash kept), so "👤 Profil / Bronlarim" shows the bookings without a password;
+       * cookie, 30 days, only the hash kept), so "Profil / Bronlarim" shows the bookings without a password;
        * signing in with Telegram later moves them to that account (app/telegram-login.ts adoptGuest).
        */
       userId = 'guest:' + crypto.randomUUID();
@@ -183,7 +183,7 @@ export async function POST(request: Request) {
       return json({ ok: true, demo: false, id, status: 'pending', passCode: code, passPayload: code ? PASS_PREFIX + code : '', notified: false, telegramLink, payment, restricted: strike ? STRIKE_MESSAGE + ' Oldindan to‘lov bilan bron qilishingiz mumkin.' : '', ...summary }, 201);
     }
     // No prepayment: the booking is confirmed at once (4-step wizard, step 4 = the receipt and QR). The restaurant
-    // gets the card (with "❌ Bekor qilish"); the guest's Telegram gets "✅ Broningiz tasdiqlandi!" with the QR, the
+    // gets the card (with "Bekor qilish"); the guest's Telegram gets "Broningiz tasdiqlandi!" with the QR, the
     // code and the money lines. The reply says what really happened — the site never shows "sent" on a guess.
     const notified = await notifyBooking(id);
     const delivery = await sendBookingConfirmed(id);

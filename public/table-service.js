@@ -1,5 +1,5 @@
 /*
- * 🔔 Table service from a table's QR menu, and the staff's queue.
+ * Table service from a table's QR menu, and the staff's queue.
  * Client (only with #/restaurant/<id>?table=<n>, inside the "Stol #n — Menyu" badge of public/mvp.js):
  *   RFTableService.clientBar(rid, n)  one "Ofitsiant chaqirish" pill (sends 'waiter'; no "Hisob" — guests pay at
  *   the cashier); POST /api/table-service; then "Chaqirildi ✓", a 2-minute cooldown (this browser) and the toast
@@ -82,20 +82,20 @@
     const content = document.getElementById('content');
     if (!content) return;
     let q = content.querySelector(':scope > .ts-queue');
-    // 🍽 Ready food first (it gets cold), then the calls, oldest first.
+    // Ready food first (it gets cold), then the calls, oldest first.
     const list = open.filter((x) => !hidden.has(x.id) && (x.kind === 'waiter' || x.kind === 'food_ready')).sort((a, b) => (b.kind === 'food_ready') - (a.kind === 'food_ready'));
     if (!onZakazlar() || !list.length) return q?.remove();
     const t = w();
     const ready = (x) => {
       const mins = Math.floor((Date.now() - Date.parse(x.created_at)) / 60000);
       const items = Array.isArray(x.items) ? x.items : [];
-      return `<article class="ts-card ts-ready k-food_ready" data-ts-req="${h(x.id)}" data-rid="${h(x.restaurant_id)}"><div class="ts-ready-h"><span class="ts-ready-badge">✅ ${h(t.ready(Number(x.table_number) || 0))}</span><small>${h(t.ago(mins))}</small></div>${items.length ? `<ul class="ts-ready-items">${items.map((i) => `<li><b>${Number(i.qty) || 1}×</b> <span>${h(i.name)}</span>${i.note ? `<em>${h(i.note)}</em>` : ''}</li>`).join('')}</ul>` : ''}<button type="button" class="ts-served" data-ts-resolve data-served>${h(t.served)}</button></article>`;
+      return `<article class="ts-card ts-ready k-food_ready" data-ts-req="${h(x.id)}" data-rid="${h(x.restaurant_id)}"><div class="ts-ready-h"><span class="ts-ready-badge">${h(t.ready(Number(x.table_number) || 0))}</span><small>${h(t.ago(mins))}</small></div>${items.length ? `<ul class="ts-ready-items">${items.map((i) => `<li><b>${Number(i.qty) || 1}×</b> <span>${h(i.name)}</span>${i.note ? `<em>${h(i.note)}</em>` : ''}</li>`).join('')}</ul>` : ''}<button type="button" class="ts-served" data-ts-resolve data-served>${h(t.served)}</button></article>`;
     };
     const card = (x) => {
       if (x.kind === 'food_ready') return ready(x);
       const mins = Math.floor((Date.now() - Date.parse(x.created_at)) / 60000);
-      const ico = x.kind === 'food_ready' ? '🍽' : '🔔';
-      return `<article class="ts-card k-${h(x.kind)}" data-ts-req="${h(x.id)}" data-rid="${h(x.restaurant_id)}"><span class="ts-card-ico" aria-hidden="true">${ico}</span><div class="ts-card-b"><b>${Number(x.table_number) ? 'Stol #' + Number(x.table_number) : '🍽'}</b><span>${h(t.k[x.kind] || t.k.waiter)}</span><small>${h(t.ago(mins))}</small></div><button type="button" class="primary ts-resolve" data-ts-resolve>${h(t.resolve)}</button></article>`;
+      const ico = x.kind === 'food_ready' ? '' : '';
+      return `<article class="ts-card k-${h(x.kind)}" data-ts-req="${h(x.id)}" data-rid="${h(x.restaurant_id)}"><span class="ts-card-ico" aria-hidden="true">${ico}</span><div class="ts-card-b"><b>${Number(x.table_number) ? 'Stol #' + Number(x.table_number) : ''}</b><span>${h(t.k[x.kind] || t.k.waiter)}</span><small>${h(t.ago(mins))}</small></div><button type="button" class="primary ts-resolve" data-ts-resolve>${h(t.resolve)}</button></article>`;
     };
     const html = `<div class="ts-queue-h"><span class="ts-dot" aria-hidden="true"></span>${h(t.title)} <b>${list.length}</b></div><div class="ts-cards">${list.map(card).join('')}</div>`;
     if (!q) {

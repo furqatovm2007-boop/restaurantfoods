@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=require('node:sqlite'),{load,request}=require('./harness.cjs');
-// 🔐 Delivery handover PIN (app/handover.ts): made with every delivery order (not table orders); only the order's
+// Delivery handover PIN (app/handover.ts): made with every delivery order (not table orders); only the order's
 // client (once picked up) and the admin ever see it — never the courier or the restaurant; pickup sends it to the
 // client's Telegram; "Yetkazib berildi" needs it (wrong → tries left, 5 wrong → 30 s pause); success records the
 // time and tells the client and the restaurant; the admin override is admin-only, needs a reason and is audited.

@@ -63,13 +63,13 @@ const MENU: [string, string, number, string, string, string][] = [
 ];
 
 /*
- * 🧹 Production launch: the "Amanda" DEMO restaurant is no longer re-created by itself. Before, /api/catalog and
+ * Production launch: the "Amanda" DEMO restaurant is no longer re-created by itself. Before, /api/catalog and
  * /api/tables seeded it whenever it was missing — so the pre-launch reset (scripts/reset_to_production.sql) would
  * have been undone by the next visitor. Set to true only for a demo / staging deployment.
  */
 export const DEMO_SEED_ENABLED = false;
 /*
- * 🧹 The public catalog (home, search, restaurant pages, rankings, the bot) never lists demo / test restaurants
+ * The public catalog (home, search, restaurant pages, rankings, the bot) never lists demo / test restaurants
  * ("rf-demo-*", is_demo = 1, "[DEMO] …") — whatever the demo switch in Supabase says. They stay visible to the admin
  * in Restoranlarni boshqarish (filter DEMO) until purged with "Butunlay o‘chirish" (app/restaurant-purge.ts).
  * true only for a demo / staging deployment.

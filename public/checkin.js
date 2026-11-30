@@ -96,7 +96,7 @@
         const { booking } = await post({ code });
         stop();
         result.innerHTML =
-          '<div class="rf-scan-card"><b>' + esc(booking.restaurant) + '</b><p>' + esc(booking.date) + ' · ' + esc(String(booking.slot).slice(0, 5)) + '–' + esc(String(booking.endSlot || '').slice(0, 5)) + ' · ' + esc(w.table) + ' ' + esc(booking.table) + (booking.mergedTable ? '+' + esc(booking.mergedTable) : '') + ' · ' + esc(booking.guests) + ' ' + esc(w.guests) + '</p><p>' + esc(booking.customer || '') + ' · ' + esc(booking.receiptNo) + (booking.noShowCount ? ' · ⚠️ ' + esc(w.noShows) + ': ' + booking.noShowCount : '') + '</p>' +
+          '<div class="rf-scan-card"><b>' + esc(booking.restaurant) + '</b><p>' + esc(booking.date) + ' · ' + esc(String(booking.slot).slice(0, 5)) + '–' + esc(String(booking.endSlot || '').slice(0, 5)) + ' · ' + esc(w.table) + ' ' + esc(booking.table) + (booking.mergedTable ? '+' + esc(booking.mergedTable) : '') + ' · ' + esc(booking.guests) + ' ' + esc(w.guests) + '</p><p>' + esc(booking.customer || '') + ' · ' + esc(booking.receiptNo) + (booking.noShowCount ? ' · ' + esc(w.noShows) + ': ' + booking.noShowCount : '') + '</p>' +
           (booking.total ? '<dl class="rf-scan-money"><div><dt>' + esc(w.mTotal) + '</dt><dd>' + esc(sum(booking.total)) + '</dd></div><div><dt>' + esc(w.mPaid) + '</dt><dd>' + esc(sum(booking.paid)) + '</dd></div><div class="due"><dt>' + esc(w.mRest) + '</dt><dd>' + esc(sum(booking.remaining)) + '</dd></div></dl>' : '') +
           booking.warnings.map((m) => '<p class="notice">' + esc(m) + '</p>').join('') +
           // Premium: VIP guest dossier (visits, favourite dishes and table).
@@ -106,7 +106,7 @@
           e.currentTarget.disabled = true;
           try {
             await post({ code, confirm: true });
-            result.querySelector('.rf-scan-card').insertAdjacentHTML('beforeend', '<p class="rf-scan-ok">✅ ' + esc(w.ok) + '</p>');
+            result.querySelector('.rf-scan-card').insertAdjacentHTML('beforeend', '<p class="rf-scan-ok">' + esc(w.ok) + '</p>');
           } catch (err) {
             result.insertAdjacentHTML('beforeend', '<p class="notice">' + esc(err.message) + '</p>');
             e.currentTarget.disabled = false;

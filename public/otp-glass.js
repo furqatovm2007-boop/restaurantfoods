@@ -142,7 +142,7 @@ ${resendSel ? '<p class="rf-otp-timer" aria-live="polite"></p>' : ''}${button ? 
     const go = p.host.querySelector('.rf-otp-go'), c = copy();
     if (!go) return;
     go.disabled = state !== 'idle';
-    go.querySelector('.rf-otp-label').textContent = state === 'checking' ? c.checking : state === 'ok' ? '🛡️ ' + c.ok : c.go;
+    go.querySelector('.rf-otp-label').textContent = state === 'checking' ? c.checking : state === 'ok' ? '' + c.ok : c.go;
   }
 
   /** Lays the boxes on a circle (or pulls them to the centre) by giving each its own offset. */

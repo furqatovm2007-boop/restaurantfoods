@@ -9,7 +9,7 @@
 --      npx wrangler d1 time-travel info restaurantfoods-db                      (note the bookmark = your undo point)
 --      npx wrangler d1 execute restaurantfoods-db --remote --file=scripts/reset_to_production.sql
 --
---  ✏️  BEFORE RUNNING: in step 0 below, put your own numeric Telegram ID in place of the placeholder (it appears
+--   BEFORE RUNNING: in step 0 below, put your own numeric Telegram ID in place of the placeholder (it appears
 --      only once in this file) — the private-chat ID linked to the admin account (accounts.telegram_chat_id).
 --
 --  SAFETY

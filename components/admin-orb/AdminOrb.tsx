@@ -318,7 +318,7 @@ export function AdminOrb({ lang: rawLang = 'uz', pollSeconds = 15, manageHref = 
           className="rf-orb-toast rf:pointer-events-auto rf:flex rf:items-start rf:gap-2 rf:rounded-xl rf:border rf:bg-panel/95 rf:px-3 rf:py-2.5 rf:text-sm rf:text-text rf:shadow-2xl rf:backdrop-blur"
           style={{ borderColor: toast.kind === 'booking' ? '#facc15' : '#00c9a7', boxShadow: `0 0 18px ${toast.kind === 'booking' ? 'rgba(250,204,21,.35)' : 'rgba(0,201,167,.35)'}` }}
         >
-          <span aria-hidden="true">{toast.kind === 'booking' ? '📌' : '📷'}</span>
+          <span aria-hidden="true">{toast.kind === 'booking' ? '' : ''}</span>
           <span className="rf:flex-1">{toast.text}</span>
           <button type="button" aria-label={t.close} onClick={() => setToasts((list) => list.filter((x) => x.id !== toast.id))} className="rf:border-0 rf:bg-transparent rf:p-0 rf:text-text/60 rf:hover:text-text">
             ×
@@ -338,7 +338,7 @@ export function AdminOrb({ lang: rawLang = 'uz', pollSeconds = 15, manageHref = 
         <header className="rf:flex rf:items-center rf:gap-2 rf:border-b rf:border-line rf:px-4 rf:py-3">
           <strong className="rf:flex-1 rf:text-sm">{t.title}</strong>
           <button type="button" onClick={toggleVoice} aria-pressed={voice} title={voice ? t.voiceOn : t.voiceOff} className="rf:rounded-lg rf:border rf:border-line rf:bg-transparent rf:px-2 rf:py-1 rf:text-xs rf:text-text">
-            {voice ? '🔔' : '🔕'}
+            {voice ? t.voiceOn : t.voiceOff}
           </button>
           <button type="button" onClick={() => setOpen(false)} aria-label={t.close} className="rf:rounded-lg rf:border rf:border-line rf:bg-transparent rf:px-2 rf:py-1 rf:text-xs rf:text-text">
             ×
@@ -436,7 +436,7 @@ export function AdminOrb({ lang: rawLang = 'uz', pollSeconds = 15, manageHref = 
                   title={t.mic}
                   className={`rf:grid rf:size-9 rf:shrink-0 rf:place-items-center rf:rounded-lg rf:border rf:text-sm rf:transition ${listening ? 'rf:animate-pulse rf:border-[#e0697a] rf:bg-[#e0697a] rf:text-white' : 'rf:border-line rf:bg-transparent rf:text-text'} rf:disabled:opacity-40`}
                 >
-                  🎤
+                 
                 </button>
                 <button type="submit" disabled={busy || !question.trim()} className="rf:rounded-lg rf:border-0 rf:bg-teal rf:px-3 rf:text-xs rf:font-semibold rf:text-night rf:disabled:opacity-40">
                   {t.send}

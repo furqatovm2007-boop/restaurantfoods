@@ -31,7 +31,7 @@
       const upper = i ? all[i - 1].above : (rules.freeMinutes || 120);
       return `<li>${t.above ? `${t.above + 1}–${upper}` : `≤ ${upper}`} ${c.min} ${c.left} — <b>${money(t.amount)}</b></li>`;
     });
-    return `<div class="penalty-rules" role="note"><b>⚠️ ${c.rules}</b><ul><li>${c.free}</li></ul><p>${c.phoneOnly}</p><ul>${rows.join('')}<li>${c.noShow} — <b>${money(rules?.noShow || 150000)}</b></li></ul></div>`;
+    return `<div class="penalty-rules" role="note"><b>${c.rules}</b><ul><li>${c.free}</li></ul><p>${c.phoneOnly}</p><ul>${rows.join('')}<li>${c.noShow} — <b>${money(rules?.noShow || 150000)}</b></li></ul></div>`;
   }
 
   async function payme(endpoint, merchantId, method, params) {
@@ -63,7 +63,7 @@
       return null;
     }
     return new Promise((resolve) => {
-      const d = dialog(`<form method="dialog" class="form" data-step="card"><h3>💳 ${c.title}</h3>${rulesHtml(s.rules)}<label>${c.number}<input name="number" inputmode="numeric" autocomplete="cc-number" maxlength="19" placeholder="8600 0000 0000 0000" required></label><label>${c.expire}<input name="expire" inputmode="numeric" autocomplete="cc-exp" maxlength="5" placeholder="03/29" required></label><label class="check penalty-agree"><input type="checkbox" name="agree"> ${c.agree}</label><div class="contact-phone-actions"><button class="primary" value="next">${c.next}</button><button type="button" class="quiet" data-close>${c.cancel}</button></div><p class="form-message" role="status"></p></form>`);
+      const d = dialog(`<form method="dialog" class="form" data-step="card"><h3>${c.title}</h3>${rulesHtml(s.rules)}<label>${c.number}<input name="number" inputmode="numeric" autocomplete="cc-number" maxlength="19" placeholder="8600 0000 0000 0000" required></label><label>${c.expire}<input name="expire" inputmode="numeric" autocomplete="cc-exp" maxlength="5" placeholder="03/29" required></label><label class="check penalty-agree"><input type="checkbox" name="agree"> ${c.agree}</label><div class="contact-phone-actions"><button class="primary" value="next">${c.next}</button><button type="button" class="quiet" data-close>${c.cancel}</button></div><p class="form-message" role="status"></p></form>`);
       const f = d.querySelector('form'),
         say = (m) => (f.querySelector('.form-message').textContent = m);
       let token = null,
@@ -103,7 +103,7 @@
           const saved = await api('POST', { action: 'save', token, acceptRules: true });
           cached = null;
           result = saved.card;
-          toast('✅ ' + c.done + ': ' + saved.card.masked);
+          toast('' + c.done + ': ' + saved.card.masked);
           d.close();
         } catch (err) {
           say(err.message);
@@ -126,7 +126,7 @@
     if (!s.enabled) return (host.hidden = true);
     const c = w();
     host.hidden = false;
-    host.innerHTML = `<h3>💳 ${c.bound}</h3>${s.card ? `<p><b>${esc(s.card.masked)}</b> · ${esc(s.card.expire)}</p><button type="button" class="quiet" data-card-remove>${c.remove}</button>` : `<button type="button" class="primary" data-card-bind>${c.bind}</button>`}${rulesHtml(s.rules)}`;
+    host.innerHTML = `<h3>${c.bound}</h3>${s.card ? `<p><b>${esc(s.card.masked)}</b> · ${esc(s.card.expire)}</p><button type="button" class="quiet" data-card-remove>${c.remove}</button>` : `<button type="button" class="primary" data-card-bind>${c.bind}</button>`}${rulesHtml(s.rules)}`;
     host.querySelector('[data-card-bind]')?.addEventListener('click', async () => (await open()) && mountProfile(host));
     host.querySelector('[data-card-remove]')?.addEventListener('click', async (e) => {
       e.target.disabled = true;
@@ -158,7 +158,7 @@
     });
     if (!ok) return false;
     const r = await call({ id, acceptPenalty: !!penalty });
-    if (r.penalty) toast(r.penalty.status === 'paid' ? '💳 ' + c.charged + ': ' + money(r.penalty.amount) : '⚠️ ' + c.failed);
+    if (r.penalty) toast(r.penalty.status === 'paid' ? '' + c.charged + ': ' + money(r.penalty.amount) : '' + c.failed);
     return true;
   }
 

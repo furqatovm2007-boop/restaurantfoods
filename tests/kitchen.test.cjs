@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=require('node:sqlite'),{load,request}=require('./harness.cjs');
-// 👨‍🍳 Oshxona ekrani (app/kitchen.ts, /api/kitchen): the chef level opens only the kitchen (not bookings / money);
+// Oshxona ekrani (app/kitchen.ts, /api/kitchen): the chef level opens only the kitchen (not bookings / money);
 // tickets = live online orders (not handed to the courier) + today's pre-orders from 90 min before; start (15/20/30)
 // confirms a pending order (delivery → couriers) and stores the estimate; ready tells the courier (delivery) or calls
 // the waiter (table / pre-order: "food_ready" request); ready tickets leave the screen; the stop-list toggles stock.
@@ -53,7 +53,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  // Table order: the waiter is called ("food_ready").
  await post(WAIT,{action:'start',kind:'order',id:'t1',minutes:15});r=await post(WAIT,{action:'ready',kind:'order',id:'t1'});assert.equal(r.body.notified,'waiter');
  assert.deepEqual({...db.prepare("SELECT table_number,kind FROM service_requests WHERE booking_id='t1'").get()},{table_number:5,kind:'food_ready'});
- // 🍽 The waiter's Zakazlar card: "Tayyor — Stol #5" with the dishes (feed), then "Olib chiqildi ✓" (served).
+ // The waiter's Zakazlar card: "Tayyor — Stol #5" with the dishes (feed), then "Olib chiqildi ✓" (served).
  const feed=load('app/api/manage/feed/route.ts',{...cw,'../../../access':{identity:async()=>WAIT},'../../../http':http,'../../../banquets':{banquetsOf:async()=>[]}});
  const fr=(await (await feed.GET(new Request('https://t/api/manage/feed'))).json()).requests.find(q=>q.kind==='food_ready'&&q.table_number===5);
  assert.deepEqual(JSON.parse(JSON.stringify(fr.items)),[{name:'Shashlik',qty:3,note:''}],'dishes on the ready card');

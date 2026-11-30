@@ -60,7 +60,7 @@ deleted too).
 ## 8. What users see afterwards
 - **Telegram bot:** anyone without an account who presses an old button or writes anything gets the old button
   answered and its message deleted (when Telegram still allows it — not after 48 hours), then
-  *"🔄 Tizim yangilandi. Davom etish uchun … kontaktingizni qaytadan yuboring"* with the **📱 Kontaktni yuborish**
+  *"Tizim yangilandi. Davom etish uchun … kontaktingizni qaytadan yuboring"* with the ** Kontaktni yuborish**
   button. Sharing the contact signs them up again with a verified number and opens the Mini App. (A bot cannot clear
   a private chat's history, so old messages stay visible.)
 - **Site / Mini App:** a browser with an old sign-in gets `401 SESSION_RESET`; the page forgets the old user's stored

@@ -3,7 +3,7 @@ import { identity } from '../../../access';
 import { ApiError, json, failure } from '../../../http';
 import { banquetsOf } from '../../../banquets';
 
-// 🍽 "Tayyor — Stol #5": the dishes of a ready ticket (no discount / decoration lines), for the waiter's card.
+// "Tayyor — Stol #5": the dishes of a ready ticket (no discount / decoration lines), for the waiter's card.
 function dishes(raw: unknown) {
   let list: any[] = [];
   try {

@@ -59,11 +59,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  // At most 5 per phone an hour (and 10 per network).
  limits.clear();for(let i=0;i<5;i++)await post({slot:'10:00',endSlot:'10:30'});assert.equal((await post({slot:'10:00',endSlot:'10:30'})).status,429);
  limits.clear();limits.set('quick-booking:ip:unknown',10);assert.equal((await post({slot:'11:00',endSlot:'11:30'})).status,429,'network limit');
- // The restaurant's Telegram card: the guest's Telegram profile and ✅ Tasdiqlash / ❌ Joy band.
+ // The restaurant's Telegram card: the guest's Telegram profile and Tasdiqlash / Joy band.
  const tgm=load('app/telegram.ts',{...cw,'./otp-store':load('app/otp-store.ts',cw),'./telegram-login':{createMagicLink:async()=>'',saveTelegramUsername:async()=>{}}});
  const card=tgm.bookingText({id:'x',restaurant_name:'Real',phone:'+998901234567',table_number:4,date:today,slot:'19:00',end_slot:'21:00',guests:2,deposit_status:'not_required',status:'pending',customer_name:'Aziz',customer_chat:'500',customer_username:'aziz_k'});
- assert.match(card,/<a href="tg:\/\/user\?id=500">Aziz<\/a> \(@aziz_k\)/);assert.match(card,/📞 <b>Telefon:<\/b> \+998 90 123 45 67/);assert.match(card,/✈️ <b>Telegram:<\/b> <a href="tg:\/\/user\?id=500">profilni ochish<\/a> · https:\/\/t\.me\/aziz_k/);
- assert.equal(tgm.bookingKeyboard('x').inline_keyboard[0].map(b=>b.text).join('|'),'✅ Tasdiqlash (Confirm)|❌ Joy band (Reject)');
+ assert.match(card,/<a href="tg:\/\/user\?id=500">Aziz<\/a> \(@aziz_k\)/);assert.match(card,/<b>Telefon:<\/b> \+998 90 123 45 67/);assert.match(card,/<b>Telegram:<\/b> <a href="tg:\/\/user\?id=500">profilni ochish<\/a> · https:\/\/t\.me\/aziz_k/);
+ assert.equal(tgm.bookingKeyboard('x').inline_keyboard[0].map(b=>b.text).join('|'),'Tasdiqlash (Confirm)|Joy band (Reject)');
  // Guest checkout (name + phone typed in): saved under a guest record, the restaurant told, and a one-tap
  // t.me/<bot>?start=book_<id> link; that link gives the booking to the first Telegram chat that opens it.
  user=null;limits.clear();const guest=routeFor('guest');

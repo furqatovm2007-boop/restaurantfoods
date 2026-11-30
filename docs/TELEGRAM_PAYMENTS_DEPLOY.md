@@ -16,14 +16,14 @@ Kodda va GitHub'da hech qanday maxfiy kalit yo‘q. Kalitlar qo‘shilmaguncha h
 Yangi bron xabari:
 
 ```
-📌 Yangi Bron!
-🏠 Restoran: …
-👤 Mijoz: +998 90 123 45 67
-🍽 Stol: 4-stol · 2 kishi
-📅 Sana: 2026-11-01
-🕒 Vaqt: 19:30–21:30
-💵 Depozit: To‘langan (Payme)
-[✅ Tasdiqlash] [❌ Bekor qilish]
+Yangi Bron!
+Restoran: …
+Mijoz: +998 90 123 45 67
+Stol: 4-stol · 2 kishi
+Sana: 2026-11-01
+Vaqt: 19:30–21:30
+Depozit: To‘langan (Payme)
+[Tasdiqlash] [Bekor qilish]
 ```
 
 Tugmalarni faqat restoranga ulangan chat bosishi mumkin. Depozit talab qilinsa, xabar to‘lov tushgandan keyin keladi.

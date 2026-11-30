@@ -4,7 +4,7 @@ import { telegram, telegramConfigured, restaurantChats, html, site } from './tel
 import { chatLang } from './bot-i18n';
 
 /*
- * 🔐 Delivery handover PIN — protects the client and the courier from false "delivered" marks and disputes.
+ * Delivery handover PIN — protects the client and the courier from false "delivered" marks and disputes.
  *  - A random 4-digit PIN (1000–9999) is made when a delivery order is created (and, for older orders, at
  *    pickup): 'hpin:<orderId>' in app_settings (no migration). The delivery time is 'cdone:<orderId>'
  *    (app/courier-earnings.ts markDelivered).
@@ -66,9 +66,9 @@ export async function checkPin(orderId: string, entered: unknown, now = Date.now
 
 // ---------- Telegram ----------
 const T = {
-  uz: { picked: (r: string) => `🛵 <b>${r}</b>: kuryer buyurtmangizni oldi va yo‘lga chiqdi.`, code: 'Topshirish kodi (Kuryerga ayting)', hint: 'Buyurtmani qo‘lingizga olganingizdan keyingina ushbu kodni kuryerga ayting.', track: '📍 Kuzatish', done: (r: string) => `✅ <b>${r}</b>: buyurtmangiz topshirildi. Yoqimli ishtaha!` },
-  ru: { picked: (r: string) => `🛵 <b>${r}</b>: курьер забрал ваш заказ и уже в пути.`, code: 'Код передачи (скажите курьеру)', hint: 'Называйте код курьеру только после того, как получите заказ в руки.', track: '📍 Отследить', done: (r: string) => `✅ <b>${r}</b>: заказ передан. Приятного аппетита!` },
-  en: { picked: (r: string) => `🛵 <b>${r}</b>: the courier picked up your order and is on the way.`, code: 'Handover code (tell the courier)', hint: 'Tell the courier this code only after the order is in your hands.', track: '📍 Track', done: (r: string) => `✅ <b>${r}</b>: your order was handed over. Enjoy your meal!` },
+  uz: { picked: (r: string) => `<b>${r}</b>: kuryer buyurtmangizni oldi va yo‘lga chiqdi.`, code: 'Topshirish kodi (Kuryerga ayting)', hint: 'Buyurtmani qo‘lingizga olganingizdan keyingina ushbu kodni kuryerga ayting.', track: 'Kuzatish', done: (r: string) => `<b>${r}</b>: buyurtmangiz topshirildi. Yoqimli ishtaha!` },
+  ru: { picked: (r: string) => `<b>${r}</b>: курьер забрал ваш заказ и уже в пути.`, code: 'Код передачи (скажите курьеру)', hint: 'Называйте код курьеру только после того, как получите заказ в руки.', track: 'Отследить', done: (r: string) => `<b>${r}</b>: заказ передан. Приятного аппетита!` },
+  en: { picked: (r: string) => `<b>${r}</b>: the courier picked up your order and is on the way.`, code: 'Handover code (tell the courier)', hint: 'Tell the courier this code only after the order is in your hands.', track: 'Track', done: (r: string) => `<b>${r}</b>: your order was handed over. Enjoy your meal!` },
 };
 async function orderInfo(orderId: string) {
   return env.DB!.prepare('SELECT o.id,o.restaurant_id,o.total,r.name AS restaurant_name,a.telegram_chat_id AS chat FROM orders o JOIN restaurants r ON r.id=o.restaurant_id LEFT JOIN accounts a ON a.id=o.user_id WHERE o.id=?').bind(orderId).first<any>();
@@ -80,7 +80,7 @@ export async function pickupNotice(orderId: string) {
   if (!o?.chat) return false;
   const pin = await issuePin(orderId);
   const l = T[await chatLang(o.chat).catch(() => 'uz' as const)];
-  return !!(await telegram('sendMessage', { chat_id: o.chat, parse_mode: 'HTML', text: `${l.picked(html(o.restaurant_name))}\n\n🔐 ${l.code}: <b>${pin.split('').join(' ')}</b>\n<i>${l.hint}</i>`, reply_markup: { inline_keyboard: [[{ text: l.track, url: `${site()}/#/tracking/${encodeURIComponent(orderId)}` }]] } }));
+  return !!(await telegram('sendMessage', { chat_id: o.chat, parse_mode: 'HTML', text: `${l.picked(html(o.restaurant_name))}\n\n ${l.code}: <b>${pin.split('').join(' ')}</b>\n<i>${l.hint}</i>`, reply_markup: { inline_keyboard: [[{ text: l.track, url: `${site()}/#/tracking/${encodeURIComponent(orderId)}` }]] } }));
 }
 /** After the handover: the client and the restaurant are told. */
 export async function deliveredNotice(orderId: string, by: 'pin' | 'admin') {
@@ -91,5 +91,5 @@ export async function deliveredNotice(orderId: string, by: 'pin' | 'admin') {
     const l = T[await chatLang(o.chat).catch(() => 'uz' as const)];
     await telegram('sendMessage', { chat_id: o.chat, parse_mode: 'HTML', text: l.done(html(o.restaurant_name)) }).catch(() => null);
   }
-  for (const chat_id of await restaurantChats(o.restaurant_id).catch(() => [] as string[])) await telegram('sendMessage', { chat_id, parse_mode: 'HTML', text: `✅ <b>Buyurtma #${html(String(o.id).slice(0, 8))} topshirildi</b> — ${by === 'pin' ? 'mijoz kodi bilan tasdiqlandi' : 'administrator tasdiqladi (kodsiz)'}.` }).catch(() => null);
+  for (const chat_id of await restaurantChats(o.restaurant_id).catch(() => [] as string[])) await telegram('sendMessage', { chat_id, parse_mode: 'HTML', text: `<b>Buyurtma #${html(String(o.id).slice(0, 8))} topshirildi</b> — ${by === 'pin' ? 'mijoz kodi bilan tasdiqlandi' : 'administrator tasdiqladi (kodsiz)'}.` }).catch(() => null);
 }

@@ -57,7 +57,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  const order=async(x,who=null)=>{user=who;const res=await orders.POST(request('/api/orders/quick',{restaurantId:'r1',name:'Aziz',phone:'+998901234567',address:'Samarqand 1',items:[{id:'m1',quantity:2}],...x}));return {status:res.status,body:await res.json()}};
  const spent=c=>Number(db.prepare('SELECT value FROM app_settings WHERE key=?').get('promospent:*:'+c)?.value||0),uses=c=>Number(db.prepare('SELECT value FROM app_settings WHERE key=?').get('promouse:*:'+c)?.value||0);
  r=await order({promoCode:'samarqand20'});assert.equal(r.status,201);assert.deepEqual([r.body.subtotal,r.body.discount,r.body.total,r.body.platformFunded],[100000,20000,90000,true],'100 000 − 20% + 10 000 delivery');
- let row=db.prepare('SELECT items,total FROM orders WHERE id=?').get(r.body.id);assert.deepEqual(JSON.parse(row.items).at(-1),{id:'discount:platform',name:'🏷 Promokod (SAMARQAND20)',price:-20000,quantity:1});
+ let row=db.prepare('SELECT items,total FROM orders WHERE id=?').get(r.body.id);assert.deepEqual(JSON.parse(row.items).at(-1),{id:'discount:platform',name:'Promokod (SAMARQAND20)',price:-20000,quantity:1});
  assert.equal(promos.platformOff(row.items),20000);assert.equal(row.total+promos.platformOff(row.items),110000,'restaurant sum = what the client pays + the platform discount');
  assert.deepEqual([uses('SAMARQAND20'),spent('SAMARQAND20')],[1,20000],'use and spend counted');
  // One use per Telegram ID — even from another account with the same Telegram.

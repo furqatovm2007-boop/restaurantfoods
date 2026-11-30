@@ -25,7 +25,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  const book=(id,slot,end,table=4,rid='r1')=>db.prepare("INSERT INTO bookings (id,restaurant_id,user_id,date,slot,end_slot,table_number,guests,phone,status,created_at) VALUES (?,?,?,?,?,?,?,2,'+998','cancelled',?)").run(id,rid,'z',date,slot,end,table,new Date().toISOString());
  book('k1','12:00','14:00');assert.equal(await fw.bookingFreed('k1'),null,'no one waits for 12:00');assert.equal(sent.length,0);
  book('k2','18:30','20:30');const first=await fw.bookingFreed('k2');assert.ok(first);assert.equal(sent.length,1);
- assert.equal(sent[0].p.chat_id,'101','the first in line');assert.match(sent[0].p.text,/🔔 <b>Oqsaroy<\/b> restoranida <b>2030-01-15 19:00<\/b> ga stol bo‘shadi! Tezda band qiling\./);
+ assert.equal(sent[0].p.chat_id,'101','the first in line');assert.match(sent[0].p.text,/<b>Oqsaroy<\/b> restoranida <b>2030-01-15 19:00<\/b> ga stol bo‘shadi! Tezda band qiling\./);
  assert.equal(sent[0].p.reply_markup.inline_keyboard[0][0].url,'https://restaurantfoods.online/#/restaurant/r1/booking','direct booking link');
  book('k3','18:30','20:30');await fw.bookingFreed('k3');assert.equal(sent[1].p.chat_id,'103','next: c (b has 6 guests, the table seats 4)');
  book('k4','18:30','20:30');assert.equal(await fw.bookingFreed('k4'),null,'everyone who fits was told once');

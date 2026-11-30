@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=require('node:sqlite'),{load,request}=require('./harness.cjs');
-// 🔔 Table QR "Ofitsiant chaqirish" (/api/table-service): no sign-in, the table must exist and be active, only the
+// Table QR "Ofitsiant chaqirish" (/api/table-service): no sign-in, the table must exist and be active, only the
 // 'waiter' kind (no "Hisob": guests pay at the cashier), the same call within 2 minutes is not repeated; the open calls reach every staff
 // level through /api/manage/feed; a hostess closes one with "Bajarildi ✓" and who closed it is kept.
 (async()=>{
@@ -15,7 +15,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  db.exec("INSERT INTO restaurant_tables(id,restaurant_id,number,seats,active) VALUES ('t5','r1',5,4,1),('t6','r1',6,4,0)");
  db.exec("INSERT INTO restaurant_staff(restaurant_id,user_id,role,created_by,created_at) VALUES ('r1','hst','hostess','own','now')");
  const send=async(x)=>{const r=await route.POST(request('/api/table-service',{restaurantId:'r1',table:5,type:'waiter',...x}));return {status:r.status,body:await r.json()}};
- let r=await send({});assert.equal(r.status,201,'no sign-in needed at the table');assert.match(told[0],/🔔 <b>Stol #5 ofitsiant chaqiryapti<\/b>/);
+ let r=await send({});assert.equal(r.status,201,'no sign-in needed at the table');assert.match(told[0],/<b>Stol #5 ofitsiant chaqiryapti<\/b>/);
  r=await send({});assert.equal(r.body.repeated,true,'not repeated within 2 minutes');assert.equal(db.prepare("SELECT COUNT(*) n FROM service_requests WHERE kind='waiter'").get().n,1);
  for(const type of ['bill_card','bill_cash','bill','toString','__proto__'])assert.equal((await send({type})).status,400,'only the waiter call: '+type);
  // An old open bill row (before the removal) no longer reaches the staff.

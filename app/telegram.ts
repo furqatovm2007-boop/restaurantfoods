@@ -52,7 +52,7 @@ const DEPOSIT_TEXT: Record<string, string> = {
   refunded: 'Qaytarilgan',
   cancelled: 'Bekor qilingan',
 };
-const STATUS_TEXT: Record<string, string> = { confirmed: '✅ Tasdiqlandi', cancelled: '❌ Bekor qilindi', completed: '☑️ Yakunlandi' };
+const STATUS_TEXT: Record<string, string> = { confirmed: 'Tasdiqlandi', cancelled: 'Bekor qilindi', completed: 'Yakunlandi' };
 
 export interface BookingMessage {
   id: string;
@@ -83,32 +83,32 @@ export function customerLines(b: Pick<BookingMessage, 'phone' | 'customer_name' 
   const chat = b.customer_chat && /^\d{1,15}$/.test(b.customer_chat) ? b.customer_chat : '';
   const name = html(b.customer_name && !/^guest:/.test(b.customer_name) ? b.customer_name : chat ? 'Telegram' : 'Mijoz');
   return [
-    chat ? `👤 <b>Mijoz:</b> <a href="tg://user?id=${chat}">${name}</a>${b.customer_username ? ' (@' + html(b.customer_username) + ')' : ''}` : `👤 <b>Mijoz:</b> ${name}`,
-    `📞 <b>Telefon:</b> ${html(prettyPhone(b.phone))}`,
-    chat ? `✈️ <b>Telegram:</b> <a href="tg://user?id=${chat}">profilni ochish</a>${b.customer_username ? ' · https://t.me/' + html(b.customer_username) : ''}` : '✈️ <b>Telegram:</b> hali ulanmagan',
+    chat ? `<b>Mijoz:</b> <a href="tg://user?id=${chat}">${name}</a>${b.customer_username ? ' (@' + html(b.customer_username) + ')' : ''}` : `<b>Mijoz:</b> ${name}`,
+    `<b>Telefon:</b> ${html(prettyPhone(b.phone))}`,
+    chat ? `<b>Telegram:</b> <a href="tg://user?id=${chat}">profilni ochish</a>${b.customer_username ? ' · https://t.me/' + html(b.customer_username) : ''}` : '<b>Telegram:</b> hali ulanmagan',
   ];
 }
 
 export function bookingText(b: BookingMessage) {
   const provider = b.deposit_status === 'paid' && b.deposit_provider ? ` (${b.deposit_provider === 'payme' ? 'Payme' : 'Click'})` : '';
   const lines = [
-    '📌 <b>Yangi Bron!</b>',
-    `🏠 <b>Restoran:</b> ${html(b.restaurant_name)}`,
+    '<b>Yangi Bron!</b>',
+    `<b>Restoran:</b> ${html(b.restaurant_name)}`,
     ...customerLines(b),
     // Several tables in one reservation (app/table-group.ts): all of them on one line.
-    groupLine(parseGroup(b.group_tables)) ? `<b>${html(groupLine(parseGroup(b.group_tables))!)}</b> · ${b.guests} kishi` : `🍽 <b>Stol:</b> ${b.table_number}-stol · ${b.guests} kishi`,
-    `📅 <b>Sana:</b> ${html(b.date)}`,
-    `🕒 <b>Vaqt:</b> ${html(b.slot)}${b.end_slot ? '–' + html(b.end_slot.slice(0, 5)) : ''}`,
-    `💵 <b>Depozit:</b> ${DEPOSIT_TEXT[b.deposit_status] ?? html(b.deposit_status)}${provider}`,
+    groupLine(parseGroup(b.group_tables)) ? `<b>${html(groupLine(parseGroup(b.group_tables))!)}</b> · ${b.guests} kishi` : `<b>Stol:</b> ${b.table_number}-stol · ${b.guests} kishi`,
+    `<b>Sana:</b> ${html(b.date)}`,
+    `<b>Vaqt:</b> ${html(b.slot)}${b.end_slot ? '–' + html(b.end_slot.slice(0, 5)) : ''}`,
+    `<b>Depozit:</b> ${DEPOSIT_TEXT[b.deposit_status] ?? html(b.deposit_status)}${provider}`,
   ];
   // A paid decoration ("Marry me"…) must be prepared before the guests arrive.
   let items: { id?: string; name?: string; price?: number; quantity?: number; note?: string }[] = [];
   try {
     items = JSON.parse(b.preorder_items || '[]');
   } catch {}
-  for (const d of Array.isArray(items) ? items.filter((i) => String(i?.id).startsWith('decor:')) : []) lines.push(`🎀 <b>Dekoratsiya:</b> ${html(String(d.name || '').replace(/^🎀\s*/, ''))}${Number(d.quantity) > 1 ? ' × ' + Number(d.quantity) : ''} · ${(Number(d.price || 0) * Math.max(1, Number(d.quantity) || 1)).toLocaleString('ru-RU').replace(/[\s,]/g, ' ')} so‘m${d.note ? `\n   💬 ${html(String(d.note))}` : ''}`);
+  for (const d of Array.isArray(items) ? items.filter((i) => String(i?.id).startsWith('decor:')) : []) lines.push(`<b>Dekoratsiya:</b> ${html(String(d.name || '').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '').trim())}${Number(d.quantity) > 1 ? ' × ' + Number(d.quantity) : ''} · ${(Number(d.price || 0) * Math.max(1, Number(d.quantity) || 1)).toLocaleString('ru-RU').replace(/[\s,]/g, ' ')} so‘m${d.note ? `\n   ${html(String(d.note))}` : ''}`);
   // The guest's special note from the booking wizard (app_settings bnote:<id>).
-  if ((b as any).booking_note) lines.push(`📝 <b>Izoh:</b> ${html(String((b as any).booking_note))}`);
+  if ((b as any).booking_note) lines.push(`<b>Izoh:</b> ${html(String((b as any).booking_note))}`);
   // Central-card prepayment: the 3-line balance (total / paid in advance / left to pay in the restaurant).
   if (b.p2p_state)
     try {
@@ -117,7 +117,7 @@ export function bookingText(b: BookingMessage) {
         const total = Number(s.total ?? s.amount) || 0,
           paid = Number(s.paid) || 0,
           fmt = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' UZS';
-        lines.push(`🧾 Jami hisob: <b>${fmt(total)}</b>`, `✅ Oldindan to‘langan: <b>${fmt(paid)}</b>`, `💳 Restoranda qolgan to‘lov: <b>${fmt(Math.max(0, total - paid))}</b>`);
+        lines.push(`Jami hisob: <b>${fmt(total)}</b>`, `Oldindan to‘langan: <b>${fmt(paid)}</b>`, `Restoranda qolgan to‘lov: <b>${fmt(Math.max(0, total - paid))}</b>`);
       }
     } catch {}
   if (STATUS_TEXT[b.status]) lines.push('', `<b>${STATUS_TEXT[b.status]}</b>`);
@@ -125,11 +125,11 @@ export function bookingText(b: BookingMessage) {
 }
 
 export const bookingKeyboard = (id: string) => ({
-  inline_keyboard: [[{ text: '✅ Tasdiqlash (Confirm)', callback_data: 'b:c:' + id }, { text: '❌ Joy band (Reject)', callback_data: 'b:x:' + id }]],
+  inline_keyboard: [[{ text: 'Tasdiqlash (Confirm)', callback_data: 'b:c:' + id }, { text: 'Joy band (Reject)', callback_data: 'b:x:' + id }]],
 });
 
 /** A booking confirmed at once (no prepayment): the restaurant can still cancel it. */
-export const cancelKeyboard = (id: string) => ({ inline_keyboard: [[{ text: '❌ Bekor qilish (Cancel)', callback_data: 'b:x:' + id }]] });
+export const cancelKeyboard = (id: string) => ({ inline_keyboard: [[{ text: 'Bekor qilish (Cancel)', callback_data: 'b:x:' + id }]] });
 
 async function loadBooking(id: string) {
   return env.DB!.prepare(
@@ -185,7 +185,7 @@ export function telegramPhone(raw: string) {
   return /^998\d{9}$/.test(digits) ? '+' + digits : null;
 }
 
-const CONTACT_KEYBOARD = { keyboard: [[{ text: '📱 Raqamni yuborish', request_contact: true }]], resize_keyboard: true, one_time_keyboard: true };
+const CONTACT_KEYBOARD = { keyboard: [[{ text: 'Raqamni yuborish', request_contact: true }]], resize_keyboard: true, one_time_keyboard: true };
 export const miniAppBase = (l: Lang = 'uz') => site() + '/?source=tg_miniapp&lang=' + l;
 /*
  * No keyboard under the input field any more: the old 7-key keyboard (Mini App, Restaurants, Menu, Flowers,
@@ -200,28 +200,28 @@ export const site = () => (env.SITE_URL?.trim() || 'https://restaurantfoods.onli
 
 /** Sends a one-time code to a customer's linked chat. */
 export async function sendTelegramCode(chatId: string, code: string) {
-  return !!(await telegram('sendMessage', { chat_id: chatId, text: `🔐 RestaurantFoods tasdiqlash kodi: <b>${code}</b>\nKod 5 daqiqa amal qiladi. Uni hech kimga bermang.`, parse_mode: 'HTML' }));
+  return !!(await telegram('sendMessage', { chat_id: chatId, text: `RestaurantFoods tasdiqlash kodi: <b>${code}</b>\nKod 5 daqiqa amal qiladi. Uni hech kimga bermang.`, parse_mode: 'HTML' }));
 }
 
 const CUSTOMER_TEXT: Record<string, (restaurant: string) => string> = {
-  created: () => '📌 Broningiz qabul qilindi — restoran tasdiqlashini kuting.',
-  confirmed: (r) => `✅ ${r} restorani joyingizni tasdiqladi! Sizni kutamiz.`,
-  cancelled: () => '❌ Broningiz bekor qilindi.',
-  // "❌ Joy band (Reject)" from the restaurant's Telegram card.
-  rejected: (r) => `❌ Afsuski, ${r} restoranida bu vaqtga joy band. Boshqa vaqt yoki stol tanlang.`,
-  no_show: () => '⚠️ Bron vaqtida kelmaganingiz qayd etildi.',
+  created: () => 'Broningiz qabul qilindi — restoran tasdiqlashini kuting.',
+  confirmed: (r) => `${r} restorani joyingizni tasdiqladi! Sizni kutamiz.`,
+  cancelled: () => 'Broningiz bekor qilindi.',
+  // "Joy band (Reject)" from the restaurant's Telegram card.
+  rejected: (r) => `Afsuski, ${r} restoranida bu vaqtga joy band. Boshqa vaqt yoki stol tanlang.`,
+  no_show: () => 'Bron vaqtida kelmaganingiz qayd etildi.',
   // The payment window (app/payment-window.ts) and the cancellation refund rule (app/guest-policy.ts).
-  expired: () => '⏰ To‘lov vaqti tugadi — bron avtomatik bekor qilindi va stol boshqa mehmonlar uchun ochildi.',
-  refunded: () => '💸 Bron bekor qilindi va zaklad avtomatik qaytarildi. Pul kartangizga 1–3 ish kunida tushadi.',
-  refund_due: () => '❌ Bron bekor qilindi. Zakladingiz qaytariladi — 1–3 ish kuni ichida.',
-  deposit_kept: () => '❌ Bron bekor qilindi. Bron vaqtiga 2 soatdan kam qolgani uchun zaklad restoranda qoladi.',
+  expired: () => 'To‘lov vaqti tugadi — bron avtomatik bekor qilindi va stol boshqa mehmonlar uchun ochildi.',
+  refunded: () => 'Bron bekor qilindi va zaklad avtomatik qaytarildi. Pul kartangizga 1–3 ish kunida tushadi.',
+  refund_due: () => 'Bron bekor qilindi. Zakladingiz qaytariladi — 1–3 ish kuni ichida.',
+  deposit_kept: () => 'Bron bekor qilindi. Bron vaqtiga 2 soatdan kam qolgani uchun zaklad restoranda qoladi.',
 };
 
 /** Booking update to the customer who made it, when their Telegram is linked. Never throws. */
 export async function notifyCustomer(bookingId: string, kind: keyof typeof CUSTOMER_TEXT) {
   if (!telegramConfigured()) return false;
   try {
-    // ✅ Confirmed: the full "Broningiz tasdiqlandi!" with the QR, the code and paid / remaining (app/telegram-menu.ts).
+    // Confirmed: the full "Broningiz tasdiqlandi!" with the QR, the code and paid / remaining (app/telegram-menu.ts).
     if (kind === 'confirmed') {
       const r = await import('./telegram-menu').then((m) => m.sendBookingConfirmed(bookingId)).catch(() => 'failed');
       if (r === 'sent') return true; // else the short text below (a failed photo / message never loses the news)
@@ -230,8 +230,8 @@ export async function notifyCustomer(bookingId: string, kind: keyof typeof CUSTO
     const b = await env.DB!.prepare("SELECT b.date,b.slot,b.end_slot,b.table_number,b.guests,r.name AS restaurant_name,r.address,r.latitude,r.longitude,COALESCE(a.telegram_chat_id,c.value) AS telegram_chat_id FROM bookings b JOIN restaurants r ON r.id=b.restaurant_id JOIN accounts a ON a.id=b.user_id LEFT JOIN app_settings c ON c.key='bookchat:'||b.id WHERE b.id=?").bind(bookingId).first<any>();
     if (!b?.telegram_chat_id) return false;
     const map = Number.isFinite(Number(b.latitude)) && Number.isFinite(Number(b.longitude)) && (b.latitude || b.longitude) ? `https://maps.google.com/?q=${Number(b.latitude)},${Number(b.longitude)}` : '';
-    const text = [`<b>${html(CUSTOMER_TEXT[kind](b.restaurant_name))}</b>`, `🏠 ${html(b.restaurant_name)}${b.address ? ' · ' + html(b.address) : ''}`, `📅 ${html(b.date)} · 🕒 ${html(String(b.slot).slice(0, 5))}${b.end_slot ? '–' + html(String(b.end_slot).slice(0, 5)) : ''}`, `🍽 ${b.table_number}-stol · ${b.guests} kishi`].join('\n');
-    const buttons = [[{ text: '🧾 Mening bronlarim', url: site() + '/#/bookings' }], ...(map ? [[{ text: '📍 Xaritada ochish', url: map }]] : [])];
+    const text = [`<b>${html(CUSTOMER_TEXT[kind](b.restaurant_name))}</b>`, `${html(b.restaurant_name)}${b.address ? ' · ' + html(b.address) : ''}`, `${html(b.date)} · ${html(String(b.slot).slice(0, 5))}${b.end_slot ? '–' + html(String(b.end_slot).slice(0, 5)) : ''}`, `${b.table_number}-stol · ${b.guests} kishi`].join('\n');
+    const buttons = [[{ text: 'Mening bronlarim', url: site() + '/#/bookings' }], ...(map ? [[{ text: 'Xaritada ochish', url: map }]] : [])];
     return !!(await telegram('sendMessage', { chat_id: b.telegram_chat_id, text, parse_mode: 'HTML', reply_markup: { inline_keyboard: buttons } }));
   } catch {
     return false;
@@ -244,7 +244,7 @@ export async function notifyWaitlist(entryId: string) {
   try {
     const w = await env.DB!.prepare('SELECT w.table_number,w.restaurant_id,w.hold_until,r.name AS restaurant_name,a.telegram_chat_id FROM waitlist w JOIN restaurants r ON r.id=w.restaurant_id JOIN accounts a ON a.id=w.user_id WHERE w.id=?').bind(entryId).first<any>();
     if (!w?.telegram_chat_id) return false;
-    return !!(await telegram('sendMessage', { chat_id: w.telegram_chat_id, text: `🔔 <b>${html(w.restaurant_name)}: ${w.table_number}-stol bo‘shadi!</b>\nStol 10 daqiqa siz uchun ushlab turiladi — hozir bron qiling.`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: '📅 Bron qilish', url: site() + '/#/restaurant/' + encodeURIComponent(w.restaurant_id) }]] } }));
+    return !!(await telegram('sendMessage', { chat_id: w.telegram_chat_id, text: `<b>${html(w.restaurant_name)}: ${w.table_number}-stol bo‘shadi!</b>\nStol 10 daqiqa siz uchun ushlab turiladi — hozir bron qiling.`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: 'Bron qilish', url: site() + '/#/restaurant/' + encodeURIComponent(w.restaurant_id) }]] } }));
   } catch {
     return false;
   }
@@ -297,10 +297,10 @@ async function approveLogin(code: string, chatId: string, from: { id: number; fi
   await env.DB!.prepare("UPDATE telegram_logins SET status='approved',user_id=? WHERE code=?").bind(userId, code).run();
   // The shared-contact keyboard goes away first; then one button back to the site (the browser that asked is
   // signed in by its own polling, the button is for coming back to it).
-  if (viaContact) await telegram('sendMessage', { chat_id: chatId, text: `✅ ${prettyPhone(phone)} tasdiqlandi.`, reply_markup: await keyboardFor(chatId) });
+  if (viaContact) await telegram('sendMessage', { chat_id: chatId, text: `${prettyPhone(phone)} tasdiqlandi.`, reply_markup: await keyboardFor(chatId) });
   // The button signs in whichever browser opens it (Telegram's own included) with a one-time link.
   const magic = await createMagicLink(userId);
-  await telegram('sendMessage', { chat_id: chatId, text: viaContact ? 'Kirish tayyor — “🚀 Saytga kirish” tugmasini bosing.' : `✅ Siz tanildingiz (${prettyPhone(phone)}). Raqam qayta so‘ralmaydi — “🚀 Saytga kirish” tugmasini bosing.`, reply_markup: { inline_keyboard: [[{ text: '🚀 Saytga kirish', url: site() + '/#/tg/' + magic }]] } });
+  await telegram('sendMessage', { chat_id: chatId, text: viaContact ? 'Kirish tayyor — “ Saytga kirish” tugmasini bosing.' : `Siz tanildingiz (${prettyPhone(phone)}). Raqam qayta so‘ralmaydi — “ Saytga kirish” tugmasini bosing.`, reply_markup: { inline_keyboard: [[{ text: 'Saytga kirish', url: site() + '/#/tg/' + magic }]] } });
   return 'login_approved';
 }
 
@@ -336,12 +336,12 @@ async function webAppContact(chatId: string, phone: string | null) {
     await env.DB!.prepare('UPDATE accounts SET telegram_chat_id=NULL WHERE telegram_chat_id=?').bind(chatId).run();
     await env.DB!.prepare('UPDATE accounts SET telegram_chat_id=?,telegram_phone=? WHERE id=?').bind(chatId, phone, other.id).run();
     await save('switched', { target: other.id });
-    await telegram('sendMessage', { chat_id: chatId, text: `✅ ${prettyPhone(phone)} tasdiqlandi. Bu raqamdagi akkauntingizga ulandingiz — Mini App’ga qayting.`, reply_markup: await keyboardFor(chatId) });
+    await telegram('sendMessage', { chat_id: chatId, text: `${prettyPhone(phone)} tasdiqlandi. Bu raqamdagi akkauntingizga ulandingiz — Mini App’ga qayting.`, reply_markup: await keyboardFor(chatId) });
     return 'webapp_contact_switched';
   }
   await env.DB!.prepare('UPDATE accounts SET contact_phone=?,contact_phone_verified=1,telegram_phone=? WHERE id=?').bind(phone, phone, account.id).run();
   await save('saved');
-  await telegram('sendMessage', { chat_id: chatId, text: `✅ ${prettyPhone(phone)} saqlandi. Mini App’ga qayting — bron davom etadi.`, reply_markup: await keyboardFor(chatId) });
+  await telegram('sendMessage', { chat_id: chatId, text: `${prettyPhone(phone)} saqlandi. Mini App’ga qayting — bron davom etadi.`, reply_markup: await keyboardFor(chatId) });
   return 'webapp_contact_saved';
 }
 
@@ -368,17 +368,17 @@ async function claimBooking(chatId: string, bookingId: string, from?: { username
     const full = await loadBooking(b.id);
     if (full)
       for (const chat_id of await restaurantChats(full.restaurant_id))
-        await telegram('sendMessage', { chat_id, parse_mode: 'HTML', text: [`🔗 <b>Mijoz Telegram’ni uladi</b> — ${full.table_number}-stol · ${html(full.date)} ${html(full.slot)}`, ...customerLines(full)].join('\n') });
+        await telegram('sendMessage', { chat_id, parse_mode: 'HTML', text: [`<b>Mijoz Telegram’ni uladi</b> — ${full.table_number}-stol · ${html(full.date)} ${html(full.slot)}`, ...customerLines(full)].join('\n') });
   }
   await notifyCustomer(b.id, b.status === 'confirmed' ? 'confirmed' : 'created');
   return 'book_claimed';
 }
 
-// 🔄 Fresh start (app/telegram-fresh.ts) — the contact keyboard, and what follows the shared contact.
+// Fresh start (app/telegram-fresh.ts) — the contact keyboard, and what follows the shared contact.
 export const FRESH_TEXT: Record<Lang, { ask: string; button: string; saved: (phone: string) => string; open: string; openBtn: string; notUz: string }> = {
-  uz: { ask: '🔄 Tizim yangilandi. Davom etish uchun pastdagi “📱 Kontaktni yuborish” tugmasi bilan kontaktingizni qaytadan yuboring.', button: '📱 Kontaktni yuborish', saved: (p) => `✅ ${p} saqlandi. Xush kelibsiz!`, open: 'Restoranni tanlang, stolni band qiling — hammasi shu yerda.', openBtn: '🍽 Restoranlarni ochish', notUz: 'Hozircha faqat O‘zbekiston raqamlari (+998) qabul qilinadi.' },
-  ru: { ask: '🔄 Система обновлена. Чтобы продолжить, снова отправьте свой контакт кнопкой «📱 Отправить контакт» ниже.', button: '📱 Отправить контакт', saved: (p) => `✅ ${p} сохранён. Добро пожаловать!`, open: 'Выберите ресторан и забронируйте стол — всё здесь.', openBtn: '🍽 Открыть рестораны', notUz: 'Пока принимаются только номера Узбекистана (+998).' },
-  en: { ask: '🔄 The system was updated. To continue, send your contact again with the “📱 Share contact” button below.', button: '📱 Share contact', saved: (p) => `✅ ${p} saved. Welcome!`, open: 'Pick a restaurant and book a table — all right here.', openBtn: '🍽 Open restaurants', notUz: 'Only Uzbek numbers (+998) are accepted for now.' },
+  uz: { ask: 'Tizim yangilandi. Davom etish uchun pastdagi “ Kontaktni yuborish” tugmasi bilan kontaktingizni qaytadan yuboring.', button: 'Kontaktni yuborish', saved: (p) => `${p} saqlandi. Xush kelibsiz!`, open: 'Restoranni tanlang, stolni band qiling — hammasi shu yerda.', openBtn: 'Restoranlarni ochish', notUz: 'Hozircha faqat O‘zbekiston raqamlari (+998) qabul qilinadi.' },
+  ru: { ask: 'Система обновлена. Чтобы продолжить, снова отправьте свой контакт кнопкой « Отправить контакт» ниже.', button: 'Отправить контакт', saved: (p) => `${p} сохранён. Добро пожаловать!`, open: 'Выберите ресторан и забронируйте стол — всё здесь.', openBtn: 'Открыть рестораны', notUz: 'Пока принимаются только номера Узбекистана (+998).' },
+  en: { ask: 'The system was updated. To continue, send your contact again with the “ Share contact” button below.', button: 'Share contact', saved: (p) => `${p} saved. Welcome!`, open: 'Pick a restaurant and book a table — all right here.', openBtn: 'Open restaurants', notUz: 'Only Uzbek numbers (+998) are accepted for now.' },
 };
 export const freshKeyboard = (l: Lang) => ({ keyboard: [[{ text: FRESH_TEXT[l].button, request_contact: true }]], resize_keyboard: true, one_time_keyboard: true });
 /** The contact shared after the fresh start: sign the Telegram user up (or save the number), then the Mini App. */
@@ -405,7 +405,7 @@ async function customerUpdate(msg: NonNullable<Update['message']>) {
   if (msg.contact) {
     // Telegram sets contact.user_id to the sender only for their own number (the share-contact button).
     if (!msg.from || msg.contact.user_id !== msg.from.id) {
-      await telegram('sendMessage', { chat_id: chatId, text: 'Faqat o‘zingizning raqamingizni “📱 Raqamni yuborish” tugmasi bilan yuboring.', reply_markup: CONTACT_KEYBOARD });
+      await telegram('sendMessage', { chat_id: chatId, text: 'Faqat o‘zingizning raqamingizni “ Raqamni yuborish” tugmasi bilan yuboring.', reply_markup: CONTACT_KEYBOARD });
       return 'contact_not_own';
     }
     const phone = telegramPhone(msg.contact.phone_number);
@@ -416,7 +416,7 @@ async function customerUpdate(msg: NonNullable<Update['message']>) {
     const shared = await webAppContact(chatId, phone);
     if (shared) return shared;
     const account = await env.DB!.prepare("SELECT id,COALESCE(contact_phone,'') AS cp,COALESCE(telegram_phone,'') AS tp,COALESCE(phone,'') AS p FROM accounts WHERE telegram_chat_id=?").bind(chatId).first<{ id: string; cp: string; tp: string; p: string }>();
-    // 🔄 Fresh start (app/telegram-fresh.ts): no account for this Telegram user (e.g. after the pre-launch reset), or a
+    // Fresh start (app/telegram-fresh.ts): no account for this Telegram user (e.g. after the pre-launch reset), or a
     // Telegram-only account without any number — the shared contact signs them up / saves the number right here.
     if (!account || (account.id.startsWith('tg:') && !account.cp && !account.tp && !account.p)) return freshRegistered(chatId, msg.from, phone);
     if (!phone) {
@@ -430,7 +430,7 @@ async function customerUpdate(msg: NonNullable<Update['message']>) {
       return 'otp_throttled';
     }
     const { code } = await issueOtp(account.id, phone);
-    await telegram('sendMessage', { chat_id: chatId, text: `📱 ${prettyPhone(phone)}\n🔐 Tasdiqlash kodi: <b>${code}</b>\n\nKodni saytdagi maydonga kiriting — raqam shundan keyin tasdiqlanadi. Kod 5 daqiqa amal qiladi, uni hech kimga bermang.`, parse_mode: 'HTML', reply_markup: await keyboardFor(chatId) });
+    await telegram('sendMessage', { chat_id: chatId, text: `${prettyPhone(phone)}\n Tasdiqlash kodi: <b>${code}</b>\n\nKodni saytdagi maydonga kiriting — raqam shundan keyin tasdiqlanadi. Kod 5 daqiqa amal qiladi, uni hech kimga bermang.`, parse_mode: 'HTML', reply_markup: await keyboardFor(chatId) });
     return 'code_sent';
   }
   const text = msg.text?.trim() || '';
@@ -448,7 +448,7 @@ async function customerUpdate(msg: NonNullable<Update['message']>) {
     // without asking for the contact again.
     const known = opened.meta.changes ? await env.DB!.prepare("SELECT contact_phone FROM accounts WHERE telegram_chat_id=? AND contact_phone_verified=1 AND contact_phone<>'' LIMIT 1").bind(chatId).first<{ contact_phone: string }>() : null;
     if (known && msg.from) return approveLogin(code, chatId, msg.from, known.contact_phone, false);
-    await telegram('sendMessage', opened.meta.changes ? { chat_id: chatId, text: '👋 RestaurantFoods’ga kirish.\nPastdagi “📱 Raqamni yuborish” tugmasini bosing — raqamingiz tasdiqlanadi va saytga kirasiz.', reply_markup: CONTACT_KEYBOARD } : { chat_id: chatId, text: 'Havola eskirgan. Saytda “Telegram orqali kirish”ni qayta bosing.' });
+    await telegram('sendMessage', opened.meta.changes ? { chat_id: chatId, text: 'RestaurantFoods’ga kirish.\nPastdagi “ Raqamni yuborish” tugmasini bosing — raqamingiz tasdiqlanadi va saytga kirasiz.', reply_markup: CONTACT_KEYBOARD } : { chat_id: chatId, text: 'Havola eskirgan. Saytda “Telegram orqali kirish”ni qayta bosing.' });
     return opened.meta.changes ? 'login_opened' : 'login_expired';
   }
   if (!code?.startsWith('c_')) return null;
@@ -460,7 +460,7 @@ async function customerUpdate(msg: NonNullable<Update['message']>) {
   // One chat per account and one account per chat.
   await env.DB!.prepare('UPDATE accounts SET telegram_chat_id=NULL WHERE telegram_chat_id=? AND id<>?').bind(chatId, link.user_id).run();
   await env.DB!.prepare('UPDATE accounts SET telegram_chat_id=? WHERE id=?').bind(chatId, link.user_id).run();
-  await telegram('sendMessage', { chat_id: chatId, text: '👋 RestaurantFoods akkauntingiz ulandi.\nTelefon raqamingizni tasdiqlash uchun pastdagi “📱 Raqamni yuborish” tugmasini bosing.', reply_markup: CONTACT_KEYBOARD });
+  await telegram('sendMessage', { chat_id: chatId, text: 'RestaurantFoods akkauntingiz ulandi.\nTelefon raqamingizni tasdiqlash uchun pastdagi “ Raqamni yuborish” tugmasini bosing.', reply_markup: CONTACT_KEYBOARD });
   return 'customer_linked';
 }
 
@@ -484,7 +484,7 @@ export async function handleUpdate(update: Update) {
       return 'link_expired';
     }
     const r = await env.DB!.prepare('UPDATE restaurants SET telegram_chat_id=? WHERE id=? RETURNING name').bind(chatId, link.restaurant_id).first<{ name: string }>();
-    await telegram('sendMessage', { chat_id: chatId, text: `✅ ${r?.name ?? 'Restoran'} ulandi. Yangi bronlar shu yerga keladi.` });
+    await telegram('sendMessage', { chat_id: chatId, text: `${r?.name ?? 'Restoran'} ulandi. Yangi bronlar shu yerga keladi.` });
     return 'linked';
   }
 

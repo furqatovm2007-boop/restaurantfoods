@@ -61,7 +61,7 @@ export async function POST(request: Request) {
       Object.assign(q, { status, updatedAt: new Date().toISOString(), updatedBy: u!.userId });
       await saveBanquets(restaurantId, list);
       // The guest hears the answer in Telegram when their account is linked.
-      if (q.chat) await telegram('sendMessage', { chat_id: q.chat, parse_mode: 'HTML', text: status === 'confirmed' ? `✅ <b>Banket so‘rovingiz tasdiqlandi</b>\n📅 ${q.date} · 🕒 ${q.time} · 👥 ${q.guests} kishi\nRestoran siz bilan bog‘lanadi.` : `❌ Banket so‘rovingiz bo‘yicha restoran bu sanada qabul qila olmaydi (📅 ${q.date}). Boshqa sanani tanlab ko‘ring.` }).catch(() => null);
+      if (q.chat) await telegram('sendMessage', { chat_id: q.chat, parse_mode: 'HTML', text: status === 'confirmed' ? `<b>Banket so‘rovingiz tasdiqlandi</b>\n ${q.date} · ${q.time} · ${q.guests} kishi\nRestoran siz bilan bog‘lanadi.` : `Banket so‘rovingiz bo‘yicha restoran bu sanada qabul qila olmaydi (${q.date}). Boshqa sanani tanlab ko‘ring.` }).catch(() => null);
       return json({ ok: true, status });
     }
     // A guest's inquiry.
@@ -79,12 +79,12 @@ export async function POST(request: Request) {
     list.unshift(item);
     await saveBanquets(restaurantId, list);
     const lines = [
-      `🎉 <b>Banket so‘rovi — ${html(r.name)}</b>`,
-      `📅 ${v.date} · 🕒 ${v.time}`,
-      `👥 ${v.guests} kishi · ${html(OCCASION_UZ[v.occasion])}`,
-      ...(v.budget ? [`💰 Byudjet: ${money(v.budget)} / kishi (≈ ${money(v.budget * v.guests)})`] : []),
-      ...(v.comment ? [`💬 ${html(v.comment)}`] : []),
-      `👤 ${html(v.name)} · 📞 ${html(prettyPhone(v.phone))}${chat ? ` · ✈️ <a href="tg://user?id=${encodeURIComponent(chat)}">Telegram</a>` : ''}`,
+      `<b>Banket so‘rovi — ${html(r.name)}</b>`,
+      `${v.date} · ${v.time}`,
+      `${v.guests} kishi · ${html(OCCASION_UZ[v.occasion])}`,
+      ...(v.budget ? [`Byudjet: ${money(v.budget)} / kishi (≈ ${money(v.budget * v.guests)})`] : []),
+      ...(v.comment ? [`${html(v.comment)}`] : []),
+      `${html(v.name)} · ${html(prettyPhone(v.phone))}${chat ? ` · <a href="tg://user?id=${encodeURIComponent(chat)}">Telegram</a>` : ''}`,
       `Javob berish: ${site()}/#/zakazlar`,
     ];
     let notified = false;

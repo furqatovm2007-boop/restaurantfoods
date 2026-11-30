@@ -38,16 +38,16 @@ const T = (lang: PlanLang, pilot = som(PILOT_PRICE, lang)): Copy => {
     return {
       doc: {
         title: 'Инвесторам и бизнес-план — RestaurantFoods',
-        eyebrow: '💼 Инвесторам и бизнес-план · живой MVP',
+        eyebrow: 'Инвесторам и бизнес-план · живой MVP',
         h1: 'Бронирование столиков в ресторанах Самарканда — уже работает',
         lead: '<b>restaurantfoods.online</b> и Telegram-бот: гость выбирает стол на плане зала, по желанию заранее выбирает блюда и вносит аванс в 1 касание через Click. Ресторан получает бронь и чек в Telegram.',
-        print: '📥 Скачать PDF / Печать',
+        print: 'Скачать PDF / Печать',
         back: '← restaurantfoods.online',
         admin: '← Админ-панель',
         forecastNote: 'Цифры дорожной карты — план компании (прогноз), а не гарантия.',
         date: 'Дата',
       },
-      pills: ["🪑 Бронь по плану зала", "👥 Несколько столов в одной брони", "📖 3D-меню + 🛒 Корзина", "🔔 QR-меню стола: вызов официанта", "👨‍🍳 Экран кухни", "🛵 Доставка", "✈️ Telegram-бот", "🌗 Тёмная / светлая тема", "🌐 UZ | RU | EN"],
+      pills: ["Бронь по плану зала", "Несколько столов в одной брони", "3D-меню + Корзина", "QR-меню стола: вызов официанта", "Экран кухни", "Доставка", "Telegram-бот", "Тёмная / светлая тема", "UZ | RU | EN"],
       s1: {
         h: "1. Работающая система — что уже есть",
         intro: "Платформа готова к запуску. Порядок запуска: сначала удаляются все тестовые и демо-рестораны, и только после этого подключаются первые настоящие рестораны Самарканда. Рестораны сейчас подключаются <b>бесплатно</b>, все возможности открыты.",
@@ -92,7 +92,7 @@ const T = (lang: PlanLang, pilot = som(PILOT_PRICE, lang)): Copy => {
         items: [
           ["Click Business — в 1 касание", "У каждого ресторана своя платёжная ссылка Click: гость оплачивает аванс за бронь в 1 касание, деньги приходят ресторану. Запасной путь — перевод на карту."],
           ["Учёт аванса", "В каждой брони три суммы: <b>total_amount</b> (итого), <b>paid_amount</b> (оплачено), <b>remaining_amount</b> (остаток — оплачивается на кассе ресторана)."],
-          ["Проверка чека в Telegram", "Гость загружает чек; он сразу приходит в Telegram с кнопками «✅ Подтвердить / ❌ Отклонить / 🚫 Заблокировать» — подтверждение за секунды."],
+          ["Проверка чека в Telegram", "Гость загружает чек; он сразу приходит в Telegram с кнопками « Подтвердить / Отклонить / Заблокировать» — подтверждение за секунды."],
           ["Автоматическая антиспам-блокировка", "Отменить бронь можно не позже чем за 1 час. 2 отмены за 7 дней ограничивают бронь в 1 касание; поддельный чек блокирует номер и Telegram-аккаунт навсегда. «Позвать официанта» со стола — не чаще раза в 2 минуты."],
         ],
         flowH: "Как это выглядит для гостя",
@@ -143,16 +143,16 @@ const T = (lang: PlanLang, pilot = som(PILOT_PRICE, lang)): Copy => {
     return {
       doc: {
         title: 'Investors & business plan — RestaurantFoods',
-        eyebrow: '💼 Investors & business plan · live MVP',
+        eyebrow: 'Investors & business plan · live MVP',
         h1: 'Restaurant table booking in Samarkand — already live',
         lead: '<b>restaurantfoods.online</b> and a Telegram bot: guests pick a table on the hall plan, optionally pre-order dishes and pay an advance in one tap with Click. The restaurant gets the booking and the receipt in Telegram.',
-        print: '📥 Download PDF / Print',
+        print: 'Download PDF / Print',
         back: '← restaurantfoods.online',
         admin: '← Admin panel',
         forecastNote: 'Roadmap figures are the company’s plan (a forecast), not a guarantee.',
         date: 'Date',
       },
-      pills: ["🪑 Booking on the hall plan", "👥 Several tables in one booking", "📖 3D menu + 🛒 Cart", "🔔 Table QR menu: call the waiter", "👨‍🍳 Kitchen screen", "🛵 Delivery", "✈️ Telegram bot", "🌗 Dark / light mode", "🌐 UZ | RU | EN"],
+      pills: ["Booking on the hall plan", "Several tables in one booking", "3D menu + Cart", "Table QR menu: call the waiter", "Kitchen screen", "Delivery", "Telegram bot", "Dark / light mode", "UZ | RU | EN"],
       s1: {
         h: "1. The working system — what is live",
         intro: "The platform is ready to launch. Launch order: first every test and demo restaurant is removed, and only then are the first real Samarkand venues onboarded. Restaurants join <b>free of charge</b> with every feature on.",
@@ -197,7 +197,7 @@ const T = (lang: PlanLang, pilot = som(PILOT_PRICE, lang)): Copy => {
         items: [
           ["1-tap Click Business", "Each restaurant has its own Click payment link: the guest pays the booking advance in one tap, the money goes to the restaurant. Fallback — card transfer."],
           ["Advance deposit accounting", "Every booking carries <b>total_amount</b>, <b>paid_amount</b> and <b>remaining_amount</b> (paid at the restaurant’s cashier)."],
-          ["Receipt check in Telegram", "The guest uploads the receipt; it reaches Telegram at once with “✅ Confirm / ❌ Reject / 🚫 Block” buttons — confirmation in seconds."],
+          ["Receipt check in Telegram", "The guest uploads the receipt; it reaches Telegram at once with “ Confirm / Reject / Block” buttons — confirmation in seconds."],
           ["Automated anti-spam blocking", "A booking can be cancelled up to 1 hour before. 2 cancellations in 7 days restrict 1-tap booking; a fake receipt blocks the number and the Telegram account for good. “Call the waiter” from a table is limited to once per 2 minutes."],
         ],
         flowH: "What the guest sees",
@@ -247,16 +247,16 @@ const T = (lang: PlanLang, pilot = som(PILOT_PRICE, lang)): Copy => {
   return {
     doc: {
       title: 'Investorlar va Biznes-reja — RestaurantFoods',
-      eyebrow: '💼 Investorlar va Biznes-reja · ishlab turgan MVP',
+      eyebrow: 'Investorlar va Biznes-reja · ishlab turgan MVP',
       h1: 'Samarqand restoranlarida stol bron qilish — allaqachon ishlayapti',
       lead: '<b>restaurantfoods.online</b> va Telegram bot: mehmon zal rejasidan stol tanlaydi, xohlasa taomlarni oldindan tanlaydi va Click orqali bir bosishda avans to‘laydi. Restoran bron va chekni Telegram’da oladi.',
-      print: '📥 PDF shaklida yuklab olish / Chop etish',
+      print: 'PDF shaklida yuklab olish / Chop etish',
       back: '← restaurantfoods.online',
       admin: '← Admin panel',
       forecastNote: 'Yo‘l xaritasidagi raqamlar — kompaniya rejasi (prognoz), kafolat emas.',
       date: 'Sana',
     },
-    pills: ["🪑 Zal rejasidan bron", "👥 Bitta bronda bir nechta stol", "📖 3D menyu + 🛒 Korzinka", "🔔 Stol QR-menyu: Ofitsiant chaqirish", "👨‍🍳 Oshxona ekrani", "🛵 Yetkazib berish", "✈️ Telegram bot", "🌗 Tungi / kunduzgi rejim", "🌐 UZ | RU | EN"],
+    pills: ["Zal rejasidan bron", "Bitta bronda bir nechta stol", "3D menyu + Korzinka", "Stol QR-menyu: Ofitsiant chaqirish", "Oshxona ekrani", "Yetkazib berish", "Telegram bot", "Tungi / kunduzgi rejim", "UZ | RU | EN"],
     s1: {
       h: "1. Ishlab turgan tizim — hozir nima ishlaydi",
       intro: "Platforma ishga tushirishga tayyor. Ishga tushirish tartibi: avval barcha test va demo restoranlar tozalanadi, shundan keyingina Samarqanddagi birinchi haqiqiy restoranlar ulanadi. Restoranlar hozir <b>bepul</b> ulanadi va barcha imkoniyatlar ochiq.",
@@ -301,7 +301,7 @@ const T = (lang: PlanLang, pilot = som(PILOT_PRICE, lang)): Copy => {
       items: [
         ["Click Business — bir bosishda", "Har bir restoranning o‘z Click to‘lov havolasi bor: mehmon bron avansini bir bosishda to‘laydi, pul restoranga tushadi. Zaxira yo‘l — kartaga o‘tkazma."],
         ["Avans hisobi", "Har bir bronda uchta summa: <b>total_amount</b> (jami), <b>paid_amount</b> (to‘langan), <b>remaining_amount</b> (qolgan — restoran kassasida to‘lanadi)."],
-        ["Chekni Telegram’da tekshirish", "Mehmon to‘lov chekini yuklaydi; u darhol Telegram’ga “✅ Tasdiqlash / ❌ Rad etish / 🚫 Bloklash” tugmalari bilan keladi — tasdiq bir necha soniyada."],
+        ["Chekni Telegram’da tekshirish", "Mehmon to‘lov chekini yuklaydi; u darhol Telegram’ga “ Tasdiqlash / Rad etish / Bloklash” tugmalari bilan keladi — tasdiq bir necha soniyada."],
         ["Avtomatik anti-spam bloklash", "Mehmon bronni ko‘pi bilan 1 soat oldin bekor qila oladi. 7 kunda 2 marta bekor qilish 1 bosishli bronni cheklaydi; soxta chek raqam va Telegram akkauntni butunlay bloklaydi. Stoldan “Ofitsiant chaqirish” ham 2 daqiqada bir marta yuboriladi."],
       ],
       flowH: "Mehmon uchun qanday ko‘rinadi",

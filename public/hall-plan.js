@@ -7,11 +7,11 @@
  *                                  ambience (entrance, stage, bar, plants, windows — only what the owner
  *                                  placed), zone filters, pinch / wheel / +− zoom and drag to pan, neon
  *                                  states (free, selected, held 5 min, busy until …) and a glass preview
- *                                  card with the table's photo, capacity, amenities and "✅ Shu stolni tanlash".
+ *                                  card with the table's photo, capacity, amenities and "Shu stolni tanlash".
  *  RFHallPlan.editor(host, opts)   the owner places tables and ambience by dragging, sets seats, shape,
  *                                  zone and amenities, and saves everything in one request.
  *  RFHallPlan.hall3dPanel(host, r, user)  owner: the 3D hall offer (packages + request); admin: the switch
- *                                  "🟢 3D Zal Yoqilgan / ⚪ 2D Standart Sxema" and the model / configuration.
+ *                                  "3D Zal Yoqilgan / 2D Standart Sxema" and the model / configuration.
  *  RFHallPlan.upsell(host, restaurants)   the same offer on the pricing page.
  *  RFHallPlan.leads(host)          admin: 3D hall requests.
  * Coordinates are percents of the hall (x, y as stored on the tables), drawn in a 1000-unit wide SVG.
@@ -25,16 +25,16 @@
   const sum = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' so‘m';
   const W = 1000;
   const ZONES = [
-    ['all', '✨', 'Barcha stollar'],
-    ['main', '🏛️', 'Asosiy zal'],
-    ['terrace', '🌿', 'Terassa'],
-    ['vip', '👑', 'VIP Kabinalar'],
-    ['window', '🪟', 'Deraza oldi'],
+    ['all', '', 'Barcha stollar'],
+    ['main', '', 'Asosiy zal'],
+    ['terrace', '', 'Terassa'],
+    ['vip', '', 'VIP Kabinalar'],
+    ['window', '', 'Deraza oldi'],
   ];
   const ZONE_NAME = { main: 'Asosiy zal', terrace: 'Terassa', vip: 'VIP kabina', window: 'Deraza oldi' };
-  const TAGS = { window: '🪟 Deraza oldi', sofa: '🛋️ Yumshoq divan', charger: '🔌 Quvvatlagich bor', quiet: '🤫 Tinch burchak' };
+  const TAGS = { window: 'Deraza oldi', sofa: 'Yumshoq divan', charger: 'Quvvatlagich bor', quiet: 'Tinch burchak' };
   // Landmarks the owner placed (the 2D hall editor's "+ Orientir"): drawn as shapes with a plain text label.
-  const SCENE = { entrance: ['🚪', 'Asosiy kirish'], stage: ['🎶', 'Jonli musiqa / Sahna'], bar: ['🍸', 'Bar'], plant: ['🌿', 'O‘simlik'], window: ['🪟', 'Deraza tomon'], vip: ['👑', 'VIP hudud'] };
+  const SCENE = { entrance: ['', 'Asosiy kirish'], stage: ['', 'Jonli musiqa / Sahna'], bar: ['', 'Bar'], plant: ['', 'O‘simlik'], window: ['', 'Deraza tomon'], vip: ['', 'VIP hudud'] };
   const KIND_NAME = { '': 'Avtomatik (sig‘imga qarab)', round: 'Yumaloq', rect: 'To‘rtburchak', vip: 'VIP Divan' };
 
   const heightOf = (d) => {
@@ -80,7 +80,7 @@
         hd = d / 2;
       return {
         r: Math.max(hw, hd) + 24,
-        svg: `<rect x="${-hw - 14}" y="${-hd - 14}" width="${w + 28}" height="${d + 28}" rx="16" class="hp-vip-frame"/><path d="M${-hw} ${-hd} h${w} v${d} h-20 v${-(d - 20)} h${-(w - 40)} v${d - 20} h-20z" class="hp-sofa"/><rect x="${-hw * 0.5}" y="${-hd * 0.35}" width="${w * 0.5}" height="${d * 0.55}" rx="10" class="hp-top hp-marble"/><text y="${-hd - 22}" class="hp-vip-label" text-anchor="middle">👑 VIP</text>`,
+        svg: `<rect x="${-hw - 14}" y="${-hd - 14}" width="${w + 28}" height="${d + 28}" rx="16" class="hp-vip-frame"/><path d="M${-hw} ${-hd} h${w} v${d} h-20 v${-(d - 20)} h${-(w - 40)} v${d - 20} h-20z" class="hp-sofa"/><rect x="${-hw * 0.5}" y="${-hd * 0.35}" width="${w * 0.5}" height="${d * 0.55}" rx="10" class="hp-top hp-marble"/><text y="${-hd - 22}" class="hp-vip-label" text-anchor="middle">VIP</text>`,
       };
     }
     // Rectangular: chairs along both long sides, one at each end from 6 seats.
@@ -128,11 +128,11 @@
         const badge = selected
           ? `<g class="hp-badge hp-badge-gold" transform="translate(0 ${-shape.r - 6})"><rect x="-46" y="-14" width="92" height="24" rx="12"/><text y="3" text-anchor="middle">✓ ${E(tr('Tanlandi'))}</text></g>`
           : st.state === 'held'
-            ? `<g class="hp-badge hp-badge-amber" transform="translate(0 ${-shape.r - 6})"><rect x="-70" y="-14" width="140" height="24" rx="12"/><text y="3" text-anchor="middle">⏳ ${E(tr('Band qilinmoqda'))}</text></g>`
+            ? `<g class="hp-badge hp-badge-amber" transform="translate(0 ${-shape.r - 6})"><rect x="-70" y="-14" width="140" height="24" rx="12"/><text y="3" text-anchor="middle">${E(tr('Band qilinmoqda'))}</text></g>`
             : st.state === 'busy'
-              ? `<g class="hp-badge hp-badge-red" transform="translate(0 ${shape.r - 4})"><rect x="-62" y="-12" width="124" height="22" rx="11"/><text y="4" text-anchor="middle">🔒 ${E(st.until || tr('Band'))}</text></g>`
+              ? `<g class="hp-badge hp-badge-red" transform="translate(0 ${shape.r - 4})"><rect x="-62" y="-12" width="124" height="22" rx="11"/><text y="4" text-anchor="middle">${E(st.until || tr('Band'))}</text></g>`
               : st.state === 'walkin'
-                ? `<g class="hp-badge hp-badge-amber" transform="translate(0 ${shape.r - 4})"><rect x="-62" y="-12" width="124" height="22" rx="11"/><text y="4" text-anchor="middle">🚶 ${E(tr('Faqat jonli'))}</text></g>`
+                ? `<g class="hp-badge hp-badge-amber" transform="translate(0 ${shape.r - 4})"><rect x="-62" y="-12" width="124" height="22" rx="11"/><text y="4" text-anchor="middle">${E(tr('Faqat jonli'))}</text></g>`
                 : '';
         const label = `${tb.number}-stol, ${tb.seats} kishilik, ${tr(ZONE_NAME[m.zone] || 'Asosiy zal')}, ${st.state === 'busy' ? tr('band') + ' ' + (st.until || '') : st.state === 'walkin' ? tr('faqat jonli mehmonlar uchun') : st.state === 'held' ? tr('band qilinmoqda') : tr('bo‘sh')}`;
         return `<g class="${cls}" data-tid="${E(tb.id)}" transform="translate(${x} ${y})" tabindex="${dim ? -1 : 0}" role="button" aria-label="${E(label)}" aria-pressed="${selected}"><g class="hp-body">${selected ? `<circle r="${shape.r}" class="hp-ring"/>` : ''}<circle r="${shape.r - 8}" class="hp-halo"/>${Number(m.rot) === 90 && kind !== 'round' ? `<g transform="rotate(90)">${shape.svg}</g>` : shape.svg}<g class="hp-num"><circle r="15"/><text y="5" text-anchor="middle">${E(tb.number)}</text></g><text y="${kind === 'vip' ? 34 : 30}" text-anchor="middle" class="hp-cap">${E(tb.seats)} ${E(tr('kishi'))}</text></g>${badge}${o.onPano && tb.view_url ? `<g class="hp-360" transform="translate(${Math.round(shape.r * 0.72)} ${-Math.round(shape.r * 0.72)})" aria-hidden="true"><rect x="-21" y="-11" width="42" height="22" rx="11"/><text y="4" text-anchor="middle">360°</text></g>` : ''}</g>`;
@@ -262,7 +262,7 @@
     if (!chips.some(([z]) => z === keep.zone)) keep.zone = 'all';
     const scene = (d.scene || []).filter((s) => s.floor === o.floor);
     lock(keep.full);
-    const fullbar = keep.full ? `<div class="hp2d-fullbar">${o.logo ? `<img src="${E(o.logo)}" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async">` : '<span aria-hidden="true">🏛️</span>'}<b>${E(o.title || tr('Restoran'))} — ${E(tr('Zal xaritasi'))}</b><button type="button" class="hp2d-exit" data-full>✕ ${E(tr('Kichraytirish'))}</button></div>` : '';
+    const fullbar = keep.full ? `<div class="hp2d-fullbar">${o.logo ? `<img src="${E(o.logo)}" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async">` : '<span aria-hidden="true"></span>'}<b>${E(o.title || tr('Restoran'))} — ${E(tr('Zal xaritasi'))}</b><button type="button" class="hp2d-exit" data-full>✕ ${E(tr('Kichraytirish'))}</button></div>` : '';
     host.innerHTML = `<div class="hp2d${keep.full ? ' hp-full' : ''}" ${keep.full ? `role="dialog" aria-modal="true" aria-label="${E((o.title || '') + ' — ' + tr('Zal xaritasi'))}"` : ''}>${fullbar}${chips.length > 1 ? `<div class="hp2d-filters" role="group" aria-label="${E(tr('Zonalar'))}">${chips.map(([z, i, n]) => `<button type="button" data-zone="${z}" aria-pressed="${keep.zone === z}">${i} ${E(tr(n))}</button>`).join('')}</div>` : ''}
       <div class="hp2d-stage">${keep.full ? '' : `<button type="button" class="hp2d-fullbtn" data-full>⛶ ${E(tr('To‘liq ekran'))}</button>`}<div class="hp2d-tools"><button type="button" data-zoom="in" aria-label="${E(tr('Yaqinlashtirish'))}">+</button><button type="button" data-zoom="out" aria-label="${E(tr('Uzoqlashtirish'))}">−</button><button type="button" data-zoom="fit" aria-label="${E(tr('Butun zal'))}">⤢</button></div>
       <svg class="hp2d-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="${E(o.floor + '-' + tr('qavat zal sxemasi'))}">${defs}${floorRect(H)}${drawScene(scene, H)}${drawTables(d, tables, H, { ...o, zone: keep.zone })}</svg>
@@ -321,10 +321,10 @@
     const m = metaOf(d, tb),
       st = m.walkin ? { state: 'walkin' } : o.statusOf ? o.statusOf(tb) : { state: 'free' },
       zone = ZONES.find(([z]) => z === m.zone) || ZONES[1];
-    const status = st.state === 'walkin' ? `<p class="hp2d-status held">🚶 ${E(tr('Bu stol faqat restoranga kelgan (walk-in) mehmonlar uchun. Onlayn bron qilinmaydi.'))}</p>` : st.state === 'busy' ? `<p class="hp2d-status busy">🔒 ${E(tr('Tanlangan vaqtda band'))}${st.until ? ': ' + E(st.until) : ''}</p>` : st.state === 'held' ? `<p class="hp2d-status held">⏳ ${E(tr('Boshqa mijoz 5 daqiqaga ushlab turibdi'))}</p>` : `<p class="hp2d-status free">● ${E(tr('Tanlangan vaqtda bo‘sh'))}${st.later ? ' · ' + E(tr('boshqa vaqtda bron')) + ': ' + E(st.later) : ''}</p>`;
+    const status = st.state === 'walkin' ? `<p class="hp2d-status held">${E(tr('Bu stol faqat restoranga kelgan (walk-in) mehmonlar uchun. Onlayn bron qilinmaydi.'))}</p>` : st.state === 'busy' ? `<p class="hp2d-status busy">${E(tr('Tanlangan vaqtda band'))}${st.until ? ': ' + E(st.until) : ''}</p>` : st.state === 'held' ? `<p class="hp2d-status held">${E(tr('Boshqa mijoz 5 daqiqaga ushlab turibdi'))}</p>` : `<p class="hp2d-status free">● ${E(tr('Tanlangan vaqtda bo‘sh'))}${st.later ? ' · ' + E(tr('boshqa vaqtda bron')) + ': ' + E(st.later) : ''}</p>`;
     const blocked = st.state === 'busy' || st.state === 'held' || st.state === 'walkin';
     box.hidden = false;
-    box.innerHTML = `<article class="hp2d-card"><div class="hp2d-photo">${tb.image_url ? `<img src="${E(tb.image_url)}" alt="${E(tb.number + '-stol')}" loading="lazy" referrerpolicy="no-referrer">` : `<span>📷 ${E(tr('Stol rasmi hali qo‘shilmagan'))}</span>`}</div><div class="hp2d-card-body"><button type="button" class="hp2d-x" data-close aria-label="${E(tr('Yopish'))}">✕</button><h4>${E(tr('Stol'))} #${E(tb.number)} • ${capacity(Number(tb.seats) || 2)} ${E(tr('kishilik'))}</h4><p class="hp2d-zone">${zone[1]} ${E(tr(ZONE_NAME[m.zone] || 'Asosiy zal'))} · ${E(tb.floor)}-${E(tr('qavat'))}</p>${(m.tags || []).length ? `<div class="hp2d-tags">${m.tags.map((x) => `<span>${E(tr(TAGS[x]))}</span>`).join('')}</div>` : ''}${status}${tb.atmosphere ? `<p class="hp2d-note">${E(tb.atmosphere)}</p>` : ''}${o.onPano && tb.view_url ? `<button type="button" class="hp2d-360 p360-open" data-pano><span class="t360">360°</span> ${E(tr('360° ko‘rish'))}</button>` : ''}<button type="button" class="hp2d-choose" data-choose ${blocked ? 'disabled' : ''}>✅ ${E(tr(o.full || box.closest('.hp-full') ? 'Shu stolni bron qilish' : 'Shu stolni tanlash'))}</button></div></article>`;
+    box.innerHTML = `<article class="hp2d-card"><div class="hp2d-photo">${tb.image_url ? `<img src="${E(tb.image_url)}" alt="${E(tb.number + '-stol')}" loading="lazy" referrerpolicy="no-referrer">` : `<span>${E(tr('Stol rasmi hali qo‘shilmagan'))}</span>`}</div><div class="hp2d-card-body"><button type="button" class="hp2d-x" data-close aria-label="${E(tr('Yopish'))}">✕</button><h4>${E(tr('Stol'))} #${E(tb.number)} • ${capacity(Number(tb.seats) || 2)} ${E(tr('kishilik'))}</h4><p class="hp2d-zone">${zone[1]} ${E(tr(ZONE_NAME[m.zone] || 'Asosiy zal'))} · ${E(tb.floor)}-${E(tr('qavat'))}</p>${(m.tags || []).length ? `<div class="hp2d-tags">${m.tags.map((x) => `<span>${E(tr(TAGS[x]))}</span>`).join('')}</div>` : ''}${status}${tb.atmosphere ? `<p class="hp2d-note">${E(tb.atmosphere)}</p>` : ''}${o.onPano && tb.view_url ? `<button type="button" class="hp2d-360 p360-open" data-pano><span class="t360">360°</span> ${E(tr('360° ko‘rish'))}</button>` : ''}<button type="button" class="hp2d-choose" data-choose ${blocked ? 'disabled' : ''}>${E(tr(o.full || box.closest('.hp-full') ? 'Shu stolni bron qilish' : 'Shu stolni tanlash'))}</button></div></article>`;
     box.querySelector('[data-close]').onclick = () => {
       box.hidden = true;
       box.innerHTML = '';
@@ -368,12 +368,12 @@
       const st = tables.find((x) => sel?.t === 'table' && x.id === sel.id),
         si = scene.find((x) => sel?.t === 'item' && x.id === sel.id);
       lock(full);
-      host.innerHTML = `<div class="hp-editor${full ? ' hp-full' : ''}"><div class="hp-ed-head"><button type="button" class="quiet" data-back>← ${E(tr('Orqaga'))}</button><h2>🧭 ${E(tr('2D Zal konstruktori'))}</h2><button type="button" class="quiet" data-ed-full>${full ? '✕ ' + E(tr('Kichraytirish')) : '⛶ ' + E(tr('To‘liq ekran'))}</button><button type="button" class="primary" data-save ${busy ? 'disabled' : ''}>${busy ? E(tr('Saqlanmoqda…')) : '💾 ' + E(tr('Saqlash'))}${dirty ? ' •' : ''}</button></div>
+      host.innerHTML = `<div class="hp-editor${full ? ' hp-full' : ''}"><div class="hp-ed-head"><button type="button" class="quiet" data-back>← ${E(tr('Orqaga'))}</button><h2>${E(tr('2D Zal konstruktori'))}</h2><button type="button" class="quiet" data-ed-full>${full ? '✕ ' + E(tr('Kichraytirish')) : '⛶ ' + E(tr('To‘liq ekran'))}</button><button type="button" class="primary" data-save ${busy ? 'disabled' : ''}>${busy ? E(tr('Saqlanmoqda…')) : '' + E(tr('Saqlash'))}${dirty ? ' •' : ''}</button></div>
         <p class="muted">${E(tr('Stollarni va zal elementlarini barmoq yoki sichqoncha bilan suring. Stolni bosib shakli, sig‘imi, zonasi va qulayliklarini belgilang.'))}</p>
         ${d.floors > 1 ? `<div class="floor-tabs">${Array.from({ length: d.floors }, (_, i) => `<button type="button" data-ed-floor="${i + 1}" aria-pressed="${floor === i + 1}">${i + 1}-${E(tr('qavat'))}</button>`).join('')}</div>` : ''}
         <div class="hp-palette">${Object.entries(SCENE).map(([k, [i, n]]) => `<button type="button" data-add="${k}">${i} ${E(tr(n))}</button>`).join('')}</div>
         <div class="hp-ed-grid"><div class="hp2d-stage"><div class="hp2d-tools"><button type="button" data-zoom="in">+</button><button type="button" data-zoom="out">−</button><button type="button" data-zoom="fit">⤢</button></div><svg class="hp2d-svg hp-edit" viewBox="0 0 ${W} ${H}">${defs}${floorRect(H)}${drawScene(items, H)}${drawTables(d, list.map((tb) => ({ ...tb })), H, { selectedId: st?.id, statusOf: () => ({ state: 'free' }) }).replace(/data-tid/g, 'data-edit-tid data-tid')}</svg></div>
-        <div class="hp-ed-side">${st ? tableForm(st) : si ? `<h3>${SCENE[si.type][0]} ${E(tr(SCENE[si.type][1]))}</h3><p class="muted">${E(tr('Rejada surib joylashtiring.'))}</p><button type="button" class="quiet danger" data-del-item>🗑 ${E(tr('Olib tashlash'))}</button>` : `<p class="muted">${E(tr('Stol yoki elementni tanlang.'))}</p><p class="muted">${list.length} ${E(tr('ta stol'))} · ${items.length} ${E(tr('ta element'))}</p>${walkinSummary()}`}</div></div></div>`;
+        <div class="hp-ed-side">${st ? tableForm(st) : si ? `<h3>${SCENE[si.type][0]} ${E(tr(SCENE[si.type][1]))}</h3><p class="muted">${E(tr('Rejada surib joylashtiring.'))}</p><button type="button" class="quiet danger" data-del-item>${E(tr('Olib tashlash'))}</button>` : `<p class="muted">${E(tr('Stol yoki elementni tanlang.'))}</p><p class="muted">${list.length} ${E(tr('ta stol'))} · ${items.length} ${E(tr('ta element'))}</p>${walkinSummary()}`}</div></div></div>`;
       const svg = host.querySelector('svg');
       z = zoomable(svg, H, () => !!dragging);
       z.restore(view);
@@ -447,9 +447,9 @@
     const walkinSummary = () => {
       const n = tables.filter((tb) => tb.walkin).length,
         pct = tables.length ? Math.round((n / tables.length) * 100) : 0;
-      return `<p class="hp-ed-ratio">🚶 ${E(tr('Walk-in'))}: <b>${n} / ${tables.length}</b> ${E(tr('stol'))} (${pct}%) · ${E(tr('tavsiya ≈30%'))}</p>`;
+      return `<p class="hp-ed-ratio">${E(tr('Walk-in'))}: <b>${n} / ${tables.length}</b> ${E(tr('stol'))} (${pct}%) · ${E(tr('tavsiya ≈30%'))}</p>`;
     };
-    const tableForm = (tb) => `<form class="form hp-ed-form" data-ed-form><h3>${E(tb.number)}-${E(tr('stol'))}</h3><label>${E(tr('SIG‘IMI (KISHI)'))}<input name="seats" type="number" min="1" max="30" value="${E(tb.seats)}"></label><label>${E(tr('STOL SHAKLI'))}<select name="kind">${Object.entries(KIND_NAME).map(([k, n]) => `<option value="${k}" ${tb.kind === k ? 'selected' : ''}>${E(tr(n))}</option>`).join('')}</select></label><label>${E(tr('JOYLASHUV'))}<select name="zone">${Object.entries(ZONE_NAME).map(([k, n]) => `<option value="${k}" ${tb.zone === k ? 'selected' : ''}>${E(tr(n))}</option>`).join('')}</select></label><fieldset class="hp-ed-tags"><legend>${E(tr('Qulayliklar'))}</legend>${Object.entries(TAGS).map(([k, n]) => `<label class="check"><input type="checkbox" name="tag" value="${k}" ${(tb.tags || []).includes(k) ? 'checked' : ''}> ${E(tr(n))}</label>`).join('')}</fieldset><label class="check hp-ed-walkin"><input type="checkbox" name="walkin" ${tb.walkin ? 'checked' : ''}> 🚶 ${E(tr('Faqat jonli mehmonlar (Walk-in) uchun'))}</label><p class="muted">${E(tr('Bunday stol xaritada ko‘rinadi, lekin onlayn bron qilinmaydi — uni faqat hostess yoki ofitsiant restoranga kelgan mehmonga ochadi.'))}</p>${walkinSummary()}<p class="muted">${E(tr('Rasm va tavsifni “Rasm va tavsif” bo‘limida qo‘shasiz.'))}</p></form>`;
+    const tableForm = (tb) => `<form class="form hp-ed-form" data-ed-form><h3>${E(tb.number)}-${E(tr('stol'))}</h3><label>${E(tr('SIG‘IMI (KISHI)'))}<input name="seats" type="number" min="1" max="30" value="${E(tb.seats)}"></label><label>${E(tr('STOL SHAKLI'))}<select name="kind">${Object.entries(KIND_NAME).map(([k, n]) => `<option value="${k}" ${tb.kind === k ? 'selected' : ''}>${E(tr(n))}</option>`).join('')}</select></label><label>${E(tr('JOYLASHUV'))}<select name="zone">${Object.entries(ZONE_NAME).map(([k, n]) => `<option value="${k}" ${tb.zone === k ? 'selected' : ''}>${E(tr(n))}</option>`).join('')}</select></label><fieldset class="hp-ed-tags"><legend>${E(tr('Qulayliklar'))}</legend>${Object.entries(TAGS).map(([k, n]) => `<label class="check"><input type="checkbox" name="tag" value="${k}" ${(tb.tags || []).includes(k) ? 'checked' : ''}> ${E(tr(n))}</label>`).join('')}</fieldset><label class="check hp-ed-walkin"><input type="checkbox" name="walkin" ${tb.walkin ? 'checked' : ''}> ${E(tr('Faqat jonli mehmonlar (Walk-in) uchun'))}</label><p class="muted">${E(tr('Bunday stol xaritada ko‘rinadi, lekin onlayn bron qilinmaydi — uni faqat hostess yoki ofitsiant restoranga kelgan mehmonga ochadi.'))}</p>${walkinSummary()}<p class="muted">${E(tr('Rasm va tavsifni “Rasm va tavsif” bo‘limida qo‘shasiz.'))}</p></form>`;
     const bindForm = (tb) => {
       const f = host.querySelector('[data-ed-form]');
       f.onchange = () => {
@@ -470,7 +470,7 @@
       try {
         await call('/api/tables', 'POST', { action: 'arrange', restaurantId: o.restaurantId, tables: tables.map((tb) => ({ id: tb.id, x: tb.x, y: tb.y, seats: Number(tb.seats), kind: tb.kind, zone: tb.zone, tags: tb.tags || [], walkin: tb.walkin === true })), scene });
         dirty = false;
-        toast('✅ ' + tr('Zal xaritasi saqlandi.'));
+        toast('' + tr('Zal xaritasi saqlandi.'));
         o.onSaved?.();
       } catch (e) {
         toast(e.message);
@@ -486,8 +486,8 @@
   // ---------- 3D hall & 360° table views: calculator + request (owner), switch (admin), requests (admin) ----------
   /*
    * "3D zal va 360° ko‘rinish" (server: app/hall-layout.ts, /api/hall3d):
-   *   🔄 360° paket — up to 10 tables $100, up to 20 $200, up to 30 $300, +$10 for every table above 30;
-   *   🧊 3D zal — $10 per m² (100 m² = $1 000).
+   *   360° paket — up to 10 tables $100, up to 20 $200, up to 30 $300, +$10 for every table above 30;
+   *   3D zal — $10 per m² (100 m² = $1 000).
    * The owner picks a service, types the tables / m², sees the exact USD estimate at once and sends
    * "Ariza yuborish" (restaurant, owner phone, service, quantity and price → admin panel + admin Telegram).
    * RFHallPlan.pricing(host) shows the same calculator without the request (public partner page).
@@ -528,16 +528,16 @@
   function offerHtml(opts) {
     const { leads = [], restaurants = null, tables = 10, area = 100, submit = true, service = 'pano360' } = opts;
     const pend = (svc) => leads.find((l) => l.status === 'new' && (svc === 'pano360' ? l.package === 'pano360' : l.package !== 'pano360'));
-    const sentRow = (l) => (l ? `<p class="v3d-sent">✅ ${E(v('sent'))} <span>${E(leadLine(null, l))}</span></p>` : '');
+    const sentRow = (l) => (l ? `<p class="v3d-sent">${E(v('sent'))} <span>${E(leadLine(null, l))}</span></p>` : '');
     return `<div class="v3d" data-v3d data-service="${service}">
-<div class="v3d-head"><p class="eyebrow">✨ VIP</p><h3>${E(v('title'))}</h3><p class="muted">${E(v('sub'))}</p></div>
+<div class="v3d-head"><p class="eyebrow">VIP</p><h3>${E(v('title'))}</h3><p class="muted">${E(v('sub'))}</p></div>
 <div class="v3d-pick" role="radiogroup" aria-label="${E(v('title'))}"><label class="v3d-opt"><input type="radio" name="v3dService" value="pano360" ${service === 'pano360' ? 'checked' : ''}><span class="v3d-ico">${I360}</span><span><b>${E(v('pano'))}</b><small>${E(v('panoSub'))}</small></span></label><label class="v3d-opt"><input type="radio" name="v3dService" value="hall3d" ${service === 'hall3d' ? 'checked' : ''}><span class="v3d-ico">${ICUBE}</span><span><b>${E(v('hall'))}</b><small>${E(v('hallSub'))}</small></span></label></div>
 <form class="form v3d-form" data-v3d-form novalidate>
 ${restaurants && restaurants.length > 1 ? `<label>${E(v('rest'))}<select name="restaurantId">${restaurants.map((r) => `<option value="${E(r.id)}">${E(r.name)}</option>`).join('')}</select></label>` : ''}
-<div class="v3d-pane" data-pane="pano360"><label>${E(v('tables'))}<input name="tables" type="number" inputmode="numeric" min="1" max="500" step="1" value="${E(tables)}"></label><ul class="v3d-tiers">${PANO.map(([up, price]) => `<li data-tier="${up}"><span>${E(v('tier')(up))}</span><b>${usd(price)}</b></li>`).join('')}<li data-tier="extra"><span>${E(v('extra'))}</span><b>+$${PANO_EXTRA}</b></li></ul><p class="v3d-note">📱 ${E(v('free'))}</p>${submit ? sentRow(pend('pano360')) : ''}</div>
+<div class="v3d-pane" data-pane="pano360"><label>${E(v('tables'))}<input name="tables" type="number" inputmode="numeric" min="1" max="500" step="1" value="${E(tables)}"></label><ul class="v3d-tiers">${PANO.map(([up, price]) => `<li data-tier="${up}"><span>${E(v('tier')(up))}</span><b>${usd(price)}</b></li>`).join('')}<li data-tier="extra"><span>${E(v('extra'))}</span><b>+$${PANO_EXTRA}</b></li></ul><p class="v3d-note">${E(v('free'))}</p>${submit ? sentRow(pend('pano360')) : ''}</div>
 <div class="v3d-pane" data-pane="hall3d"><label>${E(v('area'))}<input name="area" type="number" inputmode="numeric" min="10" max="5000" step="1" value="${E(area)}"></label>${submit ? sentRow(pend('hall3d')) : ''}</div>
 <div class="v3d-est" aria-live="polite"><span>${E(v('est'))}</span><b data-v3d-usd>$0</b><small data-v3d-calc></small></div>
-${submit ? `<details class="v3d-more"><summary>${E(v('phone'))} · ${E(v('note'))}</summary><label>${E(v('phone'))}<input name="phone" type="tel" inputmode="tel" maxlength="20" placeholder="${E(v('phonePh'))}"></label><label>${E(v('note'))}<textarea name="note" rows="2" maxlength="500"></textarea></label></details><button class="primary v3d-send" type="submit">✨ ${E(v('send'))}</button>${partner3d()}` : `<p class="muted v3d-partner">${E(v('partner'))}</p>${partner3d()}`}
+${submit ? `<details class="v3d-more"><summary>${E(v('phone'))} · ${E(v('note'))}</summary><label>${E(v('phone'))}<input name="phone" type="tel" inputmode="tel" maxlength="20" placeholder="${E(v('phonePh'))}"></label><label>${E(v('note'))}<textarea name="note" rows="2" maxlength="500"></textarea></label></details><button class="primary v3d-send" type="submit">${E(v('send'))}</button>${partner3d()}` : `<p class="muted v3d-partner">${E(v('partner'))}</p>${partner3d()}`}
 </form></div>`;
   }
   function bindOffer(host, restaurantId, opts = {}) {
@@ -580,7 +580,7 @@ ${submit ? `<details class="v3d-more"><summary>${E(v('phone'))} · ${E(v('note')
       const s = svc();
       try {
         const res = await call('/api/hall3d', 'POST', { action: 'lead', restaurantId: f.elements.restaurantId?.value || restaurantId, service: s, ...(s === 'pano360' ? { tables: Number(f.elements.tables.value) } : { area: Number(f.elements.area.value) }), phone: f.elements.phone.value.trim(), note: f.elements.note.value.trim() });
-        toast('✅ ' + v('sent'));
+        toast('' + v('sent'));
         const leads = [res.lead, ...(opts.leads || [])];
         host.innerHTML = offerHtml({ ...opts, leads, service: s, tables: f.elements.tables.value, area: f.elements.area.value });
         bindOffer(host, restaurantId, { ...opts, leads });
@@ -602,20 +602,20 @@ ${submit ? `<details class="v3d-more"><summary>${E(v('phone'))} · ${E(v('note')
     }
     host.hidden = false;
     if (user?.role === 'admin') {
-      host.innerHTML = `<h3>🧊 ${E(tr('3D Zal (VIP xizmat)'))}</h3>${s.lead ? `<p class="notice">📩 ${E(tr('Ochiq ariza'))}: ${E(leadLine(s.packages, s.lead))}${s.lead.package === 'area' || s.lead.package === 'pano360' ? '' : ' · ' + sum(s.lead.price)} · ${E(s.lead.phone || '—')}${s.lead.note ? ' · ' + E(s.lead.note) : ''}</p>` : ''}<form class="form hall3d-admin" data-hall3d-admin><label class="switch-row"><input type="checkbox" name="enabled" ${s.hall3d.enabled ? 'checked' : ''}><span class="hall3d-switch" data-on="🟢 ${E(tr('3D Zal Yoqilgan'))}" data-off="⚪ ${E(tr('2D Standart Sxema'))}"></span></label><label>${E(tr('3D MODEL / KONFIGURATSIYA (https havola yoki izoh)'))}<textarea name="config" maxlength="2000" rows="3" placeholder="https://…/hall.glb">${E(s.hall3d.config || '')}</textarea></label><button class="primary" type="submit">${E(tr('Saqlash'))}</button></form>`;
+      host.innerHTML = `<h3>${E(tr('3D Zal (VIP xizmat)'))}</h3>${s.lead ? `<p class="notice">${E(tr('Ochiq ariza'))}: ${E(leadLine(s.packages, s.lead))}${s.lead.package === 'area' || s.lead.package === 'pano360' ? '' : ' · ' + sum(s.lead.price)} · ${E(s.lead.phone || '—')}${s.lead.note ? ' · ' + E(s.lead.note) : ''}</p>` : ''}<form class="form hall3d-admin" data-hall3d-admin><label class="switch-row"><input type="checkbox" name="enabled" ${s.hall3d.enabled ? 'checked' : ''}><span class="hall3d-switch" data-on="${E(tr('3D Zal Yoqilgan'))}" data-off="${E(tr('2D Standart Sxema'))}"></span></label><label>${E(tr('3D MODEL / KONFIGURATSIYA (https havola yoki izoh)'))}<textarea name="config" maxlength="2000" rows="3" placeholder="https://…/hall.glb">${E(s.hall3d.config || '')}</textarea></label><button class="primary" type="submit">${E(tr('Saqlash'))}</button></form>`;
       const f = host.querySelector('[data-hall3d-admin]');
       f.onsubmit = async (e) => {
         e.preventDefault();
         try {
           const res = await call('/api/hall3d', 'POST', { action: 'set', restaurantId: r.id, enabled: f.elements.enabled.checked, config: f.elements.config.value });
-          toast(res.hall3d.enabled ? '🟢 ' + tr('3D Zal Yoqilgan') : '⚪ ' + tr('2D Standart Sxema'));
+          toast(res.hall3d.enabled ? '' + tr('3D Zal Yoqilgan') : '' + tr('2D Standart Sxema'));
         } catch (err) {
           toast(err.message);
         }
       };
       return;
     }
-    host.innerHTML = `${s.hall3d.enabled ? `<p class="hall3d-on">✨ ${E(v('on3d'))}</p>` : ''}${offerHtml({ leads: s.leads || (s.lead ? [s.lead] : []), ...defaults(r) })}`;
+    host.innerHTML = `${s.hall3d.enabled ? `<p class="hall3d-on">${E(v('on3d'))}</p>` : ''}${offerHtml({ leads: s.leads || (s.lead ? [s.lead] : []), ...defaults(r) })}`;
     bindOffer(host, r.id, { submit: true, leads: s.leads || [], ...defaults(r) });
   }
   async function upsell(host, restaurants) {
@@ -657,7 +657,7 @@ ${submit ? `<details class="v3d-more"><summary>${E(v('phone'))} · ${E(v('note')
     } catch {}
     if (typeof state !== 'undefined' && seq !== state.seq) return;
     const o = { submit: true, leads: s.leads || [], restaurants: own.length > 1 ? [first, ...own.filter((r) => r !== first)] : null, ...defaults(first) };
-    host.innerHTML = `${s.hall3d?.enabled ? `<p class="hall3d-on">✨ ${E(v('on3d'))}</p>` : ''}${offerHtml(o)}`;
+    host.innerHTML = `${s.hall3d?.enabled ? `<p class="hall3d-on">${E(v('on3d'))}</p>` : ''}${offerHtml(o)}`;
     bindOffer(host, first.id, o);
   }
   async function leads(host) {
@@ -666,11 +666,11 @@ ${submit ? `<details class="v3d-more"><summary>${E(v('phone'))} · ${E(v('note')
     try {
       s = await call('/api/hall3d');
     } catch (e) {
-      host.innerHTML = `<h3>🧊 ${E(v('leads'))}</h3><p class="form-message">${E(e.message)}</p>`;
+      host.innerHTML = `<h3>${E(v('leads'))}</h3><p class="form-message">${E(e.message)}</p>`;
       return;
     }
     const draw = () => {
-      host.innerHTML = `<h3>🧊 ${E(v('leads'))}</h3>${s.leads.length ? `<ul class="hall3d-leads">${s.leads.map((l) => `<li class="${l.status}"><div><span class="v3d-tag ${l.package === 'pano360' ? 'pano' : 'hall'}">${l.package === 'pano360' ? '🔄 360°' : '🧊 3D'}</span> <b>${E(l.restaurantName)}</b> · ${E(leadLine(s.packages, l))}${l.package === 'area' || l.package === 'pano360' ? '' : ` · <strong>${sum(l.price)}</strong>`}<br><small>${E(new Date(l.createdAt).toLocaleString())} · 📱 ${E(l.phone || '—')}${l.note ? ' · 📝 ' + E(l.note) : ''}</small></div><button type="button" class="quiet" data-mark="${E(l.id)}" data-status="${l.status === 'new' ? 'done' : 'new'}">${l.status === 'new' ? '✅ ' + E(v('done')) : '↩ ' + E(v('reopen'))}</button></li>`).join('')}</ul><p class="muted">${E(tr('3D zalni yoqish: Restoranlarni boshqarish → restoran → “3D Zal (VIP xizmat)”.'))}</p>` : `<p class="muted">${E(v('none'))}</p>`}`;
+      host.innerHTML = `<h3>${E(v('leads'))}</h3>${s.leads.length ? `<ul class="hall3d-leads">${s.leads.map((l) => `<li class="${l.status}"><div><span class="v3d-tag ${l.package === 'pano360' ? 'pano' : 'hall'}">${l.package === 'pano360' ? '360°' : '3D'}</span> <b>${E(l.restaurantName)}</b> · ${E(leadLine(s.packages, l))}${l.package === 'area' || l.package === 'pano360' ? '' : ` · <strong>${sum(l.price)}</strong>`}<br><small>${E(new Date(l.createdAt).toLocaleString())} · ${E(l.phone || '—')}${l.note ? ' · ' + E(l.note) : ''}</small></div><button type="button" class="quiet" data-mark="${E(l.id)}" data-status="${l.status === 'new' ? 'done' : 'new'}">${l.status === 'new' ? '' + E(v('done')) : '' + E(v('reopen'))}</button></li>`).join('')}</ul><p class="muted">${E(tr('3D zalni yoqish: Restoranlarni boshqarish → restoran → “3D Zal (VIP xizmat)”.'))}</p>` : `<p class="muted">${E(v('none'))}</p>`}`;
       host.querySelectorAll('[data-mark]').forEach(
         (b) =>
           (b.onclick = async () => {

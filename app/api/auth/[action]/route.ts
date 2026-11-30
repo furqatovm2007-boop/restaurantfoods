@@ -14,7 +14,7 @@ export async function POST(request:Request){try{const b=await body(request);cons
 // Sign-in with Telegram does not depend on the email/SMS provider (see app/telegram-login.ts).
 if(action==='telegram-start'){await throttle('tg-login:'+request.headers.get('cf-connecting-ip'),20);return json(await startTelegramLogin())}
 // One tap on a remembered device (HttpOnly device key, see app/telegram-login.ts); forgetting it is explicit.
-// The bot's "🚀 Saytga kirish" button: a one-time link that signs in the browser that opens it.
+// The bot's "Saytga kirish" button: a one-time link that signs in the browser that opens it.
 if(action==='telegram-magic'){sameOrigin(request);await throttle('tg-magic:'+request.headers.get('cf-connecting-ip'),30);return json(await magicLogin(b.code))}
 // Telegram Mini App: zero-click sign-in from Telegram's signed launch data, and the phone via Telegram's "share contact".
 if(action==='telegram-webapp'){sameOrigin(request);await throttle('tg-webapp:'+request.headers.get('cf-connecting-ip'),60);return json(await webAppLogin(b.initData))}

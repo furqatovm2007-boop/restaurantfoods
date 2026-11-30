@@ -79,7 +79,7 @@ export function cleanDecoration(input: any, id: string): Decoration {
 }
 
 /** The booking line for a chosen decoration (id prefixed so it never clashes with a dish). */
-export const decorationLine = (d: Decoration, quantity = 1, note = '') => ({ id: 'decor:' + d.id, name: '🎀 ' + d.name, price: d.price, quantity, ...(note ? { note } : {}) });
+export const decorationLine = (d: Decoration, quantity = 1, note = '') => ({ id: 'decor:' + d.id, name: '' + d.name, price: d.price, quantity, ...(note ? { note } : {}) });
 
 /**
  * Several decorations for one booking: [{ id, quantity 1–10 }] (at most 20 different items, switched-on ones

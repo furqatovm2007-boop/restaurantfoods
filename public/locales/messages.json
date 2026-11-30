@@ -1399,20 +1399,20 @@
     "ru": "Точная точка на карте ещё не указана.",
     "en": "An exact map location has not been set yet."
   },
-  "Manzilni xaritadan qidirish ↗": {
-    "uz": "Manzilni xaritadan qidirish ↗",
-    "ru": "Найти адрес на карте ↗",
-    "en": "Find address on map ↗"
+  "Manzilni xaritadan qidirish": {
+    "uz": "Manzilni xaritadan qidirish",
+    "ru": "Найти адрес на карте",
+    "en": "Find address on map"
   },
   "Joylashuv xaritasi": {
     "uz": "Joylashuv xaritasi",
     "ru": "Карта расположения",
     "en": "Location map"
   },
-  "Yo‘nalishni ochish ↗": {
-    "uz": "Yo‘nalishni ochish ↗",
-    "ru": "Открыть маршрут ↗",
-    "en": "Open directions ↗"
+  "Yo‘nalishni ochish": {
+    "uz": "Yo‘nalishni ochish",
+    "ru": "Открыть маршрут",
+    "en": "Open directions"
   },
   "Kuryer profili kerak": {
     "uz": "Kuryer profili kerak",
@@ -1726,8 +1726,8 @@
   },
   "-qavat": {
     "uz": "-qavat",
-    "ru": " этаж",
-    "en": " floor"
+    "ru": "этаж",
+    "en": "floor"
   },
   "-QAVAT · BO‘SH JOYNI BOSING": {
     "uz": "-QAVAT · BO‘SH JOYNI BOSING",
@@ -2046,8 +2046,8 @@
   },
   "-qavat ·": {
     "uz": "-qavat ·",
-    "ru": " этаж ·",
-    "en": " floor ·"
+    "ru": "этаж ·",
+    "en": "floor ·"
   },
   "kishilik": {
     "uz": "kishilik",
@@ -2136,8 +2136,8 @@
   },
   "-qavat /": {
     "uz": "-qavat /",
-    "ru": " этаж /",
-    "en": " floor /"
+    "ru": "этаж /",
+    "en": "floor /"
   },
   "Stol band qilish": {
     "uz": "Stol band qilish",
@@ -3859,10 +3859,10 @@
     "ru": "Изучите меню, посмотрите зал и выберите время визита.",
     "en": "Browse the menu, explore the floor plan and choose your visit time."
   },
-  "Restoran tanlash ↗": {
-    "uz": "Restoran tanlash ↗",
-    "ru": "Выбрать ресторан ↗",
-    "en": "Choose a restaurant ↗"
+  "Restoran tanlash": {
+    "uz": "Restoran tanlash",
+    "ru": "Выбрать ресторан",
+    "en": "Choose a restaurant"
   },
   "Topilgan restoranlar": {
     "uz": "Topilgan restoranlar",
@@ -4134,10 +4134,10 @@
     "ru": "Обновить webhook",
     "en": "Update webhook"
   },
-  "✅ Telegram ulangan. Yangi bronlar shu chatga keladi.": {
-    "uz": "✅ Telegram ulangan. Yangi bronlar shu chatga keladi.",
-    "ru": "✅ Telegram подключён. Новые брони приходят в этот чат.",
-    "en": "✅ Telegram connected. New bookings arrive in that chat."
+  "Telegram ulangan. Yangi bronlar shu chatga keladi.": {
+    "uz": "Telegram ulangan. Yangi bronlar shu chatga keladi.",
+    "ru": "Telegram подключён. Новые брони приходят в этот чат.",
+    "en": "Telegram connected. New bookings arrive in that chat."
   },
   "Yangi bronlarni Telegram’da “Tasdiqlash / Bekor qilish” tugmalari bilan oling.": {
     "uz": "Yangi bronlarni Telegram’da “Tasdiqlash / Bekor qilish” tugmalari bilan oling.",
@@ -4409,10 +4409,10 @@
     "ru": "РЕСТОРАН",
     "en": "RESTAURANT"
   },
-  "⚠️ Muhim qoida:": {
-    "uz": "⚠️ Muhim qoida:",
-    "ru": "⚠️ Важное правило:",
-    "en": "⚠️ Important rule:"
+  "Muhim qoida:": {
+    "uz": "Muhim qoida:",
+    "ru": "Важное правило:",
+    "en": "Important rule:"
   },
   "Bron qilingan joyni belgilangan vaqtdan kamida 2 soat oldin bekor qilish mumkin. Belgilangan vaqtga 2 soatdan kam vaqt qolganda bronni bekor qilib bo‘lmaydi.": {
     "uz": "Bron qilingan joyni belgilangan vaqtdan kamida 2 soat oldin bekor qilish mumkin. Belgilangan vaqtga 2 soatdan kam vaqt qolganda bronni bekor qilib bo‘lmaydi.",
@@ -4424,10 +4424,10 @@
     "ru": "До брони меньше 2 часов — отменить нельзя.",
     "en": "Less than 2 hours left — it can no longer be cancelled."
   },
-  "🔴 Bu stolga hozir mijoz o‘tirgan, boshqa stol yoki vaqt tanlang. Keyingi 2 soatga bron qilib bo‘lmaydi.": {
-    "uz": "🔴 Bu stolga hozir mijoz o‘tirgan, boshqa stol yoki vaqt tanlang. Keyingi 2 soatga bron qilib bo‘lmaydi.",
-    "ru": "🔴 За этим столом сейчас сидят гости — выберите другой стол или время. На ближайшие 2 часа забронировать нельзя.",
-    "en": "🔴 Guests are sitting at this table now — choose another table or time. It can’t be booked for the next 2 hours."
+  "Bu stolga hozir mijoz o‘tirgan, boshqa stol yoki vaqt tanlang. Keyingi 2 soatga bron qilib bo‘lmaydi.": {
+    "uz": "Bu stolga hozir mijoz o‘tirgan, boshqa stol yoki vaqt tanlang. Keyingi 2 soatga bron qilib bo‘lmaydi.",
+    "ru": "За этим столом сейчас сидят гости — выберите другой стол или время. На ближайшие 2 часа забронировать нельзя.",
+    "en": "Guests are sitting at this table now — choose another table or time. It can’t be booked for the next 2 hours."
   },
   "Bu stolga hozir mijoz o‘tirgan, boshqa stol yoki vaqt tanlang.": {
     "uz": "Bu stolga hozir mijoz o‘tirgan, boshqa stol yoki vaqt tanlang.",
@@ -4529,10 +4529,10 @@
     "ru": "Ранее не приходил",
     "en": "Previous no-shows"
   },
-  "🔔 Bo‘shashi bilan xabar berish (navbatga yozilish)": {
-    "uz": "🔔 Bo‘shashi bilan xabar berish (navbatga yozilish)",
-    "ru": "🔔 Сообщить, когда освободится (встать в очередь)",
-    "en": "🔔 Notify me when it’s free (join the queue)"
+  "Bo‘shashi bilan xabar berish (navbatga yozilish)": {
+    "uz": "Bo‘shashi bilan xabar berish (navbatga yozilish)",
+    "ru": "Сообщить, когда освободится (встать в очередь)",
+    "en": "Notify me when it’s free (join the queue)"
   },
   "Telegram ulangan.": {
     "uz": "Telegram ulangan.",
@@ -4544,20 +4544,20 @@
     "ru": "Коды подтверждения и уведомления о бронях приходят в Telegram.",
     "en": "Verification codes and booking updates arrive in Telegram."
   },
-  "Botda “📱 Raqamni yuborish” tugmasini bosing.": {
-    "uz": "Botda “📱 Raqamni yuborish” tugmasini bosing.",
-    "ru": "Нажмите в боте кнопку «📱 Raqamni yuborish».",
-    "en": "Tap “📱 Raqamni yuborish” in the bot."
+  "Botda “ Raqamni yuborish” tugmasini bosing.": {
+    "uz": "Botda “ Raqamni yuborish” tugmasini bosing.",
+    "ru": "Нажмите в боте кнопку « Raqamni yuborish».",
+    "en": "Tap “ Raqamni yuborish” in the bot."
   },
   "Telegram’ni uzish": {
     "uz": "Telegram’ni uzish",
     "ru": "Отключить Telegram",
     "en": "Disconnect Telegram"
   },
-  "Raqamingizni bepul tasdiqlang: bot “📱 Raqamni yuborish” tugmasini so‘raydi. Keyin kodlar va bron xabarlari shu yerga keladi.": {
-    "uz": "Raqamingizni bepul tasdiqlang: bot “📱 Raqamni yuborish” tugmasini so‘raydi. Keyin kodlar va bron xabarlari shu yerga keladi.",
-    "ru": "Подтвердите номер бесплатно: бот попросит нажать «📱 Raqamni yuborish». Затем коды и уведомления о бронях будут приходить туда.",
-    "en": "Verify your number for free: the bot asks you to tap “📱 Raqamni yuborish”. Codes and booking updates then arrive there."
+  "Raqamingizni bepul tasdiqlang: bot “ Raqamni yuborish” tugmasini so‘raydi. Keyin kodlar va bron xabarlari shu yerga keladi.": {
+    "uz": "Raqamingizni bepul tasdiqlang: bot “ Raqamni yuborish” tugmasini so‘raydi. Keyin kodlar va bron xabarlari shu yerga keladi.",
+    "ru": "Подтвердите номер бесплатно: бот попросит нажать « Raqamni yuborish». Затем коды и уведомления о бронях будут приходить туда.",
+    "en": "Verify your number for free: the bot asks you to tap “ Raqamni yuborish”. Codes and booking updates then arrive there."
   },
   "Telegram orqali tasdiqlash": {
     "uz": "Telegram orqali tasdiqlash",
@@ -4569,10 +4569,10 @@
     "ru": "Номер подтверждён через Telegram.",
     "en": "Number verified via Telegram."
   },
-  "Telegram’da “Start”, keyin “📱 Raqamni yuborish” tugmasini bosing. Bu sahifa o‘zi yangilanadi.": {
-    "uz": "Telegram’da “Start”, keyin “📱 Raqamni yuborish” tugmasini bosing. Bu sahifa o‘zi yangilanadi.",
-    "ru": "В Telegram нажмите «Start», затем «📱 Raqamni yuborish». Страница обновится сама.",
-    "en": "In Telegram tap “Start”, then “📱 Raqamni yuborish”. This page updates by itself."
+  "Telegram’da “Start”, keyin “ Raqamni yuborish” tugmasini bosing. Bu sahifa o‘zi yangilanadi.": {
+    "uz": "Telegram’da “Start”, keyin “ Raqamni yuborish” tugmasini bosing. Bu sahifa o‘zi yangilanadi.",
+    "ru": "В Telegram нажмите «Start», затем « Raqamni yuborish». Страница обновится сама.",
+    "en": "In Telegram tap “Start”, then “ Raqamni yuborish”. This page updates by itself."
   },
   "Kod Telegram’ga yuborildi.": {
     "uz": "Kod Telegram’ga yuborildi.",
@@ -4659,10 +4659,10 @@
     "ru": "Telegram webhook обновлён.",
     "en": "Telegram webhook updated."
   },
-  "Raqamingizni bepul tasdiqlang: bot “📱 Raqamni yuborish” tugmasini so‘raydi va darhol tasdiqlash kodini yuboradi.": {
-    "uz": "Raqamingizni bepul tasdiqlang: bot “📱 Raqamni yuborish” tugmasini so‘raydi va darhol tasdiqlash kodini yuboradi.",
-    "ru": "Подтвердите номер бесплатно: бот попросит нажать «📱 Raqamni yuborish» и сразу пришлёт код подтверждения.",
-    "en": "Verify your number for free: the bot asks you to tap “📱 Raqamni yuborish” and sends a code right away."
+  "Raqamingizni bepul tasdiqlang: bot “ Raqamni yuborish” tugmasini so‘raydi va darhol tasdiqlash kodini yuboradi.": {
+    "uz": "Raqamingizni bepul tasdiqlang: bot “ Raqamni yuborish” tugmasini so‘raydi va darhol tasdiqlash kodini yuboradi.",
+    "ru": "Подтвердите номер бесплатно: бот попросит нажать « Raqamni yuborish» и сразу пришлёт код подтверждения.",
+    "en": "Verify your number for free: the bot asks you to tap “ Raqamni yuborish” and sends a code right away."
   },
   "Kod Telegram’ga yuborildi": {
     "uz": "Kod Telegram’ga yuborildi",
@@ -4674,10 +4674,10 @@
     "ru": "КОД ПОДТВЕРЖДЕНИЯ",
     "en": "VERIFICATION CODE"
   },
-  "Telegram’da “Start”, keyin “📱 Raqamni yuborish” tugmasini bosing. Kod kelgach shu yerga kiriting.": {
-    "uz": "Telegram’da “Start”, keyin “📱 Raqamni yuborish” tugmasini bosing. Kod kelgach shu yerga kiriting.",
-    "ru": "В Telegram нажмите «Start», затем «📱 Raqamni yuborish». Когда придёт код, введите его здесь.",
-    "en": "In Telegram tap “Start”, then “📱 Raqamni yuborish”. Enter the code here when it arrives."
+  "Telegram’da “Start”, keyin “ Raqamni yuborish” tugmasini bosing. Kod kelgach shu yerga kiriting.": {
+    "uz": "Telegram’da “Start”, keyin “ Raqamni yuborish” tugmasini bosing. Kod kelgach shu yerga kiriting.",
+    "ru": "В Telegram нажмите «Start», затем « Raqamni yuborish». Когда придёт код, введите его здесь.",
+    "en": "In Telegram tap “Start”, then “ Raqamni yuborish”. Enter the code here when it arrives."
   },
   "Jarima": {
     "uz": "Jarima",
@@ -4769,10 +4769,10 @@
     "ru": "Я ознакомлен с правилами: при поздней отмене или неявке штраф автоматически спишется с привязанной карты.",
     "en": "I have read the rules: if I cancel late or do not come, the penalty is charged automatically to my linked card."
   },
-  "💳 Kartani ulash": {
-    "uz": "💳 Kartani ulash",
-    "ru": "💳 Привязать карту",
-    "en": "💳 Link card"
+  "Kartani ulash": {
+    "uz": "Kartani ulash",
+    "ru": "Привязать карту",
+    "en": "Link card"
   },
   "Bron vaqtiga 2 soatdan kam qoldi — ilova orqali bekor qilib bo‘lmaydi. Bekor qilish uchun restoranga qo‘ng‘iroq qiling; kelishilgan jarima kartangizdan yechiladi.": {
     "uz": "Bron vaqtiga 2 soatdan kam qoldi — ilova orqali bekor qilib bo‘lmaydi. Bekor qilish uchun restoranga qo‘ng‘iroq qiling; kelishilgan jarima kartangizdan yechiladi.",
@@ -4939,15 +4939,15 @@
     "ru": "Найти места",
     "en": "Find seats"
   },
-  "👥 KATTA KOMPANIYA UCHUN JOY (KISHI)": {
-    "uz": "👥 KATTA KOMPANIYA UCHUN JOY (KISHI)",
-    "ru": "👥 МЕСТО ДЛЯ БОЛЬШОЙ КОМПАНИИ (ЧЕЛОВЕК)",
-    "en": "👥 SEATS FOR A LARGE GROUP (PEOPLE)"
+  "KATTA KOMPANIYA UCHUN JOY (KISHI)": {
+    "uz": "KATTA KOMPANIYA UCHUN JOY (KISHI)",
+    "ru": "МЕСТО ДЛЯ БОЛЬШОЙ КОМПАНИИ (ЧЕЛОВЕК)",
+    "en": "SEATS FOR A LARGE GROUP (PEOPLE)"
   },
-  "👁 Stoldan ko‘rinish": {
-    "uz": "👁 Stoldan ko‘rinish",
-    "ru": "👁 Вид со стола",
-    "en": "👁 View from the table"
+  "Stoldan ko‘rinish": {
+    "uz": "Stoldan ko‘rinish",
+    "ru": "Вид со стола",
+    "en": "View from the table"
   },
   "Call AI holati": {
     "uz": "Call AI holati",
@@ -5239,10 +5239,10 @@
     "ru": "Привязать через Telegram",
     "en": "Link with Telegram"
   },
-  "Telegram’da “Start”, keyin “📱 Raqamni yuborish” tugmasini bosing.": {
-    "uz": "Telegram’da “Start”, keyin “📱 Raqamni yuborish” tugmasini bosing.",
-    "ru": "В Telegram нажмите «Start», затем «📱 Отправить номер».",
-    "en": "In Telegram tap “Start”, then “📱 Share number”."
+  "Telegram’da “Start”, keyin “ Raqamni yuborish” tugmasini bosing.": {
+    "uz": "Telegram’da “Start”, keyin “ Raqamni yuborish” tugmasini bosing.",
+    "ru": "В Telegram нажмите «Start», затем « Отправить номер».",
+    "en": "In Telegram tap “Start”, then “ Share number”."
   },
   "Raqam tasdiqlangach shu sahifa o‘zi kiradi.": {
     "uz": "Raqam tasdiqlangach shu sahifa o‘zi kiradi.",
@@ -5269,10 +5269,10 @@
     "ru": "Мои платежи и карты",
     "en": "My payments and cards"
   },
-  "📱 Telefon raqami (+998)": {
-    "uz": "📱 Telefon raqami (+998)",
-    "ru": "📱 Номер телефона (+998)",
-    "en": "📱 Phone number (+998)"
+  "Telefon raqami (+998)": {
+    "uz": "Telefon raqami (+998)",
+    "ru": "Номер телефона (+998)",
+    "en": "Phone number (+998)"
   },
   "Tezkor filtrlar": {
     "uz": "Tezkor filtrlar",
@@ -5614,75 +5614,45 @@
     "ru": "Возьмите заказ во вкладке «Новые заказы».",
     "en": "Take one from “New orders”."
   },
-  "⚙️ Sozlamalar": {
-    "uz": "⚙️ Sozlamalar",
-    "ru": "⚙️ Настройки",
-    "en": "⚙️ Settings"
+  "Tug‘ilgan kun CRM": {
+    "uz": "Tug‘ilgan kun CRM",
+    "ru": "CRM дней рождения",
+    "en": "Birthday CRM"
   },
-  "✅ Yetkazib berdim": {
-    "uz": "✅ Yetkazib berdim",
-    "ru": "✅ Доставил",
-    "en": "✅ Delivered"
+  "Xodimlar": {
+    "uz": "Xodimlar",
+    "ru": "Сотрудники",
+    "en": "Staff"
   },
-  "🍽 Menyu": {
-    "uz": "🍽 Menyu",
-    "ru": "🍽 Меню",
-    "en": "🍽 Menu"
+  "Dashboard": {
+    "uz": "Dashboard",
+    "ru": "Обзор",
+    "en": "Overview"
   },
-  "🎂 Tug‘ilgan kun CRM": {
-    "uz": "🎂 Tug‘ilgan kun CRM",
-    "ru": "🎂 CRM дней рождения",
-    "en": "🎂 Birthday CRM"
+  "Oldim — yo‘lga chiqdim": {
+    "uz": "Oldim — yo‘lga chiqdim",
+    "ru": "Забрал — в пути",
+    "en": "Picked up — on my way"
   },
-  "👥 Xodimlar": {
-    "uz": "👥 Xodimlar",
-    "ru": "👥 Сотрудники",
-    "en": "👥 Staff"
+  "Smart Vision": {
+    "uz": "Smart Vision",
+    "ru": "Smart Vision",
+    "en": "Smart Vision"
   },
-  "💎 Tariflar": {
-    "uz": "💎 Tariflar",
-    "ru": "💎 Тарифы",
-    "en": "💎 Plans"
+  "Olaman": {
+    "uz": "Olaman",
+    "ru": "Беру",
+    "en": "Take it"
   },
-  "📅 Bronlar": {
-    "uz": "📅 Bronlar",
-    "ru": "📅 Брони",
-    "en": "📅 Bookings"
+  "AI Analitika": {
+    "uz": "AI Analitika",
+    "ru": "AI-аналитика",
+    "en": "AI analytics"
   },
-  "📊 Dashboard": {
-    "uz": "📊 Dashboard",
-    "ru": "📊 Обзор",
-    "en": "📊 Overview"
-  },
-  "📦 Oldim — yo‘lga chiqdim": {
-    "uz": "📦 Oldim — yo‘lga chiqdim",
-    "ru": "📦 Забрал — в пути",
-    "en": "📦 Picked up — on my way"
-  },
-  "📷 Smart Vision": {
-    "uz": "📷 Smart Vision",
-    "ru": "📷 Smart Vision",
-    "en": "📷 Smart Vision"
-  },
-  "🛵 Olaman": {
-    "uz": "🛵 Olaman",
-    "ru": "🛵 Беру",
-    "en": "🛵 Take it"
-  },
-  "🤖 AI Analitika": {
-    "uz": "🤖 AI Analitika",
-    "ru": "🤖 AI-аналитика",
-    "en": "🤖 AI analytics"
-  },
-  "🧾 Buyurtmalar": {
-    "uz": "🧾 Buyurtmalar",
-    "ru": "🧾 Заказы",
-    "en": "🧾 Orders"
-  },
-  "🪑 Zal xaritasi": {
-    "uz": "🪑 Zal xaritasi",
-    "ru": "🪑 Карта зала",
-    "en": "🪑 Floor plan"
+  "Zal xaritasi": {
+    "uz": "Zal xaritasi",
+    "ru": "Карта зала",
+    "en": "Floor plan"
   },
   "Bu qurilmani unutish": {
     "uz": "Bu qurilmani unutish",
@@ -5704,20 +5674,15 @@
     "ru": "Электронный чек",
     "en": "Electronic receipt"
   },
-  "🧾 Kassa": {
-    "uz": "🧾 Kassa",
-    "ru": "🧾 Касса",
-    "en": "🧾 Till"
+  "Zal kassasi": {
+    "uz": "Zal kassasi",
+    "ru": "Касса зала",
+    "en": "Hall till"
   },
-  "🍽 Zal kassasi": {
-    "uz": "🍽 Zal kassasi",
-    "ru": "🍽 Касса зала",
-    "en": "🍽 Hall till"
-  },
-  "📦 Do‘kon va ombor": {
-    "uz": "📦 Do‘kon va ombor",
-    "ru": "📦 Магазин и склад",
-    "en": "📦 Shop & stock"
+  "Do‘kon va ombor": {
+    "uz": "Do‘kon va ombor",
+    "ru": "Магазин и склад",
+    "en": "Shop & stock"
   },
   "Yetkazilmoqda": {
     "uz": "Yetkazilmoqda",
@@ -5799,21 +5764,6 @@
     "ru": "Готово на столе",
     "en": "Ready at the table"
   },
-  "🍽️ Stolga tayyor": {
-    "uz": "🍽️ Stolga tayyor",
-    "ru": "🍽️ Готово на столе",
-    "en": "🍽️ Ready at the table"
-  },
-  "👨‍🍳 Tayyorlanmoqda": {
-    "uz": "👨‍🍳 Tayyorlanmoqda",
-    "ru": "👨‍🍳 Готовится",
-    "en": "👨‍🍳 Preparing"
-  },
-  "🛎 Stolga olib kelinmoqda": {
-    "uz": "🛎 Stolga olib kelinmoqda",
-    "ru": "🛎 Несут к столу",
-    "en": "🛎 Bringing to the table"
-  },
   "Stolingiz uchun taomlar": {
     "uz": "Stolingiz uchun taomlar",
     "ru": "Блюда для вашего стола",
@@ -5884,10 +5834,10 @@
     "ru": "Промокод неверный, другого ресторана, истёк или дата брони не в пределах ±3 дней от дня рождения.",
     "en": "The promo code is invalid, belongs to another restaurant, has expired, or the booking date is not within ±3 days of your birthday."
   },
-  "🔒 Tug‘ilgan sana tasdiqlangan va o‘zgartirilmaydi. Xato bo‘lsa, Yordam markazi orqali murojaat qiling.": {
-    "uz": "🔒 Tug‘ilgan sana tasdiqlangan va o‘zgartirilmaydi. Xato bo‘lsa, Yordam markazi orqali murojaat qiling.",
-    "ru": "🔒 Дата рождения подтверждена и не меняется. Если есть ошибка, обратитесь в Центр поддержки.",
-    "en": "🔒 Your birth date is confirmed and cannot be changed. If it is wrong, contact the Help center."
+  "Tug‘ilgan sana tasdiqlangan va o‘zgartirilmaydi. Xato bo‘lsa, Yordam markazi orqali murojaat qiling.": {
+    "uz": "Tug‘ilgan sana tasdiqlangan va o‘zgartirilmaydi. Xato bo‘lsa, Yordam markazi orqali murojaat qiling.",
+    "ru": "Дата рождения подтверждена и не меняется. Если есть ошибка, обратитесь в Центр поддержки.",
+    "en": "Your birth date is confirmed and cannot be changed. If it is wrong, contact the Help center."
   },
   "Avval bronni tasdiqlang.": {
     "uz": "Avval bronni tasdiqlang.",
@@ -6519,30 +6469,25 @@
     "ru": "столов",
     "en": "tables"
   },
-  "🔌 Quvvatlagich bor": {
-    "uz": "🔌 Quvvatlagich bor",
-    "ru": "🔌 Есть зарядка",
-    "en": "🔌 Charger"
+  "Quvvatlagich bor": {
+    "uz": "Quvvatlagich bor",
+    "ru": "Есть зарядка",
+    "en": "Charger"
   },
-  "🛋️ Yumshoq divan": {
-    "uz": "🛋️ Yumshoq divan",
-    "ru": "🛋️ Мягкий диван",
-    "en": "🛋️ Soft sofa"
+  "Yumshoq divan": {
+    "uz": "Yumshoq divan",
+    "ru": "Мягкий диван",
+    "en": "Soft sofa"
   },
-  "🤫 Tinch burchak": {
-    "uz": "🤫 Tinch burchak",
-    "ru": "🤫 Тихий уголок",
-    "en": "🤫 Quiet corner"
+  "Tinch burchak": {
+    "uz": "Tinch burchak",
+    "ru": "Тихий уголок",
+    "en": "Quiet corner"
   },
-  "🪟 Deraza oldi": {
-    "uz": "🪟 Deraza oldi",
-    "ru": "🪟 У окна",
-    "en": "🪟 By the window"
-  },
-  "✨ 3D Zal tez kunda ishga tushadi — hozir 2D sxema orqali stol tanlashingiz mumkin": {
-    "uz": "✨ 3D Zal tez kunda ishga tushadi — hozir 2D sxema orqali stol tanlashingiz mumkin",
-    "ru": "✨ 3D-зал скоро заработает — сейчас стол можно выбрать по 2D-схеме",
-    "en": "✨ The 3D hall is coming soon — choose a table on the 2D plan for now"
+  "3D Zal tez kunda ishga tushadi — hozir 2D sxema orqali stol tanlashingiz mumkin": {
+    "uz": "3D Zal tez kunda ishga tushadi — hozir 2D sxema orqali stol tanlashingiz mumkin",
+    "ru": "3D-зал скоро заработает — сейчас стол можно выбрать по 2D-схеме",
+    "en": "The 3D hall is coming soon — choose a table on the 2D plan for now"
   },
   "3D Panorama / 3D Zal": {
     "uz": "3D Panorama / 3D Zal",
@@ -6578,11 +6523,6 @@
     "uz": "Kichraytirish",
     "ru": "Свернуть",
     "en": "Exit full screen"
-  },
-  "Zal xaritasi": {
-    "uz": "Zal xaritasi",
-    "ru": "Карта зала",
-    "en": "Hall map"
   },
   "Shu stolni bron qilish": {
     "uz": "Shu stolni bron qilish",
@@ -6694,10 +6634,10 @@
     "ru": "Такой стол виден на схеме, но не бронируется онлайн — его открывает хостес или официант для пришедшего гостя.",
     "en": "The table shows on the plan but cannot be booked online — only the hostess or a waiter opens it for a guest at the door."
   },
-  "🚶 Bu stol faqat jonli (walk-in) mehmonlar uchun saqlangan. Boshqa stol tanlang.": {
-    "uz": "🚶 Bu stol faqat jonli (walk-in) mehmonlar uchun saqlangan. Boshqa stol tanlang.",
-    "ru": "🚶 Этот стол оставлен для гостей без брони (walk-in). Выберите другой стол.",
-    "en": "🚶 This table is kept for walk-in guests. Please choose another table."
+  "Bu stol faqat jonli (walk-in) mehmonlar uchun saqlangan. Boshqa stol tanlang.": {
+    "uz": "Bu stol faqat jonli (walk-in) mehmonlar uchun saqlangan. Boshqa stol tanlang.",
+    "ru": "Этот стол оставлен для гостей без брони (walk-in). Выберите другой стол.",
+    "en": "This table is kept for walk-in guests. Please choose another table."
   },
   "Restoraningizni qo‘shing (Hamkorlik)": {
     "uz": "Restoraningizni qo‘shing (Hamkorlik)",
@@ -6804,11 +6744,6 @@
     "ru": "Мои цветы",
     "en": "My flowers"
   },
-  "Dashboard": {
-    "uz": "Dashboard",
-    "ru": "Дашборд",
-    "en": "Dashboard"
-  },
   "Foydalanuvchilar": {
     "uz": "Foydalanuvchilar",
     "ru": "Пользователи",
@@ -6839,15 +6774,15 @@
     "ru": "Доход — плата за доставку (цена ресторана, для справки).",
     "en": "Earnings are delivery fees (the restaurant’s price, for reference)."
   },
-  "🟢 Onlayn — yangi yetkazishlar Telegram’ga 10 soniyalik taklif bo‘lib keladi.": {
-    "uz": "🟢 Onlayn — yangi yetkazishlar Telegram’ga 10 soniyalik taklif bo‘lib keladi.",
-    "ru": "🟢 Онлайн — новые доставки приходят в Telegram как предложение на 10 секунд.",
-    "en": "🟢 Online — new deliveries arrive in Telegram as 10-second offers."
+  "Onlayn — yangi yetkazishlar Telegram’ga 10 soniyalik taklif bo‘lib keladi.": {
+    "uz": "Onlayn — yangi yetkazishlar Telegram’ga 10 soniyalik taklif bo‘lib keladi.",
+    "ru": "Онлайн — новые доставки приходят в Telegram как предложение на 10 секунд.",
+    "en": "Online — new deliveries arrive in Telegram as 10-second offers."
   },
-  "🔴 Oflaynsiz — Telegram takliflarini olish uchun Profilda “Onlayn bo‘lish”ni bosing.": {
-    "uz": "🔴 Oflaynsiz — Telegram takliflarini olish uchun Profilda “Onlayn bo‘lish”ni bosing.",
-    "ru": "🔴 Вы офлайн — чтобы получать предложения в Telegram, нажмите «Выйти онлайн» в профиле.",
-    "en": "🔴 You are offline — tap “Go online” in Profile to get Telegram offers."
+  "Oflaynsiz — Telegram takliflarini olish uchun Profilda “Onlayn bo‘lish”ni bosing.": {
+    "uz": "Oflaynsiz — Telegram takliflarini olish uchun Profilda “Onlayn bo‘lish”ni bosing.",
+    "ru": "Вы офлайн — чтобы получать предложения в Telegram, нажмите «Выйти онлайн» в профиле.",
+    "en": "You are offline — tap “Go online” in Profile to get Telegram offers."
   },
   "ZAL MAYDONI (m²)": {
     "uz": "ZAL MAYDONI (m²)",
@@ -6944,20 +6879,20 @@
     "ru": "Обычный",
     "en": "Standard"
   },
-  "🍕 Pitsa": {
-    "uz": "🍕 Pitsa",
-    "ru": "🍕 Пиццерия",
-    "en": "🍕 Pizzeria"
+  "Pitsa": {
+    "uz": "Pitsa",
+    "ru": "Пиццерия",
+    "en": "Pizzeria"
   },
-  "🍽 Klassik restoran": {
-    "uz": "🍽 Klassik restoran",
-    "ru": "🍽 Классический ресторан",
-    "en": "🍽 Classic restaurant"
+  "Klassik restoran": {
+    "uz": "Klassik restoran",
+    "ru": "Классический ресторан",
+    "en": "Classic restaurant"
   },
-  "💡 Shinam kafe (kechki)": {
-    "uz": "💡 Shinam kafe (kechki)",
-    "ru": "💡 Уютное кафе (вечер)",
-    "en": "💡 Cozy evening café"
+  "Shinam kafe (kechki)": {
+    "uz": "Shinam kafe (kechki)",
+    "ru": "Уютное кафе (вечер)",
+    "en": "Cozy evening café"
   },
   "EGASINI BIRIKTIRISH (TELEFON YOKI TELEGRAM ID)": {
     "uz": "EGASINI BIRIKTIRISH (TELEFON YOKI TELEGRAM ID)",
@@ -7084,30 +7019,25 @@
     "ru": "Скоро здесь появятся рестораны Самарканда.",
     "en": "Restaurants in Samarkand will appear here soon."
   },
-  "↩️ Bekor qilish qoidasi: bron vaqtidan kamida 2 soat oldin bekor qilsangiz, to‘lov avtomatik qaytariladi. 2 soatdan kam qolganda yoki kelmasangiz, to‘lov qaytarilmaydi.": {
-    "uz": "↩️ Bekor qilish qoidasi: bron vaqtidan kamida 2 soat oldin bekor qilsangiz, to‘lov avtomatik qaytariladi. 2 soatdan kam qolganda yoki kelmasangiz, to‘lov qaytarilmaydi.",
-    "ru": "↩️ Правило отмены: если отменить бронь минимум за 2 часа, оплата вернётся автоматически. Если осталось меньше 2 часов или вы не пришли — оплата не возвращается.",
-    "en": "↩️ Cancellation rule: cancel at least 2 hours before the booking and the payment is refunded automatically. Under 2 hours, or a no-show, is not refunded."
+  "Bekor qilish qoidasi: bron vaqtidan kamida 2 soat oldin bekor qilsangiz, to‘lov avtomatik qaytariladi. 2 soatdan kam qolganda yoki kelmasangiz, to‘lov qaytarilmaydi.": {
+    "uz": "Bekor qilish qoidasi: bron vaqtidan kamida 2 soat oldin bekor qilsangiz, to‘lov avtomatik qaytariladi. 2 soatdan kam qolganda yoki kelmasangiz, to‘lov qaytarilmaydi.",
+    "ru": "Правило отмены: если отменить бронь минимум за 2 часа, оплата вернётся автоматически. Если осталось меньше 2 часов или вы не пришли — оплата не возвращается.",
+    "en": "Cancellation rule: cancel at least 2 hours before the booking and the payment is refunded automatically. Under 2 hours, or a no-show, is not refunded."
   },
-  "🧾 To‘lov qildim — tekshiring": {
-    "uz": "🧾 To‘lov qildim — tekshiring",
-    "ru": "🧾 Гость оплатил — проверьте",
-    "en": "🧾 Guest paid — please check"
+  "To‘lov qildim — tekshiring": {
+    "uz": "To‘lov qildim — tekshiring",
+    "ru": "Гость оплатил — проверьте",
+    "en": "Guest paid — please check"
   },
-  "🧾 Chek rasmi": {
-    "uz": "🧾 Chek rasmi",
-    "ru": "🧾 Фото чека",
-    "en": "🧾 Receipt photo"
+  "Chek rasmi": {
+    "uz": "Chek rasmi",
+    "ru": "Фото чека",
+    "en": "Receipt photo"
   },
-  "💳 To‘lovni tasdiqlash": {
-    "uz": "💳 To‘lovni tasdiqlash",
-    "ru": "💳 Подтвердить оплату",
-    "en": "💳 Confirm payment"
-  },
-  "💳 To‘lov kutilmoqda (20 daqiqa)": {
-    "uz": "💳 To‘lov kutilmoqda (20 daqiqa)",
-    "ru": "💳 Ждём оплату (20 минут)",
-    "en": "💳 Awaiting payment (20 minutes)"
+  "To‘lov kutilmoqda (20 daqiqa)": {
+    "uz": "To‘lov kutilmoqda (20 daqiqa)",
+    "ru": "Ждём оплату (20 минут)",
+    "en": "Awaiting payment (20 minutes)"
   },
   "To‘lov kartaga tushganini tasdiqlaysizmi? Bron tasdiqlanadi va mijozga chek yuboriladi.": {
     "uz": "To‘lov kartaga tushganini tasdiqlaysizmi? Bron tasdiqlanadi va mijozga chek yuboriladi.",
@@ -7128,5 +7058,25 @@
     "uz": "Bron bekor qilindi.",
     "ru": "Бронь отменена.",
     "en": "Booking cancelled."
+  },
+  "Ha": {
+    "uz": "Ha",
+    "ru": "Да",
+    "en": "Yes"
+  },
+  "Yo‘q": {
+    "uz": "Yo‘q",
+    "ru": "Нет",
+    "en": "No"
+  },
+  "Ko‘rsatish": {
+    "uz": "Ko‘rsatish",
+    "ru": "Показать",
+    "en": "Show"
+  },
+  "Yashirish": {
+    "uz": "Yashirish",
+    "ru": "Скрыть",
+    "en": "Hide"
   }
 }

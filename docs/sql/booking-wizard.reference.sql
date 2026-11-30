@@ -1,4 +1,4 @@
--- 🧭 4-step booking wizard, 20-minute card-transfer window, receipt + QR, Telegram confirmation — REFERENCE ONLY.
+-- 4-step booking wizard, 20-minute card-transfer window, receipt + QR, Telegram confirmation — REFERENCE ONLY.
 -- Bookings, deposits and settings live in Cloudflare D1 (not Supabase: Supabase holds only Auth and the demo rooms),
 -- and the feature runs on the EXISTING D1 schema, so nothing has to be run. Requested column → where it lives:
 --
@@ -34,7 +34,7 @@
 -- CREATE UNIQUE INDEX IF NOT EXISTS bookings_pass_code_idx ON bookings(pass_code) WHERE pass_code IS NOT NULL;
 
 -- Read-only checks:
--- Card transfers waiting for the restaurant's ✅ (Zakazlar shows the same list):
+-- Card transfers waiting for the restaurant's (Zakazlar shows the same list):
 SELECT b.id, b.restaurant_id, b.date, b.slot, json_extract(s.value,'$.deposit') AS amount, json_extract(s.value,'$.receiptKey') AS receipt
 FROM bookings b JOIN app_settings s ON s.key = 'p2p:' || b.id WHERE b.status = 'pending' AND b.deposit_status = 'p2p_review';
 -- Bookings without a QR code yet (should be none for active ones):

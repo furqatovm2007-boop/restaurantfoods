@@ -1,5 +1,5 @@
 /*
- * Telegram Mini App: the site opened inside Telegram (the bot's "🍽️" button or menu button).
+ * Telegram Mini App: the site opened inside Telegram (the bot's "" button or menu button).
  * Telegram's own script is loaded only when the page really runs inside Telegram (launch data in the URL
  * hash, the bot's ?source=tg_miniapp link, or the saved launch params after a reload), so ordinary
  * visitors never contact telegram.org. Inside Telegram:
@@ -54,7 +54,7 @@
 
   function setup() {
     const tg = window.Telegram?.WebApp;
-    // A Mini App opened from the keyboard button next to 📎 gets no signed launch data from Telegram: it is
+    // A Mini App opened from the keyboard button next to gets no signed launch data from Telegram: it is
     // still dressed as a Telegram app, but signs in the usual way (remembered device / Telegram login).
     if (!tg || (!tg.initData && (!tg.platform || tg.platform === 'unknown'))) return false;
     api.active = !!tg.initData;

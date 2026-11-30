@@ -67,11 +67,11 @@ export async function myPlace(restaurantId: string, userId: string, date: string
 }
 
 const TEXT = {
-  uz: (r: string, t: string) => `🔔 <b>${r}</b> restoranida <b>${t}</b> ga stol bo‘shadi! Tezda band qiling.`,
-  ru: (r: string, t: string) => `🔔 В ресторане <b>${r}</b> освободился стол на <b>${t}</b>! Скорее бронируйте.`,
-  en: (r: string, t: string) => `🔔 A table at <b>${r}</b> for <b>${t}</b> just opened up! Book it quickly.`,
+  uz: (r: string, t: string) => `<b>${r}</b> restoranida <b>${t}</b> ga stol bo‘shadi! Tezda band qiling.`,
+  ru: (r: string, t: string) => `В ресторане <b>${r}</b> освободился стол на <b>${t}</b>! Скорее бронируйте.`,
+  en: (r: string, t: string) => `A table at <b>${r}</b> for <b>${t}</b> just opened up! Book it quickly.`,
 };
-const BTN = { uz: '🪑 Band qilish', ru: '🪑 Забронировать', en: '🪑 Book now' };
+const BTN = { uz: 'Band qilish', ru: 'Забронировать', en: 'Book now' };
 
 /**
  * A booking was cancelled: the first guest waiting for an overlapping time whose party fits the freed table

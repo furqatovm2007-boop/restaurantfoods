@@ -1,5 +1,5 @@
 /*
- * 🛵 Courier shift and earnings (server: /api/delivery, app/courier-dispatch.ts, app/courier-earnings.ts).
+ * Courier shift and earnings (server: /api/delivery, app/courier-dispatch.ts, app/courier-earnings.ts).
  *   RFCourierShift.mount(host, { online, active })   the courier home (#/courier):
  *     - the shift card: Oflayn (muted) + "Smenani boshlash (Onlayn)", or Onlayn ("Ishdasiz · Zakazlar
  *       kutilmoqda") + "Smenani tugatish". Going online asks for GPS (nearest-courier dispatch) and starts
@@ -98,8 +98,8 @@
   // ---------- view ----------
   const card = () =>
     online
-      ? `<section class="cs-shift on" aria-live="polite"><div class="cs-state"><span class="cs-dot" aria-hidden="true"></span><div><b>${h(w('on'))}</b><small>${h(w('onSub'))}</small></div><span class="cs-gps">📍 ${h(w('gpsOn'))}</span></div><button type="button" class="cs-btn stop" data-shift-btn data-go="0">${h(w('stop'))}</button></section>`
-      : `<section class="cs-shift off" aria-live="polite"><div class="cs-state"><span class="cs-dot" aria-hidden="true"></span><div><b>${h(w('off'))}</b><small>${h(w('offSub'))}</small></div></div><button type="button" class="cs-btn start" data-shift-btn data-go="1">🟢 ${h(w('start'))}</button></section>`;
+      ? `<section class="cs-shift on" aria-live="polite"><div class="cs-state"><span class="cs-dot" aria-hidden="true"></span><div><b>${h(w('on'))}</b><small>${h(w('onSub'))}</small></div><span class="cs-gps">${h(w('gpsOn'))}</span></div><button type="button" class="cs-btn stop" data-shift-btn data-go="0">${h(w('stop'))}</button></section>`
+      : `<section class="cs-shift off" aria-live="polite"><div class="cs-state"><span class="cs-dot" aria-hidden="true"></span><div><b>${h(w('off'))}</b><small>${h(w('offSub'))}</small></div></div><button type="button" class="cs-btn start" data-shift-btn data-go="1">${h(w('start'))}</button></section>`;
   const strip = (d) => `<section class="cs-earn"><div class="cs-seg" role="tablist">${['day', 'week', 'month'].map((p) => `<button type="button" role="tab" data-period="${p}" aria-selected="${period === p}">${h(w(p))}</button>`).join('')}</div><div class="cs-metrics"><div><small>${h(w('orders')[period])}</small><b>${d ? h(w('n')(d.count)) : '…'}</b></div><div><small>${h(w('income')[period])}</small><b>${d ? h(money(d.total)) : '…'}</b></div></div>${d ? (d.deliveries.length ? `<h3 class="cs-list-h">${h(w('list'))}</h3><ul class="cs-list">${d.deliveries.map((x) => `<li><time>${h(hm(x.at, period !== 'day'))}</time><span class="cs-r">${h(x.restaurant)}</span><span class="cs-km">${x.km != null ? h(x.km.toFixed(1)) + ' km' : '—'}</span><b>+${h(money(x.payout))}</b></li>`).join('')}</ul>` : `<p class="muted cs-none">${h(w('none'))}</p>`) : ''}</section>`;
   let data = null;
   function repaint() {
