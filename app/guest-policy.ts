@@ -1,5 +1,5 @@
 import { env } from 'cloudflare:workers';
-import { telegram, html, restaurantChats, customerLines } from './telegram';
+import { telegram, html, restaurantChats, customerLines, notifyCustomer } from './telegram';
 import { bookingStartMs } from './booking-rules';
 import { groupLine, parseGroup } from './table-group';
 
@@ -95,7 +95,8 @@ export async function tellRestaurantCancelled(b: GuestBooking) {
   for (const chat_id of await restaurantChats(b.restaurant_id)) await telegram('sendMessage', { chat_id, text, parse_mode: 'HTML' });
 }
 
-export type CancelResult = { ok: true } | { ok: false; reason: 'not_found' | 'too_late'; phone?: string };
+/** refund: 'refunded' (auto), 'refund_due' (owed, done by hand / retried), 'kept' (< 2 h before: stays with the restaurant), 'none' (nothing was paid). */
+export type CancelResult = { ok: true; refund?: 'refunded' | 'refund_due' | 'kept' | 'none' } | { ok: false; reason: 'not_found' | 'too_late'; phone?: string };
 /**
  * The guest cancels their own booking: the site account (userId) or the Telegram chat that owns it. More than
  * 1 hour before the start only; a strike is recorded on the phone and the chat; the restaurant is told.
@@ -110,5 +111,44 @@ export async function cancelByGuest(id: string, who: { userId?: string; chatId?:
   await env.DB!.prepare("UPDATE deposits SET state='cancelled' WHERE booking_id=? AND state='pending'").bind(id).run();
   await addStrike(guestKeys(b.phone, [b.customer_chat]), now);
   await tellRestaurantCancelled(b).catch(() => null);
-  return { ok: true };
+  return { ok: true, refund: await settleRefund(b, now).catch(() => 'refund_due' as const) };
+}
+
+/**
+ * The cancellation refund rule (app/payment-window.ts): a paid deposit is refunded automatically when the guest cancels
+ * ≥ 2 h before the start (Click / Payme reversal, app/payment-gateway.ts); a card transfer, a failed or unconfigured
+ * refund becomes 'refund_due' and the administrator is told; < 2 h before, it stays with the restaurant.
+ */
+async function settleRefund(b: GuestBooking, now: number): Promise<'refunded' | 'refund_due' | 'kept' | 'none'> {
+  if (b.deposit_status !== 'paid' && b.deposit_status !== 'p2p_paid') return 'none';
+  const { refundable, saveRefund } = await import('./payment-window');
+  if (!refundable(b, now)) {
+    await notifyCustomer(b.id, 'deposit_kept').catch(() => false);
+    return 'kept';
+  }
+  let outcome: 'refunded' | 'refund_due' = 'refund_due';
+  let detail = 'P2P — karta orqali qo‘lda qaytarish';
+  if (b.deposit_status === 'paid') {
+    const d = await env.DB!.prepare("SELECT id,provider,click_trans_id,payme_transaction,amount FROM deposits WHERE booking_id=? AND state='paid' LIMIT 1").bind(b.id).first<any>();
+    if (d) {
+      const { refundPayment } = await import('./payment-gateway');
+      const r = await refundPayment(d);
+      if (r.ok) {
+        const { cancelDeposit } = await import('./deposits');
+        await cancelDeposit(d.id, true);
+        await saveRefund(b.id, { at: new Date(now).toISOString(), provider: r.provider, reference: r.reference, amount: Number(d.amount) || 0 });
+        outcome = 'refunded';
+      } else detail = `${r.provider}: ${r.reason}${'detail' in r && r.detail ? ' — ' + r.detail : ''}`;
+    } else detail = 'to‘lov yozuvi topilmadi';
+  }
+  if (outcome === 'refund_due') {
+    await env.DB!.prepare("UPDATE bookings SET deposit_status='refund_due' WHERE id=?").bind(b.id).run();
+    await saveRefund(b.id, { at: new Date(now).toISOString(), provider: b.deposit_status === 'paid' ? 'online' : 'p2p', manual: true });
+    // The administrator returns it by hand (or retries the provider).
+    const { adminChats } = await import('./health');
+    const text = `💸 <b>Zaklad qaytarilishi kerak</b>\n${html(b.restaurant_name)} · ${html(b.date)} ${html(String(b.slot).slice(0, 5))} · Stol #${b.table_number}\nMijoz: ${html(b.phone)}\nSabab: mijoz 2 soatdan oldin bekor qildi. ${html(detail)}`;
+    for (const chat_id of await adminChats().catch(() => [] as string[])) await telegram('sendMessage', { chat_id, text, parse_mode: 'HTML' }).catch(() => null);
+  }
+  await notifyCustomer(b.id, outcome).catch(() => false);
+  return outcome;
 }

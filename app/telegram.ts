@@ -205,6 +205,11 @@ const CUSTOMER_TEXT: Record<string, (restaurant: string) => string> = {
   // "❌ Joy band (Reject)" from the restaurant's Telegram card.
   rejected: (r) => `❌ Afsuski, ${r} restoranida bu vaqtga joy band. Boshqa vaqt yoki stol tanlang.`,
   no_show: () => '⚠️ Bron vaqtida kelmaganingiz qayd etildi.',
+  // The payment window (app/payment-window.ts) and the cancellation refund rule (app/guest-policy.ts).
+  expired: () => '⏰ To‘lov vaqti tugadi — bron avtomatik bekor qilindi va stol boshqa mehmonlar uchun ochildi.',
+  refunded: () => '💸 Bron bekor qilindi va zaklad avtomatik qaytarildi. Pul kartangizga 1–3 ish kunida tushadi.',
+  refund_due: () => '❌ Bron bekor qilindi. Zakladingiz qaytariladi — 1–3 ish kuni ichida.',
+  deposit_kept: () => '❌ Bron bekor qilindi. Bron vaqtiga 2 soatdan kam qolgani uchun zaklad restoranda qoladi.',
 };
 
 /** Booking update to the customer who made it, when their Telegram is linked. Never throws. */

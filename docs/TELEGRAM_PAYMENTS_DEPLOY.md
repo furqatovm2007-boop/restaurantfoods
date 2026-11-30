@@ -36,6 +36,7 @@ To‘lov holati faqat Click/Payme serverlaridan keladigan so‘rovlar orqali o�
 **Click (SHOP-API)** — kabinetda:
 - Prepare URL va Complete URL: `https://restaurantfoods.online/api/payments/click`
 - Cloudflare: `CLICK_SERVICE_ID`, `CLICK_MERCHANT_ID` (Text), `CLICK_SECRET_KEY` (Secret)
+- Avtomatik qaytarish (refund) uchun: `CLICK_MERCHANT_USER_ID` (Secret, Click Merchant API reversal) va `PAYME_MERCHANT_ID` + `PAYME_KEY` (Payme `receipts.cancel`). Kalit yo‘q yoki xato bo‘lsa, bron `refund_due` bo‘ladi va administratorga Telegram xabari boradi. Har bir provayderda kichik summa bilan bitta qaytarishni sinab ko‘ring.
 
 **Payme (Merchant API)** — kabinetda:
 - Endpoint URL: `https://restaurantfoods.online/api/payments/payme`

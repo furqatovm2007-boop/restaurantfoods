@@ -7083,5 +7083,10 @@
     "uz": "Tez orada Samarqanddagi restoranlar shu yerda paydo bo‘ladi.",
     "ru": "Скоро здесь появятся рестораны Самарканда.",
     "en": "Restaurants in Samarkand will appear here soon."
+  },
+  "↩️ Bekor qilish qoidasi: bron vaqtidan kamida 2 soat oldin bekor qilsangiz, to‘lov avtomatik qaytariladi. 2 soatdan kam qolganda yoki kelmasangiz, to‘lov qaytarilmaydi.": {
+    "uz": "↩️ Bekor qilish qoidasi: bron vaqtidan kamida 2 soat oldin bekor qilsangiz, to‘lov avtomatik qaytariladi. 2 soatdan kam qolganda yoki kelmasangiz, to‘lov qaytarilmaydi.",
+    "ru": "↩️ Правило отмены: если отменить бронь минимум за 2 часа, оплата вернётся автоматически. Если осталось меньше 2 часов или вы не пришли — оплата не возвращается.",
+    "en": "↩️ Cancellation rule: cancel at least 2 hours before the booking and the payment is refunded automatically. Under 2 hours, or a no-show, is not refunded."
   }
 }

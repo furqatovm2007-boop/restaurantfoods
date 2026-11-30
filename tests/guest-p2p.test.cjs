@@ -100,8 +100,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),zlib=require('n
  assert.equal(await policy.banned(['ph:+998901112233']),true);assert.equal(await policy.banned(['tg:88']),true);assert.ok(!sent.some(s=>s.body?.chat_id==='900'),'restaurant never bothered');
  r=await qpost(quickFor(real),{slot:'15:00',endSlot:'16:00'});assert.equal(r.status,403);assert.equal((await r.json()).error,policy.BAN_MESSAGE);
 
- // 6) A transfer that never came: the table is released after 30 minutes.
+ // 6) A transfer that never came: released at its payment deadline (app/payment-window.ts: MIN(created + 2 h,
+ //    start − 2 h), at least 15 min) as cancelled_unpaid ('expired').
  r=await qpost(quickFor(real),{phone:'+998 97 555 66 77',tableNumber:5,tableId:'t5',slot:'18:00',endSlot:'19:00',preorderItems:[{id:'m1',quantity:1}]});const late=await r.json();
- assert.equal((await p2p.sweepP2P(NOW+10*60000)).released,0);assert.equal((await p2p.sweepP2P(Date.now()+31*60000)).released,1);assert.equal(db.prepare('SELECT status FROM bookings WHERE id=?').get(late.id).status,'cancelled');
- console.log('PASS guest policy + central-card prepayment: 1-hour self-cancel (site + bot) with restaurant alert, lock text with phone, 2 strikes / 7 days, prepayment held without telling the restaurant, receipt checklist + 3 owner buttons, duplicate picture refused, confirm / ask again / ban, unpaid hold released');
+ const until=(await p2p.p2pState(late.id)).until;assert.ok(until-Date.now()>=15*60000-5000&&until-Date.now()<=2*3600000+5000,'deadline between 15 min and 2 h');
+ assert.equal((await p2p.sweepP2P(until-1)).released,0);assert.equal((await p2p.sweepP2P(until+1)).released,1);assert.deepEqual({...db.prepare('SELECT status,deposit_status FROM bookings WHERE id=?').get(late.id)},{status:'cancelled',deposit_status:'expired'});
+ console.log('PASS guest policy + central-card prepayment: 1-hour self-cancel (site + bot) with restaurant alert, lock text with phone, 2 strikes / 7 days, prepayment held without telling the restaurant, receipt checklist + 3 owner buttons, duplicate picture refused, confirm / ask again / ban, unpaid hold released at its payment deadline');
 })().catch(e=>{console.error(e);process.exitCode=1});

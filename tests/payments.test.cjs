@@ -115,10 +115,11 @@ assert.equal((await rpc('CheckTransaction',{id:'pm-race'})).result.state,-1);
 assert.equal(db.prepare('SELECT provider FROM deposits WHERE id=?').get(both).provider,'click');
 // Unpaid deposits release the table after the hold; a Payme create on an expired deposit is refused.
 r=await book({tableNumber:3});const third=await r.json();
-db.prepare("UPDATE deposits SET created_at=? WHERE id=?").run(new Date(Date.now()-31*60000).toISOString(),third.deposit.id);
+// The payment deadline comes from the booking (app/payment-window.ts): a booking made 3 hours ago is past it.
+db.prepare("UPDATE deposits SET created_at=? WHERE id=?").run(new Date(Date.now()-3*3600000).toISOString(),third.deposit.id);db.prepare("UPDATE bookings SET created_at=? WHERE id=(SELECT booking_id FROM deposits WHERE id=?)").run(new Date(Date.now()-3*3600000).toISOString(),third.deposit.id);
 assert.equal((await rpc('CheckPerformTransaction',{amount:10000000,account:{deposit_id:third.deposit.id}})).error.code,-31051);
 assert.equal(await deep['../../../deposits'].sweepDeposits(),1);
-assert.deepEqual({...db.prepare('SELECT status,deposit_status FROM bookings WHERE id=?').get(third.id)},{status:'cancelled',deposit_status:'cancelled'});
+assert.deepEqual({...db.prepare('SELECT status,deposit_status FROM bookings WHERE id=?').get(third.id)},{status:'cancelled',deposit_status:'expired'});
 assert.equal((await book({tableNumber:3})).status,201,'table is free again');
 
 // The online deposit is mandatory: without Payme or Click (and no bound card) bookings are refused and nothing is saved.

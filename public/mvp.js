@@ -271,7 +271,11 @@
       payRange: (a, b) => `${a} – ${b} so‘m oralig‘ida`,
       payBad: 'Summa ruxsat etilgan oraliqda emas.',
       bal: ['🧾 Jami hisob', '✅ Oldindan to‘langan', '💳 Restoranda qolgan to‘lov'],
-      dep: { p2p_wait: '💳 To‘lov kutilmoqda', p2p_review: '🧾 Chek tekshirilmoqda', p2p_paid: '✅ Oldindan to‘langan', p2p_fake: '🚫 Chek rad etildi' },
+      dep: { pending: '💳 To‘lov kutilmoqda', p2p_wait: '💳 To‘lov kutilmoqda', p2p_review: '🧾 Chek tekshirilmoqda', p2p_paid: '✅ Oldindan to‘langan', paid: '✅ Oldindan to‘langan', p2p_fake: '🚫 Chek rad etildi', expired: '⌛ To‘lanmagani uchun bekor qilindi', refunded: '↩️ Pul qaytarildi', refund_due: '↩️ Pul qaytarilmoqda' },
+      payLeft: (t) => `To‘lov uchun qolgan vaqt: ${t} — vaqt tugasa bron avtomatik bekor qilinadi`,
+      payGone: 'To‘lov vaqti tugadi — bron avtomatik bekor qilinadi.',
+      refundRule: '↩️ Bekor qilish qoidasi: bron vaqtidan kamida 2 soat oldin bekor qilsangiz, to‘lov avtomatik qaytariladi. 2 soatdan kam qolganda yoki kelmasangiz, to‘lov qaytarilmaydi.',
+      refundOut: { refunded: 'Bron bekor qilindi. To‘lov avtomatik qaytarildi.', refund_due: 'Bron bekor qilindi. To‘lovni qaytarish rasmiylashtirilmoqda — administrator bog‘lanadi.', kept: 'Bron bekor qilindi. 2 soatdan kam qolgani uchun to‘lov qaytarilmaydi.', none: '' },
       lateCancel: (p) => `Bron vaqtiga 1 soatdan kam qoldi. Bekor qilish uchun restoran admini bilan bog‘laning: ${p || 'restoran telefoni'}`,
       guestsShort: 'kishi',
       sum: 'so‘m',
@@ -567,7 +571,11 @@
       payRange: (a, b) => `от ${a} до ${b} сум`,
       payBad: 'Сумма вне допустимого диапазона.',
       bal: ['🧾 Итого', '✅ Оплачено заранее', '💳 Оплатить в ресторане'],
-      dep: { p2p_wait: '💳 Ждём оплату', p2p_review: '🧾 Чек проверяется', p2p_paid: '✅ Предоплата получена', p2p_fake: '🚫 Чек отклонён' },
+      dep: { pending: '💳 Ждём оплату', p2p_wait: '💳 Ждём оплату', p2p_review: '🧾 Чек проверяется', p2p_paid: '✅ Предоплата получена', paid: '✅ Предоплата получена', p2p_fake: '🚫 Чек отклонён', expired: '⌛ Отменена: не оплачена', refunded: '↩️ Деньги возвращены', refund_due: '↩️ Возврат оформляется' },
+      payLeft: (t) => `Время на оплату: ${t} — по истечении бронь отменится автоматически`,
+      payGone: 'Время оплаты истекло — бронь отменяется автоматически.',
+      refundRule: '↩️ Правило отмены: если отменить бронь минимум за 2 часа, оплата вернётся автоматически. Если осталось меньше 2 часов или вы не пришли — оплата не возвращается.',
+      refundOut: { refunded: 'Бронь отменена. Оплата возвращена автоматически.', refund_due: 'Бронь отменена. Возврат оформляется — с вами свяжется администратор.', kept: 'Бронь отменена. До начала меньше 2 часов, оплата не возвращается.', none: '' },
       lateCancel: (p) => `До брони меньше 1 часа. Чтобы отменить, свяжитесь с администратором ресторана: ${p || 'телефон ресторана'}`,
       guestsShort: 'гост.',
       sum: 'сум',
@@ -863,7 +871,11 @@
       payRange: (a, b) => `between ${a} and ${b} UZS`,
       payBad: 'The amount is outside the allowed range.',
       bal: ['🧾 Total bill', '✅ Paid in advance', '💳 Left to pay at the restaurant'],
-      dep: { p2p_wait: '💳 Payment awaited', p2p_review: '🧾 Receipt being checked', p2p_paid: '✅ Prepaid', p2p_fake: '🚫 Receipt rejected' },
+      dep: { pending: '💳 Payment awaited', p2p_wait: '💳 Payment awaited', p2p_review: '🧾 Receipt being checked', p2p_paid: '✅ Prepaid', paid: '✅ Prepaid', p2p_fake: '🚫 Receipt rejected', expired: '⌛ Cancelled: not paid in time', refunded: '↩️ Refunded', refund_due: '↩️ Refund in progress' },
+      payLeft: (t) => `Time left to pay: ${t} — when it runs out the booking is cancelled automatically`,
+      payGone: 'The payment time is over — the booking is being cancelled automatically.',
+      refundRule: '↩️ Cancellation rule: cancel at least 2 hours before the booking and the payment is refunded automatically. Under 2 hours, or a no-show, is not refunded.',
+      refundOut: { refunded: 'Booking cancelled. The payment was refunded automatically.', refund_due: 'Booking cancelled. The refund is being processed — an administrator will contact you.', kept: 'Booking cancelled. Less than 2 hours were left, so the payment is not refunded.', none: '' },
       lateCancel: (p) => `Less than 1 hour to your booking. To cancel, contact the restaurant admin: ${p || 'the restaurant phone'}`,
       guestsShort: 'guests',
       sum: 'UZS',
@@ -1016,8 +1028,12 @@
 
   // ---------- Step 1: home ----------
   function card(r) {
-    const place = [r.cuisine, r.city || '', r.address].filter(Boolean).join(' · ');
-    return `<article class="mvp-card${r.id === AMANDA ? ' featured' : ''}" data-restaurant-id="${h(r.id)}"><a class="mvp-card-photo" href="#/restaurant/${encodeURIComponent(r.id)}" tabindex="-1" aria-hidden="true">${r.image_url ? `<img src="${h(r.image_url)}" alt="" loading="lazy" decoding="async" width="640" height="400">` : `<span>${h(r.name[0] || '')}</span>`}${isDemo(r) ? '<span class="mvp-demo-tag">DEMO</span>' : ''}${window.RFPromo?.badge(r) || ''}</a><div class="mvp-card-body"><h3>${h(r.name)}</h3><p>${h(place)}</p><a class="primary mvp-book" href="#/restaurant/${encodeURIComponent(r.id)}">${h(c('enter'))} →</a></div></article>`;
+    // "Milliy · Samarqand · Registon ko‘chasi 5": the city once (addresses often start with it), no "DEMO —" prefix.
+    const city = String(r.city || '').trim(),
+      addr = String(r.address || '').replace(/^\s*DEMO\s*[—-]\s*/i, '').trim();
+    const addrNoCity = city && addr.toLowerCase().startsWith(city.toLowerCase()) ? addr.slice(city.length).replace(/^[\s,·-]+/, '') : addr;
+    const place = [r.cuisine, city, addrNoCity].filter(Boolean).join(' · ');
+    return `<article class="mvp-card${r.id === AMANDA ? ' featured' : ''}" data-restaurant-id="${h(r.id)}"><a class="mvp-card-photo" href="#/restaurant/${encodeURIComponent(r.id)}" tabindex="-1" aria-hidden="true">${r.image_url ? `<img src="${h(r.image_url)}" alt="" loading="lazy" decoding="async" width="640" height="400">` : `<span>${h(r.name[0] || '')}</span>`}${isDemo(r) ? '<span class="mvp-demo-tag">DEMO</span>' : ''}${window.RFPromo?.badge(r) || ''}</a><div class="mvp-card-body"><h3>${h(r.name)}</h3><p class="mvp-card-place" title="${h(place)}">${h(place)}</p><a class="primary mvp-book" href="#/restaurant/${encodeURIComponent(r.id)}">${h(c('enter'))} →</a></div></article>`;
   }
   // No demo / test venue on the public list (the server leaves them out too: app/mvp.ts PUBLIC_DEMO).
   const sorted = () => [...(state.catalog || [])].filter((r) => !isDemo(r));
@@ -2342,7 +2358,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
       min < total
         ? `<fieldset class="mvp-pay-choice"><legend>${h(c('payChoose'))}</legend><label><input type="radio" name="payMode" value="full" checked> ${h(c('payFull'))} — <b>${h(fmtMoney(total))} so‘m</b></label>${advance < total ? `<label><input type="radio" name="payMode" value="advance"> ${h(c('payAdvance'))} — <b>${h(fmtMoney(advance))} so‘m</b></label>` : ''}<label><input type="radio" name="payMode" value="custom"> ${h(c('payCustom'))}</label><input type="number" inputmode="numeric" data-custom min="${min}" max="${total}" step="1000" placeholder="${h(c('payRange')(fmtMoney(min), fmtMoney(total)))}" hidden><p class="mvp-pay-err" data-custom-err role="alert" hidden></p></fieldset>`
         : '';
-    dlg.innerHTML = `<h2>${h(c('payTitle'))}</h2>${res.restricted ? `<p class="mvp-pay-warn">${h(res.restricted)}</p>` : ''}<p class="mvp-pay-why">${h(c('payWhy'))}</p>${choice}<div class="mvp-pay-sum"><small>${h(c('payNow'))}</small><b data-now>${h(fmtMoney(total))} so‘m</b><small data-rest-line ${total > 0 ? '' : 'hidden'}>${h(c('payRest'))}: <b data-rest>0</b> so‘m</small></div>${pay.clickPayUrl ? `<a class="mvp-click-pay" data-click href="#" target="_blank" rel="noopener"></a><p class="muted mvp-click-hint">${h(c('clickHint'))}</p>` : ''}${pay.card ? `<div class="mvp-pay-card"><small>${h(pay.clickPayUrl ? c('payCardOr') : c('payCard'))}</small><b data-card>${h(pay.card)}</b><small>${h(c('payHolder'))}: <b>${h(pay.holder)}</b></small><button type="button" class="quiet mvp-pay-copy" data-copy>${h(c('payCopy'))}</button></div>` : ''}<p class="mvp-pay-until">⏳ ${h(c('payUntil')(tashkentTime(pay.until)))}</p><label class="mvp-pay-file">${h(c('payFile'))}<input type="file" accept="image/*" data-receipt></label><button type="button" class="primary mvp-pay-send" data-send>${h(c('paySend'))}</button><p class="form-message" role="status" data-pay-msg></p><button type="button" class="quiet" data-close>${h(c('close'))}</button>`;
+    dlg.innerHTML = `<h2>${h(c('payTitle'))}</h2>${res.restricted ? `<p class="mvp-pay-warn">${h(res.restricted)}</p>` : ''}<p class="mvp-pay-why">${h(c('payWhy'))}</p>${choice}<div class="mvp-pay-sum"><small>${h(c('payNow'))}</small><b data-now>${h(fmtMoney(total))} so‘m</b><small data-rest-line ${total > 0 ? '' : 'hidden'}>${h(c('payRest'))}: <b data-rest>0</b> so‘m</small></div>${pay.clickPayUrl ? `<a class="mvp-click-pay" data-click href="#" target="_blank" rel="noopener"></a><p class="muted mvp-click-hint">${h(c('clickHint'))}</p>` : ''}${pay.card ? `<div class="mvp-pay-card"><small>${h(pay.clickPayUrl ? c('payCardOr') : c('payCard'))}</small><b data-card>${h(pay.card)}</b><small>${h(c('payHolder'))}: <b>${h(pay.holder)}</b></small><button type="button" class="quiet mvp-pay-copy" data-copy>${h(c('payCopy'))}</button></div>` : ''}<p class="mvp-pay-until">⏳ ${h(c('payUntil')(tashkentTime(pay.until)))}</p><p class="mvp-pay-left" data-countdown="${h(pay.until)}"></p><p class="mvp-refund-rule">${h(c('refundRule'))}</p><label class="mvp-pay-file">${h(c('payFile'))}<input type="file" accept="image/*" data-receipt></label><button type="button" class="primary mvp-pay-send" data-send>${h(c('paySend'))}</button><p class="form-message" role="status" data-pay-msg></p><button type="button" class="quiet" data-close>${h(c('close'))}</button>`;
     const msg = dlg.querySelector('[data-pay-msg]');
     const customBox = dlg.querySelector('[data-custom]');
     const chosen = () => {
@@ -3304,8 +3320,9 @@ ${empty ? `<p class="st-hint">${h(c('stEmpty')[period])}</p>` : ''}${periods()}<
           balance = `<ul class="mvp-balance">${[tot, paid, Math.max(0, tot - paid)].map((v, i) => `<li>${h(c('bal')[i])}: <b>${h(fmtMoney(v))} UZS</b></li>`).join('')}</ul>`;
         }
       } catch {}
+      const left = b.status === 'pending' && b.payment_expires_at ? `<p class="mvp-pay-left" data-countdown="${h(b.payment_expires_at)}"></p>` : '';
       const upload = b.status === 'pending' && b.deposit_status === 'p2p_wait' ? `<button type="button" class="primary mvp-bk-pay" data-pay="${h(b.id)}">${h(c('payUpload'))}</button>` : '';
-      return `<li class="mvp-bk st-${h(b.status)}"><div class="mvp-bk-top"><b>${h(b.restaurant_name || '')}</b><span class="mvp-bk-st">${h(dep && b.status === 'pending' ? dep : c('st')[b.status] || b.status)}</span></div><div class="mvp-bk-line">🪑 ${h(groupOf(b) ? groupOf(b).tables.map((n) => '#' + n).join(', ') : String(b.table_number) + '-' + c('table'))} · 👥 ${h(String(b.guests))} · 📅 ${h(b.date)} · 🕒 ${h(b.slot)}${b.end_slot ? '–' + h(b.end_slot) : ''}</div>${dishes ? `<div class="mvp-bk-dish">🍽️ ${h(c('bkDishes'))}: ${h(dishes)}</div>` : ''}${window.RFReviews ? window.RFReviews.card(b) : ''}${live && window.RFInvite ? window.RFInvite.button({ rid: b.restaurant_id, name: b.restaurant_name, date: b.date, slot: b.slot, end: b.end_slot, table: b.table_number, tables: groupOf(b)?.tables, guests: b.guests }) : ''}${balance}${upload}${late}${canCancel ? `<button type="button" class="quiet mvp-bk-cancel" data-cancel="${h(b.id)}">${h(c('bkCancel'))}</button>` : ''}<p class="form-message" data-bk-msg></p></li>`;
+      return `<li class="mvp-bk st-${h(b.status)}"><div class="mvp-bk-top"><b>${h(b.restaurant_name || '')}</b><span class="mvp-bk-st">${h(dep && (b.status === 'pending' || (b.status === 'cancelled' && ['expired', 'refunded', 'refund_due'].includes(b.deposit_status))) ? dep : c('st')[b.status] || b.status)}</span></div><div class="mvp-bk-line">🪑 ${h(groupOf(b) ? groupOf(b).tables.map((n) => '#' + n).join(', ') : String(b.table_number) + '-' + c('table'))} · 👥 ${h(String(b.guests))} · 📅 ${h(b.date)} · 🕒 ${h(b.slot)}${b.end_slot ? '–' + h(b.end_slot) : ''}</div>${dishes ? `<div class="mvp-bk-dish">🍽️ ${h(c('bkDishes'))}: ${h(dishes)}</div>` : ''}${window.RFReviews ? window.RFReviews.card(b) : ''}${live && window.RFInvite ? window.RFInvite.button({ rid: b.restaurant_id, name: b.restaurant_name, date: b.date, slot: b.slot, end: b.end_slot, table: b.table_number, tables: groupOf(b)?.tables, guests: b.guests }) : ''}${balance}${left}${upload}${late}${canCancel ? `<button type="button" class="quiet mvp-bk-cancel" data-cancel="${h(b.id)}">${h(c('bkCancel'))}</button>` : ''}<p class="form-message" data-bk-msg></p></li>`;
     };
     const list = (title, xs) => (xs.length ? `<h4>${h(title)}</h4><ul class="mvp-bk-list">${xs.map(item).join('')}</ul>` : '');
     box.innerHTML = rows.length ? list(c('bkActive'), active) + list(c('bkPast'), past.slice(0, 20)) : `<p class="muted">${h(c('bkNone'))}</p><a class="primary mvp-pass-link" href="#/discover" data-close-go>${h(c('bkFind'))}</a>`;
@@ -3316,7 +3333,9 @@ ${empty ? `<p class="st-hint">${h(c('stEmpty')[period])}</p>` : ''}${periods()}<
         if (!confirm(c('bkCancelAsk'))) return;
         btn.disabled = true;
         try {
-          await api('/api/bookings', 'PATCH', { id: btn.dataset.cancel });
+          const res = await api('/api/bookings', 'PATCH', { id: btn.dataset.cancel });
+          const said = c('refundOut')[res?.refund] || '';
+          if (said) (window.notify || alert)(said);
           renderBookings(dlg, u);
         } catch (err) {
           btn.disabled = false;
@@ -3410,5 +3429,18 @@ ${empty ? `<p class="st-hint">${h(c('stEmpty')[period])}</p>` : ''}${periods()}<
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', cartBar, { once: true });
   else cartBar();
 
+  // ⏳ Live payment countdown ([data-countdown] = ISO deadline): HH:MM:SS, one ticker for every open card / dialog.
+  const hms = (ms) => [3600000, 60000, 1000].map((u, i) => String(Math.floor((ms / u) % (i ? 60 : 1e6))).padStart(2, '0')).join(':');
+  const tickCountdowns = () => {
+    document.querySelectorAll('[data-countdown]').forEach((el) => {
+      const end = Date.parse(el.dataset.countdown);
+      if (!Number.isFinite(end)) return void (el.hidden = true);
+      const ms = end - Date.now();
+      el.classList.toggle('is-urgent', ms < 15 * 60000);
+      el.textContent = ms > 0 ? '⏳ ' + c('payLeft')(hms(ms)) : '⌛ ' + c('payGone');
+    });
+  };
+  setInterval(tickCountdowns, 1000);
+  new MutationObserver(() => document.querySelector('[data-countdown]:empty') && tickCountdowns()).observe(document.documentElement, { childList: true, subtree: true });
   window.RFMvp = { home, restaurant, checkout, card, normPhone, syncLang, relabel, profilePage, bookingsPage, openProfile, cartPage, cartBar, ownerStats, platformStats, usersPage, courierToggle, restaurantWizard, pendingRestaurants };
 })();

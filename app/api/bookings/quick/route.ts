@@ -19,6 +19,7 @@ import { ensurePassCode, PASS_PREFIX } from '../../../booking-pass';
 import { SIMPLE_MVP_MODE, MVP_CHECKOUT } from '../../../mvp';
 import { botUsername, issueSession } from '../../../telegram-login';
 import { sendBookingPass } from '../../../telegram-menu';
+import { expireUnpaidSoon } from '../../../payment-window';
 export const dynamic = 'force-dynamic';
 
 /*
@@ -35,6 +36,8 @@ export const dynamic = 'force-dynamic';
 export async function POST(request: Request) {
   try {
     if (!SIMPLE_MVP_MODE) throw new ApiError(404, 'Topilmadi.');
+    // Expired unpaid holds never block this guest (app/payment-window.ts).
+    await expireUnpaidSoon();
     const b = await body(request);
     // Telegram checkout: the signed-in Telegram account gives the name, the phone and the chat.
     const u = await identity().catch(() => null);

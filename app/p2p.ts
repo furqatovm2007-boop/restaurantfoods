@@ -8,6 +8,8 @@ import { groupLine, parseGroup } from './table-group';
 import { getRestaurantPay } from './restaurant-pay';
 import { bookingFreed } from './full-waitlist';
 import { ban, guestKeys, loadGuestBooking, type GuestBooking } from './guest-policy';
+import { paymentDeadline } from './payment-window';
+import { bookingStartMs } from './booking-rules';
 
 /*
  * Prepayment by card transfer to ONE central card (SIMPLE_MVP_MODE), checked by hand by the site owner:
@@ -101,7 +103,10 @@ const saveState = (id: string, s: P2PState) =>
 /** Called by the quick booking right after the insert (deposit_status already "p2p_wait"). */
 export async function startP2P(id: string, total: number, minDeposit = total, now = Date.now(), restaurantId = '') {
   const to = restaurantId ? await payeeFor(restaurantId) : { payee: 'central' as const, clickPayUrl: '', card: p2pCard().card, holder: p2pCard().holder };
-  const state: P2PState = { amount: total, total, minDeposit: Math.min(total, minDeposit), paymentStatus: 'pending', until: now + P2P_HOLD_MS, createdAt: now, ...to };
+  // The deadline (app/payment-window.ts): MIN(now + 2 h, booking time − 2 h), at least 15 minutes.
+  const bk = await env.DB!.prepare('SELECT date,slot FROM bookings WHERE id=?').bind(id).first<{ date: string; slot: string }>();
+  const until = bk ? paymentDeadline(now, bookingStartMs(bk.date, String(bk.slot).slice(0, 5))) : now + P2P_HOLD_MS;
+  const state: P2PState = { amount: total, total, minDeposit: Math.min(total, minDeposit), paymentStatus: 'pending', until, createdAt: now, ...to };
   await saveState(id, state);
   return paymentInfo(state);
 }
@@ -277,10 +282,15 @@ export async function sweepP2P(now = Date.now()) {
       until = Number(JSON.parse(r.value).until) || 0;
     } catch {}
     if (until && until < now) {
-      const res = await env.DB!.prepare("UPDATE bookings SET status='cancelled',deposit_status='cancelled' WHERE id=? AND status='pending' AND deposit_status='p2p_wait'").bind(r.id).run();
+      // cancelled_unpaid: status 'cancelled' + deposit_status 'expired' (app/payment-window.ts).
+      const res = await env.DB!.prepare("UPDATE bookings SET status='cancelled',deposit_status='expired' WHERE id=? AND status='pending' AND deposit_status='p2p_wait'").bind(r.id).run();
       released += res.meta.changes ? 1 : 0;
-      // The released table: the first guest waiting for that time is told (app/full-waitlist.ts).
-      if (res.meta.changes) await bookingFreed(r.id);
+      // The released table: the first guest waiting for that time is told (app/full-waitlist.ts); the guest too.
+      if (res.meta.changes) {
+        await bookingFreed(r.id);
+        const { notifyCustomer } = await import('./telegram');
+        await notifyCustomer(r.id, 'expired').catch(() => false);
+      }
     }
   }
   return { released };

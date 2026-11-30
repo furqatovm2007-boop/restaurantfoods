@@ -1,10 +1,14 @@
 import { env } from 'cloudflare:workers';
 import { notifyBooking, notifyCustomer } from './telegram';
 import { isPosId, saleById, completeSale, cancelSale, type PosSaleRow } from './pos';
+import { paymentDeadline } from './payment-window';
+import { bookingStartMs } from './booking-rules';
+import { bookingFreed } from './full-waitlist';
 
 /*
- * Booking deposits paid through Click or Payme. A deposit holds the table for HOLD_MS;
- * unpaid ones are released by sweepDeposits(). Payment state only changes from the
+ * Booking deposits paid through Click or Payme. A deposit holds the table until the booking's payment deadline
+ * (app/payment-window.ts: MIN(created + 2 h, start − 2 h), at least 15 min; HOLD_MS only for POS sales);
+ * unpaid ones are released by sweepDeposits() — the cron and every availability read — as 'expired'. Payment state only changes from the
  * provider callbacks (app/api/payments/*), never from the browser.
  */
 export const HOLD_MS = 30 * 60000;
@@ -56,9 +60,12 @@ export interface DepositRow {
   payme_reason: number | null;
   created_at: string;
   booking_status: string;
+  booking_date?: string | null;
+  booking_slot?: string | null;
+  booking_created?: string | null;
 }
 
-const SELECT = 'SELECT d.*,b.status AS booking_status FROM deposits d JOIN bookings b ON b.id=d.booking_id WHERE ';
+const SELECT = 'SELECT d.*,b.status AS booking_status,b.date AS booking_date,b.slot AS booking_slot,b.created_at AS booking_created FROM deposits d JOIN bookings b ON b.id=d.booking_id WHERE ';
 // POS cash-desk sales ("pos_" ids, app/pos.ts) are paid through the same Payme / Click callbacks; they are
 // shown to them in the deposit shape (a pending sale counts as an active "booking").
 const asDeposit = (s: PosSaleRow | null): DepositRow | null =>
@@ -89,7 +96,10 @@ export const stateColumn = (id: string) => (isPosId(id) ? 'status' : 'state');
 /** Unpaid and its booking still active. */
 export const active = (d: DepositRow | null): d is DepositRow => !!d && d.state === 'pending' && ['pending', 'confirmed'].includes(d.booking_status);
 /** A payment may start now: active and inside the hold window. */
-export const payable = (d: DepositRow | null): d is DepositRow => active(d) && Date.parse(d.created_at) + HOLD_MS > Date.now();
+/** The moment a deposit stops being payable: the booking's payment deadline (POS sales: HOLD_MS). */
+export const depositDeadline = (d: DepositRow) =>
+  d.booking_date && d.booking_slot ? paymentDeadline(Date.parse(d.booking_created || d.created_at), bookingStartMs(d.booking_date, String(d.booking_slot).slice(0, 5))) : Date.parse(d.created_at) + HOLD_MS;
+export const payable = (d: DepositRow | null): d is DepositRow => active(d) && depositDeadline(d) > Date.now();
 
 /** Marks the deposit paid once and sends the Telegram card. Returns false if it was not pending. */
 export async function markPaid(id: string, provider: Provider) {
@@ -106,10 +116,10 @@ export async function markPaid(id: string, provider: Provider) {
 }
 
 /** Cancels an unpaid deposit and frees its table, or marks a paid one refunded. */
-export async function cancelDeposit(id: string, refunded = false) {
+export async function cancelDeposit(id: string, refunded = false, expired = false) {
   if (isPosId(id)) return cancelSale(id, refunded);
   const from = refunded ? 'paid' : 'pending',
-    to = refunded ? 'refunded' : 'cancelled';
+    to = refunded ? 'refunded' : expired ? 'expired' : 'cancelled';
   const done = await env.DB!.prepare('UPDATE deposits SET state=? WHERE id=? AND state=?').bind(to, id, from).run();
   if (!done.meta.changes) return false;
   await env.DB!.prepare("UPDATE bookings SET deposit_status=?,status=CASE WHEN status IN ('pending','confirmed') THEN 'cancelled' ELSE status END WHERE id=(SELECT booking_id FROM deposits WHERE id=?)").bind(to, id).run();
@@ -118,8 +128,24 @@ export async function cancelDeposit(id: string, refunded = false) {
 
 /** Releases tables held by deposits nobody paid. A Payme transaction in progress keeps its hold. */
 export async function sweepDeposits(now = Date.now()) {
-  const cutoff = new Date(now - HOLD_MS).toISOString();
-  const stale = await env.DB!.prepare("SELECT id FROM deposits WHERE state='pending' AND created_at<? AND NOT (COALESCE(payme_state,0)=1 AND COALESCE(payme_create_time,0)>?) LIMIT 50").bind(cutoff, now - HOLD_MS).all<{ id: string }>();
-  for (const { id } of stale.results) await cancelDeposit(id);
-  return stale.results.length;
+  // Pending deposits (oldest first) — each judged by its own booking's deadline.
+  const rows = (
+    await env.DB!.prepare(
+      "SELECT d.id,d.booking_id,d.created_at,d.payme_state,d.payme_create_time,b.date,b.slot,b.created_at AS booking_created FROM deposits d JOIN bookings b ON b.id=d.booking_id WHERE d.state='pending' AND b.status='pending' AND d.created_at<? ORDER BY d.created_at LIMIT 200",
+    )
+      .bind(new Date(now - 15 * 60000).toISOString())
+      .all<any>()
+  ).results;
+  let n = 0;
+  for (const r of rows) {
+    if (paymentDeadline(Date.parse(r.booking_created || r.created_at), bookingStartMs(r.date, String(r.slot).slice(0, 5))) > now) continue;
+    // A Payme transaction created in the last 30 minutes is still being paid: its hold stays a little longer.
+    if (Number(r.payme_state) === 1 && Number(r.payme_create_time) > now - HOLD_MS) continue;
+    if (await cancelDeposit(r.id, false, true)) {
+      n++;
+      await bookingFreed(r.booking_id).catch(() => null);
+      await notifyCustomer(r.booking_id, 'expired').catch(() => false);
+    }
+  }
+  return n;
 }
