@@ -40,7 +40,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  // The booking gate.
  const staff={restaurantAccess:async()=>{throw new http.ApiError(403,'x')}};
  db.exec("UPDATE accounts SET telegram_phone='+998901112233'");
- const gate=load('app/booking-auth.ts',{...cw,'./http':http,'./staff':staff,'./no-show':ns});
+ // The gate reads the restriction on the test's clock (NOW), not the wall clock — the 7-day ban must not expire in CI.
+ const gate=load('app/booking-auth.ts',{...cw,'./http':http,'./staff':staff,'./no-show':{...ns,bookingRestriction:(u,c)=>ns.bookingRestriction(u,c,NOW)}});
  const e=await gate.requireBooker({userId:'c1',role:'customer'},'r').then(()=>null,x=>x);assert.equal(e?.status,403);assert.match(e.message,/^BOOKING_RESTRICTED:2026-12-0/);
  assert.equal((await gate.requireBooker({userId:'c3',role:'customer'},'r')).staff,false,'others book normally');
  // Administrator lifts it.

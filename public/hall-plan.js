@@ -34,14 +34,21 @@
   const ZONE_NAME = { main: 'Asosiy zal', terrace: 'Terassa', vip: 'VIP kabina', window: 'Deraza oldi' };
   const TAGS = { window: 'Deraza oldi', sofa: 'Yumshoq divan', charger: 'Quvvatlagich bor', quiet: 'Tinch burchak' };
   // Landmarks the owner placed (the 2D hall editor's "+ Orientir"): drawn as shapes with a plain text label.
-  const SCENE = { entrance: ['', 'Asosiy kirish'], stage: ['', 'Jonli musiqa / Sahna'], bar: ['', 'Bar'], plant: ['', 'O‘simlik'], window: ['', 'Deraza tomon'], vip: ['', 'VIP hudud'] };
-  const KIND_NAME = { '': 'Avtomatik (sig‘imga qarab)', round: 'Yumaloq', rect: 'To‘rtburchak', vip: 'VIP Divan' };
+  const SCENE = { entrance: ['', 'Asosiy kirish'], door: ['', 'Eshik'], stage: ['', 'Jonli musiqa / Sahna'], music: ['', 'Musiqa / DJ'], bar: ['', 'Bar'], kitchen: ['', 'Oshxona'], wc: ['', 'Hojatxona'], cashier: ['', 'Kassa'], kids: ['', 'Bolalar burchagi'], stairs: ['', 'Zinapoya'], column: ['', ''], wall: ['', ''], plant: ['', 'O‘simlik'], window: ['', 'Deraza tomon'], vip: ['', 'VIP hudud'] };
+  const KIND_NAME = { '': 'Avtomatik (sig‘imga qarab)', round: 'Yumaloq', rect: 'To‘rtburchak', square: 'Kvadrat', booth: 'Kabina', vip: 'VIP Divan' };
 
   const heightOf = (d) => {
     const w = Number(d.width) || 0,
       l = Number(d.length) || 0;
-    return w && l ? Math.round(Math.max(520, Math.min(1100, (W * l) / w))) : 640;
+    // The hall's real proportions (a 30 × 10 m hall is three times as wide as long); pinch / wheel zoom for detail.
+    return w && l ? Math.round(Math.max(200, Math.min(5000, (W * l) / w))) : 640;
   };
+  // Tables and landmarks to scale: ~75 drawing units per metre is the size they were drawn at.
+  const scaleOf = (d) => {
+    const w = Number(d.width) || 0;
+    return w > 0 ? Math.max(0.55, Math.min(1.6, W / w / 75)) : 1;
+  };
+  const rotOf = (v) => (((Math.round(Number(v) / 45) * 45) % 360) + 360) % 360 || 0;
   const metaOf = (d, tb) => (d.meta || {})[String(tb.number)] || { zone: 'main', kind: '', tags: [] };
   const kindOf = (tb, m) => (m.kind === 'vip' || m.zone === 'vip' ? 'vip' : m.kind ? m.kind : (Number(tb.seats) || 2) <= 2 ? 'duo' : tb.shape === 'round' ? 'round' : 'rect');
   const inZone = (m, zone) => zone === 'all' || m.zone === zone || (zone === 'window' && (m.tags || []).includes('window'));
@@ -83,6 +90,32 @@
         svg: `<rect x="${-hw - 14}" y="${-hd - 14}" width="${w + 28}" height="${d + 28}" rx="16" class="hp-vip-frame"/><path d="M${-hw} ${-hd} h${w} v${d} h-20 v${-(d - 20)} h${-(w - 40)} v${d - 20} h-20z" class="hp-sofa"/><rect x="${-hw * 0.5}" y="${-hd * 0.35}" width="${w * 0.5}" height="${d * 0.55}" rx="10" class="hp-top hp-marble"/><text y="${-hd - 22}" class="hp-vip-label" text-anchor="middle">VIP</text>`,
       };
     }
+    if (kind === 'square') {
+      // Square: chairs on all four sides.
+      const per = Math.max(1, Math.ceil(n / 4)),
+        side = Math.max(56, per * 32 + 14),
+        hs = side / 2;
+      let out = '',
+        left = n;
+      [[0, -1, 0], [1, 0, 90], [0, 1, 180], [-1, 0, -90]].forEach(([dx, dy, r]) => {
+        const k = Math.min(per, left);
+        left -= k;
+        for (let i = 0; i < k; i++) {
+          const off = -hs + ((i + 0.5) * side) / k;
+          out += chair(dx ? dx * (hs + 13) : off, dy ? dy * (hs + 13) : off, r);
+        }
+      });
+      return { r: hs + 30, svg: out + `<rect x="${-hs}" y="${-hs}" width="${side}" height="${side}" rx="8" class="hp-top hp-wood"/>` };
+    }
+    if (kind === 'booth') {
+      // Booth: a sofa on each long side, the table between them.
+      const w = Math.max(70, Math.ceil(n / 2) * 30 + 16),
+        hw = w / 2;
+      return {
+        r: Math.max(hw, 56) + 18,
+        svg: `<rect x="${-hw - 4}" y="-58" width="${w + 8}" height="24" rx="10" class="hp-sofa"/><rect x="${-hw - 4}" y="34" width="${w + 8}" height="24" rx="10" class="hp-sofa"/><rect x="${-hw}" y="-26" width="${w}" height="52" rx="8" class="hp-top hp-wood"/>`,
+      };
+    }
     // Rectangular: chairs along both long sides, one at each end from 6 seats.
     const ends = n >= 6 ? 2 : 0,
       top = Math.ceil((n - ends) / 2),
@@ -95,7 +128,7 @@
     if (ends) out += chair(-w / 2 - 13, 0, -90) + chair(w / 2 + 13, 0, 90);
     return { r: Math.max(w / 2, h / 2) + 28, svg: out + `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="8" class="hp-top ${n >= 6 ? 'hp-marble' : 'hp-wood'}"/>` };
   }
-  function drawScene(items, H) {
+  function drawScene(items, H, k = 1) {
     return items
       .map((s) => {
         const x = (s.x / 100) * W,
@@ -108,8 +141,17 @@
           plant: `<circle r="20" class="hp-pot"/>${[0, 72, 144, 216, 288].map((a) => `<ellipse rx="7" ry="15" transform="rotate(${a}) translate(0 -12)" class="hp-leaf"/>`).join('')}`,
           window: `<rect x="-110" y="-5" width="220" height="10" rx="5" fill="url(#hpGlass)" class="hp-window"/><rect x="-110" y="5" width="220" height="40" fill="url(#hpGlass)" opacity=".12"/>`,
           vip: `<rect x="${-W * 0.18}" y="${-H * 0.14}" width="${W * 0.36}" height="${H * 0.28}" rx="18" class="hp-vipzone"/>`,
+          door: `<path d="M-22 0 h44" class="hp-wall-gap"/><path d="M-18 0 A18 18 0 0 1 0 -18 L0 0" class="hp-door"/>`,
+          music: `<rect x="-34" y="-26" width="68" height="52" rx="10" class="hp-stage"/><circle r="12" class="hp-pot"/>`,
+          kitchen: `<rect x="-120" y="-80" width="240" height="160" rx="14" class="hp-room"/>`,
+          wc: `<rect x="-60" y="-55" width="120" height="110" rx="12" class="hp-room"/>`,
+          cashier: `<rect x="-55" y="-18" width="110" height="36" rx="10" class="hp-bar"/>`,
+          kids: `<rect x="-90" y="-90" width="180" height="180" rx="24" class="hp-vipzone"/>`,
+          stairs: `<rect x="-45" y="-80" width="90" height="160" rx="8" class="hp-room"/>${[-60, -36, -12, 12, 36, 60].map((sy) => `<path d="M-45 ${sy} h90" class="hp-step"/>`).join('')}`,
+          column: `<circle r="16" class="hp-column"/>`,
+          wall: `<rect x="-150" y="-6" width="300" height="12" rx="4" class="hp-column"/>`,
         }[s.type];
-        return `<g class="hp-scene" data-sid="${E(s.id)}" transform="translate(${x} ${y})">${shape}<text y="${s.type === 'window' ? -14 : s.type === 'bar' ? -26 : s.type === 'plant' ? 38 : s.type === 'vip' ? -H * 0.14 + 22 : 4}" text-anchor="middle" class="hp-scene-label">${E(tr(label))}</text></g>`;
+        return `<g class="hp-scene" data-sid="${E(s.id)}" transform="translate(${x} ${y}) scale(${s.type === 'vip' ? 1 : k})"><g transform="rotate(${rotOf(s.rot)})">${shape || ''}</g><text y="${s.type === 'window' ? -14 : s.type === 'bar' ? -26 : s.type === 'plant' ? 38 : s.type === 'vip' ? -H * 0.14 + 22 : 4}" text-anchor="middle" class="hp-scene-label">${E(tr(label))}</text></g>`;
       })
       .join('');
   }
@@ -135,7 +177,7 @@
                 ? `<g class="hp-badge hp-badge-amber" transform="translate(0 ${shape.r - 4})"><rect x="-62" y="-12" width="124" height="22" rx="11"/><text y="4" text-anchor="middle">${E(tr('Faqat jonli'))}</text></g>`
                 : '';
         const label = `${tb.number}-stol, ${tb.seats} kishilik, ${tr(ZONE_NAME[m.zone] || 'Asosiy zal')}, ${st.state === 'busy' ? tr('band') + ' ' + (st.until || '') : st.state === 'walkin' ? tr('faqat jonli mehmonlar uchun') : st.state === 'held' ? tr('band qilinmoqda') : tr('bo‘sh')}`;
-        return `<g class="${cls}" data-tid="${E(tb.id)}" transform="translate(${x} ${y})" tabindex="${dim ? -1 : 0}" role="button" aria-label="${E(label)}" aria-pressed="${selected}"><g class="hp-body">${selected ? `<circle r="${shape.r}" class="hp-ring"/>` : ''}<circle r="${shape.r - 8}" class="hp-halo"/>${Number(m.rot) === 90 && kind !== 'round' ? `<g transform="rotate(90)">${shape.svg}</g>` : shape.svg}<g class="hp-num"><circle r="15"/><text y="5" text-anchor="middle">${E(tb.number)}</text></g><text y="${kind === 'vip' ? 34 : 30}" text-anchor="middle" class="hp-cap">${E(tb.seats)} ${E(tr('kishi'))}</text></g>${badge}${o.onPano && tb.view_url ? `<g class="hp-360" transform="translate(${Math.round(shape.r * 0.72)} ${-Math.round(shape.r * 0.72)})" aria-hidden="true"><rect x="-21" y="-11" width="42" height="22" rx="11"/><text y="4" text-anchor="middle">360°</text></g>` : ''}</g>`;
+        return `<g class="${cls}" data-tid="${E(tb.id)}" transform="translate(${x} ${y}) scale(${o.k || 1})" tabindex="${dim ? -1 : 0}" role="button" aria-label="${E(label)}" aria-pressed="${selected}"><g class="hp-body">${selected ? `<circle r="${shape.r}" class="hp-ring"/>` : ''}<circle r="${shape.r - 8}" class="hp-halo"/>${rotOf(m.rot) && kind !== 'round' ? `<g transform="rotate(${rotOf(m.rot)})">${shape.svg}</g>` : shape.svg}<g class="hp-num"><circle r="15"/><text y="5" text-anchor="middle">${E(tb.number)}</text></g><text y="${kind === 'vip' ? 34 : 30}" text-anchor="middle" class="hp-cap">${E(tb.seats)} ${E(tr('kishi'))}</text></g>${badge}${o.onPano && tb.view_url ? `<g class="hp-360" transform="translate(${Math.round(shape.r * 0.72)} ${-Math.round(shape.r * 0.72)})" aria-hidden="true"><rect x="-21" y="-11" width="42" height="22" rx="11"/><text y="4" text-anchor="middle">360°</text></g>` : ''}</g>`;
       })
       .join('');
   }
@@ -143,17 +185,22 @@
 
   // ---------- zoom & pan (viewBox), shared by the guest view and the editor ----------
   function zoomable(svg, H, isDragging) {
-    let v = { x: 0, y: 0, w: W, h: H };
+    // A very wide hall (30 × 10 m) is not squeezed into a thin strip: the view keeps at least 0.55 height to width
+    // and opens on its left part; one finger pans along the hall, pinch / wheel zooms.
+    const A = Math.max(H / W, 0.55),
+      Wmax = Math.min(W, H / A);
+    let v = { x: 0, y: 0, w: Wmax, h: Wmax * A };
+    const whole = () => v.w >= W && v.h >= H - 0.5;
     const apply = () => svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`);
     const clamp = () => {
-      v.w = Math.max(W / 4, Math.min(W, v.w));
-      v.h = (v.w * H) / W;
+      v.w = Math.max(W / 4, Math.min(Wmax, v.w));
+      v.h = v.w * A;
       v.x = Math.max(0, Math.min(W - v.w, v.x));
       v.y = Math.max(0, Math.min(H - v.h, v.y));
     };
     const zoom = (k, cx = v.x + v.w / 2, cy = v.y + v.h / 2) => {
       const w = v.w / k;
-      v = { x: cx - ((cx - v.x) * w) / v.w, y: cy - ((cy - v.y) * w) / v.w, w, h: (w * H) / W };
+      v = { x: cx - ((cx - v.x) * w) / v.w, y: cy - ((cy - v.y) * w) / v.w, w, h: w * A };
       clamp();
       apply();
     };
@@ -188,7 +235,7 @@
         moved = true;
         return;
       }
-      if (!start || v.w >= W) return;
+      if (!start || whole()) return;
       const r = svg.getBoundingClientRect(),
         dx = e.clientX - start.x,
         dy = e.clientY - start.y;
@@ -208,7 +255,7 @@
     svg.addEventListener(
       'wheel',
       (e) => {
-        if (!e.ctrlKey && !e.metaKey && v.w >= W && e.deltaY > 0) return;
+        if (!e.ctrlKey && !e.metaKey && whole() && e.deltaY > 0) return;
         e.preventDefault();
         const p = toSvg(e);
         zoom(e.deltaY < 0 ? 1.15 : 1 / 1.15, p.x, p.y);
@@ -224,7 +271,7 @@
       }
     }, true);
     apply();
-    return { zoom, fit: () => ((v = { x: 0, y: 0, w: W, h: H }), apply()), toSvg, get view() { return v; }, restore(prev) { if (prev) { v = { ...prev }; clamp(); apply(); } } };
+    return { zoom, fit: () => ((v = { x: 0, y: 0, w: Wmax, h: Wmax * A }), apply()), toSvg, get view() { return v; }, restore(prev) { if (prev) { v = { ...prev }; clamp(); apply(); } } };
   }
 
   // ---------- full screen ----------
@@ -265,7 +312,7 @@
     const fullbar = keep.full ? `<div class="hp2d-fullbar">${o.logo ? `<img src="${E(o.logo)}" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async">` : '<span aria-hidden="true"></span>'}<b>${E(o.title || tr('Restoran'))} — ${E(tr('Zal xaritasi'))}</b><button type="button" class="hp2d-exit" data-full>✕ ${E(tr('Kichraytirish'))}</button></div>` : '';
     host.innerHTML = `<div class="hp2d${keep.full ? ' hp-full' : ''}" ${keep.full ? `role="dialog" aria-modal="true" aria-label="${E((o.title || '') + ' — ' + tr('Zal xaritasi'))}"` : ''}>${fullbar}${chips.length > 1 ? `<div class="hp2d-filters" role="group" aria-label="${E(tr('Zonalar'))}">${chips.map(([z, i, n]) => `<button type="button" data-zone="${z}" aria-pressed="${keep.zone === z}">${i} ${E(tr(n))}</button>`).join('')}</div>` : ''}
       <div class="hp2d-stage">${keep.full ? '' : `<button type="button" class="hp2d-fullbtn" data-full>⛶ ${E(tr('To‘liq ekran'))}</button>`}<div class="hp2d-tools"><button type="button" data-zoom="in" aria-label="${E(tr('Yaqinlashtirish'))}">+</button><button type="button" data-zoom="out" aria-label="${E(tr('Uzoqlashtirish'))}">−</button><button type="button" data-zoom="fit" aria-label="${E(tr('Butun zal'))}">⤢</button></div>
-      <svg class="hp2d-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="${E(o.floor + '-' + tr('qavat zal sxemasi'))}">${defs}${floorRect(H)}${drawScene(scene, H)}${drawTables(d, tables, H, { ...o, zone: keep.zone })}</svg>
+      <svg class="hp2d-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="${E(o.floor + '-' + tr('qavat zal sxemasi'))}">${defs}${floorRect(H)}${drawScene(scene, H, scaleOf(d))}${drawTables(d, tables, H, { k: scaleOf(d), ...o, zone: keep.zone })}</svg>
       <p class="hp2d-legend"><span class="lg free"></span>${E(tr('Bo‘sh'))}<span class="lg selected"></span>${E(tr('Tanlangan'))}<span class="lg held"></span>${E(tr('Band qilinmoqda'))}<span class="lg busy"></span>${E(tr('Band'))}</p></div>
       <div class="hp2d-preview" data-preview hidden></div></div>`;
     const svg = host.querySelector('svg'),

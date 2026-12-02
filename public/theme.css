@@ -3350,3 +3350,38 @@ html:root body .mvp-mode-3d{background:var(--rf-acc)!important;color:var(--rf-on
 /* Light: green status pills use the soft tint (#EDFDF2 / #15803D / #BBF7D0), amber pills the warm tint. */
 html:root body[data-theme=light] .cab-st.st-active,html:root body[data-theme=light] .adm-pills>span,html:root body[data-theme=light] .pf-badge.role,html:root body[data-theme=light] .pf-badge.on{background:#EDFDF2!important;color:#15803D!important;border:1px solid #BBF7D0!important}
 html:root body[data-theme=light] .adm-status.bad,html:root body[data-theme=light] .adm-status.bad em{background:#FFFBEB!important;color:#B45309!important}
+/* 2D hall editor: rotation in 45° steps (labels stay upright), square tables and booths, the metre grid, landmark kinds */
+dialog.rfhe .rfhe-t,dialog.rfhe .rfhe-m{transform:translate(-50%,-50%) rotate(var(--rot,0deg))}
+dialog.rfhe .rfhe-t.press,dialog.rfhe .rfhe-m.press{transform:translate(-50%,-50%) rotate(var(--rot,0deg)) scale(.97)}
+dialog.rfhe .rfhe-t.lifted{transform:translate(-50%,-50%) translateY(-6px) rotate(var(--rot,0deg)) scale(1.14)}
+dialog.rfhe .rfhe-m.lifted{transform:translate(-50%,-50%) translateY(-6px) rotate(var(--rot,0deg)) scale(1.06)}
+dialog.rfhe .rfhe-t>b,dialog.rfhe .rfhe-t>span{transform:rotate(calc(-1 * var(--rot,0deg)))}
+dialog.rfhe .rfhe-t.k-square{border-radius:8px}
+dialog.rfhe .rfhe-t.k-booth{border-radius:10px;border-width:6px 1.5px;border-color:rgb(var(--rf-acc-rgb) / 0.55) var(--he-tbl-b)}
+dialog.rfhe .rfhe-shape{flex-wrap:wrap}
+dialog.rfhe .rfhe-shape i.sh-square{width:18px;height:18px;border-radius:3px}
+dialog.rfhe .rfhe-shape i.sh-booth{border-width:4px 2px;border-radius:4px}
+dialog.rfhe .rfhe-floor[data-cell]::after{content:attr(data-cell);position:absolute;left:8px;bottom:6px;font-size:10.5px;font-weight:700;color:var(--he-mute);opacity:.85;pointer-events:none;z-index:0}
+dialog.rfhe .rfhe-m.m-door{border-color:rgb(var(--rf-acc-rgb) / 0.6);background:var(--rf-acc-tint);color:var(--he-em)}
+dialog.rfhe .rfhe-m.m-music{border-color:rgb(var(--rf-acc-rgb) / 0.55);background:var(--rf-acc-tint);color:var(--rf-acc-text)}
+dialog.rfhe .rfhe-m.m-kitchen,dialog.rfhe .rfhe-m.m-wc,dialog.rfhe .rfhe-m.m-cashier,dialog.rfhe .rfhe-m.m-stairs{border-color:rgba(148,163,184,.55);background:rgba(148,163,184,.18);color:var(--he-text)}
+dialog.rfhe .rfhe-m.m-kids{border:2px dashed rgb(var(--rf-acc-rgb) / 0.55);background:var(--rf-acc-tint);color:var(--rf-acc-text)}
+dialog.rfhe .rfhe-m.m-column{border-radius:50%;padding:0;background:var(--he-tbl-b);border-color:var(--he-tbl-b)}
+dialog.rfhe .rfhe-m.m-column span{display:none}
+dialog.rfhe .rfhe-m.m-wall{padding:0;border-radius:3px;background:var(--he-mute);border-color:var(--he-mute);color:transparent}
+dialog.rfhe .rfhe-m.m-wall svg,dialog.rfhe .rfhe-m.m-wall span{display:none}
+dialog.rfhe .rfhe-marks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:min(52vh,420px);overflow-y:auto}
+dialog.rfhe .rfhe-size{display:flex;align-items:flex-end;gap:10px;margin:6px 0 2px}
+dialog.rfhe .rfhe-size label{flex:1 1 0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 6px;min-width:0}
+dialog.rfhe .rfhe-size label span{grid-column:1 / -1;font-size:12px;font-weight:700;color:var(--he-mute)}
+dialog.rfhe .rfhe-size input{width:100%;min-width:0;height:46px;border-radius:12px;border:1.5px solid var(--he-line);background:var(--he-tbl);color:var(--he-text);font:inherit;font-size:18px;font-weight:800;text-align:center;padding:0 8px;box-sizing:border-box}
+dialog.rfhe .rfhe-size b{font-weight:700;color:var(--he-mute)}
+dialog.rfhe .rfhe-x{font-size:20px;font-weight:800;color:var(--he-mute);padding-bottom:12px}
+dialog.rfhe [data-he-size-t]{white-space:nowrap}
+/* Guest 2D map: rooms (kitchen, restroom, stairs), columns and walls */
+.hp-room{fill:rgba(255,255,255,.05);stroke:rgba(255,255,255,.28);stroke-width:2;stroke-dasharray:8 6}
+.hp-step{stroke:rgba(255,255,255,.22);stroke-width:2}
+.hp-column{fill:#3A3A3F;stroke:rgba(255,255,255,.2);stroke-width:1.5}
+html:root body[data-theme=light] .hp-room{fill:#F2F4F5;stroke:#9CA3AF}
+html:root body[data-theme=light] .hp-step{stroke:#D1D5DB}
+html:root body[data-theme=light] .hp-column{fill:#9CA3AF;stroke:#6B7280}

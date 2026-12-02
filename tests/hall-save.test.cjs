@@ -53,6 +53,26 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  assert.equal((await layout.sceneOf('r1')).map(m=>m.type+'@'+m.floor).join(),'entrance@1,vip@3','landmarks incl. the VIP area');
  await assert.rejects(hs.saveHall(R(),{tables:[],scene:[{type:'pool',floor:1,x:1,y:1}]},'own'),/turi/,'unknown landmark refused');
  await assert.rejects(hs.saveHall(R(),{tables:[{...live[0],viewUrl:'javascript:alert(1)'}]},'own'),/./,'bad 360° link refused');
+ // v3: square tables and booths, 45° steps (tables and landmarks), doors / music / kitchen / restroom / cashier / kids /
+ // stairs / column / wall, and the hall's real size in metres.
+ {
+  const cur=rows().filter(r=>r.active).map(r=>({id:r.id,number:r.number,floor:r.floor,seats:r.seats,x:r.x,y:r.y,kind:'rect'}));
+  const add=[{number:21,floor:1,seats:4,x:20,y:80,kind:'square',rot:45},{number:22,floor:1,seats:6,x:40,y:80,kind:'booth',rot:135},{number:23,floor:1,seats:4,x:60,y:80,kind:'rect',rot:400},{number:24,floor:1,seats:4,x:80,y:80,kind:'round',rot:45}];
+  const types=['door','music','kitchen','wc','cashier','kids','stairs','column','wall','plant'];
+  res=await hs.saveHall(R(),{width:30,length:10,scene:types.map((type,i)=>({id:'n'+i,type,floor:1,x:10+i*8,y:50,rot:i*45})),tables:[...cur,...add]},'own');
+  assert.deepEqual([res.width,res.length],[30,10]);const rr=db.prepare("SELECT hall_width,hall_length FROM restaurants WHERE id='r1'").get();assert.deepEqual([rr.hall_width,rr.hall_length],[30,10],'the hall size in metres saved');
+  const m=await layout.tableMetaOf('r1');
+  assert.equal(m['21'].kind+'/'+m['21'].rot,'square/45');assert.equal(m['22'].kind+'/'+m['22'].rot,'booth/135');assert.equal(m['23'].rot,45,'400° → 45° (45° steps, wraps)');assert.equal(m['24'].rot,0,'round never turns');
+  assert.equal(db.prepare("SELECT shape FROM restaurant_tables WHERE restaurant_id='r1' AND number=21").get().shape,'rectangle');
+  const sc=await layout.sceneOf('r1');assert.equal(sc.map(x=>x.type).join(),types.join(),'every new landmark kind');assert.equal(sc.map(x=>x.rot).join(),'0,45,90,135,180,225,270,315,0,45','landmark rotation');
+  await assert.rejects(hs.saveHall(R(),{tables:[],width:1,length:10},'own'),/2–300 metr/,'a hall below 2 m refused');
+  await assert.rejects(hs.saveHall(R(),{tables:[],width:20},'own'),/metr/,'both sides needed');
+  const ed2=fs.readFileSync('public/hall-editor.js','utf8');
+  for(const k of ['Kvadrat','Kabina','VIP kabina','Eshik','Musiqa / DJ','Oshxona','Hojatxona','Kassa','Bolalar burchagi','Zinapoya','Ustun','Devor / to‘siq','Zal o‘lchami','1 katak = ${n} m','Aylantirish 45°'])assert.ok(ed2.includes(k),k);
+  assert.match(ed2,/const aspect = \(\) => \(st\.width > 0 && st\.length > 0 \? Math\.max\(0\.2, Math\.min\(5, st\.width \/ st\.length\)\) : 0\.8\);/,'a 30 × 10 m hall is drawn 3:1');
+  assert.match(ed2,/\.\.\.\(sized\(\) \? \{ width: st\.width, length: st\.length \} : \{\}\)/);
+  const hp=fs.readFileSync('public/hall-plan.js','utf8');assert.match(hp,/Math\.max\(200, Math\.min\(5000, \(W \* l\) \/ w\)\)/,'guest map keeps long proportions');assert.match(hp,/if \(kind === 'square'\)/);assert.match(hp,/if \(kind === 'booth'\)/);assert.match(hp,/rotate\(\$\{rotOf\(s\.rot\)\}\)/);
+ }
  // The older 2D constructor saves landmarks only: the zone names stay.
  await layout.saveScene('r1',[],'own');assert.equal(JSON.stringify(await layout.zonesOf('r1')),JSON.stringify({'1':'Asosiy zal','3':'Teras'}));
  // The route: owner only (the waiter / chef cannot rearrange the hall).
@@ -62,8 +82,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  // The page: Step 2 is the card; the inline map and the stacked seat list only as a fallback.
  const ui=fs.readFileSync('ui/tables.js','utf8');assert.match(ui,/if\(window\.RFHallEditor\)\{window\.RFHallEditor\.entry\(host,r,d,/);
  const ed=fs.readFileSync('public/hall-editor.js','utf8');
- for(const s of ['2D zalni kirgizing','2D zalni tahrirlash','Настроить 2D-зал','Set up 2D Hall','Necha kishilik?','На сколько персон?','How many seats?',"Tayyor",'Готово','Done','Surish uchun stolni bosib turing · Tahrirlash uchun bosing','Aylantirish','Nusxalash','360° rasm','Orientir','Kirish','Deraza','Sahna','VIP hudud','Asosiy zal','Teras','Kabinkalar'])assert.ok(ed.includes(s),s);
+ for(const s of ['2D zalni kirgizing','2D zalni tahrirlash','Настроить 2D-зал','Set up 2D Hall','Necha kishilik?','На сколько персон?','How many seats?',"Tayyor",'Готово','Done','Surish uchun stolni bosib turing · Tahrirlash uchun bosing','Aylantirish','Nusxalash','360° rasm','Orientir','Asosiy kirish','Deraza','Sahna','VIP hudud','Asosiy zal','Teras','Kabinkalar'])assert.ok(ed.includes(s),s);
  assert.match(ed,/GRID = 2\.5/);assert.match(ed,/HISTORY = 10/);assert.ok(!/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(ed),'no emoji in the editor');
  assert.match(ed,/const PILLS = \[2, 4, 5, 6, 8, 10, 12\];/);assert.match(ed,/setPointerCapture/);assert.match(ed,/navigator\.vibrate\?\.\(15\)/);
- console.log('PASS hall save: rotation, zones (+ new zone), landmarks incl. VIP area, own 360° photo; whole hall in one batch (new, move, seats, Kabinka, removal, #1#3 swap, removed number reused, table count grows, positions clamped), bookings protected (409, unchanged), bad input refused, owner only; Step 2 card + localized full-screen editor');
+ console.log('PASS hall save: square tables and booths, 45° rotation of tables and landmarks, doors / music / kitchen / restroom / cashier / kids / stairs / column / wall, hall size in metres; rotation, zones (+ new zone), landmarks incl. VIP area, own 360° photo; whole hall in one batch (new, move, seats, Kabinka, removal, #1#3 swap, removed number reused, table count grows, positions clamped), bookings protected (409, unchanged), bad input refused, owner only; Step 2 card + localized full-screen editor');
 })().catch(e=>{console.error(e);process.exitCode=1});

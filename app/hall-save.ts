@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { ApiError, integer, text } from './http';
-import { tableMetaOf, saveTableMeta, cleanMeta, cleanScene, cleanZones, saveScene, sceneOf, zonesOf, type TableMeta } from './hall-layout';
+import { tableMetaOf, saveTableMeta, cleanMeta, cleanScene, cleanZones, saveScene, sceneOf, zonesOf, cleanRot, HALL_M, KINDS, type TableMeta, type Rotation } from './hall-layout';
 import { imageUrl } from './geo';
 
 /*
@@ -13,7 +13,8 @@ import { imageUrl } from './geo';
  *  - tables: every table that should be in the hall (active). With an id → that row is updated (position, seats,
  *    shape, number, floor); without → a new row, or the existing inactive row with that number is brought back.
  *  - removed: rows to take out of the hall (active = 0 — the row stays for history, guests no longer see it).
- *  - kind: 'rect' | 'round' | 'vip' (Kabinka = a rectangle with meta kind 'vip', like the 2D constructor).
+ *  - kind: 'rect' | 'round' | 'square' | 'booth' | 'vip' (kept in the table meta; the table row's shape is 'round' or
+ *    'rectangle'). rot: 0–315° in 45° steps. width / length (metres) update the hall size.
  * Same columns as before (number, floor, seats, x, y, shape, active) — nothing in the schema changes, so the guests'
  * 2D booking view reads the hall as it always did. Rules kept from the old save paths: seats 1–30, x / y 4–96,
  * floors of the restaurant; a table with an upcoming booking keeps its number / floor and is not removed, and its
@@ -28,8 +29,8 @@ export interface HallTable {
   seats: number;
   x: number;
   y: number;
-  kind: 'rect' | 'round' | 'vip';
-  rot: 0 | 90;
+  kind: 'rect' | 'round' | 'square' | 'booth' | 'vip';
+  rot: Rotation;
   viewUrl?: string;
 }
 const MAX_TABLES = 200;
@@ -42,8 +43,8 @@ export async function saveHall(r: { id: string; floors: number; tables: number }
   const floors = Math.max(1, Math.min(10, Math.max(Number(r.floors) || 1, Number.isInteger(Number(input?.floors)) ? Number(input.floors) : 0)));
   const want: HallTable[] = input.tables.map((t: any) => {
     if (!t || typeof t !== 'object') throw new ApiError(400, 'Stol ma’lumoti noto‘g‘ri.');
-    const kind = t.kind === 'round' || t.kind === 'vip' ? t.kind : 'rect';
-    const out: HallTable = { id: t.id ? text(t.id, 1, 80) : undefined, number: integer(t.number, 1, 999), floor: integer(t.floor, 1, floors), seats: integer(t.seats, 1, 30), x: pos(t.x), y: pos(t.y), kind, rot: Number(t.rot) === 90 && kind !== 'round' ? 90 : 0 };
+    const kind: HallTable['kind'] = (KINDS as readonly string[]).includes(t.kind) ? t.kind : 'rect';
+    const out: HallTable = { id: t.id ? text(t.id, 1, 80) : undefined, number: integer(t.number, 1, 999), floor: integer(t.floor, 1, floors), seats: integer(t.seats, 1, 30), x: pos(t.x), y: pos(t.y), kind, rot: kind === 'round' ? 0 : cleanRot(t.rot) };
     if (t.viewUrl !== undefined) out.viewUrl = t.viewUrl ? imageUrl(t.viewUrl) : '';
     return out;
   });
@@ -102,17 +103,28 @@ export async function saveHall(r: { id: string; floors: number; tables: number }
   if (top > (Number(r.tables) || 0)) stmts.push(env.DB!.prepare('UPDATE restaurants SET tables=? WHERE id=? AND tables<?').bind(top, r.id, top));
   // 5) A new zone raises the floor count (never lowers it: an emptied zone keeps its place).
   if (floors > (Number(r.floors) || 1)) stmts.push(env.DB!.prepare('UPDATE restaurants SET floors=? WHERE id=? AND floors<?').bind(floors, r.id, floors));
+  // 6) The hall's real size (metres), when sent: the 2D plan keeps these proportions and draws tables to scale.
+  const metres = (v: unknown) => {
+    const n = Math.round(Number(v) * 10) / 10;
+    if (!(n >= HALL_M[0] && n <= HALL_M[1])) throw new ApiError(400, `Zal o‘lchami ${HALL_M[0]}–${HALL_M[1]} metr bo‘lsin.`);
+    return n;
+  };
+  let size: { width: number; length: number } | null = null;
+  if (input?.width !== undefined || input?.length !== undefined) {
+    size = { width: metres(input.width), length: metres(input.length) };
+    stmts.push(env.DB!.prepare('UPDATE restaurants SET hall_width=?,hall_length=? WHERE id=?').bind(size.width, size.length, r.id));
+  }
   if (stmts.length) await env.DB!.batch(stmts);
   // Kabinka (and back) in the table meta, the rest of each table's meta (zone, tags, walk-in) kept.
   const meta: Record<string, TableMeta> = await tableMetaOf(r.id);
   const next: Record<string, TableMeta> = {};
   for (const t of want) {
     const old = byId.get(t.id!) ? meta[String(byId.get(t.id!).number)] : undefined;
-    next[String(t.number)] = cleanMeta({ ...(old || {}), kind: t.kind === 'vip' ? 'vip' : t.kind === 'round' ? 'round' : 'rect', rot: t.rot });
+    next[String(t.number)] = cleanMeta({ ...(old || {}), kind: t.kind, rot: t.rot });
   }
   for (const [n, m] of Object.entries(meta)) if (!(n in next) && !want.some((t) => t.number === Number(n))) next[n] = m;
   await saveTableMeta(r.id, next, userId);
   // Landmarks and zone names (when sent).
   if (input?.scene !== undefined || input?.zones !== undefined) await saveScene(r.id, input?.scene !== undefined ? cleanScene(input.scene, floors) : await sceneOf(r.id), userId, input?.zones !== undefined ? cleanZones(input.zones, floors) : await zonesOf(r.id));
-  return { ok: true, tables: want.map((t) => ({ id: t.id, number: t.number })), count: want.length, seats: want.reduce((s, t) => s + t.seats, 0), floors };
+  return { ok: true, tables: want.map((t) => ({ id: t.id, number: t.number })), count: want.length, seats: want.reduce((s, t) => s + t.seats, 0), floors, ...(size || {}) };
 }

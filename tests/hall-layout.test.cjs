@@ -35,7 +35,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  d=await get('/api/tables?restaurantId=r');assert.deepEqual({...d.meta['1'],tags:[...d.meta['1'].tags]},{zone:'window',kind:'',tags:['window','quiet'],walkin:false,rot:0},'unknown tags dropped');assert.equal(d.meta['2'].kind,'vip');
  assert.deepEqual(d.scene.map(s=>[s.type,s.floor,s.x]),[['entrance',1,50],['bar',2,30],['stage',2,98]],'floor and position clamped');
  assert.equal((await arrange({tables:[],scene:[{type:'pool',floor:1,x:1,y:1}]})).status,400,'unknown element');
- assert.equal((await arrange({tables:[],scene:Array.from({length:41},()=>({type:'plant',floor:1,x:5,y:5}))})).status,400,'at most 40 elements');
+ assert.equal((await arrange({tables:[],scene:Array.from({length:81},()=>({type:'plant',floor:1,x:5,y:5}))})).status,400,'at most 80 elements');
  // Seats never go below an upcoming booking on that table.
  const tomorrow=new Date(Date.now()+5*3600000+86400000).toISOString().slice(0,10);
  db.prepare("INSERT INTO bookings(id,restaurant_id,user_id,date,slot,table_number,guests,phone,status,created_at) VALUES ('b1','r','c1',?,'19:00',3,7,'+998901234567','confirmed','2026-01-01')").run(tomorrow);

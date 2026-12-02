@@ -16,9 +16,18 @@ import { ApiError } from './http';
  * No schema change: these are small JSON values next to the other per-restaurant settings.
  */
 export const ZONES = ['main', 'terrace', 'vip', 'window'] as const;
-export const KINDS = ['round', 'rect', 'vip'] as const;
+export const KINDS = ['round', 'rect', 'square', 'booth', 'vip'] as const;
 export const TAGS = ['window', 'sofa', 'charger', 'quiet'] as const;
-export const SCENE_TYPES = ['entrance', 'stage', 'bar', 'plant', 'window', 'vip'] as const;
+export const SCENE_TYPES = ['entrance', 'door', 'stage', 'music', 'bar', 'kitchen', 'wc', 'cashier', 'kids', 'stairs', 'column', 'wall', 'plant', 'window', 'vip'] as const;
+/** Rotation on the 2D plan: 0–315° in 45° steps (tables and landmarks). Older plans stored only 0 / 90. */
+export const ROTATIONS = [0, 45, 90, 135, 180, 225, 270, 315] as const;
+export type Rotation = (typeof ROTATIONS)[number];
+export const cleanRot = (v: unknown): Rotation => {
+  const n = ((Math.round(Number(v) / 45) * 45) % 360 + 360) % 360;
+  return (ROTATIONS as readonly number[]).includes(n) ? (n as Rotation) : 0;
+};
+/** The hall's real size in metres (restaurants.hall_width × hall_length): 2–300 m a side. */
+export const HALL_M = [2, 300] as const;
 export const PACKAGES = {
   small: { label: 'Kichik zal (15 tagacha stol)', price: 1900000 },
   standard: { label: 'Standart restoran (35 tagacha stol)', price: 3500000 },
@@ -53,8 +62,8 @@ export interface TableMeta {
   tags: string[];
   /** 70/30 buffer: kept for walk-in guests only — shown on the plan, never bookable online. */
   walkin: boolean;
-  /** Rotation on the plan: 0 (horizontal) or 90 (vertical). */
-  rot: 0 | 90;
+  /** Rotation on the plan, 0–315° in 45° steps. */
+  rot: Rotation;
 }
 export interface SceneItem {
   id: string;
@@ -62,6 +71,7 @@ export interface SceneItem {
   floor: number;
   x: number;
   y: number;
+  rot?: Rotation;
 }
 export interface Hall3d {
   enabled: boolean;
@@ -115,7 +125,7 @@ export function cleanMeta(input: any): TableMeta {
   const zone = ZONES.includes(input?.zone) ? input.zone : 'main';
   const kind = KINDS.includes(input?.kind) ? input.kind : '';
   const tags = Array.isArray(input?.tags) ? [...new Set(input.tags.filter((t: unknown) => TAGS.includes(t as any)))] as string[] : [];
-  return { zone, kind, tags, walkin: input?.walkin === true, rot: Number(input?.rot) === 90 ? 90 : 0 };
+  return { zone, kind, tags, walkin: input?.walkin === true, rot: kind === 'round' ? 0 : cleanRot(input?.rot) };
 }
 export async function tableMetaOf(restaurantId: string): Promise<Record<string, TableMeta>> {
   const raw = await read<Record<string, unknown>>('tablemeta:' + restaurantId, {});
@@ -136,11 +146,11 @@ export async function saveTableMeta(restaurantId: string, meta: Record<string, T
 
 export function cleanScene(items: unknown, floors: number): SceneItem[] {
   if (!Array.isArray(items)) return [];
-  if (items.length > 40) throw new ApiError(400, 'Zal elementlari 40 tadan oshmasin.');
+  if (items.length > 80) throw new ApiError(400, 'Zal elementlari 80 tadan oshmasin.');
   return items.map((i: any, n) => {
     if (!SCENE_TYPES.includes(i?.type)) throw new ApiError(400, 'Zal elementi turi noto‘g‘ri.');
     const num = (v: unknown, lo: number, hi: number) => Math.max(lo, Math.min(hi, Math.round(Number(v) || 0)));
-    return { id: typeof i.id === 'string' && /^[\w-]{1,40}$/.test(i.id) ? i.id : 's' + n, type: i.type, floor: num(i.floor, 1, Math.max(1, floors)), x: num(i.x, 2, 98), y: num(i.y, 2, 98) };
+    return { id: typeof i.id === 'string' && /^[\w-]{1,40}$/.test(i.id) ? i.id : 's' + n, type: i.type, floor: num(i.floor, 1, Math.max(1, floors)), x: num(i.x, 2, 98), y: num(i.y, 2, 98), rot: cleanRot(i.rot) };
   });
 }
 /** Zone names per floor: { "1": "Asosiy zal", "2": "Teras" } — 1–40 letters, at most 10 floors. */

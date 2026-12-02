@@ -13,7 +13,10 @@
  *             1.14, −6 px, emerald ring, shadow, a short vibration — and follows the finger (rAF), clamped inside the
  *             hall; on release it snaps to a 2.5 % grid and, if it landed on another table, is nudged to the nearest
  *             free spot, then drops and locks.
- *   bottom    + Stol · + Orientir (Kirish, Deraza, Sahna, Bar, VIP hudud — also drawn on the guests' map) ·
+ *   shapes    to‘rtburchak, kvadrat, dumaloq, kabina (two sofas), VIP kabina; every shape but round turns in 45° steps.
+ *   bottom    + Stol · + Orientir (kirish, eshik, deraza, sahna, musiqa / DJ, bar, oshxona, hojatxona, kassa, bolalar
+ *             burchagi, zinapoya, ustun, devor, o‘simlik, VIP hudud — turn in 45° steps, also drawn on the guests' map) ·
+ *             Zal o‘lchami (eni × bo‘yi, metr): the hall keeps those proportions, a 1 m grid, tables to scale ·
  *             − / 100 % / + zoom (and pinch; one finger pans an empty spot when zoomed in) · one hint line.
  * Pointer Events, setPointerCapture and touch-action: none: the page never scrolls or bounces while moving.
  * Saving: one POST /api/tables { action: 'hall_save' } (app/hall-save.ts): tables (number, floor, seats, x, y, shape,
@@ -23,9 +26,9 @@
 (() => {
   'use strict';
   const L = {
-    uz: { setup: '2D zalni kirgizing', edit: '2D zalni tahrirlash', cardT: 'Zal xaritasi', cardSub: 'Stollarni zalda joylashtiring: bosib turing va suring.', cardEmpty: 'Hali stol yo‘q. Zalni oching va stollarni qo‘ying.', summary: (z, n, s) => `${z} ta hudud · ${n} ta stol · ${s} o‘rin`, back: 'Yopish', undo: 'Bekor qilish', done: 'Tayyor', count: (n) => `${n} ta stol`, mainHall: 'Asosiy zal', floor: (n) => `${n}-qavat`, terrace: 'Teras', booths: 'Kabinkalar', addZone: 'Hudud', zoneT: 'Hudud nomi', zoneNew: 'Yangi hudud', zoneSave: 'Saqlash', zoneMax: 'Ko‘pi bilan 10 ta hudud', add: 'Stol', addMark: 'Orientir', hint: 'Surish uchun stolni bosib turing · Tahrirlash uchun bosing', how: 'Necha kishilik?', custom: 'Boshqa son', shape: 'Shakli', rect: 'To‘rtburchak', round: 'Dumaloq', vip: 'Kabinka', number: 'Stol raqami', ok: 'Tasdiqlash', del: 'O‘chirish', rotate: 'Aylantirish', dup: 'Nusxalash', pano: '360° rasm', panoView: 'Ko‘rish', panoUp: '360° rasm yuklandi', panoBusy: 'Yuklanmoqda…', unsaved: 'Saqlanmagan o‘zgarishlar bor. Chiqib ketasizmi?', saved: 'Zal saqlandi', taken: (n) => `#${n} raqami band. Boshqa raqam tanlang.`, full: 'Zalda bo‘sh joy qolmadi', saving: 'Saqlanmoqda…', seats: 'o‘rin', details: 'Stollar: rasm va tavsif', qr: 'QR-kod', printAll: 'Barchasini chop etish', table: 'Stol', marks: { entrance: 'Kirish', window: 'Deraza', stage: 'Sahna', bar: 'Bar', vip: 'VIP hudud', plant: 'O‘simlik' }, markHint: 'Bosib turib suring', zoomIn: 'Yaqinlashtirish', zoomOut: 'Uzoqlashtirish', zoomReset: 'Asl o‘lcham' },
-    ru: { setup: 'Настроить 2D-зал', edit: 'Изменить 2D-зал', cardT: 'Схема зала', cardSub: 'Расставьте столы в зале: зажмите и перетащите.', cardEmpty: 'Столов пока нет. Откройте зал и расставьте столы.', summary: (z, n, s) => `${z} зон · ${n} столов · ${s} мест`, back: 'Закрыть', undo: 'Отменить', done: 'Готово', count: (n) => `${n} столов`, mainHall: 'Основной зал', floor: (n) => `${n} этаж`, terrace: 'Терраса', booths: 'Кабинки', addZone: 'Зона', zoneT: 'Название зоны', zoneNew: 'Новая зона', zoneSave: 'Сохранить', zoneMax: 'Не больше 10 зон', add: 'Стол', addMark: 'Ориентир', hint: 'Зажмите стол, чтобы двигать · Нажмите, чтобы изменить', how: 'На сколько персон?', custom: 'Другое число', shape: 'Форма', rect: 'Прямоугольный', round: 'Круглый', vip: 'Кабинка', number: 'Номер стола', ok: 'Подтвердить', del: 'Удалить', rotate: 'Повернуть', dup: 'Дублировать', pano: 'Фото 360°', panoView: 'Смотреть', panoUp: 'Фото 360° загружено', panoBusy: 'Загрузка…', unsaved: 'Есть несохранённые изменения. Выйти?', saved: 'Зал сохранён', taken: (n) => `Номер #${n} занят. Выберите другой.`, full: 'В зале нет свободного места', saving: 'Сохраняем…', seats: 'мест', details: 'Столы: фото и описание', qr: 'QR-код', printAll: 'Распечатать все', table: 'Стол', marks: { entrance: 'Вход', window: 'Окно', stage: 'Сцена', bar: 'Бар', vip: 'VIP-зона', plant: 'Растение' }, markHint: 'Зажмите и перетащите', zoomIn: 'Приблизить', zoomOut: 'Отдалить', zoomReset: 'Исходный размер' },
-    en: { setup: 'Set up 2D Hall', edit: 'Edit 2D Hall', cardT: 'Hall map', cardSub: 'Place the tables in the hall: press, hold and drag.', cardEmpty: 'No tables yet. Open the hall and place them.', summary: (z, n, s) => `${z} zones · ${n} tables · ${s} seats`, back: 'Close', undo: 'Undo', done: 'Done', count: (n) => `${n} tables`, mainHall: 'Main hall', floor: (n) => `Floor ${n}`, terrace: 'Terrace', booths: 'Booths', addZone: 'Zone', zoneT: 'Zone name', zoneNew: 'New zone', zoneSave: 'Save', zoneMax: 'At most 10 zones', add: 'Table', addMark: 'Landmark', hint: 'Press and hold a table to move it · Tap to edit', how: 'How many seats?', custom: 'Other number', shape: 'Shape', rect: 'Rectangle', round: 'Round', vip: 'Booth', number: 'Table number', ok: 'Confirm', del: 'Delete', rotate: 'Rotate', dup: 'Duplicate', pano: '360° photo', panoView: 'View', panoUp: '360° photo uploaded', panoBusy: 'Uploading…', unsaved: 'You have unsaved changes. Leave anyway?', saved: 'Hall saved', taken: (n) => `#${n} is taken. Pick another number.`, full: 'No free space left in the hall', saving: 'Saving…', seats: 'seats', details: 'Tables: photos and description', qr: 'QR code', printAll: 'Print all', table: 'Table', marks: { entrance: 'Entrance', window: 'Window', stage: 'Stage', bar: 'Bar', vip: 'VIP area', plant: 'Plant' }, markHint: 'Press, hold and drag', zoomIn: 'Zoom in', zoomOut: 'Zoom out', zoomReset: 'Actual size' },
+    uz: { setup: '2D zalni kirgizing', edit: '2D zalni tahrirlash', cardT: 'Zal xaritasi', cardSub: 'Stollarni zalda joylashtiring: bosib turing va suring.', cardEmpty: 'Hali stol yo‘q. Zalni oching va stollarni qo‘ying.', summary: (z, n, s) => `${z} ta hudud · ${n} ta stol · ${s} o‘rin`, back: 'Yopish', undo: 'Bekor qilish', done: 'Tayyor', count: (n) => `${n} ta stol`, mainHall: 'Asosiy zal', floor: (n) => `${n}-qavat`, terrace: 'Teras', booths: 'Kabinkalar', addZone: 'Hudud', zoneT: 'Hudud nomi', zoneNew: 'Yangi hudud', zoneSave: 'Saqlash', zoneMax: 'Ko‘pi bilan 10 ta hudud', add: 'Stol', addMark: 'Orientir', hint: 'Surish uchun stolni bosib turing · Tahrirlash uchun bosing', how: 'Necha kishilik?', custom: 'Boshqa son', shape: 'Shakli', rect: 'To‘rtburchak', round: 'Dumaloq', vip: 'VIP kabina', number: 'Stol raqami', ok: 'Tasdiqlash', del: 'O‘chirish', rotate: 'Aylantirish', dup: 'Nusxalash', pano: '360° rasm', panoView: 'Ko‘rish', panoUp: '360° rasm yuklandi', panoBusy: 'Yuklanmoqda…', unsaved: 'Saqlanmagan o‘zgarishlar bor. Chiqib ketasizmi?', saved: 'Zal saqlandi', taken: (n) => `#${n} raqami band. Boshqa raqam tanlang.`, full: 'Zalda bo‘sh joy qolmadi', saving: 'Saqlanmoqda…', seats: 'o‘rin', details: 'Stollar: rasm va tavsif', qr: 'QR-kod', printAll: 'Barchasini chop etish', table: 'Stol', square: 'Kvadrat', booth: 'Kabina', size: 'Zal o‘lchami', sizeT: 'Zal o‘lchami (metr)', widthL: 'Eni', lengthL: 'Bo‘yi', sizeHint: 'Zal xaritasi shu nisbatda chiziladi, stollar va belgilar metrga qarab joylashadi.', sizeErr: '2 dan 300 metrgacha kiriting', sizeNone: 'O‘lcham', cell: (n) => `1 katak = ${n} m`, markRot: 'Aylantirish 45°', marks: { entrance: 'Asosiy kirish', door: 'Eshik', window: 'Deraza', stage: 'Sahna', music: 'Musiqa / DJ', bar: 'Bar', kitchen: 'Oshxona', wc: 'Hojatxona', cashier: 'Kassa', kids: 'Bolalar burchagi', stairs: 'Zinapoya', column: 'Ustun', wall: 'Devor / to‘siq', plant: 'O‘simlik', vip: 'VIP hudud' }, markHint: 'Bosib turib suring', zoomIn: 'Yaqinlashtirish', zoomOut: 'Uzoqlashtirish', zoomReset: 'Asl o‘lcham' },
+    ru: { setup: 'Настроить 2D-зал', edit: 'Изменить 2D-зал', cardT: 'Схема зала', cardSub: 'Расставьте столы в зале: зажмите и перетащите.', cardEmpty: 'Столов пока нет. Откройте зал и расставьте столы.', summary: (z, n, s) => `${z} зон · ${n} столов · ${s} мест`, back: 'Закрыть', undo: 'Отменить', done: 'Готово', count: (n) => `${n} столов`, mainHall: 'Основной зал', floor: (n) => `${n} этаж`, terrace: 'Терраса', booths: 'Кабинки', addZone: 'Зона', zoneT: 'Название зоны', zoneNew: 'Новая зона', zoneSave: 'Сохранить', zoneMax: 'Не больше 10 зон', add: 'Стол', addMark: 'Ориентир', hint: 'Зажмите стол, чтобы двигать · Нажмите, чтобы изменить', how: 'На сколько персон?', custom: 'Другое число', shape: 'Форма', rect: 'Прямоугольный', round: 'Круглый', vip: 'VIP-кабина', number: 'Номер стола', ok: 'Подтвердить', del: 'Удалить', rotate: 'Повернуть', dup: 'Дублировать', pano: 'Фото 360°', panoView: 'Смотреть', panoUp: 'Фото 360° загружено', panoBusy: 'Загрузка…', unsaved: 'Есть несохранённые изменения. Выйти?', saved: 'Зал сохранён', taken: (n) => `Номер #${n} занят. Выберите другой.`, full: 'В зале нет свободного места', saving: 'Сохраняем…', seats: 'мест', details: 'Столы: фото и описание', qr: 'QR-код', printAll: 'Распечатать все', table: 'Стол', square: 'Квадратный', booth: 'Кабина', size: 'Размер зала', sizeT: 'Размер зала (м)', widthL: 'Ширина', lengthL: 'Длина', sizeHint: 'Схема зала рисуется в этих пропорциях, столы и объекты — в масштабе.', sizeErr: 'Введите от 2 до 300 м', sizeNone: 'Размер', cell: (n) => `1 клетка = ${n} м`, markRot: 'Повернуть на 45°', marks: { entrance: 'Главный вход', door: 'Дверь', window: 'Окно', stage: 'Сцена', music: 'Музыка / DJ', bar: 'Бар', kitchen: 'Кухня', wc: 'Туалет', cashier: 'Касса', kids: 'Детский уголок', stairs: 'Лестница', column: 'Колонна', wall: 'Стена / перегородка', plant: 'Растение', vip: 'VIP-зона' }, markHint: 'Зажмите и перетащите', zoomIn: 'Приблизить', zoomOut: 'Отдалить', zoomReset: 'Исходный размер' },
+    en: { setup: 'Set up 2D Hall', edit: 'Edit 2D Hall', cardT: 'Hall map', cardSub: 'Place the tables in the hall: press, hold and drag.', cardEmpty: 'No tables yet. Open the hall and place them.', summary: (z, n, s) => `${z} zones · ${n} tables · ${s} seats`, back: 'Close', undo: 'Undo', done: 'Done', count: (n) => `${n} tables`, mainHall: 'Main hall', floor: (n) => `Floor ${n}`, terrace: 'Terrace', booths: 'Booths', addZone: 'Zone', zoneT: 'Zone name', zoneNew: 'New zone', zoneSave: 'Save', zoneMax: 'At most 10 zones', add: 'Table', addMark: 'Landmark', hint: 'Press and hold a table to move it · Tap to edit', how: 'How many seats?', custom: 'Other number', shape: 'Shape', rect: 'Rectangle', round: 'Round', vip: 'VIP booth', number: 'Table number', ok: 'Confirm', del: 'Delete', rotate: 'Rotate', dup: 'Duplicate', pano: '360° photo', panoView: 'View', panoUp: '360° photo uploaded', panoBusy: 'Uploading…', unsaved: 'You have unsaved changes. Leave anyway?', saved: 'Hall saved', taken: (n) => `#${n} is taken. Pick another number.`, full: 'No free space left in the hall', saving: 'Saving…', seats: 'seats', details: 'Tables: photos and description', qr: 'QR code', printAll: 'Print all', table: 'Table', square: 'Square', booth: 'Booth', size: 'Hall size', sizeT: 'Hall size (m)', widthL: 'Width', lengthL: 'Length', sizeHint: 'The hall map keeps these proportions; tables and landmarks are drawn to scale.', sizeErr: 'Enter 2–300 m', sizeNone: 'Size', cell: (n) => `1 cell = ${n} m`, markRot: 'Rotate 45°', marks: { entrance: 'Main entrance', door: 'Door', window: 'Window', stage: 'Stage', music: 'Music / DJ', bar: 'Bar', kitchen: 'Kitchen', wc: 'Restroom', cashier: 'Cashier', kids: 'Kids corner', stairs: 'Stairs', column: 'Column', wall: 'Wall / partition', plant: 'Plant', vip: 'VIP area' }, markHint: 'Press, hold and drag', zoomIn: 'Zoom in', zoomOut: 'Zoom out', zoomReset: 'Actual size' },
   };
   const lang = () => ((typeof RF_I18N !== 'undefined' && RF_I18N.lang) || document.documentElement.lang || 'uz').slice(0, 2);
   const w = () => L[lang()] || L.uz;
@@ -52,19 +55,37 @@
     stage: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
     bar: '<path d="M8 22h8"/><path d="M7 10h10"/><path d="M12 15v7"/><path d="M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z"/>',
     vip: '<path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/>',
+    door: '<path d="M18 20V6a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v14"/><path d="M2 20h20"/><path d="M14 12v.01"/>',
+    music: '<rect width="16" height="20" x="4" y="2" rx="2"/><circle cx="12" cy="14" r="4"/><path d="M12 6h.01"/>',
+    kitchen: '<path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"/><path d="M6 17h12"/>',
+    wc: '<path d="M7 12h13a1 1 0 0 1 1 1 5 5 0 0 1-5 5h-.598a.5.5 0 0 0-.424.765l1.544 2.47a.5.5 0 0 1-.424.765H5.402a.5.5 0 0 1-.424-.765L7 18"/><path d="M8 18a5 5 0 0 1-5-5V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8"/>',
+    cashier: '<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/>',
+    kids: '<path d="M9 12h.01"/><path d="M15 12h.01"/><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5"/><path d="M19 6.3a9 9 0 0 1 1.8 3.9 2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1"/>',
+    stairs: '<path d="M3 21h5v-5h5v-5h5V6h3"/>',
+    column: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/>',
+    wall: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M12 3v6"/><path d="M8 9v6"/><path d="M16 9v6"/><path d="M12 15v6"/>',
+    ruler: '<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/>',
     plant: '<path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/>',
   };
   const ICO = (k, s) => SVG(P[k], s);
   const PILLS = [2, 4, 5, 6, 8, 10, 12];
-  const MARKS = ['entrance', 'window', 'stage', 'bar', 'vip'];
-  // Landmark size on the plan, % of the hall (width × height).
-  const MARK_SIZE = { entrance: [16, 7], window: [34, 4.5], stage: [32, 15], bar: [28, 9], vip: [36, 28], plant: [8, 8] };
+  const MARKS = ['entrance', 'door', 'window', 'stage', 'music', 'bar', 'kitchen', 'wc', 'cashier', 'kids', 'stairs', 'column', 'wall', 'plant', 'vip'];
+  // Landmark size on the plan: % of the hall (width × height) when the hall's size is unknown …
+  const MARK_SIZE = { entrance: [16, 7], door: [10, 5], window: [34, 4.5], stage: [32, 15], music: [12, 9], bar: [28, 9], kitchen: [26, 18], wc: [14, 12], cashier: [14, 7], kids: [22, 18], stairs: [12, 16], column: [6, 6], wall: [30, 3], plant: [8, 8], vip: [36, 28] };
+  // … and in metres when it is known (drawn to scale, never smaller than a finger).
+  const MARK_M = { entrance: [2.2, 0.6], door: [1.2, 0.5], window: [4, 0.35], stage: [4, 2.5], music: [1.6, 1.2], bar: [4, 1.2], kitchen: [4, 3], wc: [2.2, 2], cashier: [1.8, 0.9], kids: [3, 3], stairs: [1.6, 3], column: [0.6, 0.6], wall: [4, 0.25], plant: [0.8, 0.8], vip: [5, 4] };
+  const ROT_STEP = 45;
+  const KINDS = ['rect', 'square', 'round', 'booth', 'vip'];
   const MAX_SEATS = 30,
     LIFT_MS = 190,
     GRID = 2.5,
     HISTORY = 10,
     MAX_ZONES = 10;
-  const kindOf = (t, meta) => (meta?.[String(t.number)]?.kind === 'vip' ? 'vip' : t.shape === 'round' ? 'round' : 'rect');
+  const kindOf = (t, meta) => {
+    const k = meta?.[String(t.number)]?.kind;
+    return KINDS.includes(k) ? k : t.shape === 'round' ? 'round' : 'rect';
+  };
+  const rotOf = (v) => (((Math.round(Number(v) / ROT_STEP) * ROT_STEP) % 360) + 360) % 360 || 0;
   const active = (d) => (d.tables || []).filter((t) => t.active !== 0 && t.active !== false);
   const zoneName = (zones, n) => zones?.[String(n)] || (n === 1 ? w().mainHall : w().floor(n));
 
@@ -90,8 +111,10 @@
     let st = {
       floors: Math.max(1, Math.min(MAX_ZONES, Number(d.floors) || 1)),
       zones: { ...(d.zones || {}) },
-      tables: active(d).map((x) => ({ id: x.id, number: Number(x.number), floor: Number(x.floor) || 1, seats: Number(x.seats) || 4, x: Number(x.x) || 50, y: Number(x.y) || 50, kind: kindOf(x, d.meta), rot: Number(d.meta?.[String(x.number)]?.rot) === 90 ? 90 : 0, viewUrl: x.view_url || '' })),
-      marks: (d.scene || []).map((m) => ({ ...m })),
+      tables: active(d).map((x) => ({ id: x.id, number: Number(x.number), floor: Number(x.floor) || 1, seats: Number(x.seats) || 4, x: Number(x.x) || 50, y: Number(x.y) || 50, kind: kindOf(x, d.meta), rot: rotOf(d.meta?.[String(x.number)]?.rot) || 0, viewUrl: x.view_url || '' })),
+      marks: (d.scene || []).map((m) => ({ ...m, rot: rotOf(m.rot) })),
+      width: Number(d.width) > 0 ? Number(d.width) : 0,
+      length: Number(d.length) > 0 ? Number(d.length) : 0,
       removed: [],
     };
     let floor = 1,
@@ -106,15 +129,14 @@
       dirty = true;
       bar();
     };
-    const aspect = (() => {
-      const wd = Number(d.width),
-        ln = Number(d.length);
-      return wd > 0 && ln > 0 ? Math.max(0.55, Math.min(1.8, wd / ln)) : 0.8;
-    })();
+    // The hall's real proportions (width × length in metres): a 30 × 10 m hall is drawn three times as wide as long.
+    const aspect = () => (st.width > 0 && st.length > 0 ? Math.max(0.2, Math.min(5, st.width / st.length)) : 0.8);
+    const sized = () => st.width > 0 && st.length > 0;
+    const pxPerM = () => (sized() ? (floorEl.clientWidth || 300) / st.width : 0);
     const dlg = document.createElement('dialog');
     dlg.className = 'rfhe';
     dlg.setAttribute('aria-label', t.cardT);
-    dlg.innerHTML = `<div class="rfhe-bar" role="toolbar"><div class="rfhe-left"><button type="button" class="rfhe-ib" data-he-close aria-label="${h(t.back)}">${ICO('x')}</button><button type="button" class="rfhe-ib" data-he-undo aria-label="${h(t.undo)}" disabled>${ICO('undo')}</button></div><div class="rfhe-mid"><div class="rfhe-zrow"><div class="rfhe-zones" role="tablist" data-he-zones></div><button type="button" class="rfhe-zadd" data-he-zadd aria-label="+ ${h(t.addZone)}" title="+ ${h(t.addZone)}">${ICO('plus', 16)}</button></div><span class="rfhe-count" data-he-count></span></div><button type="button" class="rfhe-done" data-he-done>${ICO('check')}<span>${h(t.done)}</span></button></div><div class="rfhe-stage" data-he-stage><div class="rfhe-zoom" data-he-zoomwrap><div class="rfhe-floor" data-he-floor><i class="rfhe-guide v" hidden></i><i class="rfhe-guide h" hidden></i></div></div></div><div class="rfhe-foot"><p class="rfhe-hint">${h(t.hint)}</p><div class="rfhe-tools"><button type="button" class="rfhe-add" data-he-add>${ICO('plus')}<span>${h(t.add)}</span></button><button type="button" class="rfhe-pill" data-he-mark aria-haspopup="menu">${ICO('pin', 18)}<span>${h(t.addMark)}</span></button><div class="rfhe-zoomctl" role="group"><button type="button" data-he-z="-1" aria-label="${h(t.zoomOut)}">${ICO('minus', 18)}</button><button type="button" data-he-z="0" class="rfhe-zv" aria-label="${h(t.zoomReset)}">100%</button><button type="button" data-he-z="1" aria-label="${h(t.zoomIn)}">${ICO('plus', 18)}</button></div></div></div>`;
+    dlg.innerHTML = `<div class="rfhe-bar" role="toolbar"><div class="rfhe-left"><button type="button" class="rfhe-ib" data-he-close aria-label="${h(t.back)}">${ICO('x')}</button><button type="button" class="rfhe-ib" data-he-undo aria-label="${h(t.undo)}" disabled>${ICO('undo')}</button></div><div class="rfhe-mid"><div class="rfhe-zrow"><div class="rfhe-zones" role="tablist" data-he-zones></div><button type="button" class="rfhe-zadd" data-he-zadd aria-label="+ ${h(t.addZone)}" title="+ ${h(t.addZone)}">${ICO('plus', 16)}</button></div><span class="rfhe-count" data-he-count></span></div><button type="button" class="rfhe-done" data-he-done>${ICO('check')}<span>${h(t.done)}</span></button></div><div class="rfhe-stage" data-he-stage><div class="rfhe-zoom" data-he-zoomwrap><div class="rfhe-floor" data-he-floor><i class="rfhe-guide v" hidden></i><i class="rfhe-guide h" hidden></i></div></div></div><div class="rfhe-foot"><p class="rfhe-hint">${h(t.hint)}</p><div class="rfhe-tools"><button type="button" class="rfhe-add" data-he-add>${ICO('plus')}<span>${h(t.add)}</span></button><button type="button" class="rfhe-pill" data-he-mark aria-haspopup="menu">${ICO('pin', 18)}<span>${h(t.addMark)}</span></button><button type="button" class="rfhe-pill" data-he-size aria-haspopup="dialog" title="${h(t.size)}">${ICO('ruler', 18)}<span data-he-size-t></span></button><div class="rfhe-zoomctl" role="group"><button type="button" data-he-z="-1" aria-label="${h(t.zoomOut)}">${ICO('minus', 18)}</button><button type="button" data-he-z="0" class="rfhe-zv" aria-label="${h(t.zoomReset)}">100%</button><button type="button" data-he-z="1" aria-label="${h(t.zoomIn)}">${ICO('plus', 18)}</button></div></div></div>`;
     document.body.append(dlg);
     document.documentElement.classList.add('rfhe-open');
     dlg.showModal();
@@ -131,27 +153,64 @@
         H = stage.clientHeight - pad * 2;
       if (W < 50 || H < 50) return;
       let fw = W,
-        fh = W / aspect;
+        fh = W / aspect();
       if (fh > H) {
         fh = H;
-        fw = H * aspect;
+        fw = H * aspect();
       }
       floorEl.style.width = fw + 'px';
       floorEl.style.height = fh + 'px';
+      // The grid: one cell per metre (5 m in big halls), so the owner sees the scale.
+      if (sized()) {
+        const cell = Math.max(st.width, st.length) > 40 ? 5 : 1;
+        floorEl.style.backgroundSize = `${(cell / st.width) * 100}% ${(cell / st.length) * 100}%`;
+        floorEl.dataset.cell = `${st.width} × ${st.length} m · ${t.cell(cell)}`;
+      } else {
+        floorEl.style.backgroundSize = '';
+        delete floorEl.dataset.cell;
+      }
       paint();
     };
+    // A table's footprint with its chairs, in metres (used when the hall's size is known).
+    const metresOf = (x) => {
+      const n = x.seats;
+      if (x.kind === 'round') return [1.0 + 0.1 * n, 1.0 + 0.1 * n];
+      if (x.kind === 'square') return [1.5 + 0.12 * Math.max(0, n - 4), 1.5 + 0.12 * Math.max(0, n - 4)];
+      if (x.kind === 'booth') return [Math.max(1.6, Math.ceil(n / 2) * 0.65 + 0.4), 2.0];
+      if (x.kind === 'vip') return [2.2 + 0.18 * n, 2.4];
+      return [Math.max(1.4, Math.ceil(n / 2) * 0.7 + 0.3), 1.6];
+    };
     const sizeOf = (x) => {
+      if (sized()) {
+        const k = pxPerM(),
+          [mw, mh] = metresOf(x);
+        return { w: Math.max(38, mw * k), h: Math.max(32, mh * k) };
+      }
       const unit = Math.min(floorEl.clientWidth, floorEl.clientHeight) || 300;
       const base = unit * Math.max(0.15, Math.min(0.32, 0.12 + 0.014 * x.seats));
-      let s;
-      if (x.kind === 'round') s = { w: Math.max(52, base), h: Math.max(52, base) };
-      else if (x.kind === 'vip') s = { w: Math.max(60, base * 1.4), h: Math.max(50, base * 1.05) };
-      else s = { w: Math.max(56, base * (x.seats > 4 ? 1.45 : 1.15)), h: Math.max(42, base * 0.72) };
-      return x.rot === 90 && x.kind !== 'round' ? { w: s.h, h: s.w } : s;
+      if (x.kind === 'round') return { w: Math.max(52, base), h: Math.max(52, base) };
+      if (x.kind === 'square') return { w: Math.max(52, base * 0.95), h: Math.max(52, base * 0.95) };
+      if (x.kind === 'vip') return { w: Math.max(60, base * 1.4), h: Math.max(50, base * 1.05) };
+      if (x.kind === 'booth') return { w: Math.max(58, base * 1.2), h: Math.max(48, base * 0.95) };
+      return { w: Math.max(56, base * (x.seats > 4 ? 1.45 : 1.15)), h: Math.max(42, base * 0.72) };
     };
+    // Half of the rotated table's bounding box, in % of the hall (for clamping and the overlap guard).
     const halfPct = (x) => {
-      const s = sizeOf(x);
-      return { hw: (s.w / 2 / (floorEl.clientWidth || 1)) * 100, hh: (s.h / 2 / (floorEl.clientHeight || 1)) * 100 };
+      const s = sizeOf(x),
+        a = ((x.rot || 0) * Math.PI) / 180,
+        bw = Math.abs(s.w * Math.cos(a)) + Math.abs(s.h * Math.sin(a)),
+        bh = Math.abs(s.w * Math.sin(a)) + Math.abs(s.h * Math.cos(a));
+      return { hw: (bw / 2 / (floorEl.clientWidth || 1)) * 100, hh: (bh / 2 / (floorEl.clientHeight || 1)) * 100 };
+    };
+    // A landmark's size in % of the hall: to scale when the hall's size is known.
+    const markPct = (m) => {
+      if (sized() && MARK_M[m.type]) {
+        const [mw, mh] = MARK_M[m.type],
+          minW = (34 / (floorEl.clientWidth || 300)) * 100,
+          minH = (26 / (floorEl.clientHeight || 300)) * 100;
+        return [Math.min(100, Math.max(minW, (mw / st.width) * 100)), Math.min(100, Math.max(minH, (mh / st.length) * 100))];
+      }
+      return MARK_SIZE[m.type] || [10, 8];
     };
     const clampPos = (x, px, py) => {
       const { hw, hh } = halfPct(x);
@@ -192,11 +251,11 @@
     const label = (x) => `<b>#${x.number}</b><span>${ICO('user', 12)}${x.seats}</span>`;
     const tableHtml = (x) => {
       const s = sizeOf(x);
-      return `<button type="button" class="rfhe-t k-${x.kind}${x.rot === 90 ? ' r90' : ''}${x.viewUrl ? ' has-pano' : ''}" data-he-t="${h(keyOf(x))}" style="left:${x.x}%;top:${x.y}%;width:${s.w}px;height:${s.h}px" aria-label="${h(t.table)} #${x.number}, ${x.seats} ${h(t.seats)}">${label(x)}</button>`;
+      return `<button type="button" class="rfhe-t k-${x.kind}${x.viewUrl ? ' has-pano' : ''}" data-he-t="${h(keyOf(x))}" style="left:${x.x}%;top:${x.y}%;width:${s.w}px;height:${s.h}px;--rot:${x.rot || 0}deg" aria-label="${h(t.table)} #${x.number}, ${x.seats} ${h(t.seats)}">${label(x)}</button>`;
     };
     const markHtml = (m) => {
-      const [mw, mh] = MARK_SIZE[m.type] || [10, 8];
-      return `<button type="button" class="rfhe-m m-${m.type}" data-he-m="${h(m.id)}" style="left:${m.x}%;top:${m.y}%;width:${mw}%;height:${mh}%" aria-label="${h(t.marks[m.type] || m.type)}">${ICO(m.type, 15)}<span>${h(t.marks[m.type] || m.type)}</span></button>`;
+      const [mw, mh] = markPct(m);
+      return `<button type="button" class="rfhe-m m-${m.type}" data-he-m="${h(m.id)}" style="left:${m.x}%;top:${m.y}%;width:${mw}%;height:${mh}%;--rot:${m.rot || 0}deg" aria-label="${h(t.marks[m.type] || m.type)}">${ICO(m.type, 15)}<span>${h(t.marks[m.type] || m.type)}</span></button>`;
     };
     function bar() {
       dlg.querySelector('[data-he-zones]').innerHTML = Array.from({ length: st.floors }, (_, i) => `<button type="button" role="tab" aria-selected="${floor === i + 1}" data-he-zone="${i + 1}">${h(zoneName(st.zones, i + 1))}</button>`).join('');
@@ -279,9 +338,20 @@
     }
     function addMark(type) {
       remember();
-      const [, mh] = MARK_SIZE[type];
-      const y = type === 'entrance' ? 100 - mh / 2 - 1 : type === 'window' ? mh / 2 + 1 : 50;
-      st.marks.push({ id: 'm' + Date.now().toString(36) + ++seq, type, floor, x: 50, y });
+      const m = { id: 'm' + Date.now().toString(36) + ++seq, type, floor, x: 50, y: 50, rot: 0 };
+      const [, mh] = markPct(m);
+      // Doors on the bottom wall, windows on the top one; everything else in the middle (then dragged).
+      m.y = type === 'entrance' || type === 'door' ? 100 - mh / 2 - 1 : type === 'window' || type === 'wall' ? mh / 2 + 1 : 50;
+      // Never on top of another landmark: step sideways (then down) to the first free spot.
+      const busy = (x, y) => st.marks.some((o) => o.floor === floor && Math.abs(o.x - x) < 7 && Math.abs(o.y - y) < 7);
+      for (let i = 0; i < 40 && busy(m.x, m.y); i++) {
+        m.x += 12;
+        if (m.x > 92) {
+          m.x = 12;
+          m.y = Math.min(92, m.y + 12);
+        }
+      }
+      st.marks.push(m);
       paint();
     }
 
@@ -314,7 +384,7 @@
     function openSheet(x, isNew) {
       const draft = { seats: x.seats, kind: x.kind, number: x.number };
       const el = sheetShell(
-        `<div class="rfhe-sh-head"><h3>${h(t.how)}</h3><label class="rfhe-num"><span>${h(t.number)}</span><b>#</b><input type="number" inputmode="numeric" min="1" max="999" value="${draft.number}" data-sh-number></label></div><div class="rfhe-pills">${PILLS.map((n) => `<button type="button" class="rfhe-qp${n === draft.seats ? ' on' : ''}" data-sh-pill="${n}">${n}</button>`).join('')}</div><div class="rfhe-step"><span>${h(t.custom)}</span><div class="rfhe-stepper"><button type="button" data-sh-dec aria-label="−1">${ICO('minus')}</button><input type="number" inputmode="numeric" min="1" max="${MAX_SEATS}" value="${draft.seats}" data-sh-seats aria-label="${h(t.how)}"><button type="button" data-sh-inc aria-label="+1">${ICO('plus')}</button></div></div><div class="rfhe-shape" role="radiogroup" aria-label="${h(t.shape)}">${['rect', 'round', 'vip'].map((k) => `<button type="button" role="radio" aria-checked="${draft.kind === k}" data-sh-kind="${k}"><i class="sh-${k}"></i>${h(t[k])}</button>`).join('')}</div>${isNew ? '' : `<div class="rfhe-acts"><button type="button" data-sh-rot ${x.kind === 'round' ? 'disabled' : ''}>${ICO('rotate', 18)}<span>${h(t.rotate)} 90°</span></button><button type="button" data-sh-dup>${ICO('copy', 18)}<span>${h(t.dup)}</span></button><label class="rfhe-pano${x.viewUrl ? ' on' : ''}">${ICO('pano', 18)}<span data-sh-pano-t>${h(t.pano)}</span><input type="file" accept="image/jpeg,image/png,image/webp" data-sh-pano hidden></label></div>${x.viewUrl ? `<button type="button" class="rfhe-panoview" data-sh-panoview>${ICO('pano', 16)}${h(t.panoView)}</button>` : ''}`}<p class="rfhe-err" data-sh-err hidden></p><div class="rfhe-sh-actions">${isNew ? '' : `<button type="button" class="rfhe-del" data-sh-del>${ICO('trash', 18)}<span>${h(t.del)}</span></button>`}<button type="button" class="rfhe-ok" data-sh-ok>${ICO('check')}<span>${h(t.ok)}</span></button></div>`,
+        `<div class="rfhe-sh-head"><h3>${h(t.how)}</h3><label class="rfhe-num"><span>${h(t.number)}</span><b>#</b><input type="number" inputmode="numeric" min="1" max="999" value="${draft.number}" data-sh-number></label></div><div class="rfhe-pills">${PILLS.map((n) => `<button type="button" class="rfhe-qp${n === draft.seats ? ' on' : ''}" data-sh-pill="${n}">${n}</button>`).join('')}</div><div class="rfhe-step"><span>${h(t.custom)}</span><div class="rfhe-stepper"><button type="button" data-sh-dec aria-label="−1">${ICO('minus')}</button><input type="number" inputmode="numeric" min="1" max="${MAX_SEATS}" value="${draft.seats}" data-sh-seats aria-label="${h(t.how)}"><button type="button" data-sh-inc aria-label="+1">${ICO('plus')}</button></div></div><div class="rfhe-shape" role="radiogroup" aria-label="${h(t.shape)}">${KINDS.map((k) => `<button type="button" role="radio" aria-checked="${draft.kind === k}" data-sh-kind="${k}"><i class="sh-${k}"></i>${h(t[k])}</button>`).join('')}</div>${isNew ? '' : `<div class="rfhe-acts"><button type="button" data-sh-rot ${x.kind === 'round' ? 'disabled' : ''}>${ICO('rotate', 18)}<span>${h(t.rotate)} 45°</span></button><button type="button" data-sh-dup>${ICO('copy', 18)}<span>${h(t.dup)}</span></button><label class="rfhe-pano${x.viewUrl ? ' on' : ''}">${ICO('pano', 18)}<span data-sh-pano-t>${h(t.pano)}</span><input type="file" accept="image/jpeg,image/png,image/webp" data-sh-pano hidden></label></div>${x.viewUrl ? `<button type="button" class="rfhe-panoview" data-sh-panoview>${ICO('pano', 16)}${h(t.panoView)}</button>` : ''}`}<p class="rfhe-err" data-sh-err hidden></p><div class="rfhe-sh-actions">${isNew ? '' : `<button type="button" class="rfhe-del" data-sh-del>${ICO('trash', 18)}<span>${h(t.del)}</span></button>`}<button type="button" class="rfhe-ok" data-sh-ok>${ICO('check')}<span>${h(t.ok)}</span></button></div>`,
         t.how,
       );
       sheet = { el, x, isNew, undoOnCancel: isNew };
@@ -357,11 +427,11 @@
           }),
       );
       el.querySelector('[data-sh-ok]').onclick = () => (setSeats(seatsIn.value), apply());
-      // Rotate 90° (rectangles and booths): right away, the sheet stays open.
+      // Rotate 45° (every shape but round): right away, the sheet stays open.
       el.querySelector('[data-sh-rot]')?.addEventListener('click', () => {
         if (x.kind === 'round') return;
         remember();
-        x.rot = x.rot === 90 ? 0 : 90;
+        x.rot = ((x.rot || 0) + ROT_STEP) % 360;
         const c = overlaps(x, x.x, x.y) ? freeNear(x, x.x, x.y) : clampPos(x, x.x, x.y);
         if (c) Object.assign(x, c);
         paint();
@@ -413,9 +483,14 @@
       });
     }
     function markSheet(m) {
-      const el = sheetShell(`<div class="rfhe-sh-head"><h3>${ICO(m.type, 20)} ${h(t.marks[m.type] || m.type)}</h3></div><p class="rfhe-sub">${h(t.markHint)}</p><div class="rfhe-sh-actions"><button type="button" class="rfhe-del" data-sh-del>${ICO('trash', 18)}<span>${h(t.del)}</span></button><button type="button" class="rfhe-ok" data-sh-ok>${ICO('check')}<span>${h(t.ok)}</span></button></div>`, t.marks[m.type]);
+      const el = sheetShell(`<div class="rfhe-sh-head"><h3>${ICO(m.type, 20)} ${h(t.marks[m.type] || m.type)}</h3></div><p class="rfhe-sub">${h(t.markHint)}</p><div class="rfhe-acts"><button type="button" data-sh-mrot>${ICO('rotate', 18)}<span>${h(t.markRot)}</span></button></div><div class="rfhe-sh-actions"><button type="button" class="rfhe-del" data-sh-del>${ICO('trash', 18)}<span>${h(t.del)}</span></button><button type="button" class="rfhe-ok" data-sh-ok>${ICO('check')}<span>${h(t.ok)}</span></button></div>`, t.marks[m.type]);
       sheet = { el, x: null };
       el.querySelector('[data-sh-ok]').onclick = () => closeSheet(false);
+      el.querySelector('[data-sh-mrot]').onclick = () => {
+        remember();
+        m.rot = ((m.rot || 0) + ROT_STEP) % 360;
+        paint();
+      };
       el.querySelector('[data-sh-del]').onclick = () => {
         remember();
         st.marks = st.marks.filter((o) => o !== m);
@@ -434,6 +509,50 @@
           }),
       );
     }
+    function sizeSheet() {
+      const el = sheetShell(
+        `<div class="rfhe-sh-head"><h3>${ICO('ruler', 20)} ${h(t.sizeT)}</h3></div><p class="rfhe-sub">${h(t.sizeHint)}</p><div class="rfhe-size"><label><span>${h(t.widthL)}</span><input type="number" inputmode="decimal" min="2" max="300" step="0.5" value="${st.width || ''}" placeholder="12" data-sh-w><b>m</b></label><span class="rfhe-x">×</span><label><span>${h(t.lengthL)}</span><input type="number" inputmode="decimal" min="2" max="300" step="0.5" value="${st.length || ''}" placeholder="8" data-sh-l><b>m</b></label></div><p class="rfhe-sub" data-sh-area></p><p class="rfhe-err" data-sh-err hidden></p><div class="rfhe-sh-actions"><button type="button" class="rfhe-ok" data-sh-ok>${ICO('check')}<span>${h(t.ok)}</span></button></div>`,
+        t.sizeT,
+      );
+      sheet = { el, x: null };
+      const wIn = el.querySelector('[data-sh-w]'),
+        lIn = el.querySelector('[data-sh-l]'),
+        err = el.querySelector('[data-sh-err]'),
+        area = el.querySelector('[data-sh-area]');
+      const show = () => {
+        const a = Number(wIn.value) * Number(lIn.value);
+        area.textContent = a > 0 ? `${Math.round(a * 10) / 10} m²` : '';
+      };
+      wIn.oninput = lIn.oninput = show;
+      show();
+      el.querySelector('[data-sh-ok]').onclick = () => {
+        const wv = Math.round(Number(wIn.value) * 10) / 10,
+          lv = Math.round(Number(lIn.value) * 10) / 10;
+        if (!(wv >= 2 && wv <= 300 && lv >= 2 && lv <= 300)) {
+          err.hidden = false;
+          err.textContent = t.sizeErr;
+          return;
+        }
+        if (wv !== st.width || lv !== st.length) {
+          remember();
+          st.width = wv;
+          st.length = lv;
+        }
+        closeSheet(false);
+        sizeLabel();
+        fit();
+        // Tables keep their places; any that now overlap or stick out move to the nearest free spot.
+        for (const x of st.tables) {
+          const c = overlaps(x, x.x, x.y) ? freeNear(x, x.x, x.y) : clampPos(x, x.x, x.y);
+          if (c) Object.assign(x, c);
+        }
+        paint();
+      };
+    }
+    const sizeLabel = () => {
+      const el = dlg.querySelector('[data-he-size-t]');
+      if (el) el.textContent = sized() ? `${st.width} × ${st.length} m` : t.sizeNone;
+    };
     function zoneSheet(n) {
       const isNew = !n;
       if (isNew && st.floors >= MAX_ZONES) return toast(t.zoneMax, 'info');
@@ -480,7 +599,7 @@
         nx = c.x;
         ny = c.y;
       } else {
-        const [mw, mh] = MARK_SIZE[it.type] || [10, 8];
+        const [mw, mh] = markPct(it);
         nx = Math.max(mw / 2, Math.min(100 - mw / 2, nx));
         ny = Math.max(mh / 2, Math.min(100 - mh / 2, ny));
       }
@@ -610,6 +729,8 @@
       addAt(s.x, s.y);
     };
     dlg.querySelector('[data-he-mark]').onclick = () => markMenu();
+    dlg.querySelector('[data-he-size]').onclick = () => sizeSheet();
+    sizeLabel();
     dlg.querySelector('[data-he-zadd]').onclick = () => zoneSheet(0);
     dlg.querySelector('[data-he-zones]').onclick = (e) => {
       const b = e.target.closest('[data-he-zone]');
@@ -627,7 +748,8 @@
       st = JSON.parse(history.pop());
       floor = Math.min(floor, st.floors);
       dirty = true;
-      paint();
+      sizeLabel();
+      fit();
     };
     const close = () => {
       window.removeEventListener('resize', fit);
@@ -658,7 +780,8 @@
           restaurantId: r.id,
           floors: st.floors,
           zones: st.zones,
-          scene: st.marks.map((m) => ({ id: String(m.id).replace(/[^\w-]/g, '').slice(0, 40) || 'm', type: m.type, floor: m.floor, x: Math.round(m.x), y: Math.round(m.y) })),
+          scene: st.marks.map((m) => ({ id: String(m.id).replace(/[^\w-]/g, '').slice(0, 40) || 'm', type: m.type, floor: m.floor, x: Math.round(m.x), y: Math.round(m.y), rot: m.rot || 0 })),
+          ...(sized() ? { width: st.width, length: st.length } : {}),
           tables: st.tables.map((x) => ({ id: x.id, number: x.number, floor: x.floor, seats: x.seats, x: Math.round(x.x), y: Math.round(x.y), kind: x.kind, rot: x.rot, viewUrl: x.viewUrl })),
           removed: st.removed,
         });
