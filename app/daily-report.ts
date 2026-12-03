@@ -2,12 +2,14 @@ import { env } from 'cloudflare:workers';
 import { telegram, html } from './telegram';
 import { chatLang, type Lang } from './bot-i18n';
 import { platformOff } from './promos';
+import { hallMoney } from './walkin';
 
 /*
  * "Kunlik hisobot" — every evening at 23:30 Tashkent (Worker cron "30 18 * * *", build/sites-worker.ts) each
  * active restaurant's owner gets today's numbers in their own Telegram chat, in their bot language:
  *   bookings today (confirmed / completed / cancelled / no-show), guests who came, the money of today's booking
- *   pre-orders and orders, and the most ordered dish.
+ *   pre-orders, orders and closed hall bills (cash desk / "+ Offline zakaz"), split by source (Bron / Yetkazib
+ *   berish / Offline kassa) and by desk payment (Naqd / Karta / O‘tkazma), and the most ordered dish.
  * On by default; the owner switches it off in Restoranim ('dailyrep:<restaurantId>' = '0' in app_settings — no
  * migration). Sent once per restaurant and day ('dailyrep-sent:<id>:<date>', claimed first). Demo restaurants
  * and owners without a linked Telegram are skipped. "Sinov hisobotini yuborish" sends today's report at once.
@@ -43,6 +45,11 @@ export interface DayStats {
   revenue: number;
   orders: number;
   top: { name: string; quantity: number } | null;
+  /** By source: Bron (pre-orders + hall bills of a booking) / Yetkazib berish (online orders) / Offline kassa. */
+  bySource: { booking: number; delivery: number; walkIn: number };
+  walkIns: number;
+  /** Hall bills by payment: Naqd / Karta / O‘tkazma / onlayn (Payme, Click). */
+  byPayment: { cash: number; card: number; transfer: number; online: number };
 }
 /** Today's numbers for one restaurant (Tashkent day). */
 export async function dayStats(restaurantId: string, nowMs = Date.now()): Promise<DayStats> {
@@ -51,7 +58,8 @@ export async function dayStats(restaurantId: string, nowMs = Date.now()): Promis
     to = new Date(Date.parse(date + 'T00:00:00+05:00') + 86400000).toISOString();
   const bookings = (await env.DB!.prepare('SELECT status,guests,preorder_items,preorder_total,checked_in_at FROM bookings WHERE restaurant_id=? AND date=?').bind(restaurantId, date).all<any>()).results;
   const orders = (await env.DB!.prepare("SELECT status,items,total FROM orders WHERE restaurant_id=? AND created_at>=? AND created_at<? AND status<>'cancelled'").bind(restaurantId, from, to).all<any>()).results;
-  const s: DayStats = { date, total: bookings.length, confirmed: 0, completed: 0, cancelled: 0, noShow: 0, pending: 0, guests: 0, revenue: 0, orders: orders.length, top: null };
+  const hall = await hallMoney(restaurantId, from, to);
+  const s: DayStats = { date, total: bookings.length, confirmed: 0, completed: 0, cancelled: 0, noShow: 0, pending: 0, guests: 0, revenue: 0, orders: orders.length, top: null, bySource: { booking: hall.booking, delivery: 0, walkIn: hall.walkIn }, walkIns: hall.walkInCount, byPayment: hall.pay };
   const dishes = new Map<string, number>();
   const count = (raw: string) => {
     let items: any[] = [];
@@ -75,13 +83,18 @@ export async function dayStats(restaurantId: string, nowMs = Date.now()): Promis
     if (b.status === 'completed' || (b.checked_in_at && !['cancelled', 'no_show'].includes(b.status))) s.guests += Number(b.guests) || 0;
     if (!['cancelled', 'no_show'].includes(b.status)) {
       s.revenue += Number(b.preorder_total) || 0;
+      s.bySource.booking += Number(b.preorder_total) || 0;
       count(b.preorder_items);
     }
   }
   for (const o of orders) {
     s.revenue += (Number(o.total) || 0) + platformOff(o.items); // a platform promo is paid by RestaurantFoods
+    s.bySource.delivery += (Number(o.total) || 0) + platformOff(o.items);
     count(o.items);
   }
+  // Closed hall bills (the cash desk and "+ Offline zakaz"; voided receipts excluded).
+  s.revenue += hall.total;
+  for (const i of hall.items) if (i.name) dishes.set(i.name, (dishes.get(i.name) || 0) + i.quantity);
   const best = [...dishes].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
   s.top = best ? { name: best[0], quantity: best[1] } : null;
   return s;
@@ -89,9 +102,9 @@ export async function dayStats(restaurantId: string, nowMs = Date.now()): Promis
 
 const money = (n: number) => Math.round(n).toLocaleString('ru-RU').replace(/[\s,]/g, ' ');
 const TEXT: Record<Lang, (name: string, s: DayStats) => string> = {
-  uz: (name, s) => [`<b>Kunlik hisobot — ${name}</b> (${s.date})`, `• Bronlar: ${s.total} ta (${s.completed} keldi, ${s.confirmed} tasdiqlangan, ${s.cancelled} bekor, ${s.noShow} kelmadi)`, `• Mehmonlar: ${s.guests} kishi`, `• Buyurtmalar summasi: ${money(s.revenue)} so‘m${s.orders ? ` (${s.orders} ta buyurtma)` : ''}`, `• Eng ko‘p buyurtma: ${s.top ? `${html(s.top.name)} × ${s.top.quantity}` : '—'}`].join('\n'),
-  ru: (name, s) => [`<b>Отчёт за день — ${name}</b> (${s.date})`, `• Брони: ${s.total} (${s.completed} пришли, ${s.confirmed} подтверждены, ${s.cancelled} отменены, ${s.noShow} не пришли)`, `• Гости: ${s.guests}`, `• Сумма заказов: ${money(s.revenue)} сум${s.orders ? ` (заказов: ${s.orders})` : ''}`, `• Чаще всего заказывали: ${s.top ? `${html(s.top.name)} × ${s.top.quantity}` : '—'}`].join('\n'),
-  en: (name, s) => [`<b>Daily report — ${name}</b> (${s.date})`, `• Bookings: ${s.total} (${s.completed} came, ${s.confirmed} confirmed, ${s.cancelled} cancelled, ${s.noShow} no-show)`, `• Guests: ${s.guests}`, `• Orders total: ${money(s.revenue)} UZS${s.orders ? ` (${s.orders} orders)` : ''}`, `• Most ordered: ${s.top ? `${html(s.top.name)} × ${s.top.quantity}` : '—'}`].join('\n'),
+  uz: (name, s) => [`<b>Kunlik hisobot — ${name}</b> (${s.date})`, `• Bronlar: ${s.total} ta (${s.completed} keldi, ${s.confirmed} tasdiqlangan, ${s.cancelled} bekor, ${s.noShow} kelmadi)`, `• Mehmonlar: ${s.guests} kishi`, `• Buyurtmalar summasi: ${money(s.revenue)} so‘m${s.orders ? ` (${s.orders} ta buyurtma)` : ''}`, `• Eng ko‘p buyurtma: ${s.top ? `${html(s.top.name)} × ${s.top.quantity}` : '—'}`, `• Manba: Bron ${money(s.bySource.booking)} · Yetkazib berish ${money(s.bySource.delivery)} · Offline kassa ${money(s.bySource.walkIn)} so‘m${s.walkIns ? ` (${s.walkIns} ta chek)` : ''}`, `• Kassa to‘lovi: Naqd ${money(s.byPayment.cash)} · Karta ${money(s.byPayment.card)} · O‘tkazma ${money(s.byPayment.transfer)}${s.byPayment.online ? ` · Onlayn ${money(s.byPayment.online)}` : ''} so‘m`].join('\n'),
+  ru: (name, s) => [`<b>Отчёт за день — ${name}</b> (${s.date})`, `• Брони: ${s.total} (${s.completed} пришли, ${s.confirmed} подтверждены, ${s.cancelled} отменены, ${s.noShow} не пришли)`, `• Гости: ${s.guests}`, `• Сумма заказов: ${money(s.revenue)} сум${s.orders ? ` (заказов: ${s.orders})` : ''}`, `• Чаще всего заказывали: ${s.top ? `${html(s.top.name)} × ${s.top.quantity}` : '—'}`, `• Источник: Брони ${money(s.bySource.booking)} · Доставка ${money(s.bySource.delivery)} · Офлайн касса ${money(s.bySource.walkIn)} сум${s.walkIns ? ` (чеков: ${s.walkIns})` : ''}`, `• Оплата в кассе: Наличные ${money(s.byPayment.cash)} · Карта ${money(s.byPayment.card)} · Перевод ${money(s.byPayment.transfer)}${s.byPayment.online ? ` · Онлайн ${money(s.byPayment.online)}` : ''} сум`].join('\n'),
+  en: (name, s) => [`<b>Daily report — ${name}</b> (${s.date})`, `• Bookings: ${s.total} (${s.completed} came, ${s.confirmed} confirmed, ${s.cancelled} cancelled, ${s.noShow} no-show)`, `• Guests: ${s.guests}`, `• Orders total: ${money(s.revenue)} UZS${s.orders ? ` (${s.orders} orders)` : ''}`, `• Most ordered: ${s.top ? `${html(s.top.name)} × ${s.top.quantity}` : '—'}`, `• Source: Bookings ${money(s.bySource.booking)} · Delivery ${money(s.bySource.delivery)} · Walk-in desk ${money(s.bySource.walkIn)} UZS${s.walkIns ? ` (${s.walkIns} receipts)` : ''}`, `• Desk payments: Cash ${money(s.byPayment.cash)} · Card ${money(s.byPayment.card)} · Transfer ${money(s.byPayment.transfer)}${s.byPayment.online ? ` · Online ${money(s.byPayment.online)}` : ''} UZS`].join('\n'),
 };
 
 /** The owner's own private Telegram chat — the only place the report may go (see the note at the top). */

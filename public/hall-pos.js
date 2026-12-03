@@ -12,7 +12,7 @@
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const money = (n) => Math.round(Number(n) || 0).toLocaleString('ru-RU').replace(/\s/g, ' ') + ' so‘m';
   const toast = (m) => (window.notify ? window.notify(m) : alert(m));
-  const PAY = { cash: 'Naqd', card: 'Karta' };
+  const PAY = { cash: 'Naqd', card: 'Karta', transfer: 'O‘tkazma', payme: 'Payme', click: 'Click' };
   async function api(path, method = 'GET', data) {
     const res = await fetch(path, { method, credentials: 'same-origin', cache: 'no-store', headers: data ? { 'Content-Type': 'application/json' } : {}, body: data ? JSON.stringify(data) : undefined });
     const out = await res.json().catch(() => ({}));

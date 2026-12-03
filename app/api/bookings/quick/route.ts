@@ -12,6 +12,7 @@ import { decorationsOf, quoteDecorations } from '../../../decorations';
 import { requireBooker } from '../../../booking-auth';
 import { bookingPromo, findPromo, quietAt, quietOf } from '../../../promos';
 import { bookingSlot, seatedWindow, SEATED_MESSAGE } from '../../../booking-rules';
+import { openOnTables } from '../../../walkin';
 import { notifyBooking, notifyCustomer } from '../../../telegram';
 import { otherHold, releaseHolds } from '../../../holds';
 import { walkinTables, WALKIN_ONLY } from '../../../hall-layout';
@@ -157,6 +158,8 @@ export async function POST(request: Request) {
     }
     if (await otherHold(restaurantId, tablesAll, date, start, end, userId)) throw new ApiError(409, 'Bu stolni hozirgina boshqa mijoz tanladi. Boshqa stol tanlang.');
     if (seatedWindow(date, slot) && (await env.DB!.prepare("SELECT 1 FROM table_live_status WHERE restaurant_id=? AND table_number IN (SELECT value FROM json_each(?)) AND status='occupied' AND updated_at>=strftime('%Y-%m-%dT%H:%M:%fZ','now','-20 minutes')").bind(restaurantId, JSON.stringify(tablesAll)).first())) throw new ApiError(409, SEATED_MESSAGE);
+    // An open hall bill ("+ Offline zakaz" / the cash desk) keeps the table Band however long the guests stay.
+    if (seatedWindow(date, slot) && (await openOnTables(restaurantId, tablesAll.map(Number)))) throw new ApiError(409, SEATED_MESSAGE);
     const id = crypto.randomUUID();
     const result = await env.DB!.prepare(
       "INSERT INTO bookings (id,restaurant_id,user_id,date,slot,end_slot,table_number,guests,phone,status,created_at,preorder_items,preorder_total,deposit_status,phone_verified,penalty_accepted,promo_code,discount_percent,discount_reason,discount_amount,discount_min_order) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,0,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE restaurant_id=? AND date=? AND (table_number=? OR merged_table=?) AND status IN ('pending','confirmed') AND CAST(substr(slot,1,2) AS INTEGER)*60+CAST(substr(slot,4,2) AS INTEGER)<? AND (" + endMinuteSQL + ')>?)',

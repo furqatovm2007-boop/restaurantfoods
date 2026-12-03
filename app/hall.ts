@@ -129,7 +129,7 @@ export async function saveOrder(restaurantId: string, table: number, staff: { id
 }
 
 /** The live table map follows the cash desk: occupied while a bill is open, free when it is closed. */
-async function markTable(restaurantId: string, table: number, status: 'occupied' | 'free') {
+export async function markTable(restaurantId: string, table: number, status: 'occupied' | 'free') {
   const now = new Date().toISOString();
   await env.DB!.prepare("INSERT INTO table_live_status (restaurant_id,table_number,status,source,confidence,updated_at,since) VALUES (?,?,?,'manual',1,?,?) ON CONFLICT(restaurant_id,table_number) DO UPDATE SET status=excluded.status,source='manual',confidence=1,updated_at=excluded.updated_at,since=CASE WHEN table_live_status.status=excluded.status THEN COALESCE(table_live_status.since,excluded.since) ELSE excluded.since END")
     .bind(restaurantId, table, status, now, now)
@@ -138,17 +138,28 @@ async function markTable(restaurantId: string, table: number, status: 'occupied'
 }
 
 /** Closes the bill: final totals, receipt number, payment, booking completed, table free. */
-export async function closeOrder(order: TableOrderRow, payment: string) {
+/** Today's next receipt number of the restaurant: Z-YYMMDD-NNNN. */
+export async function nextReceipt(restaurantId: string) {
+  const { date } = localNow();
+  const day = date.slice(2).replace(/-/g, '');
+  const n = await env.DB!.prepare("SELECT COUNT(*) AS n FROM table_orders WHERE restaurant_id=? AND receipt_no LIKE ?").bind(restaurantId, 'Z-' + day + '-%').first<{ n: number }>();
+  return 'Z-' + day + '-' + String((n?.n || 0) + 1).padStart(4, '0');
+}
+
+/**
+ * Closes the bill: final totals, receipt number, payment, booking completed, table free.
+ * `finalTotal` (optional) is the amount actually taken at the cash desk when the cashier adjusted it; the
+ * computed total stays in subtotal + service and the difference is recorded by the caller (app/walkin.ts).
+ */
+export async function closeOrder(order: TableOrderRow, payment: string, finalTotal?: number | null) {
   if (order.status !== 'open') throw new ApiError(409, 'Bu hisob allaqachon yopilgan.');
   const items = orderItems(order);
   if (!items.length) throw new ApiError(400, 'Bo‘sh hisobni yopib bo‘lmaydi.');
   const sum = totals(items, order.service_percent);
-  const { date } = localNow();
-  const day = date.slice(2).replace(/-/g, '');
-  const n = await env.DB!.prepare("SELECT COUNT(*) AS n FROM table_orders WHERE restaurant_id=? AND receipt_no LIKE ?").bind(order.restaurant_id, 'Z-' + day + '-%').first<{ n: number }>();
-  const receiptNo = 'Z-' + day + '-' + String((n?.n || 0) + 1).padStart(4, '0');
+  const receiptNo = await nextReceipt(order.restaurant_id);
   const now = new Date().toISOString();
-  const done = await env.DB!.prepare("UPDATE table_orders SET status='closed',payment=?,receipt_no=?,subtotal=?,service=?,total=?,closed_at=?,updated_at=? WHERE id=? AND status='open'").bind(payment, receiptNo, sum.subtotal, sum.service, sum.total, now, now, order.id).run();
+  const total = finalTotal != null && finalTotal > 0 ? Math.round(finalTotal) : sum.total;
+  const done = await env.DB!.prepare("UPDATE table_orders SET status='closed',payment=?,receipt_no=?,subtotal=?,service=?,total=?,closed_at=?,updated_at=? WHERE id=? AND status='open'").bind(payment, receiptNo, sum.subtotal, sum.service, total, now, now, order.id).run();
   if (!done.meta.changes) throw new ApiError(409, 'Bu hisob allaqachon yopilgan.');
   if (order.booking_id) await env.DB!.prepare("UPDATE bookings SET status='completed' WHERE id=? AND status IN ('pending','confirmed')").bind(order.booking_id).run();
   await markTable(order.restaurant_id, order.table_number, 'free');
@@ -161,8 +172,10 @@ export async function cancelOrder(order: TableOrderRow) {
   await markTable(order.restaurant_id, order.table_number, 'free');
 }
 
+/** cash = Naqd, card = Karta (terminal), transfer = O‘tkazma (bank / card-to-card); Payme / Click kept. */
+export const PAYMENTS = ['cash', 'card', 'transfer', 'payme', 'click'] as const;
 export const paymentOf = (v: unknown) => {
   const p = text(v || 'cash');
-  if (!['cash', 'card', 'payme', 'click'].includes(p)) throw new ApiError(400, 'To‘lov turini tanlang.');
+  if (!(PAYMENTS as readonly string[]).includes(p)) throw new ApiError(400, 'To‘lov turini tanlang.');
   return p;
 };

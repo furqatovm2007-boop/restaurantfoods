@@ -432,6 +432,12 @@
 <section class="adm-hero own-hero"><div class="adm-hero-top"><span class="adm-hero-t">${glow('clip', 'violet')}<b>${h(o('orders'))}</b>${badge}</span></div>
 <div class="adm-hero-body"><div class="adm-kpi" data-k="dlv"><small>${h(o('bk'))}</small><strong>${d ? bk.length : '…'}</strong></div><div class="adm-ring">${ring(total ? Math.min(1, 0.25 + total / 20) : 0)}<div class="adm-ring-in"><small>${h(o('active'))}</small><strong>${d ? total : '…'}</strong></div></div><div class="adm-kpi" data-k="bk"><small>${h(o('od'))}</small><strong>${d ? od.length : '…'}</strong></div></div></section>
 <div class="adm-grid own-grid"><a class="adm-card" href="#/zakazlar?v=bookings"><div class="adm-card-top">${glow('bookings', 'cyan')}${arrow()}</div><h2>${h(o('bk'))}</h2><p class="cab-card-sub">${d ? sub(bk, o('noBk')) : '…'}</p></a><a class="adm-card" href="#/zakazlar?v=orders"><div class="adm-card-top">${glow('orders', 'violet')}${arrow()}</div><h2>${h(o('od'))}</h2><p class="cab-card-sub">${d ? sub(od, o('noOd')) : '…'}</p></a></div>`;
+      // "+ Offline zakaz" and the open tables (public/walkin.js) — above the Bronlar | Buyurtmalar cards.
+      if (r && window.RFWalkin) {
+        const slot = document.createElement('div');
+        box.querySelector('.own-grid')?.before(slot);
+        window.RFWalkin.mount(slot, r.id, 'owner');
+      }
       return;
     }
     // Restoranim: the setup progress is read from the setup steps on the page (public/mvp.js restaurantWizard).
@@ -650,6 +656,12 @@ ${r ? `<div class="own-status"><span class="cab-st st-${h(r.status)}">${h(o('st'
     const title = lvl === 'hostess' ? sc('bk') : sc('zk');
     page(title, `${staffHead(title, lvl === 'hostess' ? 'bookings' : 'clip', lvl === 'hostess' ? 'cyan' : 'violet', place)}<div id="staffRoot" class="staff-root st-staff"><p class="muted">…</p></div>`);
     const root = document.getElementById('staffRoot');
+    // "+ Offline zakaz" for the hostess, the waiter and the manager on Zakazlar (no revenue: the owner's only).
+    if (route === 'zakazlar' && ['hostess', 'waiter', 'manager'].includes(lvl) && window.RFWalkin) {
+      const slot = document.createElement('div');
+      root.before(slot);
+      window.RFWalkin.mount(slot, place.restaurantId, lvl);
+    }
     const list = staffOf();
     // The chosen restaurant first, so the panel opens on it.
     const ordered = [place, ...list.filter((m) => m !== place)];

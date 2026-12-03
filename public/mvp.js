@@ -159,6 +159,16 @@
       stMonth: "Oy (30 kun)",
       stRevenue: "Umumiy tushum",
       stRevenueSub: "Avanslar {a} · Yakunlangan zakazlar {o}",
+      stSrcT: "Tushum manbalari",
+      stSrcBook: "Bron",
+      stSrcDel: "Yetkazib berish",
+      stSrcWalk: "Offline kassa",
+      stSrcWalkN: "{n} ta chek",
+      stPayT: "Kassa to‘lovlari",
+      stCash: "Naqd",
+      stCard: "Karta",
+      stTransfer: "O‘tkazma",
+      stOnline: "Onlayn",
       stCount: "Zakazlar soni",
       stCountSub: "Bron {b} · Yetkazib berish {o}",
       stPending: "Tasdiq kutmoqda: {n} →",
@@ -460,6 +470,16 @@
       stMonth: "Месяц (30 дней)",
       stRevenue: "Общая выручка",
       stRevenueSub: "Авансы {a} · Завершённые заказы {o}",
+      stSrcT: "Источники выручки",
+      stSrcBook: "Брони",
+      stSrcDel: "Доставка",
+      stSrcWalk: "Офлайн касса",
+      stSrcWalkN: "чеков: {n}",
+      stPayT: "Оплаты в кассе",
+      stCash: "Наличные",
+      stCard: "Карта",
+      stTransfer: "Перевод",
+      stOnline: "Онлайн",
       stCount: "Количество заказов",
       stCountSub: "Брони {b} · Доставка {o}",
       stPending: "Ждут подтверждения: {n} →",
@@ -761,6 +781,16 @@
       stMonth: "Month (30 days)",
       stRevenue: "Total revenue",
       stRevenueSub: "Advances {a} · Completed orders {o}",
+      stSrcT: "Revenue by source",
+      stSrcBook: "Bookings",
+      stSrcDel: "Delivery",
+      stSrcWalk: "Walk-in desk",
+      stSrcWalkN: "{n} receipts",
+      stPayT: "Desk payments",
+      stCash: "Cash",
+      stCard: "Card",
+      stTransfer: "Transfer",
+      stOnline: "Online",
       stCount: "Orders",
       stCountSub: "Bookings {b} · Delivery {o}",
       stPending: "Waiting for confirmation: {n} →",
@@ -2940,9 +2970,16 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
       const topList = `<section class="panel mvp-top"><h2>${h(c('stTop'))}</h2>${d.top.length ? `<ol>${d.top.map((x, i) => `<li><span class="mvp-top-n">${i + 1}</span><b>${h(x.name)}</b><span class="mvp-top-q">${h(fill(c('stQty'), { n: x.quantity }))}</span><span class="mvp-top-s">${money(x.revenue)}</span></li>`).join('')}</ol>` : `<p class="muted">${h(c('stTopEmpty'))}</p>`}</section>`;
       const reviews = `<section class="panel mvp-revs"><h2>${h(c('stReviews'))}</h2>${d.reviews.length ? d.reviews.map((x) => `<article><span class="mvp-stars" aria-label="${x.stars}/5">${stars(x.stars)}</span>${x.name ? ` <b>${h(x.name)}</b>` : ''} <small class="muted">${h(new Date(x.at).toLocaleDateString(lang() === 'en' ? 'en-GB' : 'ru-RU', { timeZone: 'Asia/Tashkent' }))}</small>${x.comment ? `<p>${h(x.comment)}</p>` : ''}</article>`).join('') : `<p class="muted">${h(c('stReviewsEmpty'))}</p>`}</section>`;
       const note = `<p class="muted mvp-stats-note">${h(c('stNote'))}</p>`;
+      // Owner only (the API sends breakdown: null to a manager): Bron / Yetkazib berish / Offline kassa and Naqd / Karta / O‘tkazma.
+      const bd = d.breakdown;
+      const split = (title, rows) => {
+        const sum = rows.reduce((n, r) => n + (Number(r[1]) || 0), 0) || 1;
+        return `<div class="st-split"><h3>${h(title)}</h3>${rows.map(([k, v, sub]) => `<div class="st-split-row"><span>${h(k)}${sub ? ` <small class="muted">${h(sub)}</small>` : ''}</span><b>${money(v)}</b><i style="--w:${Math.round(((Number(v) || 0) / sum) * 100)}%"></i></div>`).join('')}</div>`;
+      };
+      const breakdown = bd ? `<section class="panel st-breakdown">${split(c('stSrcT'), [[c('stSrcBook'), bd.source.booking], [c('stSrcDel'), bd.source.delivery], [c('stSrcWalk'), bd.source.walkIn, bd.walkIns ? fill(c('stSrcWalkN'), { n: bd.walkIns }) : '']])}${split(c('stPayT'), [[c('stCash'), bd.payment.cash], [c('stCard'), bd.payment.card], [c('stTransfer'), bd.payment.transfer], ...(bd.payment.online ? [[c('stOnline'), bd.payment.online]] : [])])}</section>` : '';
       const lb = d.leaderboard;
       if (view) {
-        const screen = { kpi: [c('stTitle'), 'chart', 'violet', kpis + note], top: [c('lbTitle'), 'trophy', 'amber', leaderboard(lb)], dishes: [c('stTop'), 'flame', 'orange', topList], reviews: [c('stReviews'), 'msg', 'violet', reviews] }[view];
+        const screen = { kpi: [c('stTitle'), 'chart', 'violet', kpis + breakdown + note], top: [c('lbTitle'), 'trophy', 'amber', leaderboard(lb)], dishes: [c('stTop'), 'flame', 'orange', topList], reviews: [c('stReviews'), 'msg', 'violet', reviews] }[view];
         body.innerHTML = `${subHead(screen[0], screen[1], screen[2])}${view === 'top' ? '' : periods()}${d.restaurants.length > 1 ? pick : `<p class="st-hint st-name"><span class="st-rest">${h(d.restaurant.name)}</span></p>`}<div class="st-sub">${screen[3]}</div>`;
       } else {
         const name = d.restaurants.length > 1 ? pick : `<span class="st-rest">${h(d.restaurant.name)}</span>`;
@@ -2963,6 +3000,7 @@ ${empty ? `<p class="st-hint">${h(c('stEmpty')[period])}</p>` : ''}${periods()}<
 <div class="adm-grid stats-grid">
 <a class="adm-card" href="#/stats?v=top"><div class="adm-card-top">${glow('trophy', 'amber')}${chev}</div><h2>${h(noEmoji(c('lbTitle')))}</h2><ul class="adm-lines adm-counts"><li><span>${lbPrev}</span></li><li><span>${h({ ru: 'Ваше место', en: 'Your place' }[lang()] || 'Sizning o‘rningiz')}</span><b>${h(mine)}</b></li></ul></a>
 <a class="adm-card" href="#/stats?v=dishes"><div class="adm-card-top">${glow('flame', 'orange')}${chev}</div><h2>${h(noEmoji(c('stTop')))}</h2><p class="cab-card-sub">${d.top.length ? `#1 <b>${h(d.top[0].name)}</b> · ${h(fill(c('stQty'), { n: d.top[0].quantity }))}` : h(c('stTopEmpty'))}</p></a>
+${bd ? `<a class="adm-card st-wide" href="#/stats?v=kpi"><div class="adm-card-top">${glow('chart', 'violet')}${chev}</div><h2>${h(c('stSrcT'))}</h2><ul class="adm-lines adm-counts"><li><span>${h(c('stSrcBook'))}</span><b>${money(bd.source.booking)}</b></li><li><span>${h(c('stSrcDel'))}</span><b>${money(bd.source.delivery)}</b></li><li><span>${h(c('stSrcWalk'))}</span><b>${money(bd.source.walkIn)}</b></li></ul></a>` : ''}
 <a class="adm-card st-wide" href="#/stats?v=reviews"><div class="adm-card-top">${glow('msg', 'violet')}${chev}</div><h2>${h(noEmoji(c('stReviews')))}</h2><p class="cab-card-sub">${d.rating.count ? h(fill(c('stReviewsN'), { n: d.rating.count })) : h(c('stReviewsEmpty'))}</p></a>
 </div>`;
       }

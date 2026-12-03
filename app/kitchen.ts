@@ -17,6 +17,10 @@ import { startDispatch } from './courier-dispatch';
  *    same time (a delivery then goes to the couriers). The estimate is shown to the client and the courier.
  *  - "Tayyor bo'ldi": ready — a delivery lights up "Olib ketishga tayyor!" for the courier (and their Telegram);
  *    a table order / pre-order calls the waiter ("Taom tayyor") through the staff queue.
+ *  - hall bills sent to the kitchen ("+ Offline zakaz" with "Oshxonaga yuborish", app/walkin.ts): kind 'hall'. Only
+ *    the dishes the kitchen has not finished yet are shown — 'kds:h:<orderId>' keeps sent (menuId → qty done)
+ *    and, while preparing, batch (the quantities being cooked), so "+ Taom qo‘shish" later makes a new ticket
+ *    with just the added dishes.
  * The chef level sees nothing else (bookings, phones, money, settings stay closed: rank below hostess).
  */
 export type KitchenState = 'new' | 'preparing' | 'ready' | 'served';
@@ -81,7 +85,64 @@ export async function tickets(restaurantId: string, now = Date.now()) {
     const k = bst['b:' + b.id] || {};
     out.push({ kind: 'booking', id: b.id, no: String(b.id).slice(0, 4).toUpperCase(), type: 'preorder', table: b.table_number, slot: String(b.slot).slice(0, 5), guests: b.guests, items, at: k.startedAt || new Date(Date.parse(today + 'T' + String(b.slot).slice(0, 5) + ':00+05:00') - 30 * 60000).toISOString(), state: b.prep_status === 'preparing' ? 'preparing' : 'new', eta: k.eta || null, startedAt: k.startedAt || null, arrived: !!b.checked_in_at });
   }
+  for (const t of await hallTickets(restaurantId, since)) out.push(t);
   return out.sort((a, b) => String(a.at).localeCompare(String(b.at)));
+}
+
+type Qty = Record<string, number>;
+const qtyOf = (items: any[]): Qty => {
+  const q: Qty = {};
+  for (const i of items) if (i && i.menuId && i.menuId !== 'manual') q[i.menuId] = (q[i.menuId] || 0) + (Number(i.qty) || 0);
+  return q;
+};
+/** Dishes of `now` not covered by `done` (quantities per menu item), with their names and comments. */
+export function hallDelta(items: any[], done: Qty = {}, cap?: Qty) {
+  const left: Qty = { ...done };
+  const out: { name: string; qty: number; note: string }[] = [];
+  const capLeft: Qty | null = cap ? { ...cap } : null;
+  for (const i of items) {
+    if (!i || !i.menuId || i.menuId === 'manual') continue;
+    let n = Number(i.qty) || 0;
+    if (capLeft) {
+      const c = Math.min(n, Math.max(0, capLeft[i.menuId] || 0));
+      capLeft[i.menuId] = (capLeft[i.menuId] || 0) - c;
+      n = c;
+    }
+    const skip = Math.min(n, Math.max(0, left[i.menuId] || 0));
+    left[i.menuId] = (left[i.menuId] || 0) - skip;
+    if (n - skip > 0) out.push({ name: String(i.name || ''), qty: n - skip, note: typeof i.comment === 'string' ? i.comment.slice(0, 120) : '' });
+  }
+  return out;
+}
+async function hallTickets(restaurantId: string, since: string) {
+  const rows = (
+    await env.DB!.prepare(
+      "SELECT t.id,t.table_number,t.items,t.opened_at,t.updated_at,t.receipt_no FROM table_orders t JOIN app_settings m ON m.key='tbmeta:'||t.id WHERE t.restaurant_id=? AND t.status IN ('open','closed') AND t.opened_at>=? AND json_extract(m.value,'$.kds')=1 ORDER BY t.opened_at LIMIT 100",
+    ).bind(restaurantId, since).all<any>()
+  ).results;
+  const st = await states(rows.map((r) => 'h:' + r.id));
+  const out: any[] = [];
+  for (const r of rows) {
+    let items: any[] = [];
+    try {
+      items = JSON.parse(r.items || '[]');
+    } catch {}
+    const k = st['h:' + r.id] || {};
+    const preparing = k.state === 'preparing' && k.batch;
+    const list = hallDelta(items, k.sent || {}, preparing ? k.batch : undefined);
+    if (!list.length) continue;
+    out.push({ kind: 'hall', id: r.id, no: r.receipt_no ? String(r.receipt_no).slice(-4) : String(r.id).slice(3, 7).toUpperCase(), type: r.table_number ? 'table' : 'pickup', table: r.table_number || null, items: list, at: preparing ? k.startedAt : k.sentAt || r.opened_at, state: preparing ? 'preparing' : 'new', eta: preparing ? k.eta || null : null, startedAt: preparing ? k.startedAt : null, walkin: true });
+  }
+  return out;
+}
+async function hallRow(restaurantId: string, id: string) {
+  const r = await env.DB!.prepare("SELECT id,table_number,items FROM table_orders WHERE id=? AND restaurant_id=? AND status IN ('open','closed')").bind(id, restaurantId).first<any>();
+  if (!r) throw new ApiError(409, 'Hisob faol emas.');
+  let items: any[] = [];
+  try {
+    items = JSON.parse(r.items || '[]');
+  } catch {}
+  return { r, items, prev: (await states(['h:' + id]))['h:' + id] || {} };
 }
 
 const put = (id: string, v: unknown, by: string) => env.DB!.prepare('INSERT INTO app_settings (key,value,updated_at,updated_by) VALUES (?,?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at,updated_by=excluded.updated_by').bind(KEY(id), JSON.stringify(v), new Date().toISOString(), by).run();
@@ -90,6 +151,11 @@ const put = (id: string, v: unknown, by: string) => env.DB!.prepare('INSERT INTO
 export async function startTicket(restaurantId: string, kind: string, id: string, minutes: number, by: string) {
   if (!Number.isInteger(minutes) || minutes < 5 || minutes > 120) throw new ApiError(400, 'Tayyorlash vaqti 5–120 daqiqa bo‘lsin.');
   const startedAt = new Date().toISOString();
+  if (kind === 'hall') {
+    const { items, prev } = await hallRow(restaurantId, id);
+    await put('h:' + id, { ...prev, state: 'preparing', eta: minutes, startedAt, batch: qtyOf(items) }, by);
+    return { ok: true };
+  }
   if (kind === 'booking') {
     const r = await env.DB!.prepare("UPDATE bookings SET prep_status='preparing' WHERE id=? AND restaurant_id=? AND status='confirmed'").bind(id, restaurantId).run();
     if (!r.meta.changes) throw new ApiError(409, 'Bron faol emas.');
@@ -109,6 +175,15 @@ export async function startTicket(restaurantId: string, kind: string, id: string
 /** "Tayyor bo'ldi": the courier (delivery) or the waiter (table, pickup, pre-order) is told. */
 export async function readyTicket(restaurantId: string, kind: string, id: string, by: string) {
   const readyAt = new Date().toISOString();
+  if (kind === 'hall') {
+    const { r, items, prev } = await hallRow(restaurantId, id);
+    // Everything cooked in this batch (or everything on the bill, if it was never started) is done; a later
+    // "+ Taom qo‘shish" shows only the new dishes.
+    const sent = prev.state === 'preparing' && prev.batch ? prev.batch : qtyOf(items);
+    await put('h:' + id, { state: 'ready', readyAt, sent, sentAt: readyAt }, by);
+    await callWaiter(restaurantId, id, r.table_number);
+    return { ok: true, notified: 'waiter' };
+  }
   if (kind === 'booking') {
     const b = await env.DB!.prepare("SELECT table_number FROM bookings WHERE id=? AND restaurant_id=? AND status='confirmed'").bind(id, restaurantId).first<any>();
     if (!b) throw new ApiError(409, 'Bron faol emas.');

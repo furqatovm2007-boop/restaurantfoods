@@ -62,7 +62,7 @@ export async function purgeRestaurant(id: string, actorId: string) {
   const stmts: any[] = [
     // Settings of the restaurant and of its orders / bookings / dishes / service requests.
     env.DB!.prepare(
-      "DELETE FROM app_settings WHERE key LIKE '%:'||?1 OR key LIKE '%:'||?1||':%' OR substr(key,instr(key,':')+1) IN (SELECT id FROM orders WHERE restaurant_id=?1 UNION SELECT id FROM bookings WHERE restaurant_id=?1 UNION SELECT 'b:'||id FROM bookings WHERE restaurant_id=?1 UNION SELECT id FROM menu WHERE restaurant_id=?1 UNION SELECT id FROM service_requests WHERE restaurant_id=?1)",
+      "DELETE FROM app_settings WHERE key LIKE '%:'||?1 OR key LIKE '%:'||?1||':%' OR substr(key,instr(key,':')+1) IN (SELECT id FROM orders WHERE restaurant_id=?1 UNION SELECT id FROM bookings WHERE restaurant_id=?1 UNION SELECT 'b:'||id FROM bookings WHERE restaurant_id=?1 UNION SELECT id FROM menu WHERE restaurant_id=?1 UNION SELECT id FROM service_requests WHERE restaurant_id=?1 UNION SELECT id FROM table_orders WHERE restaurant_id=?1 UNION SELECT 'h:'||id FROM table_orders WHERE restaurant_id=?1)",
     ).bind(id),
     env.DB!.prepare('UPDATE flower_orders SET booking_id=NULL WHERE booking_id IN (SELECT id FROM bookings WHERE restaurant_id=?1)').bind(id),
     ...CHILDREN.map((t) => env.DB!.prepare(`DELETE FROM ${t} WHERE ${owned()}`).bind(id)),

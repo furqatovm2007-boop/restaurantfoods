@@ -29,7 +29,7 @@ export async function POST(request: Request) {
     const restaurantId = text(b.restaurantId);
     await kitchenAccess(restaurantId, u);
     await throttle('kitchen:' + u!.userId, 120);
-    const kind = b.kind === 'booking' ? 'booking' : 'order';
+    const kind = b.kind === 'booking' ? 'booking' : b.kind === 'hall' ? 'hall' : 'order';
     if (b.action === 'start') return json(await startTicket(restaurantId, kind, text(b.id), integer(b.minutes, 5, 120), u!.userId));
     if (b.action === 'ready') return json(await readyTicket(restaurantId, kind, text(b.id), u!.userId));
     if (b.action === 'stock') {
