@@ -26,9 +26,9 @@
 (() => {
   'use strict';
   const L = {
-    uz: { setup: '2D zalni kirgizing', edit: '2D zalni tahrirlash', cardT: 'Zal xaritasi', cardSub: 'Stollarni zalda joylashtiring: bosib turing va suring.', cardEmpty: 'Hali stol yo‘q. Zalni oching va stollarni qo‘ying.', summary: (z, n, s) => `${z} ta hudud · ${n} ta stol · ${s} o‘rin`, back: 'Yopish', undo: 'Bekor qilish', done: 'Tayyor', count: (n) => `${n} ta stol`, mainHall: 'Asosiy zal', floor: (n) => `${n}-qavat`, terrace: 'Teras', booths: 'Kabinkalar', addZone: 'Hudud', zoneT: 'Hudud nomi', zoneNew: 'Yangi hudud', zoneSave: 'Saqlash', zoneMax: 'Ko‘pi bilan 10 ta hudud', add: 'Stol', addMark: 'Orientir', hint: 'Surish uchun stolni bosib turing · Tahrirlash uchun bosing', how: 'Necha kishilik?', custom: 'Boshqa son', shape: 'Shakli', rect: 'To‘rtburchak', round: 'Dumaloq', vip: 'VIP kabina', number: 'Stol raqami', ok: 'Tasdiqlash', del: 'O‘chirish', rotate: 'Aylantirish', dup: 'Nusxalash', pano: '360° rasm', panoView: 'Ko‘rish', panoUp: '360° rasm yuklandi', panoBusy: 'Yuklanmoqda…', unsaved: 'Saqlanmagan o‘zgarishlar bor. Chiqib ketasizmi?', saved: 'Zal saqlandi', taken: (n) => `#${n} raqami band. Boshqa raqam tanlang.`, full: 'Zalda bo‘sh joy qolmadi', saving: 'Saqlanmoqda…', seats: 'o‘rin', details: 'Stollar: rasm va tavsif', qr: 'QR-kod', printAll: 'Barchasini chop etish', table: 'Stol', square: 'Kvadrat', booth: 'Kabina', size: 'Zal o‘lchami', sizeT: 'Zal o‘lchami (metr)', widthL: 'Eni', lengthL: 'Bo‘yi', sizeHint: 'Zal xaritasi shu nisbatda chiziladi, stollar va belgilar metrga qarab joylashadi.', sizeErr: '2 dan 300 metrgacha kiriting', sizeNone: 'O‘lcham', cell: (n) => `1 katak = ${n} m`, markRot: 'Aylantirish 45°', marks: { entrance: 'Asosiy kirish', door: 'Eshik', window: 'Deraza', stage: 'Sahna', music: 'Musiqa / DJ', bar: 'Bar', kitchen: 'Oshxona', wc: 'Hojatxona', cashier: 'Kassa', kids: 'Bolalar burchagi', stairs: 'Zinapoya', column: 'Ustun', wall: 'Devor / to‘siq', plant: 'O‘simlik', vip: 'VIP hudud' }, markHint: 'Bosib turib suring', zoomIn: 'Yaqinlashtirish', zoomOut: 'Uzoqlashtirish', zoomReset: 'Asl o‘lcham' },
-    ru: { setup: 'Настроить 2D-зал', edit: 'Изменить 2D-зал', cardT: 'Схема зала', cardSub: 'Расставьте столы в зале: зажмите и перетащите.', cardEmpty: 'Столов пока нет. Откройте зал и расставьте столы.', summary: (z, n, s) => `${z} зон · ${n} столов · ${s} мест`, back: 'Закрыть', undo: 'Отменить', done: 'Готово', count: (n) => `${n} столов`, mainHall: 'Основной зал', floor: (n) => `${n} этаж`, terrace: 'Терраса', booths: 'Кабинки', addZone: 'Зона', zoneT: 'Название зоны', zoneNew: 'Новая зона', zoneSave: 'Сохранить', zoneMax: 'Не больше 10 зон', add: 'Стол', addMark: 'Ориентир', hint: 'Зажмите стол, чтобы двигать · Нажмите, чтобы изменить', how: 'На сколько персон?', custom: 'Другое число', shape: 'Форма', rect: 'Прямоугольный', round: 'Круглый', vip: 'VIP-кабина', number: 'Номер стола', ok: 'Подтвердить', del: 'Удалить', rotate: 'Повернуть', dup: 'Дублировать', pano: 'Фото 360°', panoView: 'Смотреть', panoUp: 'Фото 360° загружено', panoBusy: 'Загрузка…', unsaved: 'Есть несохранённые изменения. Выйти?', saved: 'Зал сохранён', taken: (n) => `Номер #${n} занят. Выберите другой.`, full: 'В зале нет свободного места', saving: 'Сохраняем…', seats: 'мест', details: 'Столы: фото и описание', qr: 'QR-код', printAll: 'Распечатать все', table: 'Стол', square: 'Квадратный', booth: 'Кабина', size: 'Размер зала', sizeT: 'Размер зала (м)', widthL: 'Ширина', lengthL: 'Длина', sizeHint: 'Схема зала рисуется в этих пропорциях, столы и объекты — в масштабе.', sizeErr: 'Введите от 2 до 300 м', sizeNone: 'Размер', cell: (n) => `1 клетка = ${n} м`, markRot: 'Повернуть на 45°', marks: { entrance: 'Главный вход', door: 'Дверь', window: 'Окно', stage: 'Сцена', music: 'Музыка / DJ', bar: 'Бар', kitchen: 'Кухня', wc: 'Туалет', cashier: 'Касса', kids: 'Детский уголок', stairs: 'Лестница', column: 'Колонна', wall: 'Стена / перегородка', plant: 'Растение', vip: 'VIP-зона' }, markHint: 'Зажмите и перетащите', zoomIn: 'Приблизить', zoomOut: 'Отдалить', zoomReset: 'Исходный размер' },
-    en: { setup: 'Set up 2D Hall', edit: 'Edit 2D Hall', cardT: 'Hall map', cardSub: 'Place the tables in the hall: press, hold and drag.', cardEmpty: 'No tables yet. Open the hall and place them.', summary: (z, n, s) => `${z} zones · ${n} tables · ${s} seats`, back: 'Close', undo: 'Undo', done: 'Done', count: (n) => `${n} tables`, mainHall: 'Main hall', floor: (n) => `Floor ${n}`, terrace: 'Terrace', booths: 'Booths', addZone: 'Zone', zoneT: 'Zone name', zoneNew: 'New zone', zoneSave: 'Save', zoneMax: 'At most 10 zones', add: 'Table', addMark: 'Landmark', hint: 'Press and hold a table to move it · Tap to edit', how: 'How many seats?', custom: 'Other number', shape: 'Shape', rect: 'Rectangle', round: 'Round', vip: 'VIP booth', number: 'Table number', ok: 'Confirm', del: 'Delete', rotate: 'Rotate', dup: 'Duplicate', pano: '360° photo', panoView: 'View', panoUp: '360° photo uploaded', panoBusy: 'Uploading…', unsaved: 'You have unsaved changes. Leave anyway?', saved: 'Hall saved', taken: (n) => `#${n} is taken. Pick another number.`, full: 'No free space left in the hall', saving: 'Saving…', seats: 'seats', details: 'Tables: photos and description', qr: 'QR code', printAll: 'Print all', table: 'Table', square: 'Square', booth: 'Booth', size: 'Hall size', sizeT: 'Hall size (m)', widthL: 'Width', lengthL: 'Length', sizeHint: 'The hall map keeps these proportions; tables and landmarks are drawn to scale.', sizeErr: 'Enter 2–300 m', sizeNone: 'Size', cell: (n) => `1 cell = ${n} m`, markRot: 'Rotate 45°', marks: { entrance: 'Main entrance', door: 'Door', window: 'Window', stage: 'Stage', music: 'Music / DJ', bar: 'Bar', kitchen: 'Kitchen', wc: 'Restroom', cashier: 'Cashier', kids: 'Kids corner', stairs: 'Stairs', column: 'Column', wall: 'Wall / partition', plant: 'Plant', vip: 'VIP area' }, markHint: 'Press, hold and drag', zoomIn: 'Zoom in', zoomOut: 'Zoom out', zoomReset: 'Actual size' },
+    uz: { setup: '2D zalni kirgizing', edit: '2D zalni tahrirlash', cardT: 'Zal xaritasi', cardSub: 'Stollarni zalda joylashtiring: bosib turing va suring.', cardEmpty: 'Hali stol yo‘q. Zalni oching va stollarni qo‘ying.', summary: (z, n, s) => `${z} ta hudud · ${n} ta stol · ${s} o‘rin`, back: 'Yopish', undo: 'Bekor qilish', done: 'Tayyor', count: (n) => `${n} ta stol`, mainHall: 'Asosiy zal', floor: (n) => `${n}-qavat`, terrace: 'Teras', booths: 'Kabinkalar', addZone: 'Hudud', zoneT: 'Hudud nomi', zoneNew: 'Yangi hudud', zoneSave: 'Saqlash', zoneMax: 'Ko‘pi bilan 10 ta hudud', add: 'Stol', addMark: 'Orientir', hint: 'Surish uchun stolni bosib turing · Tahrirlash uchun bosing', how: 'Necha kishilik?', custom: 'Boshqa son', shape: 'Shakli', rect: 'To‘rtburchak', round: 'Dumaloq', vip: 'VIP kabina', number: 'Stol raqami', ok: 'Tasdiqlash', del: 'O‘chirish', rotate: 'Aylantirish', dup: 'Nusxalash', pano: '360° rasm', panoView: 'Ko‘rish', panoUp: '360° rasm yuklandi', panoBusy: 'Yuklanmoqda…', unsaved: 'Saqlanmagan o‘zgarishlar bor. Chiqib ketasizmi?', saved: 'Zal saqlandi', taken: (n) => `#${n} raqami band. Boshqa raqam tanlang.`, full: 'Zalda bo‘sh joy qolmadi', saving: 'Saqlanmoqda…', seats: 'o‘rin', details: 'Stollar: rasm va tavsif', qr: 'QR-kod', printAll: 'Barchasini chop etish', table: 'Stol', square: 'Kvadrat', booth: 'Kabina', size: 'Zal o‘lchami', sizeT: 'Zal o‘lchami (metr)', widthL: 'Eni', lengthL: 'Bo‘yi', sizeHint: 'Zal xaritasi shu nisbatda chiziladi, stollar va belgilar metrga qarab joylashadi.', sizeErr: '2 dan 300 metrgacha kiriting', sizeNone: 'O‘lcham', cell: (n) => `1 katak = ${n} m`, markRot: 'Aylantirish 45°', marks: { entrance: 'Kirish', door: 'Eshik', window: 'Deraza', stage: 'Sahna', music: 'Musiqa / DJ', bar: 'Bar', kitchen: 'Oshxona', wc: 'Hojatxona', cashier: 'Kassa', kids: 'Bolalar burchagi', stairs: 'Zinapoya', column: 'Ustun', wall: 'Devor / to‘siq', plant: 'O‘simlik', vip: 'VIP hudud' }, markHint: 'Bosib turib suring', zoomIn: 'Yaqinlashtirish', zoomOut: 'Uzoqlashtirish', zoomReset: 'Asl o‘lcham' },
+    ru: { setup: 'Настроить 2D-зал', edit: 'Изменить 2D-зал', cardT: 'Схема зала', cardSub: 'Расставьте столы в зале: зажмите и перетащите.', cardEmpty: 'Столов пока нет. Откройте зал и расставьте столы.', summary: (z, n, s) => `${z} зон · ${n} столов · ${s} мест`, back: 'Закрыть', undo: 'Отменить', done: 'Готово', count: (n) => `${n} столов`, mainHall: 'Основной зал', floor: (n) => `${n} этаж`, terrace: 'Терраса', booths: 'Кабинки', addZone: 'Зона', zoneT: 'Название зоны', zoneNew: 'Новая зона', zoneSave: 'Сохранить', zoneMax: 'Не больше 10 зон', add: 'Стол', addMark: 'Ориентир', hint: 'Зажмите стол, чтобы двигать · Нажмите, чтобы изменить', how: 'На сколько персон?', custom: 'Другое число', shape: 'Форма', rect: 'Прямоугольный', round: 'Круглый', vip: 'VIP-кабина', number: 'Номер стола', ok: 'Подтвердить', del: 'Удалить', rotate: 'Повернуть', dup: 'Дублировать', pano: 'Фото 360°', panoView: 'Смотреть', panoUp: 'Фото 360° загружено', panoBusy: 'Загрузка…', unsaved: 'Есть несохранённые изменения. Выйти?', saved: 'Зал сохранён', taken: (n) => `Номер #${n} занят. Выберите другой.`, full: 'В зале нет свободного места', saving: 'Сохраняем…', seats: 'мест', details: 'Столы: фото и описание', qr: 'QR-код', printAll: 'Распечатать все', table: 'Стол', square: 'Квадратный', booth: 'Кабина', size: 'Размер зала', sizeT: 'Размер зала (м)', widthL: 'Ширина', lengthL: 'Длина', sizeHint: 'Схема зала рисуется в этих пропорциях, столы и объекты — в масштабе.', sizeErr: 'Введите от 2 до 300 м', sizeNone: 'Размер', cell: (n) => `1 клетка = ${n} м`, markRot: 'Повернуть на 45°', marks: { entrance: 'Вход', door: 'Дверь', window: 'Окно', stage: 'Сцена', music: 'Музыка / DJ', bar: 'Бар', kitchen: 'Кухня', wc: 'Туалет', cashier: 'Касса', kids: 'Детский уголок', stairs: 'Лестница', column: 'Колонна', wall: 'Стена / перегородка', plant: 'Растение', vip: 'VIP-зона' }, markHint: 'Зажмите и перетащите', zoomIn: 'Приблизить', zoomOut: 'Отдалить', zoomReset: 'Исходный размер' },
+    en: { setup: 'Set up 2D Hall', edit: 'Edit 2D Hall', cardT: 'Hall map', cardSub: 'Place the tables in the hall: press, hold and drag.', cardEmpty: 'No tables yet. Open the hall and place them.', summary: (z, n, s) => `${z} zones · ${n} tables · ${s} seats`, back: 'Close', undo: 'Undo', done: 'Done', count: (n) => `${n} tables`, mainHall: 'Main hall', floor: (n) => `Floor ${n}`, terrace: 'Terrace', booths: 'Booths', addZone: 'Zone', zoneT: 'Zone name', zoneNew: 'New zone', zoneSave: 'Save', zoneMax: 'At most 10 zones', add: 'Table', addMark: 'Landmark', hint: 'Press and hold a table to move it · Tap to edit', how: 'How many seats?', custom: 'Other number', shape: 'Shape', rect: 'Rectangle', round: 'Round', vip: 'VIP booth', number: 'Table number', ok: 'Confirm', del: 'Delete', rotate: 'Rotate', dup: 'Duplicate', pano: '360° photo', panoView: 'View', panoUp: '360° photo uploaded', panoBusy: 'Uploading…', unsaved: 'You have unsaved changes. Leave anyway?', saved: 'Hall saved', taken: (n) => `#${n} is taken. Pick another number.`, full: 'No free space left in the hall', saving: 'Saving…', seats: 'seats', details: 'Tables: photos and description', qr: 'QR code', printAll: 'Print all', table: 'Table', square: 'Square', booth: 'Booth', size: 'Hall size', sizeT: 'Hall size (m)', widthL: 'Width', lengthL: 'Length', sizeHint: 'The hall map keeps these proportions; tables and landmarks are drawn to scale.', sizeErr: 'Enter 2–300 m', sizeNone: 'Size', cell: (n) => `1 cell = ${n} m`, markRot: 'Rotate 45°', marks: { entrance: 'Entrance', door: 'Door', window: 'Window', stage: 'Stage', music: 'Music / DJ', bar: 'Bar', kitchen: 'Kitchen', wc: 'Restroom', cashier: 'Cashier', kids: 'Kids corner', stairs: 'Stairs', column: 'Column', wall: 'Wall / partition', plant: 'Plant', vip: 'VIP area' }, markHint: 'Press, hold and drag', zoomIn: 'Zoom in', zoomOut: 'Zoom out', zoomReset: 'Actual size' },
   };
   const lang = () => ((typeof RF_I18N !== 'undefined' && RF_I18N.lang) || document.documentElement.lang || 'uz').slice(0, 2);
   const w = () => L[lang()] || L.uz;
@@ -75,6 +75,16 @@
   // … and in metres when it is known (drawn to scale, never smaller than a finger).
   const MARK_M = { entrance: [2.2, 0.6], door: [1.2, 0.5], window: [4, 0.35], stage: [4, 2.5], music: [1.6, 1.2], bar: [4, 1.2], kitchen: [4, 3], wc: [2.2, 2], cashier: [1.8, 0.9], kids: [3, 3], stairs: [1.6, 3], column: [0.6, 0.6], wall: [4, 0.25], plant: [0.8, 0.8], vip: [5, 4] };
   const ROT_STEP = 45;
+  /*
+   * Rotation geometry. A quarter turn (90° / 270°) is a real dimension swap: the item is drawn with its width and
+   * height exchanged and its box is NOT rotated by CSS, so it sits flush against any wall and its clamp uses the
+   * true footprint. 180° is the same footprint as 0°. Only the diagonal steps (45°, 135°, …) keep a CSS rotation
+   * (clamped by the rotated bounding box). Table text always stays upright.
+   */
+  const vertical = (r) => ((r || 0) % 180) === 90;
+  const tiltOf = (r) => ((r || 0) % 90 ? r : 0);
+  // Smallest landmark a finger can still grab (px, before the swap).
+  const MARK_MIN = { window: [74, 20], vip: [120, 90], column: [24, 24], wall: [60, 10] };
   const KINDS = ['rect', 'square', 'round', 'booth', 'vip'];
   const MAX_SEATS = 30,
     LIFT_MS = 190,
@@ -194,27 +204,57 @@
       if (x.kind === 'booth') return { w: Math.max(58, base * 1.2), h: Math.max(48, base * 0.95) };
       return { w: Math.max(56, base * (x.seats > 4 ? 1.45 : 1.15)), h: Math.max(42, base * 0.72) };
     };
-    // Half of the rotated table's bounding box, in % of the hall (for clamping and the overlap guard).
+    // The table's drawn box: width and height swapped for a quarter turn.
+    const boxOf = (x) => {
+      const s = sizeOf(x);
+      return x.kind !== 'round' && vertical(x.rot) ? { w: s.h, h: s.w } : s;
+    };
+    // Half of the table's footprint (the rotated bounding box on a diagonal), in % of the hall.
     const halfPct = (x) => {
-      const s = sizeOf(x),
-        a = ((x.rot || 0) * Math.PI) / 180,
+      const s = boxOf(x),
+        a = ((x.kind === 'round' ? 0 : tiltOf(x.rot)) * Math.PI) / 180,
         bw = Math.abs(s.w * Math.cos(a)) + Math.abs(s.h * Math.sin(a)),
         bh = Math.abs(s.w * Math.sin(a)) + Math.abs(s.h * Math.cos(a));
       return { hw: (bw / 2 / (floorEl.clientWidth || 1)) * 100, hh: (bh / 2 / (floorEl.clientHeight || 1)) * 100 };
     };
-    // A landmark's size in % of the hall: to scale when the hall's size is known.
-    const markPct = (m) => {
+    // A landmark's drawn size in px (to scale when the hall's size is known, never smaller than a finger),
+    // width and height swapped for a quarter turn; never larger than the hall.
+    const markPx = (m) => {
+      const FW = floorEl.clientWidth || 300,
+        FH = floorEl.clientHeight || 300,
+        [minW, minH] = MARK_MIN[m.type] || [74, 28];
+      let w, hh;
       if (sized() && MARK_M[m.type]) {
-        const [mw, mh] = MARK_M[m.type],
-          minW = (34 / (floorEl.clientWidth || 300)) * 100,
-          minH = (26 / (floorEl.clientHeight || 300)) * 100;
-        return [Math.min(100, Math.max(minW, (mw / st.width) * 100)), Math.min(100, Math.max(minH, (mh / st.length) * 100))];
+        const [mw, mh] = MARK_M[m.type];
+        w = (mw / st.width) * FW;
+        hh = (mh / st.length) * FH;
+      } else {
+        const [pw, ph] = MARK_SIZE[m.type] || [10, 8];
+        w = (pw / 100) * FW;
+        hh = (ph / 100) * FH;
       }
-      return MARK_SIZE[m.type] || [10, 8];
+      w = Math.max(minW, w);
+      hh = Math.max(minH, hh);
+      if (vertical(m.rot)) [w, hh] = [hh, w];
+      return { w: Math.min(FW, w), h: Math.min(FH, hh) };
     };
+    // … and in % of the hall (the footprint used by every clamp: drag, drop, rotate, add).
+    const markPct = (m) => {
+      const s = markPx(m),
+        a = (tiltOf(m.rot) * Math.PI) / 180,
+        bw = Math.abs(s.w * Math.cos(a)) + Math.abs(s.h * Math.sin(a)),
+        bh = Math.abs(s.w * Math.sin(a)) + Math.abs(s.h * Math.cos(a));
+      return [Math.min(100, (bw / (floorEl.clientWidth || 1)) * 100), Math.min(100, (bh / (floorEl.clientHeight || 1)) * 100)];
+    };
+    // 100% flush against every wall: the footprint's edge may touch the hall border, never cross it.
     const clampPos = (x, px, py) => {
       const { hw, hh } = halfPct(x);
-      return { x: Math.max(Math.max(4, hw + 1), Math.min(Math.min(96, 99 - hw), px)), y: Math.max(Math.max(4, hh + 1), Math.min(Math.min(96, 99 - hh), py)) };
+      const fit = (half, v) => (half >= 50 ? 50 : Math.max(half, Math.min(100 - half, v)));
+      return { x: fit(hw, px), y: fit(hh, py) };
+    };
+    const clampMark = (m, px, py) => {
+      const [mw, mh] = markPct(m);
+      return { x: Math.max(mw / 2, Math.min(100 - mw / 2, px)), y: Math.max(mh / 2, Math.min(100 - mh / 2, py)) };
     };
     const onFloor = () => st.tables.filter((x) => x.floor === floor);
     const overlaps = (x, px, py) => {
@@ -248,14 +288,16 @@
     };
 
     // ----- painting -----
-    const label = (x) => `<b>#${x.number}</b><span>${ICO('user', 12)}${x.seats}</span>`;
+    // One upright stack: the number, then the guest icon with the seat count (never on top of each other).
+    const label = (x) => `<span class="rfhe-lbl"><b>#${x.number}</b><span class="rfhe-seats">${ICO('user', 12)}${x.seats}</span></span>`;
     const tableHtml = (x) => {
-      const s = sizeOf(x);
-      return `<button type="button" class="rfhe-t k-${x.kind}${x.viewUrl ? ' has-pano' : ''}" data-he-t="${h(keyOf(x))}" style="left:${x.x}%;top:${x.y}%;width:${s.w}px;height:${s.h}px;--rot:${x.rot || 0}deg" aria-label="${h(t.table)} #${x.number}, ${x.seats} ${h(t.seats)}">${label(x)}</button>`;
+      const s = boxOf(x);
+      return `<button type="button" class="rfhe-t k-${x.kind}${vertical(x.rot) && x.kind !== 'round' ? ' r90' : ''}${x.viewUrl ? ' has-pano' : ''}" data-he-t="${h(keyOf(x))}" style="left:${x.x}%;top:${x.y}%;width:${s.w}px;height:${s.h}px;--rot:${x.kind === 'round' ? 0 : tiltOf(x.rot)}deg" aria-label="${h(t.table)} #${x.number}, ${x.seats} ${h(t.seats)}">${label(x)}</button>`;
     };
     const markHtml = (m) => {
-      const [mw, mh] = markPct(m);
-      return `<button type="button" class="rfhe-m m-${m.type}" data-he-m="${h(m.id)}" style="left:${m.x}%;top:${m.y}%;width:${mw}%;height:${mh}%;--rot:${m.rot || 0}deg" aria-label="${h(t.marks[m.type] || m.type)}">${ICO(m.type, 15)}<span>${h(t.marks[m.type] || m.type)}</span></button>`;
+      const s = markPx(m),
+        r = m.rot || 0;
+      return `<button type="button" class="rfhe-m m-${m.type}${vertical(r) ? ' vert' + (r === 270 ? ' r270' : '') : ''}" data-he-m="${h(m.id)}" style="left:${m.x}%;top:${m.y}%;width:${s.w}px;height:${s.h}px;--rot:${tiltOf(r)}deg" aria-label="${h(t.marks[m.type] || m.type)}">${ICO(m.type, 15)}<span>${h(t.marks[m.type] || m.type)}</span></button>`;
     };
     function bar() {
       dlg.querySelector('[data-he-zones]').innerHTML = Array.from({ length: st.floors }, (_, i) => `<button type="button" role="tab" aria-selected="${floor === i + 1}" data-he-zone="${i + 1}">${h(zoneName(st.zones, i + 1))}</button>`).join('');
@@ -267,6 +309,11 @@
     function paint() {
       bar();
       floorEl.querySelectorAll('.rfhe-t,.rfhe-m').forEach((el) => el.remove());
+      // Nothing outside the hall: items saved before the footprint clamp (or a hall made smaller) are nudged in.
+      if (floorEl.clientWidth > 50) {
+        for (const m of st.marks.filter((m) => m.floor === floor)) Object.assign(m, clampMark(m, m.x, m.y));
+        for (const x of onFloor()) Object.assign(x, clampPos(x, x.x, x.y));
+      }
       for (const m of st.marks.filter((m) => m.floor === floor)) floorEl.insertAdjacentHTML('beforeend', markHtml(m));
       for (const x of onFloor()) floorEl.insertAdjacentHTML('beforeend', tableHtml(x));
     }
@@ -341,7 +388,7 @@
       const m = { id: 'm' + Date.now().toString(36) + ++seq, type, floor, x: 50, y: 50, rot: 0 };
       const [, mh] = markPct(m);
       // Doors on the bottom wall, windows on the top one; everything else in the middle (then dragged).
-      m.y = type === 'entrance' || type === 'door' ? 100 - mh / 2 - 1 : type === 'window' || type === 'wall' ? mh / 2 + 1 : 50;
+      m.y = type === 'entrance' || type === 'door' ? 100 - mh / 2 : type === 'window' || type === 'wall' ? mh / 2 : 50;
       // Never on top of another landmark: step sideways (then down) to the first free spot.
       const busy = (x, y) => st.marks.some((o) => o.floor === floor && Math.abs(o.x - x) < 7 && Math.abs(o.y - y) < 7);
       for (let i = 0; i < 40 && busy(m.x, m.y); i++) {
@@ -489,6 +536,8 @@
       el.querySelector('[data-sh-mrot]').onclick = () => {
         remember();
         m.rot = ((m.rot || 0) + ROT_STEP) % 360;
+        // Rotating next to a wall nudges the landmark back inside the hall.
+        Object.assign(m, clampMark(m, m.x, m.y));
         paint();
       };
       el.querySelector('[data-sh-del]').onclick = () => {
@@ -599,9 +648,9 @@
         nx = c.x;
         ny = c.y;
       } else {
-        const [mw, mh] = markPct(it);
-        nx = Math.max(mw / 2, Math.min(100 - mw / 2, nx));
-        ny = Math.max(mh / 2, Math.min(100 - mh / 2, ny));
+        const c = clampMark(it, nx, ny);
+        nx = c.x;
+        ny = c.y;
       }
       it.x = Math.round(nx * 10) / 10;
       it.y = Math.round(ny * 10) / 10;
@@ -689,7 +738,10 @@
         const it = item(cur);
         if (cur.kind === 't' && it) {
           // Release: snap to the grid; if it landed on another table, the nearest free spot.
-          const snapped = clampPos(it, snap(it.x), snap(it.y));
+          // Near a wall the table stays flush on it (0 px gap); elsewhere it snaps to the grid.
+          const { hw, hh } = halfPct(it),
+            axis = (v, lo, hi) => (v - lo < GRID / 2 ? lo : hi - v < GRID / 2 ? hi : snap(v));
+          const snapped = clampPos(it, axis(it.x, hw, 100 - hw), axis(it.y, hh, 100 - hh));
           const spot = overlaps(it, snapped.x, snapped.y) ? freeNear(it, snapped.x, snapped.y) || snapped : snapped;
           it.x = spot.x;
           it.y = spot.y;
@@ -780,9 +832,9 @@
           restaurantId: r.id,
           floors: st.floors,
           zones: st.zones,
-          scene: st.marks.map((m) => ({ id: String(m.id).replace(/[^\w-]/g, '').slice(0, 40) || 'm', type: m.type, floor: m.floor, x: Math.round(m.x), y: Math.round(m.y), rot: m.rot || 0 })),
+          scene: st.marks.map((m) => ({ id: String(m.id).replace(/[^\w-]/g, '').slice(0, 40) || 'm', type: m.type, floor: m.floor, x: Math.round(m.x * 10) / 10, y: Math.round(m.y * 10) / 10, rot: m.rot || 0 })),
           ...(sized() ? { width: st.width, length: st.length } : {}),
-          tables: st.tables.map((x) => ({ id: x.id, number: x.number, floor: x.floor, seats: x.seats, x: Math.round(x.x), y: Math.round(x.y), kind: x.kind, rot: x.rot, viewUrl: x.viewUrl })),
+          tables: st.tables.map((x) => ({ id: x.id, number: x.number, floor: x.floor, seats: x.seats, x: Math.round(x.x * 10) / 10, y: Math.round(x.y * 10) / 10, kind: x.kind, rot: x.rot, viewUrl: x.viewUrl })),
           removed: st.removed,
         });
         dirty = false;

@@ -38,7 +38,8 @@ const MAX_TABLES = 200;
 export async function saveHall(r: { id: string; floors: number; tables: number }, input: any, userId: string) {
   if (!Array.isArray(input?.tables) || input.tables.length > MAX_TABLES) throw new ApiError(400, 'Stollar ro‘yxati noto‘g‘ri.');
   const removedIds: string[] = Array.isArray(input?.removed) ? [...new Set<string>(input.removed.map((x: unknown) => text(x, 1, 80)))].slice(0, MAX_TABLES) : [];
-  const pos = (v: unknown) => Math.round(Math.max(4, Math.min(96, Number(v) || 50)));
+  // Centre in % of the hall, 0.1 precision: the editor clamps by the table's real footprint (flush on a wall).
+  const pos = (v: unknown) => Math.round(Math.max(0, Math.min(100, Number.isFinite(Number(v)) ? Number(v) : 50)) * 10) / 10;
   // A new zone (floor) may be added here, up to 10 like the restaurant form.
   const floors = Math.max(1, Math.min(10, Math.max(Number(r.floors) || 1, Number.isInteger(Number(input?.floors)) ? Number(input.floors) : 0)));
   const want: HallTable[] = input.tables.map((t: any) => {

@@ -150,7 +150,9 @@ export function cleanScene(items: unknown, floors: number): SceneItem[] {
   return items.map((i: any, n) => {
     if (!SCENE_TYPES.includes(i?.type)) throw new ApiError(400, 'Zal elementi turi noto‘g‘ri.');
     const num = (v: unknown, lo: number, hi: number) => Math.max(lo, Math.min(hi, Math.round(Number(v) || 0)));
-    return { id: typeof i.id === 'string' && /^[\w-]{1,40}$/.test(i.id) ? i.id : 's' + n, type: i.type, floor: num(i.floor, 1, Math.max(1, floors)), x: num(i.x, 2, 98), y: num(i.y, 2, 98), rot: cleanRot(i.rot) };
+    // Centre in % of the hall with 0.1 precision: the editor clamps by the real footprint, so a landmark can sit flush on a wall.
+    const pct = (v: unknown) => Math.round(Math.max(0, Math.min(100, Number(v) || 0)) * 10) / 10;
+    return { id: typeof i.id === 'string' && /^[\w-]{1,40}$/.test(i.id) ? i.id : 's' + n, type: i.type, floor: num(i.floor, 1, Math.max(1, floors)), x: pct(i.x), y: pct(i.y), rot: cleanRot(i.rot) };
   });
 }
 /** Zone names per floor: { "1": "Asosiy zal", "2": "Teras" } — 1–40 letters, at most 10 floors. */

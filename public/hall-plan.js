@@ -128,12 +128,27 @@
     if (ends) out += chair(-w / 2 - 13, 0, -90) + chair(w / 2 + 13, 0, 90);
     return { r: Math.max(w / 2, h / 2) + 28, svg: out + `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="8" class="hp-top ${n >= 6 ? 'hp-marble' : 'hp-wood'}"/>` };
   }
+  // Half extents of each landmark's drawing (SVG units, before the zone scale): with the rotation they keep the
+  // landmark inside the hall on the guest map, the same footprint rule as the editor (public/hall-editor.js).
+  const SCENE_HALF = { entrance: [34, 30], door: [22, 18], stage: [95, 36], music: [34, 26], bar: [115, 43], kitchen: [120, 80], wc: [60, 55], cashier: [55, 18], kids: [90, 90], stairs: [45, 80], column: [16, 16], wall: [150, 6], plant: [22, 22], window: [110, 45] };
+  const sceneLabel = (s, label) => (s.type === 'entrance' ? { ru: 'Вход', en: 'Entrance' }[(typeof RF_I18N !== 'undefined' && RF_I18N.lang) || ''] || 'Kirish' : tr(label));
   function drawScene(items, H, k = 1) {
     return items
       .map((s) => {
-        const x = (s.x / 100) * W,
-          y = (s.y / 100) * H,
+        const r = rotOf(s.rot),
+          quarter = r % 180 === 90,
           [icon, label] = SCENE[s.type] || ['•', ''];
+        let x = (s.x / 100) * W,
+          y = (s.y / 100) * H;
+        // Clamp by the rotated footprint (a quarter turn swaps width and height), so nothing crosses the wall.
+        const half = s.type === 'vip' ? [W * 0.18, H * 0.14] : (SCENE_HALF[s.type] || [20, 20]).map((v) => v * k);
+        const a = (r * Math.PI) / 180,
+          ex = Math.abs(half[0] * Math.cos(a)) + Math.abs(half[1] * Math.sin(a)),
+          ey = Math.abs(half[0] * Math.sin(a)) + Math.abs(half[1] * Math.cos(a));
+        x = Math.min(Math.max(x, 6 + ex), Math.max(W / 2, W - 6 - ex));
+        y = Math.min(Math.max(y, 6 + ey), Math.max(H / 2, H - 6 - ey));
+        // A vertical stage / window / bar / wall writes its label along its length.
+        const along = quarter && ['stage', 'window', 'bar', 'wall', 'cashier', 'kitchen', 'stairs'].includes(s.type);
         const shape = {
           entrance: `<path d="M-34 0 h68" class="hp-wall-gap"/><path d="M-30 0 A30 30 0 0 1 0 -30 L0 0" class="hp-door"/>`,
           stage: `<rect x="-95" y="-36" width="190" height="72" rx="16" class="hp-stage"/>`,
@@ -151,7 +166,8 @@
           column: `<circle r="16" class="hp-column"/>`,
           wall: `<rect x="-150" y="-6" width="300" height="12" rx="4" class="hp-column"/>`,
         }[s.type];
-        return `<g class="hp-scene" data-sid="${E(s.id)}" transform="translate(${x} ${y}) scale(${s.type === 'vip' ? 1 : k})"><g transform="rotate(${rotOf(s.rot)})">${shape || ''}</g><text y="${s.type === 'window' ? -14 : s.type === 'bar' ? -26 : s.type === 'plant' ? 38 : s.type === 'vip' ? -H * 0.14 + 22 : 4}" text-anchor="middle" class="hp-scene-label">${E(tr(label))}</text></g>`;
+        const text = `<text y="${along ? 4 : quarter && s.type !== 'vip' ? 4 : s.type === 'window' ? -14 : s.type === 'bar' ? -26 : s.type === 'plant' ? 38 : s.type === 'vip' ? -H * 0.14 + 22 : 4}" text-anchor="middle" class="hp-scene-label">${E(sceneLabel(s, label))}</text>`;
+        return `<g class="hp-scene" data-sid="${E(s.id)}" transform="translate(${x} ${y}) scale(${s.type === 'vip' ? 1 : k})"><g transform="rotate(${r})">${shape || ''}</g>${along ? `<g transform="rotate(${r === 270 ? 90 : -90})">${text}</g>` : text}</g>`;
       })
       .join('');
   }

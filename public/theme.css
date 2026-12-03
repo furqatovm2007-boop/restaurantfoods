@@ -3355,13 +3355,13 @@ dialog.rfhe .rfhe-t,dialog.rfhe .rfhe-m{transform:translate(-50%,-50%) rotate(va
 dialog.rfhe .rfhe-t.press,dialog.rfhe .rfhe-m.press{transform:translate(-50%,-50%) rotate(var(--rot,0deg)) scale(.97)}
 dialog.rfhe .rfhe-t.lifted{transform:translate(-50%,-50%) translateY(-6px) rotate(var(--rot,0deg)) scale(1.14)}
 dialog.rfhe .rfhe-m.lifted{transform:translate(-50%,-50%) translateY(-6px) rotate(var(--rot,0deg)) scale(1.06)}
-dialog.rfhe .rfhe-t>b,dialog.rfhe .rfhe-t>span{transform:rotate(calc(-1 * var(--rot,0deg)))}
+dialog.rfhe .rfhe-t>.rfhe-lbl{transform:rotate(calc(-1 * var(--rot,0deg)))}
 dialog.rfhe .rfhe-t.k-square{border-radius:8px}
 dialog.rfhe .rfhe-t.k-booth{border-radius:10px;border-width:6px 1.5px;border-color:rgb(var(--rf-acc-rgb) / 0.55) var(--he-tbl-b)}
 dialog.rfhe .rfhe-shape{flex-wrap:wrap}
 dialog.rfhe .rfhe-shape i.sh-square{width:18px;height:18px;border-radius:3px}
 dialog.rfhe .rfhe-shape i.sh-booth{border-width:4px 2px;border-radius:4px}
-dialog.rfhe .rfhe-floor[data-cell]::after{content:attr(data-cell);position:absolute;left:8px;bottom:6px;font-size:10.5px;font-weight:700;color:var(--he-mute);opacity:.85;pointer-events:none;z-index:0}
+dialog.rfhe .rfhe-floor[data-cell]::after{content:attr(data-cell);position:absolute;left:auto;right:2px;bottom:auto;top:calc(100% + 3px);white-space:nowrap;line-height:1.1;font-size:10.5px;font-weight:700;color:var(--he-mute);opacity:.85;pointer-events:none;z-index:0}
 dialog.rfhe .rfhe-m.m-door{border-color:rgb(var(--rf-acc-rgb) / 0.6);background:var(--rf-acc-tint);color:var(--he-em)}
 dialog.rfhe .rfhe-m.m-music{border-color:rgb(var(--rf-acc-rgb) / 0.55);background:var(--rf-acc-tint);color:var(--rf-acc-text)}
 dialog.rfhe .rfhe-m.m-kitchen,dialog.rfhe .rfhe-m.m-wc,dialog.rfhe .rfhe-m.m-cashier,dialog.rfhe .rfhe-m.m-stairs{border-color:rgba(148,163,184,.55);background:rgba(148,163,184,.18);color:var(--he-text)}
@@ -3508,3 +3508,19 @@ body:not([data-theme=light]) .wk-switch input:checked+.wk-knob::after{background
 .st-split-row{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:baseline;padding:6px 0;font-size:14px}
 .st-split-row i{grid-column:1/-1;height:6px;border-radius:3px;background:var(--rf-border);position:relative;overflow:hidden}
 .st-split-row i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w,0%);background:var(--rf-acc);border-radius:3px}
+
+/* 2D hall editor geometry (public/hall-editor.js): a quarter turn swaps the real width / height (no CSS box rotation),
+   landmarks get their size from JS (no CSS minimums that ignore the swap), narrow vertical landmarks write their label
+   vertically, and the table label is one upright stack: number, then the guest icon with the seat count. */
+dialog.rfhe .rfhe-m,dialog.rfhe .rfhe-m.m-window,dialog.rfhe .rfhe-m.m-vip{min-width:0;min-height:0;box-sizing:border-box}
+dialog.rfhe .rfhe-m span{white-space:nowrap;min-width:0}
+dialog.rfhe .rfhe-m.vert{flex-direction:column;padding:6px 0;gap:4px}
+dialog.rfhe .rfhe-m.vert span{writing-mode:vertical-rl;text-orientation:mixed;max-height:100%}
+dialog.rfhe .rfhe-m.vert.r270 span{transform:rotate(180deg)}
+dialog.rfhe .rfhe-m.m-vip.vert{align-items:flex-start;justify-content:flex-start;padding:8px 6px}
+dialog.rfhe .rfhe-t{box-sizing:border-box}
+dialog.rfhe .rfhe-t .rfhe-lbl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1;pointer-events:none;font-size:inherit;color:inherit}
+dialog.rfhe .rfhe-t .rfhe-lbl>b{display:block;line-height:1}
+dialog.rfhe .rfhe-t .rfhe-lbl>.rfhe-seats{display:flex;align-items:center;gap:3px;white-space:nowrap;line-height:1;font-size:12px;font-weight:700;color:var(--he-mute)}
+dialog.rfhe .rfhe-t .rfhe-lbl svg{flex:0 0 auto}
+dialog.rfhe .rfhe-t.k-booth.r90{border-width:1.5px 6px;border-color:var(--he-tbl-b) rgb(var(--rf-acc-rgb) / 0.55)}

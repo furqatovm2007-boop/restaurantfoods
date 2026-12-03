@@ -41,7 +41,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  await assert.rejects(hs.saveHall(R(),{tables:[{id:'other',number:1,floor:1,seats:4,x:1,y:1}]},'own'),/tegishli emas/);
  await assert.rejects(hs.saveHall(R(),{tables:[{number:1,floor:1,seats:31,x:1,y:1}]},'own'),/./);
  // Positions are clamped to 4–96 like the other save paths.
- await hs.saveHall(R(),{tables:cur().map(x=>x.number===1?{...x,x:-50,y:500}:x)},'own');const one=rows().find(r=>r.number===1);assert.deepEqual([one.x,one.y],[4,96]);
+ await hs.saveHall(R(),{tables:cur().map(x=>x.number===1?{...x,x:-50,y:500}:x)},'own');const one=rows().find(r=>r.number===1);assert.deepEqual([one.x,one.y],[0,100],'clamped to the hall (the editor keeps the footprint inside)');
  // v2: rotation (table meta), zone names + a new zone (restaurants.floors), landmarks incl. the VIP area, own 360° photo.
  const live=rows().filter(r=>r.active).map(r=>({id:r.id,number:r.number,floor:r.floor,seats:r.seats,x:r.x,y:r.y,kind:'rect'}));
  live[0].rot=90;live[0].viewUrl='/api/media?key=photos%2F11111111-1111-1111-1111-111111111111.jpg';
@@ -71,7 +71,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
   for(const k of ['Kvadrat','Kabina','VIP kabina','Eshik','Musiqa / DJ','Oshxona','Hojatxona','Kassa','Bolalar burchagi','Zinapoya','Ustun','Devor / to‘siq','Zal o‘lchami','1 katak = ${n} m','Aylantirish 45°'])assert.ok(ed2.includes(k),k);
   assert.match(ed2,/const aspect = \(\) => \(st\.width > 0 && st\.length > 0 \? Math\.max\(0\.2, Math\.min\(5, st\.width \/ st\.length\)\) : 0\.8\);/,'a 30 × 10 m hall is drawn 3:1');
   assert.match(ed2,/\.\.\.\(sized\(\) \? \{ width: st\.width, length: st\.length \} : \{\}\)/);
-  const hp=fs.readFileSync('public/hall-plan.js','utf8');assert.match(hp,/Math\.max\(200, Math\.min\(5000, \(W \* l\) \/ w\)\)/,'guest map keeps long proportions');assert.match(hp,/if \(kind === 'square'\)/);assert.match(hp,/if \(kind === 'booth'\)/);assert.match(hp,/rotate\(\$\{rotOf\(s\.rot\)\}\)/);
+  const hp=fs.readFileSync('public/hall-plan.js','utf8');assert.match(hp,/Math\.max\(200, Math\.min\(5000, \(W \* l\) \/ w\)\)/,'guest map keeps long proportions');assert.match(hp,/if \(kind === 'square'\)/);assert.match(hp,/if \(kind === 'booth'\)/);assert.match(hp,/r = rotOf\(s\.rot\)/);assert.match(hp,/<g transform="rotate\(\$\{r\}\)">/);
  }
  // The older 2D constructor saves landmarks only: the zone names stay.
  await layout.saveScene('r1',[],'own');assert.equal(JSON.stringify(await layout.zonesOf('r1')),JSON.stringify({'1':'Asosiy zal','3':'Teras'}));
@@ -82,7 +82,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  // The page: Step 2 is the card; the inline map and the stacked seat list only as a fallback.
  const ui=fs.readFileSync('ui/tables.js','utf8');assert.match(ui,/if\(window\.RFHallEditor\)\{window\.RFHallEditor\.entry\(host,r,d,/);
  const ed=fs.readFileSync('public/hall-editor.js','utf8');
- for(const s of ['2D zalni kirgizing','2D zalni tahrirlash','Настроить 2D-зал','Set up 2D Hall','Necha kishilik?','На сколько персон?','How many seats?',"Tayyor",'Готово','Done','Surish uchun stolni bosib turing · Tahrirlash uchun bosing','Aylantirish','Nusxalash','360° rasm','Orientir','Asosiy kirish','Deraza','Sahna','VIP hudud','Asosiy zal','Teras','Kabinkalar'])assert.ok(ed.includes(s),s);
+ for(const s of ['2D zalni kirgizing','2D zalni tahrirlash','Настроить 2D-зал','Set up 2D Hall','Necha kishilik?','На сколько персон?','How many seats?',"Tayyor",'Готово','Done','Surish uchun stolni bosib turing · Tahrirlash uchun bosing','Aylantirish','Nusxalash','360° rasm','Orientir','Kirish','Deraza','Sahna','VIP hudud','Asosiy zal','Teras','Kabinkalar'])assert.ok(ed.includes(s),s);
  assert.match(ed,/GRID = 2\.5/);assert.match(ed,/HISTORY = 10/);assert.ok(!/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(ed),'no emoji in the editor');
  assert.match(ed,/const PILLS = \[2, 4, 5, 6, 8, 10, 12\];/);assert.match(ed,/setPointerCapture/);assert.match(ed,/navigator\.vibrate\?\.\(15\)/);
  console.log('PASS hall save: square tables and booths, 45° rotation of tables and landmarks, doors / music / kitchen / restroom / cashier / kids / stairs / column / wall, hall size in metres; rotation, zones (+ new zone), landmarks incl. VIP area, own 360° photo; whole hall in one batch (new, move, seats, Kabinka, removal, #1#3 swap, removed number reused, table count grows, positions clamped), bookings protected (409, unchanged), bad input refused, owner only; Step 2 card + localized full-screen editor');
