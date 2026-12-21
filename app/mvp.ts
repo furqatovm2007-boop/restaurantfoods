@@ -76,6 +76,57 @@ export const DEMO_SEED_ENABLED = false;
  */
 export const PUBLIC_DEMO = false;
 export const NOT_DEMO_SQL = (a: string) => `COALESCE(${a}.is_demo,0)=0 AND ${a}.id NOT LIKE 'rf-demo-%' AND ${a}.name NOT LIKE '[DEMO]%'`;
+/*
+ * Test venues an owner left behind (e.g. "Ehdhd"): kept in D1 untouched (no bookings or data deleted), only left out of
+ * the public catalogue and the AI guide. Names are compared lower-cased and trimmed.
+ */
+export const HIDDEN_TEST_NAMES = ['ehdhd'];
+export const NOT_HIDDEN_SQL = (a: string) => `lower(trim(${a}.name)) NOT IN (${HIDDEN_TEST_NAMES.map((n) => `'${n.replace(/'/g, "''")}'`).join(',')})`;
+
+/*
+ * "Lazurit Bistro" — the one public sample restaurant (is_demo=1, DEMO tag on its card and page). It is listed even
+ * though PUBLIC_DEMO is off, so a visitor can try menu -> table -> booking on screen; as with every demo, bookings
+ * for it are not saved or sent anywhere. Created once, idempotently (INSERT OR IGNORE), by the catalogue.
+ * false hides it again (its rows stay; purge them from Restoranlarni boshqarish if needed).
+ */
+export const SHOWCASE_ENABLED = true;
+export const SHOWCASE_ID = 'rf-demo-lazurit';
+/** Ten dishes, one per photo in /public/demo-assets, no repeated names; prices in so'm. */
+export const SHOWCASE_MENU: [string, string, number, string, string, string][] = [
+  ['ribs', 'BBQ mol qovurg‘asi', 155000, 'Asosiy taomlar', 'food-grill.jpg', 'Ko‘mirda sekin pishirilgan qovurg‘a, pomidor va achchiq sous bilan.'],
+  ['curry', 'Tovuqli karri va naan', 68000, 'Asosiy taomlar', 'food-curry.jpg', 'Ziravorli qaymoqli sousda tovuq, issiq naan non bilan.'],
+  ['burger', 'Klassik chizburger', 62000, 'Asosiy taomlar', 'food-burger.jpg', 'Mol go‘shti kotleti, cheddar, pomidor va piyoz.'],
+  ['pasta', 'Farfalle pomidor va rayhon bilan', 64000, 'Asosiy taomlar', 'food-pasta.jpg', 'Kapalak pasta, gilos pomidor, rayhon, zaytun moyi.'],
+  ['pizza', 'Pishloqli pitsa', 79000, 'Pitsa', 'food-pizza.jpg', 'Tomat sousi, motsarella, oregano. 30 sm.'],
+  ['sushi', 'Filadelfiya roll (8 dona)', 89000, 'Sushi', 'food-sushi.jpg', 'Losos, qaymoqli pishloq, bodring.'],
+  ['bowl', 'Avokadoli bouly salat', 54000, 'Salatlar', 'food-salad.jpg', 'Avokado, no‘xat, gilos pomidor, karam va ko‘katlar.'],
+  ['bread', 'Javdar non', 18000, 'Nonlar', 'food-bread.jpg', 'Kunlik pishiriladigan javdar noni.'],
+  ['pannacotta', 'Qulupnayli panna kotta', 38000, 'Desertlar', 'food-dessert.jpg', 'Qaymoqli panna kotta, yangi qulupnay.'],
+  ['cappuccino', 'Kapuchino', 26000, 'Ichimliklar', 'food-coffee.jpg', 'Arabika espresso va sut ko‘pigi, 250 ml.'],
+];
+let showcaseReady = false;
+export async function ensureShowcase() {
+  if (!SHOWCASE_ENABLED || showcaseReady) return false;
+  if (await env.DB!.prepare('SELECT 1 FROM restaurants WHERE id=?').bind(SHOWCASE_ID).first()) {
+    showcaseReady = true;
+    return false;
+  }
+  await env.DB!.batch([
+    env.DB!.prepare(
+      "INSERT OR IGNORE INTO restaurants (id,name,owner_id,status,address,phone,description,cuisine,tables,capacity,slots,latitude,longitude,image_url,hours,delivery_enabled,delivery_fee,delivery_minutes,hall_width,hall_length,floors,booking_open,booking_close,is_demo,gallery) VALUES (?,?,?,'active',?,'',?,?,?,?,'[]',39.6547,66.9758,'/demo-assets/room-green.jpg','10:00–23:00',0,0,0,16,12,1,'10:00','23:00',1,?)",
+    ).bind(SHOWCASE_ID, 'Lazurit Bistro', ADMIN_ID, 'DEMO — Samarqand, Universitet xiyoboni', 'DEMO: namuna restoran. Menyu, zal va bron jarayonini sinab ko‘rish uchun; bronlar haqiqiy restoranga yuborilmaydi.', 'Yevropa · Osiyo', TABLES.length, Math.max(...TABLES.map((t) => t[1])), JSON.stringify(['/demo-assets/room-green.jpg', '/demo-assets/room-bistro.jpg', '/demo-assets/room-evening.jpg'])),
+    ...TABLES.map(([n, seats, atmosphere, x, y, shape]) =>
+      env.DB!.prepare('INSERT OR IGNORE INTO restaurant_tables (id,restaurant_id,number,floor,seats,atmosphere,x,y,shape,active,is_demo) VALUES (?,?,?,1,?,?,?,?,?,1,1)').bind(SHOWCASE_ID + '-t' + n, SHOWCASE_ID, n, seats, atmosphere + ' — DEMO', x, y, shape),
+    ),
+    ...SHOWCASE_MENU.map(([code, name, price, category, image, description]) =>
+      env.DB!.prepare("INSERT OR IGNORE INTO menu (id,restaurant_id,name,price,description,category,ingredients,allergens,available,image_url,is_demo) VALUES (?,?,?,?,?,?,'DEMO','DEMO — tarkibni restorandan aniqlashtiring.',1,?,1)").bind(SHOWCASE_ID + '-' + code, SHOWCASE_ID, name, price, description, category, '/demo-assets/' + image),
+    ),
+  ]);
+  showcaseReady = true;
+  return true;
+}
+/** Public listing: real restaurants plus the sample one, never the hidden test venues. */
+export const LISTED_SQL = (a: string) => `(${SHOWCASE_ENABLED ? `${a}.id='${SHOWCASE_ID}' OR ` : ''}(${NOT_DEMO_SQL(a)})) AND ${NOT_HIDDEN_SQL(a)}`;
 export async function ensureDemoAmanda() {
   if (!SIMPLE_MVP_MODE || !DEMO_SEED_ENABLED) return false;
   if (await env.DB!.prepare('SELECT 1 FROM restaurants WHERE id=?').bind(AMANDA_ID).first()) return false;

@@ -50,12 +50,17 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  rest('rf-demo-x','Demo X',{is_demo:1});rest('t1','[DEMO] Test',{});
  assert.equal(mvp.PUBLIC_DEMO,false);assert.equal(mvp.DEMO_SEED_ENABLED,false);
  assert.deepEqual(db.prepare(`SELECT id FROM restaurants r WHERE r.status='active' AND ${mvp.NOT_DEMO_SQL('r')} ORDER BY id`).all().map(r=>r.id),['r2']);
+ // The one sample restaurant (Lazurit Bistro, DEMO) is listed; the owner's test venue "Ehdhd" is kept in D1 but never listed.
+ rest('rf-demo-lazurit','Lazurit Bistro',{is_demo:1});rest('eh','  EHDHD ',{is_demo:0});
+ assert.deepEqual(db.prepare(`SELECT id FROM restaurants r WHERE r.status='active' AND ${mvp.LISTED_SQL('r')} ORDER BY id`).all().map(r=>r.id),['r2','rf-demo-lazurit']);
+ assert.ok(db.prepare("SELECT 1 FROM restaurants WHERE id='eh'").get(),'hidden, not deleted');
+ db.exec("DELETE FROM restaurants WHERE id IN ('rf-demo-lazurit','eh')");
  const cat=fs.readFileSync('app/api/catalog/route.ts','utf8');
- assert.match(cat,/WHERE r\.status='active'"\+\(PUBLIC_DEMO\?'':' AND '\+NOT_DEMO_SQL\('r'\)\)\+" ORDER BY r\.name/);assert.ok(!/await ensureDemoAmanda\(/.test(cat),'no seeding on catalog reads');
+ assert.match(cat,/WHERE r\.status='active'"\+' AND '\+\(PUBLIC_DEMO\?NOT_HIDDEN_SQL\('r'\):LISTED_SQL\('r'\)\)\+" ORDER BY r\.name/);assert.ok(!/await ensureDemoAmanda\(/.test(cat),'no seeding on catalog reads');
  // Admin only, with the exact name (or DEMO) typed.
  const mg=fs.readFileSync('app/api/manage/route.ts','utf8');
  assert.match(mg,/if\(b\.action==='restaurant_purge'\)\{if\(u\.role!=='admin'\)throw new ApiError\(403/);assert.match(mg,/if\(b\.action==='restaurant_purge_demo'\)\{if\(u\.role!=='admin'\)throw new ApiError\(403,'Faqat administrator uchun\.'\);if\(b\.confirm!=='DEMO'\)/);
  // The page: no demo on the list, empty state, stale browser data cleaned.
- const ui=fs.readFileSync('ui/restaurant.js','utf8');assert.match(ui,/state\.catalog=d\.restaurants\.filter\(r=>!isDemoVenue\(r\)\)/);assert.match(ui,/Hozircha restoranlar qo‘shilmagan/);assert.match(ui,/function cleanStaleCatalogStore\(list\)/);assert.match(ui,/if\(cleanStaleCatalogStore\(state\.catalog\)\)\{window\.RFMvp\?\.cartBar\?\.\(\);/);
+ const ui=fs.readFileSync('ui/restaurant.js','utf8');assert.match(ui,/state\.catalog=d\.restaurants\.filter\(r=>r\.showcase\|\|!isDemoVenue\(r\)\)/,'only the flagged sample restaurant passes the demo filter');assert.match(ui,/Hozircha restoranlar qo‘shilmagan/);assert.match(ui,/function cleanStaleCatalogStore\(list\)/);assert.match(ui,/if\(cleanStaleCatalogStore\(state\.catalog\)\)\{window\.RFMvp\?\.cartBar\?\.\(\);/);
  console.log('PASS restaurant purge: one FK-safe batch (bookings, deposits, orders, reviews, menu, tables, staff, settings incl. per-order keys, 3D request), flower order unlinked, photos + models out of R2, others untouched, every migration-seeded DEMO venue purged; public catalog never lists demo / test venues; admin only; empty state + stale storage cleanup');
 })().catch(e=>{console.error(e);process.exitCode=1});

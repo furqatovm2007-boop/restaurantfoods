@@ -2,7 +2,7 @@ import {env} from 'cloudflare:workers';
 import {planState} from './plans';
 import {ApiError} from './http';
 import {SIMPLE_MVP_MODE} from './mvp';
-import {NOT_DEMO_SQL} from './mvp';
+import {NOT_DEMO_SQL,NOT_HIDDEN_SQL} from './mvp';
 
 /*
  * Dynamic AI context. Every request reads the live D1 catalog (a newly approved restaurant
@@ -20,8 +20,8 @@ function score(haystack:string,words:string[]){if(!words.length)return 0;const v
 export async function aiCatalog(currentRestaurantId?:string,query?:string,voice=false){
  const limits=voice?VOICE:{restaurants:MAX_RESTAURANTS,current:CURRENT_MENU,other:OTHER_MENU,bytes:MAX_BYTES};
  const [restaurants,menu]=await Promise.all([
-  env.DB!.prepare("SELECT id,name,cuisine,address,description,hours,is_demo,delivery_enabled,booking_open,booking_close,tables,plan,trial_ends_at,paid_until FROM restaurants r WHERE status='active' AND "+NOT_DEMO_SQL('r')+" ORDER BY name LIMIT 1000").all<any>(),
-  env.DB!.prepare("SELECT m.id,m.restaurant_id,m.name,m.price,m.category,m.ingredients,m.allergens,m.is_demo FROM menu m JOIN restaurants r ON r.id=m.restaurant_id WHERE r.status='active' AND "+NOT_DEMO_SQL('r')+" AND m.available=1 ORDER BY m.restaurant_id,m.name LIMIT 8000").all<any>(),
+  env.DB!.prepare("SELECT id,name,cuisine,address,description,hours,is_demo,delivery_enabled,booking_open,booking_close,tables,plan,trial_ends_at,paid_until FROM restaurants r WHERE status='active' AND "+NOT_DEMO_SQL('r')+' AND '+NOT_HIDDEN_SQL('r')+" ORDER BY name LIMIT 1000").all<any>(),
+  env.DB!.prepare("SELECT m.id,m.restaurant_id,m.name,m.price,m.category,m.ingredients,m.allergens,m.is_demo FROM menu m JOIN restaurants r ON r.id=m.restaurant_id WHERE r.status='active' AND "+NOT_DEMO_SQL('r')+' AND '+NOT_HIDDEN_SQL('r')+" AND m.available=1 ORDER BY m.restaurant_id,m.name LIMIT 8000").all<any>(),
  ]).then(r=>r.map(x=>x.results));
  // The customer assistant only knows restaurants whose plan includes it (Premium or trial).
  // SIMPLE_MVP_MODE: every active restaurant (the pilot plan has no tiers yet).

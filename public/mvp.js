@@ -23,9 +23,9 @@
       none: 'Hech narsa topilmadi. Boshqa so‘z bilan qidiring.',
       empty: 'Hozircha restoranlar qo‘shilmagan.',
       back: '← Restoranlar',
-      hall: '1. Stolni tanlang',
+      hall: 'Stolni tanlang',
       hallHint: 'Sana va vaqtni belgilang, so‘ng zal xaritasidan bo‘sh stolni bosing.',
-      menu: '2. Menyu (ixtiyoriy)',
+      menu: 'Menyu (ixtiyoriy)',
       menuHint: 'Faqat stol band qilishingiz mumkin yoki taomlarni oldindan tanlang — kelganingizda tayyor bo‘ladi.',
       add: '+ Qo‘shish',
       picked: 'Tanlangan taomlar',
@@ -334,9 +334,9 @@
       none: 'Ничего не найдено. Попробуйте другой запрос.',
       empty: 'Пока рестораны не добавлены.',
       back: '← Рестораны',
-      hall: '1. Выберите стол',
+      hall: 'Выберите стол',
       hallHint: 'Укажите дату и время, затем нажмите свободный стол на схеме зала.',
-      menu: '2. Меню (по желанию)',
+      menu: 'Меню (по желанию)',
       menuHint: 'Можно забронировать только стол или выбрать блюда заранее — они будут готовы к вашему приходу.',
       add: '+ Добавить',
       picked: 'Выбранные блюда',
@@ -645,9 +645,9 @@
       none: 'Nothing found. Try another search.',
       empty: 'No restaurants have been added yet.',
       back: '← Restaurants',
-      hall: '1. Choose your table',
+      hall: 'Choose your table',
       hallHint: 'Set the date and time, then tap a free table on the hall plan.',
-      menu: '2. Menu (optional)',
+      menu: 'Menu (optional)',
       menuHint: 'Book just a table, or pick dishes in advance — they will be ready when you arrive.',
       add: '+ Add',
       picked: 'Selected dishes',
@@ -1546,7 +1546,8 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
     const book = menu.length && gl ? `<div class="mvp-menu-modes mm-modes"><button type="button" class="mvp-mode mvp-mode-3d" data-book3d>${h(c('menu3dBtn'))}</button></div>` : '';
     void modes;
     void open;
-    return `<h2>${h(c('menu'))}</h2><p class="muted">${h(c('menuHint'))}</p><div data-mm-repeat></div>${book}${menu.length ? `<div class="mm-tools"><label class="mm-search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="search" data-mm-q value="${h(mmState.q)}" placeholder="${h(mm('search'))}" aria-label="${h(mm('search'))}" autocomplete="off" enterkeyhint="search"></label><div class="mm-cats" data-mm-cats role="toolbar">${mmCats(menu)}</div></div><div class="mvp-menu mm-list" data-mm-list>${mmList(r, menu, sel)}</div>` : `<p>${h(c('noMenu'))}</p>`}<div data-mvp-picked>${pickedSummary(r, menu)}</div>`;
+    // In the booking wizard the heading carries the wizard's own step number (1. Menyu → 2. Vaqt va stol).
+    return `<h2>${wzOn(r) ? '1. ' : ''}${h(c('menu'))}</h2><p class="muted">${h(c('menuHint'))}</p><div data-mm-repeat></div>${book}${menu.length ? `<div class="mm-tools"><label class="mm-search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="search" data-mm-q value="${h(mmState.q)}" placeholder="${h(mm('search'))}" aria-label="${h(mm('search'))}" autocomplete="off" enterkeyhint="search"></label><div class="mm-cats" data-mm-cats role="toolbar">${mmCats(menu)}</div></div><div class="mvp-menu mm-list" data-mm-list>${mmList(r, menu, sel)}</div>` : `<p>${h(c('noMenu'))}</p>`}<div data-mvp-picked>${pickedSummary(r, menu)}</div>`;
   };
   /*
    * One place that changes a dish's quantity: the card, the "Selected dishes" bar and the open checkout form follow
@@ -1888,12 +1889,14 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
    */
   const BOOKING_WIZARD = true;
   const WZ = {
-    uz: { title: 'Bron qilish', start: 'Bron qilish', steps: ['Menyu', 'Vaqt va stol', 'Tasdiqlash', 'To‘lov'], menuHint: 'Oldindan taom va dekoratsiya tanlashingiz mumkin — bu ixtiyoriy.', next1: 'Keyingi: Vaqt va stol', skip: 'Taomsiz davom etish', next2: 'Keyingi: Tasdiqlash', back: '← Orqaga', pickFirst: 'Avval zaldan stol tanlang.', decor: 'Dekoratsiyalar', decorHint: 'Restoranning o‘z bezaklari — bron bilan birga tayyorlanadi.', subtotal: 'Tanlanganlar', review: 'Bron tafsilotlari', restaurant: 'Restoran', when: 'Sana va vaqt', table: 'Stol', guests: 'Mehmonlar', dishes: 'Taomlar', decorL: 'Dekoratsiyalar', none: 'Tanlanmagan', note: 'Maxsus izoh (ixtiyoriy)', notePh: 'Masalan: deraza yonida, bolalar stuli kerak…', total: 'Jami summa', prepay: 'Oldindan to‘lov (zaklad)', rest: 'Qolgan summa (kassada to‘lanadi)', noPrepay: 'Oldindan to‘lov talab qilinmaydi — bron darhol tasdiqlanadi.', prepayNote: 'Tasdiqlagach, to‘lov uchun 20 daqiqa beriladi. To‘liq summani ham to‘lashingiz mumkin.', confirm: 'Bronni tasdiqlash', seats: 'kishilik', floor: 'qavat', done: 'Broningiz tasdiqlandi!', checking: 'To‘lov tekshirilmoqda — restoran tasdiqlagach, chek va QR-kod shu yerda ochiladi.', paid: 'To‘lov tasdiqlandi! Chek va QR-kod tayyor.', gone: 'Bron bekor qilindi (to‘lov vaqti tugadi yoki to‘lov topilmadi).', myBookings: 'Bronlarim', chosen: 'Tanlangan stol', edit: 'O‘zgartirish', guestsN: 'kishi' },
-    ru: { title: 'Бронирование', start: 'Забронировать', steps: ['Меню', 'Время и стол', 'Подтверждение', 'Оплата'], menuHint: 'Можно заранее выбрать блюда и декор — это необязательно.', next1: 'Далее: время и стол', skip: 'Продолжить без блюд', next2: 'Далее: подтверждение', back: '← Назад', pickFirst: 'Сначала выберите стол в зале.', decor: 'Декор', decorHint: 'Собственный декор ресторана — готовится к вашей брони.', subtotal: 'Выбрано', review: 'Детали брони', restaurant: 'Ресторан', when: 'Дата и время', table: 'Стол', guests: 'Гости', dishes: 'Блюда', decorL: 'Декор', none: 'Не выбрано', note: 'Особые пожелания (необязательно)', notePh: 'Например: у окна, нужен детский стул…', total: 'Итого', prepay: 'Предоплата (залог)', rest: 'Остаток (оплата на кассе)', noPrepay: 'Предоплата не нужна — бронь подтверждается сразу.', prepayNote: 'После подтверждения на оплату даётся 20 минут. Можно оплатить и всю сумму.', confirm: 'Подтвердить бронь', seats: 'мест', floor: 'этаж', done: 'Ваша бронь подтверждена!', checking: 'Оплата проверяется — после подтверждения рестораном здесь появятся чек и QR-код.', paid: 'Оплата подтверждена! Чек и QR-код готовы.', gone: 'Бронь отменена (время оплаты вышло или оплата не найдена).', myBookings: 'Мои брони', chosen: 'Выбранный стол', edit: 'Изменить', guestsN: 'гостей' },
-    en: { title: 'Book a table', start: 'Book a table', steps: ['Menu', 'Time & table', 'Confirm', 'Payment'], menuHint: 'You can pick dishes and decorations in advance — optional.', next1: 'Next: time & table', skip: 'Continue without food', next2: 'Next: confirm', back: '← Back', pickFirst: 'Pick a table in the hall first.', decor: 'Decorations', decorHint: 'The restaurant’s own decorations — prepared for your booking.', subtotal: 'Selected', review: 'Booking details', restaurant: 'Restaurant', when: 'Date & time', table: 'Table', guests: 'Guests', dishes: 'Dishes', decorL: 'Decorations', none: 'None', note: 'Special note (optional)', notePh: 'E.g. by the window, a high chair…', total: 'Total', prepay: 'Prepayment (deposit)', rest: 'Remaining (pay at the till)', noPrepay: 'No prepayment needed — the booking is confirmed at once.', prepayNote: 'After confirming you have 20 minutes to pay. You may also pay the full amount.', confirm: 'Confirm booking', seats: 'seats', floor: 'floor', done: 'Your booking is confirmed!', checking: 'Payment being checked — once the restaurant confirms, the receipt and QR code open here.', paid: 'Payment confirmed! Your receipt and QR code are ready.', gone: 'The booking was cancelled (payment time ran out or the payment was not found).', myBookings: 'My bookings', chosen: 'Chosen table', edit: 'Change', guestsN: 'guests' },
+    uz: { title: 'Bron qilish', tgFirst: 'Bronni tasdiqlash uchun Telegram orqali kirish kerak bo‘ladi.', start: 'Bron qilish', steps: ['Menyu', 'Vaqt va stol', 'Tasdiqlash', 'To‘lov'], menuHint: 'Oldindan taom va dekoratsiya tanlashingiz mumkin — bu ixtiyoriy.', next1: 'Keyingi: Vaqt va stol', skip: 'Taomsiz davom etish', next2: 'Keyingi: Tasdiqlash', back: '← Orqaga', pickFirst: 'Avval zaldan stol tanlang.', decor: 'Dekoratsiyalar', decorHint: 'Restoranning o‘z bezaklari — bron bilan birga tayyorlanadi.', subtotal: 'Tanlanganlar', review: 'Bron tafsilotlari', restaurant: 'Restoran', when: 'Sana va vaqt', table: 'Stol', guests: 'Mehmonlar', dishes: 'Taomlar', decorL: 'Dekoratsiyalar', none: 'Tanlanmagan', note: 'Maxsus izoh (ixtiyoriy)', notePh: 'Masalan: deraza yonida, bolalar stuli kerak…', total: 'Jami summa', prepay: 'Oldindan to‘lov (zaklad)', rest: 'Qolgan summa (kassada to‘lanadi)', noPrepay: 'Oldindan to‘lov talab qilinmaydi — bron darhol tasdiqlanadi.', prepayNote: 'Tasdiqlagach, to‘lov uchun 20 daqiqa beriladi. To‘liq summani ham to‘lashingiz mumkin.', confirm: 'Bronni tasdiqlash', seats: 'kishilik', floor: 'qavat', done: 'Broningiz tasdiqlandi!', checking: 'To‘lov tekshirilmoqda — restoran tasdiqlagach, chek va QR-kod shu yerda ochiladi.', paid: 'To‘lov tasdiqlandi! Chek va QR-kod tayyor.', gone: 'Bron bekor qilindi (to‘lov vaqti tugadi yoki to‘lov topilmadi).', myBookings: 'Bronlarim', chosen: 'Tanlangan stol', edit: 'O‘zgartirish', guestsN: 'kishi' },
+    ru: { title: 'Бронирование', tgFirst: 'Для подтверждения брони нужно будет войти через Telegram.', start: 'Забронировать', steps: ['Меню', 'Время и стол', 'Подтверждение', 'Оплата'], menuHint: 'Можно заранее выбрать блюда и декор — это необязательно.', next1: 'Далее: время и стол', skip: 'Продолжить без блюд', next2: 'Далее: подтверждение', back: '← Назад', pickFirst: 'Сначала выберите стол в зале.', decor: 'Декор', decorHint: 'Собственный декор ресторана — готовится к вашей брони.', subtotal: 'Выбрано', review: 'Детали брони', restaurant: 'Ресторан', when: 'Дата и время', table: 'Стол', guests: 'Гости', dishes: 'Блюда', decorL: 'Декор', none: 'Не выбрано', note: 'Особые пожелания (необязательно)', notePh: 'Например: у окна, нужен детский стул…', total: 'Итого', prepay: 'Предоплата (залог)', rest: 'Остаток (оплата на кассе)', noPrepay: 'Предоплата не нужна — бронь подтверждается сразу.', prepayNote: 'После подтверждения на оплату даётся 20 минут. Можно оплатить и всю сумму.', confirm: 'Подтвердить бронь', seats: 'мест', floor: 'этаж', done: 'Ваша бронь подтверждена!', checking: 'Оплата проверяется — после подтверждения рестораном здесь появятся чек и QR-код.', paid: 'Оплата подтверждена! Чек и QR-код готовы.', gone: 'Бронь отменена (время оплаты вышло или оплата не найдена).', myBookings: 'Мои брони', chosen: 'Выбранный стол', edit: 'Изменить', guestsN: 'гостей' },
+    en: { title: 'Book a table', tgFirst: 'You will need to sign in with Telegram to confirm the booking.', start: 'Book a table', steps: ['Menu', 'Time & table', 'Confirm', 'Payment'], menuHint: 'You can pick dishes and decorations in advance — optional.', next1: 'Next: time & table', skip: 'Continue without food', next2: 'Next: confirm', back: '← Back', pickFirst: 'Pick a table in the hall first.', decor: 'Decorations', decorHint: 'The restaurant’s own decorations — prepared for your booking.', subtotal: 'Selected', review: 'Booking details', restaurant: 'Restaurant', when: 'Date & time', table: 'Table', guests: 'Guests', dishes: 'Dishes', decorL: 'Decorations', none: 'None', note: 'Special note (optional)', notePh: 'E.g. by the window, a high chair…', total: 'Total', prepay: 'Prepayment (deposit)', rest: 'Remaining (pay at the till)', noPrepay: 'No prepayment needed — the booking is confirmed at once.', prepayNote: 'After confirming you have 20 minutes to pay. You may also pay the full amount.', confirm: 'Confirm booking', seats: 'seats', floor: 'floor', done: 'Your booking is confirmed!', checking: 'Payment being checked — once the restaurant confirms, the receipt and QR code open here.', paid: 'Payment confirmed! Your receipt and QR code are ready.', gone: 'The booking was cancelled (payment time ran out or the payment was not found).', myBookings: 'My bookings', chosen: 'Chosen table', edit: 'Change', guestsN: 'guests' },
   };
   const wt = (k) => (WZ[lang()] || WZ.uz)[k];
   let wz = null; // { r, menu, step, ctx, res, note }
+  let wzBuilding = false;
+  const wzOn = (r) => !!(wz && wz.r === r && (wzBuilding || document.getElementById('rfWizard')));
   const wzDishTotal = (r, menu) => [...picked(r.id)].reduce((s, [id, q]) => s + (Number(menu.find((m) => m.id === id)?.price) || 0) * q, 0);
   const wzDecorRows = (r) => {
     const x = window.RFDecor?.picksOf?.(r.id),
@@ -2051,14 +2054,16 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
     const pills = wt('steps')
       .map((x, i) => `<li data-wz-pill="${i + 1}"><button type="button" data-wz-to="${i + 1}"><span class="rfw-num">${i + 1}</span><span class="rfw-lbl">${h(x)}</span></button></li>`)
       .join('');
+    wzBuilding = true;
     page(
       r.name,
       `${subHead(r, wt('title'))}<div class="rfw" id="rfWizard"><nav class="rfw-head" aria-label="${h(wt('title'))}"><ol class="rfw-steps">${pills}</ol><div class="rfw-bar" aria-hidden="true"><span data-wz-fill></span></div></nav>` +
-        `<section class="rfw-step" data-wz="1"><p class="muted rfw-hint">${h(wt('menuHint'))}</p><section class="panel mvp-step" id="mvpMenu">${menuInner(r, menu, picked(r.id))}</section>${window.RFDecor ? `<details class="panel rfw-decor" data-wz-decor><summary>${h(wt('decor'))} <small data-wz-decor-n></small></summary><p class="muted">${h(wt('decorHint'))}</p><div class="rfw-dec-list" data-wz-decor-list><p class="muted">…</p></div></details>` : ''}<div class="rfw-foot"><div class="rfw-sub"><small>${h(wt('subtotal'))}</small><b data-wz-sub>${money(0)}</b></div><button type="button" class="primary" data-wz-to="2">${h(wt('next1'))}</button><button type="button" class="link rfw-skip" data-wz-to="2">${h(wt('skip'))}</button></div></section>` +
-        `<section class="rfw-step" data-wz="2" hidden><section class="panel mvp-step rf-sub" id="mvpHall"><h2 class="rf-sr">${h(c('hall'))}</h2><p class="muted">${h(c('hallHint'))}</p><div class="booking-panel" id="bookingPlan"><p>…</p></div></section><div class="rfw-foot"><button type="button" class="quiet" data-wz-to="1">${h(wt('back'))}</button><button type="button" class="primary" data-wz-to="3">${h(wt('next2'))}</button></div></section>` +
+        `<section class="rfw-step" data-wz="1">${telegramMode() && !tgUser() ? `<p class="rfw-tg" role="note" data-wz-tg>${h(wt('tgFirst'))}</p>` : ''}<p class="muted rfw-hint">${h(wt('menuHint'))}</p><section class="panel mvp-step" id="mvpMenu">${menuInner(r, menu, picked(r.id))}</section>${window.RFDecor ? `<details class="panel rfw-decor" data-wz-decor><summary>${h(wt('decor'))} <small data-wz-decor-n></small></summary><p class="muted">${h(wt('decorHint'))}</p><div class="rfw-dec-list" data-wz-decor-list><p class="muted">…</p></div></details>` : ''}<div class="rfw-foot"><div class="rfw-sub"><small>${h(wt('subtotal'))}</small><b data-wz-sub>${money(0)}</b></div><button type="button" class="primary" data-wz-to="2">${h(wt('next1'))}</button><button type="button" class="link rfw-skip" data-wz-to="2">${h(wt('skip'))}</button></div></section>` +
+        `<section class="rfw-step" data-wz="2" hidden><section class="panel mvp-step rf-sub" id="mvpHall"><h2 class="rf-sr">2. ${h(c('hall'))}</h2><p class="muted">${h(c('hallHint'))}</p><div class="booking-panel" id="bookingPlan"><p>…</p></div></section><div class="rfw-foot"><button type="button" class="quiet" data-wz-to="1">${h(wt('back'))}</button><button type="button" class="primary" data-wz-to="3">${h(wt('next2'))}</button></div></section>` +
         `<section class="rfw-step" data-wz="3" hidden><div data-wz-review></div><form class="form mvp-checkout" data-wz-form></form></section>` +
         `<section class="rfw-step" data-wz="4" hidden><div data-wz-pay></div></section></div>`,
     );
+    wzBuilding = false;
     const root = document.getElementById('rfWizard');
     root.addEventListener('click', (e) => {
       const go = e.target.closest('[data-wz-to]');
@@ -3690,7 +3695,7 @@ ${bd ? `<a class="adm-card st-wide" href="#/stats?v=kpi"><div class="adm-card-to
     if (note) note.textContent = c('demo');
     const hall = document.getElementById('mvpHall');
     if (hall) {
-      hall.querySelector(':scope > h2').textContent = c('hall');
+      hall.querySelector(':scope > h2').textContent = (document.getElementById('rfWizard') ? '2. ' : '') + c('hall');
       hall.querySelector(':scope > p.muted').textContent = c('hallHint');
     }
     menuBox.innerHTML = menuInner(r, menu, picked(r.id));

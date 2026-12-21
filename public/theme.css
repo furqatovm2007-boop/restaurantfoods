@@ -3524,3 +3524,9 @@ dialog.rfhe .rfhe-t .rfhe-lbl>b{display:block;line-height:1}
 dialog.rfhe .rfhe-t .rfhe-lbl>.rfhe-seats{display:flex;align-items:center;gap:3px;white-space:nowrap;line-height:1;font-size:12px;font-weight:700;color:var(--he-mute)}
 dialog.rfhe .rfhe-t .rfhe-lbl svg{flex:0 0 auto}
 dialog.rfhe .rfhe-t.k-booth.r90{border-width:1.5px 6px;border-color:var(--he-tbl-b) rgb(var(--rf-acc-rgb) / 0.55)}
+/* Booking wizard step 1: the Telegram sign-in needed at confirmation, said up front (hidden once signed in). */
+html:root body .rfw-tg{display:flex;align-items:flex-start;gap:10px;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--rf-acc-tint);border:1px solid var(--rf-acc-border);color:var(--rf-text);font-weight:700;font-size:14px;line-height:1.4}
+html:root body .rfw-tg::before{content:'';flex:0 0 18px;height:18px;margin-top:1px;background:var(--rf-acc-text);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21.9 4.6 18.7 19.7c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.2-8.3c.4-.4-.1-.6-.6-.2L6.1 13.4 1.3 11.9c-1-.3-1-1 .2-1.5L20.6 3c.9-.3 1.6.2 1.3 1.6Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21.9 4.6 18.7 19.7c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.2-8.3c.4-.4-.1-.6-.6-.2L6.1 13.4 1.3 11.9c-1-.3-1-1 .2-1.5L20.6 3c.9-.3 1.6.2 1.3 1.6Z'/%3E%3C/svg%3E") center/contain no-repeat}
+/* Hall preview card: "Shu stolni tanlash" is scrolled clear of the bottom bar (and the wizard's sticky footer). */
+html:root body .hp2d-card [data-choose]{scroll-margin-bottom:calc(var(--rf-nav-h,64px) + 24px + env(safe-area-inset-bottom,0px))}
+html:root body .rfw-step .hp2d-card [data-choose]{scroll-margin-bottom:calc(var(--rf-nav-h,64px) + 112px + env(safe-area-inset-bottom,0px))}

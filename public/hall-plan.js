@@ -405,7 +405,9 @@
       }
       o.onChoose?.(tb);
     };
-    if (!quiet) box.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+    // The choose button (not just the card) is brought into view, clear of the sticky wizard footer and the bottom
+    // bar on phones: its scroll-margin-bottom in theme.css is the room those bars take.
+    if (!quiet) (box.querySelector('[data-choose]') || box).scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
   }
 
   // ---------- owner constructor ----------

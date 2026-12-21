@@ -441,6 +441,7 @@
     } else document.documentElement.lang = l;
     try {
       localStorage.setItem('rf-language', l);
+      localStorage.setItem('rf-language-chosen', '1');
     } catch {}
     // The page itself re-renders in the new language (and a signed-in profile keeps it) — after the voice
     // has started, so the tap still counts as the gesture that allows sound.

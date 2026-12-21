@@ -1,6 +1,6 @@
 'use strict';
-const RF_I18N={lang:'ru',set(lang){this.lang=['ru','uz','en'].includes(lang)?lang:'ru';document.documentElement.lang=this.lang;const l=this.lang;/* saved after the frame: the switch never waits for storage */(typeof setTimeout==='function'?setTimeout:f=>f())(()=>{try{localStorage.setItem('rf-language',l)}catch{}},0)},locale(){return {ru:'ru-RU',uz:'uz-UZ',en:'en-US'}[this.lang]}};
-try{RF_I18N.set(localStorage.getItem('rf-language')||'ru')}catch{RF_I18N.set('ru')}
+const RF_I18N={lang:'uz',set(lang){this.lang=['ru','uz','en'].includes(lang)?lang:'uz';document.documentElement.lang=this.lang;const l=this.lang;/* saved after the frame: the switch never waits for storage */(typeof setTimeout==='function'?setTimeout:f=>f())(()=>{try{localStorage.setItem('rf-language',l)}catch{}},0)},locale(){return {ru:'ru-RU',uz:'uz-UZ',en:'en-US'}[this.lang]}};
+/* Uzbek is the site's language; a stored language counts only once the visitor chose it (rf-language-chosen). */try{const own=localStorage.getItem('rf-language-chosen')==='1'&&localStorage.getItem('rf-language');RF_I18N.set(own||'uz');if(own)RF_I18N.chosen=true}catch{RF_I18N.set('uz')}
 function t(source){if(typeof source!=='string')return source;const key=source.trim(),entry=RF_MESSAGES[key];if(entry)return source.replace(key,entry[RF_I18N.lang]||entry.uz);const password=source.match(/^Parol kamida (\d+) va ko‘pi bilan 128 belgi bo‘lsin\.$/);if(password)return t('Parol kamida')+' '+password[1]+' '+t('va ko‘pi bilan 128 belgi bo‘lsin.');return source;}
 // Only static template segments pass through this function. Dynamic names, addresses,
 // menu descriptions and reviews are already escaped by the caller and remain untouched.
