@@ -1,6 +1,6 @@
 # RestaurantFoods
 
-Vinext / Cloudflare Workers / D1. Public URL: https://restaurantfoods.mythicfern9.chatgpt.site
+Vinext / Cloudflare Workers / D1. Public URL: https://restaurantfoods.online
 
 Only database-backed restaurant, menu, booking, order, account and review data is displayed. No example listings or browser-local order data is used. Administrator email: furqatovm2007@gmail.com (server-verified identity only). Existing owner entry: /admin-login.
 
