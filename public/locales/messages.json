@@ -7078,5 +7078,1275 @@
     "uz": "Yashirish",
     "ru": "Скрыть",
     "en": "Hide"
+  },
+  "Bu stol ayni vaqtda boshqa mehmon tomonidan band qilindi. Boshqa stol yoki vaqtni tanlang.": {
+    "uz": "Bu stol ayni vaqtda boshqa mehmon tomonidan band qilindi. Boshqa stol yoki vaqtni tanlang.",
+    "ru": "Этот столик только что забронировал другой гость. Выберите другой столик или время.",
+    "en": "Another guest has just booked this table for that time. Choose another table or time."
+  },
+  "Administrator huquqini faqat asosiy administrator bera oladi.": {
+    "uz": "Administrator huquqini faqat asosiy administrator bera oladi.",
+    "ru": "Права администратора может выдать только главный администратор.",
+    "en": "Only the main administrator can grant administrator rights."
+  },
+  "Tasdiqlash uchun ADMIN deb yozing.": {
+    "uz": "Tasdiqlash uchun ADMIN deb yozing.",
+    "ru": "Для подтверждения введите ADMIN.",
+    "en": "Type ADMIN to confirm."
+  },
+  "Asosiy administratorni o‘zgartirib bo‘lmaydi.": {
+    "uz": "Asosiy administratorni o‘zgartirib bo‘lmaydi.",
+    "ru": "Главного администратора изменить нельзя.",
+    "en": "The main administrator cannot be changed."
+  },
+  "Mehmon yozuviga administrator huquqi berilmaydi.": {
+    "uz": "Mehmon yozuviga administrator huquqi berilmaydi.",
+    "ru": "Гостевой записи нельзя выдать права администратора.",
+    "en": "A guest record cannot be given administrator rights."
+  },
+  "Avval akkauntni blokdan chiqaring.": {
+    "uz": "Avval akkauntni blokdan chiqaring.",
+    "ru": "Сначала разблокируйте аккаунт.",
+    "en": "Unblock the account first."
+  },
+  "AI rejimi noto‘g‘ri.": {
+    "uz": "AI rejimi noto‘g‘ri.",
+    "ru": "Неверный режим AI.",
+    "en": "Invalid AI mode."
+  },
+  "Cloudflare Workers AI bu Worker’ga ulanmagan (AI binding yo‘q).": {
+    "uz": "Cloudflare Workers AI bu Worker’ga ulanmagan (AI binding yo‘q).",
+    "ru": "Cloudflare Workers AI не подключён к этому Worker (нет AI binding).",
+    "en": "Cloudflare Workers AI is not connected to this Worker (no AI binding)."
+  },
+  "Cloudflare Workers AI javob bermadi. Birozdan keyin qayta urinib ko‘ring.": {
+    "uz": "Cloudflare Workers AI javob bermadi. Birozdan keyin qayta urinib ko‘ring.",
+    "ru": "Cloudflare Workers AI не ответил. Попробуйте чуть позже.",
+    "en": "Cloudflare Workers AI did not respond. Try again shortly."
+  },
+  "Kalitni saqlash uchun Worker’da RF_PROXY_SECRET sozlangan bo‘lishi kerak.": {
+    "uz": "Kalitni saqlash uchun Worker’da RF_PROXY_SECRET sozlangan bo‘lishi kerak.",
+    "ru": "Чтобы сохранить ключ, в Worker должен быть настроен RF_PROXY_SECRET.",
+    "en": "RF_PROXY_SECRET must be set on the Worker to store the key."
+  },
+  "Bu OpenAI kaliti emas — Cloudflare tokeniga o‘xshaydi. Cloudflare AI uchun kalit kerak emas: u saytga to‘g‘ridan-to‘g‘ri ulangan. Pastdagi “Faqat Cloudflare Workers AI” rejimini tanlang. Token saqlanmadi.": {
+    "uz": "Bu OpenAI kaliti emas — Cloudflare tokeniga o‘xshaydi. Cloudflare AI uchun kalit kerak emas: u saytga to‘g‘ridan-to‘g‘ri ulangan. Pastdagi “Faqat Cloudflare Workers AI” rejimini tanlang. Token saqlanmadi.",
+    "ru": "Это не ключ OpenAI — похоже на токен Cloudflare. Для Cloudflare AI ключ не нужен: он подключён к сайту напрямую. Выберите ниже режим «Только Cloudflare Workers AI». Токен не сохранён.",
+    "en": "This is not an OpenAI key; it looks like a Cloudflare token. Cloudflare AI needs no key: it is connected to the site directly. Choose the “Cloudflare Workers AI only” mode below. The token was not saved."
+  },
+  "OpenAI kaliti “sk-” bilan boshlanadi. Uni to‘liq nusxalab qo‘ying.": {
+    "uz": "OpenAI kaliti “sk-” bilan boshlanadi. Uni to‘liq nusxalab qo‘ying.",
+    "ru": "Ключ OpenAI начинается с «sk-». Скопируйте и вставьте его полностью.",
+    "en": "An OpenAI key starts with “sk-”. Copy and paste it in full."
+  },
+  "Kalitni tekshirib bo‘lmadi: AI xizmati javob bermadi. Birozdan keyin urinib ko‘ring.": {
+    "uz": "Kalitni tekshirib bo‘lmadi: AI xizmati javob bermadi. Birozdan keyin urinib ko‘ring.",
+    "ru": "Не удалось проверить ключ: AI-сервис не ответил. Попробуйте чуть позже.",
+    "en": "The key could not be checked: the AI service did not respond. Try again shortly."
+  },
+  "OpenAI bu kalitni qabul qilmadi. Kalit to‘g‘ri va faol ekanini tekshiring.": {
+    "uz": "OpenAI bu kalitni qabul qilmadi. Kalit to‘g‘ri va faol ekanini tekshiring.",
+    "ru": "OpenAI не принял этот ключ. Проверьте, что ключ верный и активен.",
+    "en": "OpenAI did not accept this key. Check that it is correct and active."
+  },
+  "Kalit noto‘g‘ri.": {
+    "uz": "Kalit noto‘g‘ri.",
+    "ru": "Неверный ключ.",
+    "en": "Invalid key."
+  },
+  "Bu email bilan akkaunt allaqachon bor. Kirish bo‘limidan kiring yoki “Parolni unutdingizmi?” orqali tiklang.": {
+    "uz": "Bu email bilan akkaunt allaqachon bor. Kirish bo‘limidan kiring yoki “Parolni unutdingizmi?” orqali tiklang.",
+    "ru": "Аккаунт с этим email уже есть. Войдите через «Вход» или восстановите доступ через «Забыли пароль?».",
+    "en": "An account with this email already exists. Sign in, or restore access with “Forgot password?”."
+  },
+  "Faqat administrator uchun.": {
+    "uz": "Faqat administrator uchun.",
+    "ru": "Только для администратора.",
+    "en": "Administrators only."
+  },
+  "Slug, til yoki holat noto‘g‘ri.": {
+    "uz": "Slug, til yoki holat noto‘g‘ri.",
+    "ru": "Неверный slug, язык или статус.",
+    "en": "Invalid slug, language or status."
+  },
+  "Bu til va manzilda maqola mavjud.": {
+    "uz": "Bu til va manzilda maqola mavjud.",
+    "ru": "Статья с таким языком и адресом уже есть.",
+    "en": "An article with this language and address already exists."
+  },
+  "To‘lov kutilayotgan bron topilmadi.": {
+    "uz": "To‘lov kutilayotgan bron topilmadi.",
+    "ru": "Бронь, ожидающая оплаты, не найдена.",
+    "en": "No booking awaiting payment was found."
+  },
+  "Bron raqami noto‘g‘ri.": {
+    "uz": "Bron raqami noto‘g‘ri.",
+    "ru": "Неверный номер брони.",
+    "en": "Invalid booking number."
+  },
+  "Chek rasmi topilmadi.": {
+    "uz": "Chek rasmi topilmadi.",
+    "ru": "Фото чека не найдено.",
+    "en": "Receipt image not found."
+  },
+  "SMS tasdiqlash yoqilmagan.": {
+    "uz": "SMS tasdiqlash yoqilmagan.",
+    "ru": "SMS-подтверждение не включено.",
+    "en": "SMS confirmation is not enabled."
+  },
+  "Bu stol tanlangan restoranga tegishli emas. Sahifani yangilang.": {
+    "uz": "Bu stol tanlangan restoranga tegishli emas. Sahifani yangilang.",
+    "ru": "Этот стол не относится к выбранному ресторану. Обновите страницу.",
+    "en": "This table does not belong to the selected restaurant. Refresh the page."
+  },
+  "Bir stol ikki marta tanlangan.": {
+    "uz": "Bir stol ikki marta tanlangan.",
+    "ru": "Один стол выбран дважды.",
+    "en": "The same table was chosen twice."
+  },
+  "Bunday promokod topilmadi.": {
+    "uz": "Bunday promokod topilmadi.",
+    "ru": "Такой промокод не найден.",
+    "en": "No such promo code."
+  },
+  "Tanlangan stollardan biri shu vaqtda band bo‘lib qoldi. Zalni yangilab, boshqa stol tanlang.": {
+    "uz": "Tanlangan stollardan biri shu vaqtda band bo‘lib qoldi. Zalni yangilab, boshqa stol tanlang.",
+    "ru": "Один из выбранных столов только что заняли на это время. Обновите схему зала и выберите другой стол.",
+    "en": "One of the chosen tables was just booked for this time. Refresh the hall map and choose another table."
+  },
+  "Bron topilmadi.": {
+    "uz": "Bron topilmadi.",
+    "ru": "Бронь не найдена.",
+    "en": "Booking not found."
+  },
+  "DEMO: haqiqiy bron va buyurtma yuborilmaydi. Demo zal xaritasidan foydalaning.": {
+    "uz": "DEMO: haqiqiy bron va buyurtma yuborilmaydi. Demo zal xaritasidan foydalaning.",
+    "ru": "DEMO: настоящие брони и заказы не отправляются. Пользуйтесь демо-схемой зала.",
+    "en": "DEMO: real bookings and orders are not sent. Use the demo hall map."
+  },
+  "Bu stol tanlangan restoranga tegishli emas. Bron oynasini qayta oching.": {
+    "uz": "Bu stol tanlangan restoranga tegishli emas. Bron oynasini qayta oching.",
+    "ru": "Этот стол не относится к выбранному ресторану. Откройте окно брони заново.",
+    "en": "This table does not belong to the selected restaurant. Open the booking window again."
+  },
+  "Stollarni birlashtirish Business va Premium tariflarida ishlaydi.": {
+    "uz": "Stollarni birlashtirish Business va Premium tariflarida ishlaydi.",
+    "ru": "Объединение столов доступно на тарифах Business и Premium.",
+    "en": "Joining tables is available on the Business and Premium plans."
+  },
+  "Bu stollar yonma-yon emas — ularni birlashtirib bo‘lmaydi.": {
+    "uz": "Bu stollar yonma-yon emas — ularni birlashtirib bo‘lmaydi.",
+    "ru": "Эти столы не стоят рядом — объединить их нельзя.",
+    "en": "These tables are not next to each other, so they cannot be joined."
+  },
+  "Birlashtirilgan stollarga ham bu mehmonlar sig‘maydi.": {
+    "uz": "Birlashtirilgan stollarga ham bu mehmonlar sig‘maydi.",
+    "ru": "Даже объединённые столы не вместят столько гостей.",
+    "en": "Even the joined tables cannot seat this many guests."
+  },
+  "Bu stol navbatda turgan mijoz uchun 10 daqiqaga ushlab turilibdi. Boshqa stol tanlang.": {
+    "uz": "Bu stol navbatda turgan mijoz uchun 10 daqiqaga ushlab turilibdi. Boshqa stol tanlang.",
+    "ru": "Этот стол удерживается 10 минут для гостя из очереди. Выберите другой стол.",
+    "en": "This table is held for 10 minutes for a guest in the queue. Choose another table."
+  },
+  "Bron qilish uchun avval bank kartangizni ulang (Profil → Karta).": {
+    "uz": "Bron qilish uchun avval bank kartangizni ulang (Profil → Karta).",
+    "ru": "Чтобы забронировать, сначала привяжите банковскую карту (Профиль → Карта).",
+    "en": "To book, link a bank card first (Profile → Card)."
+  },
+  "Bekor qilish va kelmaslik jarimalari qoidasiga rozilik bildiring.": {
+    "uz": "Bekor qilish va kelmaslik jarimalari qoidasiga rozilik bildiring.",
+    "ru": "Подтвердите согласие с правилами штрафов за отмену и неявку.",
+    "en": "Agree to the cancellation and no-show penalty rules."
+  },
+  "Bu dekoratsiya endi mavjud emas. Sahifani yangilang.": {
+    "uz": "Bu dekoratsiya endi mavjud emas. Sahifani yangilang.",
+    "ru": "Этого декора больше нет. Обновите страницу.",
+    "en": "This decoration is no longer available. Refresh the page."
+  },
+  "Kartadan depozit yechilmadi. Kartani tekshirib qayta urinib ko‘ring.": {
+    "uz": "Kartadan depozit yechilmadi. Kartani tekshirib qayta urinib ko‘ring.",
+    "ru": "Не удалось списать депозит с карты. Проверьте карту и попробуйте снова.",
+    "en": "The deposit could not be charged to the card. Check the card and try again."
+  },
+  "Noma’lum so‘rov.": {
+    "uz": "Noma’lum so‘rov.",
+    "ru": "Неизвестный запрос.",
+    "en": "Unknown request."
+  },
+  "Bu tugma bron vaqtida, restoranda bo‘lganingizda ishlaydi.": {
+    "uz": "Bu tugma bron vaqtida, restoranda bo‘lganingizda ishlaydi.",
+    "ru": "Эта кнопка работает во время брони, когда вы в ресторане.",
+    "en": "This button works during your booking, while you are at the restaurant."
+  },
+  "Qo‘ng‘iroq topilmadi yoki havola eskirgan.": {
+    "uz": "Qo‘ng‘iroq topilmadi yoki havola eskirgan.",
+    "ru": "Звонок не найден или ссылка устарела.",
+    "en": "Call not found, or the link has expired."
+  },
+  "Ovoz yozuvi noto‘g‘ri.": {
+    "uz": "Ovoz yozuvi noto‘g‘ri.",
+    "ru": "Неверная аудиозапись.",
+    "en": "Invalid voice recording."
+  },
+  "Bron faol emas.": {
+    "uz": "Bron faol emas.",
+    "ru": "Бронь не активна.",
+    "en": "The booking is not active."
+  },
+  "Karta ulash hali yoqilmagan.": {
+    "uz": "Karta ulash hali yoqilmagan.",
+    "ru": "Привязка карты пока не включена.",
+    "en": "Card linking is not enabled yet."
+  },
+  "Jarima qoidalariga rozilik bildiring.": {
+    "uz": "Jarima qoidalariga rozilik bildiring.",
+    "ru": "Подтвердите согласие с правилами штрафов.",
+    "en": "Agree to the penalty rules."
+  },
+  "Faol broningiz bor — karta kafolat sifatida kerak. Avval bronni yakunlang yoki bekor qiling.": {
+    "uz": "Faol broningiz bor — karta kafolat sifatida kerak. Avval bronni yakunlang yoki bekor qiling.",
+    "ru": "У вас есть активная бронь — карта нужна как гарантия. Сначала завершите или отмените бронь.",
+    "en": "You have an active booking; the card is needed as a guarantee. Finish or cancel the booking first."
+  },
+  "Kunlik hisobot faqat restoran egasi uchun.": {
+    "uz": "Kunlik hisobot faqat restoran egasi uchun.",
+    "ru": "Ежедневный отчёт доступен только владельцу ресторана.",
+    "en": "The daily report is for the restaurant owner only."
+  },
+  "Dekoratsiya topilmadi.": {
+    "uz": "Dekoratsiya topilmadi.",
+    "ru": "Декор не найден.",
+    "en": "Decoration not found."
+  },
+  "Buyurtmani boshqa kuryer oldi yoki sizda faol yetkazish bor.": {
+    "uz": "Buyurtmani boshqa kuryer oldi yoki sizda faol yetkazish bor.",
+    "ru": "Заказ взял другой курьер, или у вас уже есть активная доставка.",
+    "en": "Another courier took the order, or you already have an active delivery."
+  },
+  "Sababini yozing.": {
+    "uz": "Sababini yozing.",
+    "ru": "Укажите причину.",
+    "en": "Write the reason."
+  },
+  "Buyurtma yetkazilish jarayonida emas.": {
+    "uz": "Buyurtma yetkazilish jarayonida emas.",
+    "ru": "Заказ не в процессе доставки.",
+    "en": "The order is not being delivered."
+  },
+  "Gulchi kabineti faqat admin tasdiqlagan gulchilar uchun.": {
+    "uz": "Gulchi kabineti faqat admin tasdiqlagan gulchilar uchun.",
+    "ru": "Кабинет флориста только для флористов, одобренных администратором.",
+    "en": "The florist cabinet is for florists approved by an administrator."
+  },
+  "Kuryer akkaunti tasdiqlanmagan.": {
+    "uz": "Kuryer akkaunti tasdiqlanmagan.",
+    "ru": "Аккаунт курьера не подтверждён.",
+    "en": "The courier account is not approved."
+  },
+  "Noma’lum bo‘lim.": {
+    "uz": "Noma’lum bo‘lim.",
+    "ru": "Неизвестный раздел.",
+    "en": "Unknown section."
+  },
+  "Gul joylash uchun admin gulchi huquqini berishi kerak.": {
+    "uz": "Gul joylash uchun admin gulchi huquqini berishi kerak.",
+    "ru": "Чтобы размещать цветы, администратор должен выдать права флориста.",
+    "en": "An administrator must grant florist rights before you can list flowers."
+  },
+  "Post topilmadi.": {
+    "uz": "Post topilmadi.",
+    "ru": "Пост не найден.",
+    "en": "Post not found."
+  },
+  "Karta orqali to‘lov hali ulanmagan.": {
+    "uz": "Karta orqali to‘lov hali ulanmagan.",
+    "ru": "Оплата картой пока не подключена.",
+    "en": "Card payment is not connected yet."
+  },
+  "To‘lov uchun avval bank kartangizni ulang (Profil → Karta).": {
+    "uz": "To‘lov uchun avval bank kartangizni ulang (Profil → Karta).",
+    "ru": "Для оплаты сначала привяжите банковскую карту (Профиль → Карта).",
+    "en": "To pay, link a bank card first (Profile → Card)."
+  },
+  "Gul topilmadi yoki sotuvda emas.": {
+    "uz": "Gul topilmadi yoki sotuvda emas.",
+    "ru": "Цветы не найдены или не продаются.",
+    "en": "Flowers not found or not on sale."
+  },
+  "O‘z gulingizni buyurtma qilib bo‘lmaydi.": {
+    "uz": "O‘z gulingizni buyurtma qilib bo‘lmaydi.",
+    "ru": "Нельзя заказать собственные цветы.",
+    "en": "You cannot order your own flowers."
+  },
+  "Faol broningizni tanlang.": {
+    "uz": "Faol broningizni tanlang.",
+    "ru": "Выберите активную бронь.",
+    "en": "Choose an active booking."
+  },
+  "Yetkazish turini tanlang.": {
+    "uz": "Yetkazish turini tanlang.",
+    "ru": "Выберите способ доставки.",
+    "en": "Choose a delivery type."
+  },
+  "Buyurtmani boshqa kuryer olgan yoki holati o‘zgargan.": {
+    "uz": "Buyurtmani boshqa kuryer olgan yoki holati o‘zgargan.",
+    "ru": "Заказ взял другой курьер или его статус изменился.",
+    "en": "Another courier took the order, or its status changed."
+  },
+  "Manzil topilmadi — o‘zingiz yozing.": {
+    "uz": "Manzil topilmadi — o‘zingiz yozing.",
+    "ru": "Адрес не найден — введите его сами.",
+    "en": "Address not found; type it yourself."
+  },
+  "Noto‘g‘ri so‘rov.": {
+    "uz": "Noto‘g‘ri so‘rov.",
+    "ru": "Неверный запрос.",
+    "en": "Invalid request."
+  },
+  "Kamera turi noto‘g‘ri.": {
+    "uz": "Kamera turi noto‘g‘ri.",
+    "ru": "Неверный тип камеры.",
+    "en": "Invalid camera type."
+  },
+  "Kamera topilmadi.": {
+    "uz": "Kamera topilmadi.",
+    "ru": "Камера не найдена.",
+    "en": "Camera not found."
+  },
+  "QR kod RestaurantFoods broniga tegishli emas.": {
+    "uz": "QR kod RestaurantFoods broniga tegishli emas.",
+    "ru": "QR-код не относится к брони RestaurantFoods.",
+    "en": "This QR code is not a RestaurantFoods booking."
+  },
+  "Bu restoranda bunday bron yo‘q.": {
+    "uz": "Bu restoranda bunday bron yo‘q.",
+    "ru": "В этом ресторане нет такой брони.",
+    "en": "This restaurant has no such booking."
+  },
+  "Vaqt HH:MM formatida bo‘lsin.": {
+    "uz": "Vaqt HH:MM formatida bo‘lsin.",
+    "ru": "Время должно быть в формате ЧЧ:ММ.",
+    "en": "Time must be in HH:MM format."
+  },
+  "Hafta kunlari yoki bayram sanasini tanlang.": {
+    "uz": "Hafta kunlari yoki bayram sanasini tanlang.",
+    "ru": "Выберите дни недели или праздничную дату.",
+    "en": "Choose days of the week or a holiday date."
+  },
+  "Tugash vaqti boshlanishdan keyin bo‘lsin.": {
+    "uz": "Tugash vaqti boshlanishdan keyin bo‘lsin.",
+    "ru": "Время окончания должно быть позже начала.",
+    "en": "The end time must be after the start."
+  },
+  "Qoida topilmadi.": {
+    "uz": "Qoida topilmadi.",
+    "ru": "Правило не найдено.",
+    "en": "Rule not found."
+  },
+  "Ko‘pi bilan 20 ta tig‘iz vaqt qoidasi.": {
+    "uz": "Ko‘pi bilan 20 ta tig‘iz vaqt qoidasi.",
+    "ru": "Не больше 20 правил пикового времени.",
+    "en": "At most 20 peak-time rules."
+  },
+  "Rol noto‘g‘ri.": {
+    "uz": "Rol noto‘g‘ri.",
+    "ru": "Неверная роль.",
+    "en": "Invalid role."
+  },
+  "Restoran egasi yoki administratorni xodim qilib bo‘lmaydi.": {
+    "uz": "Restoran egasi yoki administratorni xodim qilib bo‘lmaydi.",
+    "ru": "Владельца ресторана или администратора нельзя сделать сотрудником.",
+    "en": "The restaurant owner or an administrator cannot be made staff."
+  },
+  "Ko‘pi bilan 30 ta xodim.": {
+    "uz": "Ko‘pi bilan 30 ta xodim.",
+    "ru": "Не больше 30 сотрудников.",
+    "en": "At most 30 staff members."
+  },
+  "Chegirma turi: foiz, summa yoki sovg‘a.": {
+    "uz": "Chegirma turi: foiz, summa yoki sovg‘a.",
+    "ru": "Тип скидки: процент, сумма или подарок.",
+    "en": "Discount type: percent, amount or gift."
+  },
+  "Sovg‘a nomini yozing (masalan: bepul bayram torti).": {
+    "uz": "Sovg‘a nomini yozing (masalan: bepul bayram torti).",
+    "ru": "Напишите название подарка (например: бесплатный праздничный торт).",
+    "en": "Write the gift's name (for example: a free celebration cake)."
+  },
+  "O‘zgarish yo‘q.": {
+    "uz": "O‘zgarish yo‘q.",
+    "ru": "Изменений нет.",
+    "en": "Nothing changed."
+  },
+  "AI maslahatchi hozir javob bera olmadi. Birozdan keyin urinib ko‘ring.": {
+    "uz": "AI maslahatchi hozir javob bera olmadi. Birozdan keyin urinib ko‘ring.",
+    "ru": "AI-советник сейчас не смог ответить. Попробуйте чуть позже.",
+    "en": "The AI adviser could not answer right now. Try again shortly."
+  },
+  "Rasmlar juda katta.": {
+    "uz": "Rasmlar juda katta.",
+    "ru": "Фото слишком большие.",
+    "en": "The images are too large."
+  },
+  "Ma’lumot juda katta.": {
+    "uz": "Ma’lumot juda katta.",
+    "ru": "Слишком много данных.",
+    "en": "The data is too large."
+  },
+  "1–50 ta stol holatini yuboring.": {
+    "uz": "1–50 ta stol holatini yuboring.",
+    "ru": "Отправьте статус от 1 до 50 столов.",
+    "en": "Send the status of 1 to 50 tables."
+  },
+  "Stol raqami noto‘g‘ri yoki restoranda yo‘q.": {
+    "uz": "Stol raqami noto‘g‘ri yoki restoranda yo‘q.",
+    "ru": "Неверный номер стола или такого стола нет в ресторане.",
+    "en": "Invalid table number, or the restaurant has no such table."
+  },
+  "Navbatda bunday mehmon yo‘q.": {
+    "uz": "Navbatda bunday mehmon yo‘q.",
+    "ru": "Такого гостя в очереди нет.",
+    "en": "No such guest in the queue."
+  },
+  "Tasdiqlash uchun restoran nomini aynan yozing.": {
+    "uz": "Tasdiqlash uchun restoran nomini aynan yozing.",
+    "ru": "Для подтверждения введите название ресторана точно.",
+    "en": "Type the restaurant's name exactly to confirm."
+  },
+  "Tasdiqlash uchun DEMO deb yozing.": {
+    "uz": "Tasdiqlash uchun DEMO deb yozing.",
+    "ru": "Для подтверждения введите DEMO.",
+    "en": "Type DEMO to confirm."
+  },
+  "Tarif noto‘g‘ri.": {
+    "uz": "Tarif noto‘g‘ri.",
+    "ru": "Неверный тариф.",
+    "en": "Invalid plan."
+  },
+  "To‘lovni faqat administrator tasdiqlaydi.": {
+    "uz": "To‘lovni faqat administrator tasdiqlaydi.",
+    "ru": "Оплату подтверждает только администратор.",
+    "en": "Only an administrator confirms payment."
+  },
+  "To‘langan davr ichida tarifni administrator almashtiradi.": {
+    "uz": "To‘langan davr ichida tarifni administrator almashtiradi.",
+    "ru": "В оплаченный период тариф меняет администратор.",
+    "en": "During a paid period the plan is changed by an administrator."
+  },
+  "Ko‘pi bilan 10 ta kamera kaliti.": {
+    "uz": "Ko‘pi bilan 10 ta kamera kaliti.",
+    "ru": "Не больше 10 ключей камер.",
+    "en": "At most 10 camera keys."
+  },
+  "TELEGRAM_BOT_TOKEN va TELEGRAM_WEBHOOK_SECRET kerak.": {
+    "uz": "TELEGRAM_BOT_TOKEN va TELEGRAM_WEBHOOK_SECRET kerak.",
+    "ru": "Нужны TELEGRAM_BOT_TOKEN и TELEGRAM_WEBHOOK_SECRET.",
+    "en": "TELEGRAM_BOT_TOKEN and TELEGRAM_WEBHOOK_SECRET are required."
+  },
+  "Telegram webhookni qabul qilmadi.": {
+    "uz": "Telegram webhookni qabul qilmadi.",
+    "ru": "Telegram не принял webhook.",
+    "en": "Telegram did not accept the webhook."
+  },
+  "Bron vaqtiga 2 soatdan ko‘p qoldi — mijoz o‘zi bepul bekor qila oladi.": {
+    "uz": "Bron vaqtiga 2 soatdan ko‘p qoldi — mijoz o‘zi bepul bekor qila oladi.",
+    "ru": "До брони больше 2 часов — гость может сам бесплатно отменить.",
+    "en": "More than 2 hours remain before the booking; the guest can cancel free of charge."
+  },
+  "Bron vaqti boshlangan — “Kelmadi” deb belgilang.": {
+    "uz": "Bron vaqti boshlangan — “Kelmadi” deb belgilang.",
+    "ru": "Время брони началось — отметьте «Не пришёл».",
+    "en": "The booking time has started; mark it as “No-show”."
+  },
+  "Kadr juda katta.": {
+    "uz": "Kadr juda katta.",
+    "ru": "Кадр слишком большой.",
+    "en": "The frame is too large."
+  },
+  "Kadr JPEG, PNG yoki WebP base64 bo‘lsin.": {
+    "uz": "Kadr JPEG, PNG yoki WebP base64 bo‘lsin.",
+    "ru": "Кадр должен быть JPEG, PNG или WebP в base64.",
+    "en": "The frame must be JPEG, PNG or WebP in base64."
+  },
+  "Bu kamera uchun stollar topilmadi.": {
+    "uz": "Bu kamera uchun stollar topilmadi.",
+    "ru": "Для этой камеры столы не найдены.",
+    "en": "No tables found for this camera."
+  },
+  "3D model yuklashga ruxsat yo‘q.": {
+    "uz": "3D model yuklashga ruxsat yo‘q.",
+    "ru": "Нет права загружать 3D-модели.",
+    "en": "You are not allowed to upload 3D models."
+  },
+  "Fayl saqlash xizmati ulanmagan.": {
+    "uz": "Fayl saqlash xizmati ulanmagan.",
+    "ru": "Хранилище файлов не подключено.",
+    "en": "File storage is not connected."
+  },
+  "3D model 15 MB dan kichik bo‘lsin.": {
+    "uz": "3D model 15 MB dan kichik bo‘lsin.",
+    "ru": "3D-модель должна быть меньше 15 МБ.",
+    "en": "The 3D model must be under 15 MB."
+  },
+  "Bu .glb (glTF 2.0 binary) fayl emas.": {
+    "uz": "Bu .glb (glTF 2.0 binary) fayl emas.",
+    "ru": "Это не файл .glb (glTF 2.0 binary).",
+    "en": "This is not a .glb (glTF 2.0 binary) file."
+  },
+  "3D model topilmadi.": {
+    "uz": "3D model topilmadi.",
+    "ru": "3D-модель не найдена.",
+    "en": "3D model not found."
+  },
+  "Rasm ochilmadi. Boshqa JPG, PNG yoki WebP tanlang.": {
+    "uz": "Rasm ochilmadi. Boshqa JPG, PNG yoki WebP tanlang.",
+    "ru": "Фото не открылось. Выберите другой JPG, PNG или WebP.",
+    "en": "The image did not open. Choose another JPG, PNG or WebP."
+  },
+  "Rasm saqlash xizmati hozir ishlamayapti. Birozdan keyin qayta urinib ko‘ring.": {
+    "uz": "Rasm saqlash xizmati hozir ishlamayapti. Birozdan keyin qayta urinib ko‘ring.",
+    "ru": "Хранилище фото сейчас не работает. Попробуйте чуть позже.",
+    "en": "Image storage is not working right now. Try again shortly."
+  },
+  "Hisob topilmadi.": {
+    "uz": "Hisob topilmadi.",
+    "ru": "Счёт не найден.",
+    "en": "Bill not found."
+  },
+  "Avval hisobni yoping.": {
+    "uz": "Avval hisobni yoping.",
+    "ru": "Сначала закройте счёт.",
+    "en": "Close the bill first."
+  },
+  "Bu restoran hozircha yetkazib bermaydi.": {
+    "uz": "Bu restoran hozircha yetkazib bermaydi.",
+    "ru": "Этот ресторан пока не доставляет.",
+    "en": "This restaurant does not deliver yet."
+  },
+  "Chek topilmadi.": {
+    "uz": "Chek topilmadi.",
+    "ru": "Чек не найден.",
+    "en": "Receipt not found."
+  },
+  "Bu shtrix-kod bazada yo‘q.": {
+    "uz": "Bu shtrix-kod bazada yo‘q.",
+    "ru": "Такого штрихкода нет в базе.",
+    "en": "This barcode is not in the database."
+  },
+  "Sotuv topilmadi.": {
+    "uz": "Sotuv topilmadi.",
+    "ru": "Продажа не найдена.",
+    "en": "Sale not found."
+  },
+  "Bu shtrix-kod boshqa mahsulotga biriktirilgan.": {
+    "uz": "Bu shtrix-kod boshqa mahsulotga biriktirilgan.",
+    "ru": "Этот штрихкод привязан к другому товару.",
+    "en": "This barcode is linked to another product."
+  },
+  "Mahsulot topilmadi.": {
+    "uz": "Mahsulot topilmadi.",
+    "ru": "Товар не найден.",
+    "en": "Product not found."
+  },
+  "Bitta restoranda 2000 tagacha mahsulot saqlanadi.": {
+    "uz": "Bitta restoranda 2000 tagacha mahsulot saqlanadi.",
+    "ru": "В одном ресторане хранится до 2000 товаров.",
+    "en": "A restaurant can store up to 2000 products."
+  },
+  "To‘lov turini tanlang.": {
+    "uz": "To‘lov turini tanlang.",
+    "ru": "Выберите способ оплаты.",
+    "en": "Choose a payment type."
+  },
+  "Onlayn to‘lov jarayonda — natijasini kuting.": {
+    "uz": "Onlayn to‘lov jarayonda — natijasini kuting.",
+    "ru": "Онлайн-оплата в процессе — дождитесь результата.",
+    "en": "Online payment is in progress; wait for the result."
+  },
+  "Sotuvni yakunlab bo‘lmadi: u to‘langan, bekor qilingan yoki omborda yetarli emas.": {
+    "uz": "Sotuvni yakunlab bo‘lmadi: u to‘langan, bekor qilingan yoki omborda yetarli emas.",
+    "ru": "Не удалось завершить продажу: она оплачена, отменена или на складе недостаточно товара.",
+    "en": "The sale could not be completed: it is paid, cancelled, or out of stock."
+  },
+  "Onlayn to‘lov jarayonda — bekor qilib bo‘lmaydi.": {
+    "uz": "Onlayn to‘lov jarayonda — bekor qilib bo‘lmaydi.",
+    "ru": "Онлайн-оплата в процессе — отменить нельзя.",
+    "en": "Online payment is in progress; it cannot be cancelled."
+  },
+  "Faqat to‘lanmagan sotuv bekor qilinadi.": {
+    "uz": "Faqat to‘lanmagan sotuv bekor qilinadi.",
+    "ru": "Отменить можно только неоплаченную продажу.",
+    "en": "Only an unpaid sale can be cancelled."
+  },
+  "Onlayn to‘lov Payme / Click kabineti orqali qaytariladi.": {
+    "uz": "Onlayn to‘lov Payme / Click kabineti orqali qaytariladi.",
+    "ru": "Онлайн-оплата возвращается через кабинет Payme / Click.",
+    "en": "Online payments are refunded in the Payme / Click cabinet."
+  },
+  "Faqat to‘langan sotuv qaytariladi.": {
+    "uz": "Faqat to‘langan sotuv qaytariladi.",
+    "ru": "Вернуть можно только оплаченную продажу.",
+    "en": "Only a paid sale can be refunded."
+  },
+  "Mijoz va kuryer uchun telefon raqami majburiy.": {
+    "uz": "Mijoz va kuryer uchun telefon raqami majburiy.",
+    "ru": "Для клиента и курьера номер телефона обязателен.",
+    "en": "A phone number is required for customers and couriers."
+  },
+  "Tug‘ilgan sana noto‘g‘ri.": {
+    "uz": "Tug‘ilgan sana noto‘g‘ri.",
+    "ru": "Неверная дата рождения.",
+    "en": "Invalid date of birth."
+  },
+  "Promokod topilmadi.": {
+    "uz": "Promokod topilmadi.",
+    "ru": "Промокод не найден.",
+    "en": "Promo code not found."
+  },
+  "Bunday promokod allaqachon bor.": {
+    "uz": "Bunday promokod allaqachon bor.",
+    "ru": "Такой промокод уже есть.",
+    "en": "This promo code already exists."
+  },
+  "Sharhni faqat shu restoranga tashrif buyurgan (QR chiptasi tekshirilgan) mijoz qoldira oladi.": {
+    "uz": "Sharhni faqat shu restoranga tashrif buyurgan (QR chiptasi tekshirilgan) mijoz qoldira oladi.",
+    "ru": "Отзыв может оставить только гость, посетивший этот ресторан (QR-билет проверен).",
+    "en": "Only a guest who visited this restaurant (QR pass checked) can leave a review."
+  },
+  "Zakaz o‘zgargan. Stolni qayta oching va tekshiring.": {
+    "uz": "Zakaz o‘zgargan. Stolni qayta oching va tekshiring.",
+    "ru": "Заказ изменился. Откройте стол заново и проверьте.",
+    "en": "The order has changed. Reopen the table and check it."
+  },
+  "Yopilgan chekni faqat restoran egasi bekor qiladi.": {
+    "uz": "Yopilgan chekni faqat restoran egasi bekor qiladi.",
+    "ru": "Закрытый чек может отменить только владелец ресторана.",
+    "en": "Only the restaurant owner can void a closed receipt."
+  },
+  "Yopilgan chekni o‘zgartirib bo‘lmaydi.": {
+    "uz": "Yopilgan chekni o‘zgartirib bo‘lmaydi.",
+    "ru": "Закрытый чек изменить нельзя.",
+    "en": "A closed receipt cannot be changed."
+  },
+  "Taomli hisobni faqat menejer yoki restoran egasi bekor qiladi.": {
+    "uz": "Taomli hisobni faqat menejer yoki restoran egasi bekor qiladi.",
+    "ru": "Счёт с блюдами может отменить только менеджер или владелец ресторана.",
+    "en": "Only a manager or the restaurant owner can cancel a bill with dishes."
+  },
+  "Stollar ro‘yxati noto‘g‘ri.": {
+    "uz": "Stollar ro‘yxati noto‘g‘ri.",
+    "ru": "Неверный список столов.",
+    "en": "Invalid table list."
+  },
+  "Stol bu restoranga tegishli emas.": {
+    "uz": "Stol bu restoranga tegishli emas.",
+    "ru": "Стол не относится к этому ресторану.",
+    "en": "The table does not belong to this restaurant."
+  },
+  "Stoldan ko‘rinish (panorama) faqat Premium tarifida.": {
+    "uz": "Stoldan ko‘rinish (panorama) faqat Premium tarifida.",
+    "ru": "Вид со стола (панорама) — только на тарифе Premium.",
+    "en": "The view from the table (panorama) is on the Premium plan only."
+  },
+  "Telegram bot tokeni sozlanmagan.": {
+    "uz": "Telegram bot tokeni sozlanmagan.",
+    "ru": "Токен Telegram-бота не настроен.",
+    "en": "The Telegram bot token is not set."
+  },
+  "Telegram menyu tugmasini qabul qilmadi. Keyinroq qayta urinib ko‘ring.": {
+    "uz": "Telegram menyu tugmasini qabul qilmadi. Keyinroq qayta urinib ko‘ring.",
+    "ru": "Telegram не принял кнопку меню. Попробуйте позже.",
+    "en": "Telegram did not accept the menu button. Try again later."
+  },
+  "Vaqt noto‘g‘ri.": {
+    "uz": "Vaqt noto‘g‘ri.",
+    "ru": "Неверное время.",
+    "en": "Invalid time."
+  },
+  "Navbatga yozilish uchun Telegram orqali kiring.": {
+    "uz": "Navbatga yozilish uchun Telegram orqali kiring.",
+    "ru": "Чтобы встать в очередь, войдите через Telegram.",
+    "en": "Sign in with Telegram to join the queue."
+  },
+  "Navbatga yozilish uchun akkauntingizga kiring.": {
+    "uz": "Navbatga yozilish uchun akkauntingizga kiring.",
+    "ru": "Чтобы встать в очередь, войдите в аккаунт.",
+    "en": "Sign in to join the queue."
+  },
+  "Stol hozir bo‘sh — uni bron qilishingiz mumkin.": {
+    "uz": "Stol hozir bo‘sh — uni bron qilishingiz mumkin.",
+    "ru": "Стол сейчас свободен — его можно забронировать.",
+    "en": "The table is free now; you can book it."
+  },
+  "Sanani to‘g‘ri tanlang.": {
+    "uz": "Sanani to‘g‘ri tanlang.",
+    "ru": "Выберите правильную дату.",
+    "en": "Choose a valid date."
+  },
+  "Vaqtni to‘g‘ri tanlang.": {
+    "uz": "Vaqtni to‘g‘ri tanlang.",
+    "ru": "Выберите правильное время.",
+    "en": "Choose a valid time."
+  },
+  "Tadbir turini tanlang.": {
+    "uz": "Tadbir turini tanlang.",
+    "ru": "Выберите тип мероприятия.",
+    "en": "Choose the event type."
+  },
+  "Byudjet noto‘g‘ri.": {
+    "uz": "Byudjet noto‘g‘ri.",
+    "ru": "Неверный бюджет.",
+    "en": "Invalid budget."
+  },
+  "Kamera kaliti yaroqsiz.": {
+    "uz": "Kamera kaliti yaroqsiz.",
+    "ru": "Ключ камеры недействителен.",
+    "en": "The camera key is invalid."
+  },
+  "Zonalar noto‘g‘ri.": {
+    "uz": "Zonalar noto‘g‘ri.",
+    "ru": "Неверные зоны.",
+    "en": "Invalid zones."
+  },
+  "Oqim manzili noto‘g‘ri.": {
+    "uz": "Oqim manzili noto‘g‘ri.",
+    "ru": "Неверный адрес потока.",
+    "en": "Invalid stream address."
+  },
+  "Oqim manzili https:// bilan boshlansin (login/parolsiz).": {
+    "uz": "Oqim manzili https:// bilan boshlansin (login/parolsiz).",
+    "ru": "Адрес потока должен начинаться с https:// (без логина и пароля).",
+    "en": "The stream address must start with https:// (no login or password)."
+  },
+  "Oshxona turini ro‘yxatdan tanlang (ko‘pi bilan 3 ta).": {
+    "uz": "Oshxona turini ro‘yxatdan tanlang (ko‘pi bilan 3 ta).",
+    "ru": "Выберите кухню из списка (не больше 3).",
+    "en": "Choose the cuisine from the list (at most 3)."
+  },
+  "Dekoratsiya nomi 2–60 belgi bo‘lsin.": {
+    "uz": "Dekoratsiya nomi 2–60 belgi bo‘lsin.",
+    "ru": "Название декора — 2–60 символов.",
+    "en": "The decoration name must be 2–60 characters."
+  },
+  "Dekoratsiya narxi 0 dan 20 000 000 so‘mgacha bo‘lsin.": {
+    "uz": "Dekoratsiya narxi 0 dan 20 000 000 so‘mgacha bo‘lsin.",
+    "ru": "Цена декора — от 0 до 20 000 000 сум.",
+    "en": "The decoration price must be 0 to 20 000 000 so'm."
+  },
+  "Dekoratsiya turi noto‘g‘ri.": {
+    "uz": "Dekoratsiya turi noto‘g‘ri.",
+    "ru": "Неверный тип декора.",
+    "en": "Invalid decoration type."
+  },
+  "Tayyorlash vaqti 0–72 soat bo‘lsin.": {
+    "uz": "Tayyorlash vaqti 0–72 soat bo‘lsin.",
+    "ru": "Время подготовки — 0–72 часа.",
+    "en": "Preparation time must be 0–72 hours."
+  },
+  "Dekoratsiyalar ro‘yxati noto‘g‘ri.": {
+    "uz": "Dekoratsiyalar ro‘yxati noto‘g‘ri.",
+    "ru": "Неверный список декора.",
+    "en": "Invalid decoration list."
+  },
+  "Tanlangan dekoratsiya endi mavjud emas. Sahifani yangilang.": {
+    "uz": "Tanlangan dekoratsiya endi mavjud emas. Sahifani yangilang.",
+    "ru": "Выбранного декора больше нет. Обновите страницу.",
+    "en": "The chosen decoration is no longer available. Refresh the page."
+  },
+  "Takroriy dekoratsiya.": {
+    "uz": "Takroriy dekoratsiya.",
+    "ru": "Повторяющийся декор.",
+    "en": "Duplicate decoration."
+  },
+  "Dekoratsiya soni 1–10 bo‘lsin.": {
+    "uz": "Dekoratsiya soni 1–10 bo‘lsin.",
+    "ru": "Количество декора — 1–10.",
+    "en": "Decoration quantity must be 1–10."
+  },
+  "3D model: “ .glb faylni yuklash” tugmasi bilan yuklang (saytning o‘z omboridagi havola bo‘lishi kerak).": {
+    "uz": "3D model: “ .glb faylni yuklash” tugmasi bilan yuklang (saytning o‘z omboridagi havola bo‘lishi kerak).",
+    "ru": "3D-модель: загрузите кнопкой «Загрузить файл .glb» (ссылка должна быть из хранилища сайта).",
+    "en": "3D model: upload it with the “Upload .glb file” button (the link must come from the site's own storage)."
+  },
+  "3D model bu restoranga tegishli emas.": {
+    "uz": "3D model bu restoranga tegishli emas.",
+    "ru": "3D-модель не относится к этому ресторану.",
+    "en": "The 3D model does not belong to this restaurant."
+  },
+  "Xabar Telegram orqali keladi — avval Telegram’ni ulang.": {
+    "uz": "Xabar Telegram orqali keladi — avval Telegram’ni ulang.",
+    "ru": "Сообщение приходит через Telegram — сначала подключите Telegram.",
+    "en": "The message comes through Telegram; connect Telegram first."
+  },
+  "Navbat to‘lgan. Boshqa vaqtni tanlang.": {
+    "uz": "Navbat to‘lgan. Boshqa vaqtni tanlang.",
+    "ru": "Очередь заполнена. Выберите другое время.",
+    "en": "The queue is full. Choose another time."
+  },
+  "Rasmni fayl sifatida yuklang.": {
+    "uz": "Rasmni fayl sifatida yuklang.",
+    "ru": "Загрузите фото файлом.",
+    "en": "Upload the image as a file."
+  },
+  "Mijoz Telegram’ga ulanmagan — bonusni og‘zaki ayting.": {
+    "uz": "Mijoz Telegram’ga ulanmagan — bonusni og‘zaki ayting.",
+    "ru": "Гость не подключён к Telegram — сообщите о бонусе устно.",
+    "en": "The guest is not on Telegram; tell them about the bonus in person."
+  },
+  "Telegram xabari yetkazilmadi. Bonusni og‘zaki ayting.": {
+    "uz": "Telegram xabari yetkazilmadi. Bonusni og‘zaki ayting.",
+    "ru": "Сообщение в Telegram не доставлено. Сообщите о бонусе устно.",
+    "en": "The Telegram message was not delivered. Tell the guest about the bonus in person."
+  },
+  "3D konfiguratsiya 2000 belgidan oshmasin.": {
+    "uz": "3D konfiguratsiya 2000 belgidan oshmasin.",
+    "ru": "3D-конфигурация не должна превышать 2000 символов.",
+    "en": "The 3D configuration must not exceed 2000 characters."
+  },
+  "Havola faqat https:// bilan boshlansin.": {
+    "uz": "Havola faqat https:// bilan boshlansin.",
+    "ru": "Ссылка должна начинаться только с https://.",
+    "en": "The link must start with https://."
+  },
+  "Zal elementlari 80 tadan oshmasin.": {
+    "uz": "Zal elementlari 80 tadan oshmasin.",
+    "ru": "Не больше 80 элементов зала.",
+    "en": "At most 80 hall elements."
+  },
+  "Zal elementi turi noto‘g‘ri.": {
+    "uz": "Zal elementi turi noto‘g‘ri.",
+    "ru": "Неверный тип элемента зала.",
+    "en": "Invalid hall element type."
+  },
+  "Xizmatni tanlang: 360° paket yoki 3D zal.": {
+    "uz": "Xizmatni tanlang: 360° paket yoki 3D zal.",
+    "ru": "Выберите услугу: пакет 360° или 3D-зал.",
+    "en": "Choose a service: the 360° package or the 3D hall."
+  },
+  "Arizangiz allaqachon qabul qilingan — mutaxassisimiz siz bilan bog‘lanadi.": {
+    "uz": "Arizangiz allaqachon qabul qilingan — mutaxassisimiz siz bilan bog‘lanadi.",
+    "ru": "Ваша заявка уже принята — специалист свяжется с вами.",
+    "en": "Your request has already been received; our specialist will contact you."
+  },
+  "Ariza topilmadi.": {
+    "uz": "Ariza topilmadi.",
+    "ru": "Заявка не найдена.",
+    "en": "Request not found."
+  },
+  "Zakaz ro‘yxati noto‘g‘ri.": {
+    "uz": "Zakaz ro‘yxati noto‘g‘ri.",
+    "ru": "Неверный список заказа.",
+    "en": "Invalid order list."
+  },
+  "Taom tanlanmagan.": {
+    "uz": "Taom tanlanmagan.",
+    "ru": "Блюдо не выбрано.",
+    "en": "No dish selected."
+  },
+  "Ayrim taomlar menyuda yo‘q yoki tugagan. Menyuni yangilang.": {
+    "uz": "Ayrim taomlar menyuda yo‘q yoki tugagan. Menyuni yangilang.",
+    "ru": "Некоторых блюд нет в меню или они закончились. Обновите меню.",
+    "en": "Some dishes are not on the menu or are sold out. Refresh the menu."
+  },
+  "Taom soni 1 dan 99 gacha bo‘lsin.": {
+    "uz": "Taom soni 1 dan 99 gacha bo‘lsin.",
+    "ru": "Количество блюда — от 1 до 99.",
+    "en": "Dish quantity must be 1 to 99."
+  },
+  "Xizmat haqi 0, 10 yoki 15% bo‘lishi mumkin.": {
+    "uz": "Xizmat haqi 0, 10 yoki 15% bo‘lishi mumkin.",
+    "ru": "Сервисный сбор может быть 0, 10 или 15%.",
+    "en": "The service charge can be 0, 10 or 15%."
+  },
+  "Bu stol zakazini boshqa xodim o‘zgartirdi. Stolni qayta oching.": {
+    "uz": "Bu stol zakazini boshqa xodim o‘zgartirdi. Stolni qayta oching.",
+    "ru": "Заказ этого стола изменил другой сотрудник. Откройте стол заново.",
+    "en": "Another staff member changed this table's order. Reopen the table."
+  },
+  "Zakazda kamida bitta taom bo‘lsin. Bo‘sh zakazni bekor qiling.": {
+    "uz": "Zakazda kamida bitta taom bo‘lsin. Bo‘sh zakazni bekor qiling.",
+    "ru": "В заказе должно быть хотя бы одно блюдо. Пустой заказ отмените.",
+    "en": "The order needs at least one dish. Cancel an empty order."
+  },
+  "Avval taom tanlang.": {
+    "uz": "Avval taom tanlang.",
+    "ru": "Сначала выберите блюдо.",
+    "en": "Choose a dish first."
+  },
+  "Bu stolda allaqachon ochiq zakaz bor. Stolni qayta oching.": {
+    "uz": "Bu stolda allaqachon ochiq zakaz bor. Stolni qayta oching.",
+    "ru": "На этом столе уже есть открытый заказ. Откройте стол заново.",
+    "en": "This table already has an open order. Reopen the table."
+  },
+  "Bu hisob allaqachon yopilgan.": {
+    "uz": "Bu hisob allaqachon yopilgan.",
+    "ru": "Этот счёт уже закрыт.",
+    "en": "This bill is already closed."
+  },
+  "Bo‘sh hisobni yopib bo‘lmaydi.": {
+    "uz": "Bo‘sh hisobni yopib bo‘lmaydi.",
+    "ru": "Пустой счёт закрыть нельзя.",
+    "en": "An empty bill cannot be closed."
+  },
+  "Profil turini tanlang.": {
+    "uz": "Profil turini tanlang.",
+    "ru": "Выберите тип профиля.",
+    "en": "Choose a profile type."
+  },
+  "Telegram bot sozlanmagan (TELEGRAM_BOT_USERNAME).": {
+    "uz": "Telegram bot sozlanmagan (TELEGRAM_BOT_USERNAME).",
+    "ru": "Telegram-бот не настроен (TELEGRAM_BOT_USERNAME).",
+    "en": "The Telegram bot is not set up (TELEGRAM_BOT_USERNAME)."
+  },
+  "Oshxona ekrani oshpaz, ofitsiant, menejer yoki egasi uchun.": {
+    "uz": "Oshxona ekrani oshpaz, ofitsiant, menejer yoki egasi uchun.",
+    "ru": "Экран кухни — для повара, официанта, менеджера или владельца.",
+    "en": "The kitchen screen is for chefs, waiters, managers and owners."
+  },
+  "Hisob faol emas.": {
+    "uz": "Hisob faol emas.",
+    "ru": "Счёт не активен.",
+    "en": "The bill is not active."
+  },
+  "Tayyorlash vaqti 5–120 daqiqa bo‘lsin.": {
+    "uz": "Tayyorlash vaqti 5–120 daqiqa bo‘lsin.",
+    "ru": "Время приготовления — 5–120 минут.",
+    "en": "Cooking time must be 5–120 minutes."
+  },
+  "Avval tayyorlashni boshlang.": {
+    "uz": "Avval tayyorlashni boshlang.",
+    "ru": "Сначала начните приготовление.",
+    "en": "Start cooking first."
+  },
+  "Mehmon ismi yoki belgisi 1–40 belgi bo‘lsin.": {
+    "uz": "Mehmon ismi yoki belgisi 1–40 belgi bo‘lsin.",
+    "ru": "Имя или метка гостя — 1–40 символов.",
+    "en": "The guest's name or label must be 1–40 characters."
+  },
+  "Mehmonlar soni 1 dan 30 gacha.": {
+    "uz": "Mehmonlar soni 1 dan 30 gacha.",
+    "ru": "Количество гостей — от 1 до 30.",
+    "en": "Guests: 1 to 30."
+  },
+  "Telefon: +998 va 9 ta raqam (ixtiyoriy).": {
+    "uz": "Telefon: +998 va 9 ta raqam (ixtiyoriy).",
+    "ru": "Телефон: +998 и 9 цифр (необязательно).",
+    "en": "Phone: +998 and 9 digits (optional)."
+  },
+  "Mijoz kelgan (QR orqali tasdiqlangan) — stolni bo‘shatib bo‘lmaydi.": {
+    "uz": "Mijoz kelgan (QR orqali tasdiqlangan) — stolni bo‘shatib bo‘lmaydi.",
+    "ru": "Гость пришёл (подтверждено по QR) — освободить стол нельзя.",
+    "en": "The guest has arrived (confirmed by QR); the table cannot be freed."
+  },
+  "Bu bron bo‘yicha hisob ochilgan — mijoz zalda.": {
+    "uz": "Bu bron bo‘yicha hisob ochilgan — mijoz zalda.",
+    "ru": "По этой брони открыт счёт — гость в зале.",
+    "en": "A bill is open for this booking; the guest is in the hall."
+  },
+  "Mijoz Call AI orqali kelishini tasdiqlagan. Baribir bo‘shatish uchun qayta tasdiqlang.": {
+    "uz": "Mijoz Call AI orqali kelishini tasdiqlagan. Baribir bo‘shatish uchun qayta tasdiqlang.",
+    "ru": "Гость подтвердил приход через Call AI. Чтобы всё равно освободить стол, подтвердите ещё раз.",
+    "en": "The guest confirmed through Call AI that they are coming. Confirm again to free the table anyway."
+  },
+  "Telefon, Telegram ID yoki email kiriting.": {
+    "uz": "Telefon, Telegram ID yoki email kiriting.",
+    "ru": "Введите телефон, Telegram ID или email.",
+    "en": "Enter a phone number, Telegram ID or email."
+  },
+  "Telefon (+998…), Telegram ID yoki email kiriting.": {
+    "uz": "Telefon (+998…), Telegram ID yoki email kiriting.",
+    "ru": "Введите телефон (+998…), Telegram ID или email.",
+    "en": "Enter a phone number (+998…), Telegram ID or email."
+  },
+  "Bu ma’lumot bilan akkaunt topilmadi. Egasi avval Telegram orqali saytga kirsin.": {
+    "uz": "Bu ma’lumot bilan akkaunt topilmadi. Egasi avval Telegram orqali saytga kirsin.",
+    "ru": "Аккаунт с такими данными не найден. Пусть владелец сначала войдёт на сайт через Telegram.",
+    "en": "No account with these details. The owner should first sign in to the site with Telegram."
+  },
+  "Bu akkaunt boshqa rolda (admin, kuryer yoki gulchi).": {
+    "uz": "Bu akkaunt boshqa rolda (admin, kuryer yoki gulchi).",
+    "ru": "Этот аккаунт в другой роли (админ, курьер или флорист).",
+    "en": "This account has another role (admin, courier or florist)."
+  },
+  "Rasm ochilmadi. Chekning JPG, PNG yoki WebP skrinshotini tanlang.": {
+    "uz": "Rasm ochilmadi. Chekning JPG, PNG yoki WebP skrinshotini tanlang.",
+    "ru": "Фото не открылось. Выберите скриншот чека в JPG, PNG или WebP.",
+    "en": "The image did not open. Choose a JPG, PNG or WebP screenshot of the receipt."
+  },
+  "Chek allaqachon yuborilgan — tekshirilmoqda.": {
+    "uz": "Chek allaqachon yuborilgan — tekshirilmoqda.",
+    "ru": "Чек уже отправлен — идёт проверка.",
+    "en": "The receipt was already sent and is being checked."
+  },
+  "Bu bron uchun to‘lov kutilmayapti.": {
+    "uz": "Bu bron uchun to‘lov kutilmayapti.",
+    "ru": "Для этой брони оплата не ожидается.",
+    "en": "No payment is expected for this booking."
+  },
+  "To‘lov vaqti tugadi — bron bekor qilindi. Qaytadan bron qiling.": {
+    "uz": "To‘lov vaqti tugadi — bron bekor qilindi. Qaytadan bron qiling.",
+    "ru": "Время оплаты истекло — бронь отменена. Забронируйте заново.",
+    "en": "The payment time is over and the booking was cancelled. Book again."
+  },
+  "To‘lov xabarini hozir yuborib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.": {
+    "uz": "To‘lov xabarini hozir yuborib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.",
+    "ru": "Сейчас не удалось отправить сообщение об оплате. Попробуйте чуть позже.",
+    "en": "The payment message could not be sent right now. Try again shortly."
+  },
+  "Karta to‘lovi hali ulanmagan.": {
+    "uz": "Karta to‘lovi hali ulanmagan.",
+    "ru": "Оплата картой пока не подключена.",
+    "en": "Card payment is not connected yet."
+  },
+  "Karta tasdiqlanmagan yoki avtomatik yechishga ruxsat bermaydi.": {
+    "uz": "Karta tasdiqlanmagan yoki avtomatik yechishga ruxsat bermaydi.",
+    "ru": "Карта не подтверждена или не разрешает автосписание.",
+    "en": "The card is not verified or does not allow automatic charges."
+  },
+  "Telefon raqam noto‘g‘ri: mamlakat kodi va to‘liq raqamni kiriting.": {
+    "uz": "Telefon raqam noto‘g‘ri: mamlakat kodi va to‘liq raqamni kiriting.",
+    "ru": "Неверный номер телефона: введите код страны и полный номер.",
+    "en": "Invalid phone number: enter the country code and the full number."
+  },
+  "Shtrix-kod yaratib bo‘lmadi. Qayta urinib ko‘ring.": {
+    "uz": "Shtrix-kod yaratib bo‘lmadi. Qayta urinib ko‘ring.",
+    "ru": "Не удалось создать штрихкод. Попробуйте снова.",
+    "en": "The barcode could not be created. Try again."
+  },
+  "Shtrix-kod 3–48 ta raqam yoki harfdan iborat bo‘lsin.": {
+    "uz": "Shtrix-kod 3–48 ta raqam yoki harfdan iborat bo‘lsin.",
+    "ru": "Штрихкод — 3–48 цифр или букв.",
+    "en": "A barcode must be 3–48 digits or letters."
+  },
+  "Chek bo‘sh.": {
+    "uz": "Chek bo‘sh.",
+    "ru": "Чек пуст.",
+    "en": "The receipt is empty."
+  },
+  "Mahsulot soni noto‘g‘ri.": {
+    "uz": "Mahsulot soni noto‘g‘ri.",
+    "ru": "Неверное количество товара.",
+    "en": "Invalid product quantity."
+  },
+  "Chekdagi ayrim mahsulotlar bazadan o‘chirilgan. Chekni yangilang.": {
+    "uz": "Chekdagi ayrim mahsulotlar bazadan o‘chirilgan. Chekni yangilang.",
+    "ru": "Некоторые товары из чека удалены из базы. Обновите чек.",
+    "en": "Some products on the receipt were removed from the database. Refresh the receipt."
+  },
+  "Chek summasi nol bo‘lishi mumkin emas.": {
+    "uz": "Chek summasi nol bo‘lishi mumkin emas.",
+    "ru": "Сумма чека не может быть нулевой.",
+    "en": "The receipt total cannot be zero."
+  },
+  "Olingan naqd pul chek summasidan kam.": {
+    "uz": "Olingan naqd pul chek summasidan kam.",
+    "ru": "Полученные наличные меньше суммы чека.",
+    "en": "The cash received is less than the receipt total."
+  },
+  "Omborda yetarli emas — sotuv bekor qilindi.": {
+    "uz": "Omborda yetarli emas — sotuv bekor qilindi.",
+    "ru": "На складе недостаточно — продажа отменена.",
+    "en": "Not enough in stock; the sale was cancelled."
+  },
+  "Promokod 3–20 belgi: lotin harflari, raqam, “-” yoki “_”.": {
+    "uz": "Promokod 3–20 belgi: lotin harflari, raqam, “-” yoki “_”.",
+    "ru": "Промокод — 3–20 символов: латинские буквы, цифры, «-» или «_».",
+    "en": "A promo code is 3–20 characters: Latin letters, digits, “-” or “_”."
+  },
+  "Foizli promokod uchun maksimal chegirma (1 000 – 10 000 000 so‘m) majburiy.": {
+    "uz": "Foizli promokod uchun maksimal chegirma (1 000 – 10 000 000 so‘m) majburiy.",
+    "ru": "Для процентного промокода обязательна максимальная скидка (1 000 – 10 000 000 сум).",
+    "en": "A percent promo code needs a maximum discount (1 000 – 10 000 000 so'm)."
+  },
+  "Minimal buyurtma summasi noto‘g‘ri.": {
+    "uz": "Minimal buyurtma summasi noto‘g‘ri.",
+    "ru": "Неверная минимальная сумма заказа.",
+    "en": "Invalid minimum order amount."
+  },
+  "Amal qilish muddati noto‘g‘ri.": {
+    "uz": "Amal qilish muddati noto‘g‘ri.",
+    "ru": "Неверный срок действия.",
+    "en": "Invalid validity period."
+  },
+  "Amal qilish muddati o‘tib ketgan.": {
+    "uz": "Amal qilish muddati o‘tib ketgan.",
+    "ru": "Срок действия уже прошёл.",
+    "en": "The validity period has already passed."
+  },
+  "Foydalanish chegarasi 0–1 000 000 bo‘lsin (0 — cheksiz).": {
+    "uz": "Foydalanish chegarasi 0–1 000 000 bo‘lsin (0 — cheksiz).",
+    "ru": "Лимит использований — 0–1 000 000 (0 — без ограничений).",
+    "en": "The usage limit must be 0–1 000 000 (0 means unlimited)."
+  },
+  "Byudjet 0 – 10 000 000 000 so‘m bo‘lsin (0 — cheksiz).": {
+    "uz": "Byudjet 0 – 10 000 000 000 so‘m bo‘lsin (0 — cheksiz).",
+    "ru": "Бюджет — 0 – 10 000 000 000 сум (0 — без ограничений).",
+    "en": "The budget must be 0 – 10 000 000 000 so'm (0 means unlimited)."
+  },
+  "Kamida bitta restoranni tanlang.": {
+    "uz": "Kamida bitta restoranni tanlang.",
+    "ru": "Выберите хотя бы один ресторан.",
+    "en": "Choose at least one restaurant."
+  },
+  "Promokod muddati tugagan.": {
+    "uz": "Promokod muddati tugagan.",
+    "ru": "Срок промокода истёк.",
+    "en": "The promo code has expired."
+  },
+  "Bu promokod ushbu restoranda amal qilmaydi.": {
+    "uz": "Bu promokod ushbu restoranda amal qilmaydi.",
+    "ru": "Этот промокод не действует в этом ресторане.",
+    "en": "This promo code is not valid at this restaurant."
+  },
+  "Promokod foydalanish chegarasiga yetgan.": {
+    "uz": "Promokod foydalanish chegarasiga yetgan.",
+    "ru": "Промокод достиг лимита использований.",
+    "en": "The promo code has reached its usage limit."
+  },
+  "Promokod byudjeti tugagan.": {
+    "uz": "Promokod byudjeti tugagan.",
+    "ru": "Бюджет промокода исчерпан.",
+    "en": "The promo code budget is used up."
+  },
+  "Siz bu promokoddan allaqachon foydalangansiz.": {
+    "uz": "Siz bu promokoddan allaqachon foydalangansiz.",
+    "ru": "Вы уже использовали этот промокод.",
+    "en": "You have already used this promo code."
+  },
+  "Bu promokod faqat birinchi buyurtma uchun.": {
+    "uz": "Bu promokod faqat birinchi buyurtma uchun.",
+    "ru": "Этот промокод только для первого заказа.",
+    "en": "This promo code is for the first order only."
+  },
+  "Sokin soatlar vaqtini to‘g‘ri tanlang.": {
+    "uz": "Sokin soatlar vaqtini to‘g‘ri tanlang.",
+    "ru": "Выберите правильное время тихих часов.",
+    "en": "Choose a valid time for quiet hours."
+  },
+  "Sokin soatlar chegirmasi 1–90% bo‘lsin.": {
+    "uz": "Sokin soatlar chegirmasi 1–90% bo‘lsin.",
+    "ru": "Скидка тихих часов — 1–90%.",
+    "en": "The quiet-hours discount must be 1–90%."
+  },
+  "Promokodlar onlayn buyurtmalar uchun. Bronda tug‘ilgan kun promokodi va Sokin soatlar ishlaydi.": {
+    "uz": "Promokodlar onlayn buyurtmalar uchun. Bronda tug‘ilgan kun promokodi va Sokin soatlar ishlaydi.",
+    "ru": "Промокоды — для онлайн-заказов. В бронях действуют промокод на день рождения и тихие часы.",
+    "en": "Promo codes are for online orders. Bookings use the birthday promo code and quiet hours."
+  },
+  "Click havolasi noto‘g‘ri.": {
+    "uz": "Click havolasi noto‘g‘ri.",
+    "ru": "Неверная ссылка Click.",
+    "en": "Invalid Click link."
+  },
+  "Click havolasi https://…click.uz bilan boshlanishi kerak (masalan https://my.click.uz/services/pay?service_id=…&merchant_id=…).": {
+    "uz": "Click havolasi https://…click.uz bilan boshlanishi kerak (masalan https://my.click.uz/services/pay?service_id=…&merchant_id=…).",
+    "ru": "Ссылка Click должна начинаться с https://…click.uz (например https://my.click.uz/services/pay?service_id=…&merchant_id=…).",
+    "en": "The Click link must start with https://…click.uz (for example https://my.click.uz/services/pay?service_id=…&merchant_id=…)."
+  },
+  "Karta raqami 16 ta raqam bo‘lishi kerak.": {
+    "uz": "Karta raqami 16 ta raqam bo‘lishi kerak.",
+    "ru": "Номер карты должен состоять из 16 цифр.",
+    "en": "The card number must have 16 digits."
+  },
+  "Karta egasining ismini kiriting.": {
+    "uz": "Karta egasining ismini kiriting.",
+    "ru": "Введите имя владельца карты.",
+    "en": "Enter the cardholder's name."
+  },
+  "Telefon raqami yoki Telegram ID kiriting.": {
+    "uz": "Telefon raqami yoki Telegram ID kiriting.",
+    "ru": "Введите номер телефона или Telegram ID.",
+    "en": "Enter a phone number or Telegram ID."
+  },
+  "Telegram @username bo‘yicha qidirib bo‘lmaydi: telefon raqami yoki Telegram ID kiriting, yoki taklif havolasini yuboring.": {
+    "uz": "Telegram @username bo‘yicha qidirib bo‘lmaydi: telefon raqami yoki Telegram ID kiriting, yoki taklif havolasini yuboring.",
+    "ru": "По Telegram @username искать нельзя: введите номер телефона или Telegram ID либо отправьте ссылку-приглашение.",
+    "en": "You cannot search by Telegram @username: enter a phone number or Telegram ID, or send an invite link."
+  },
+  "Telefon raqami (+998…) yoki Telegram ID kiriting.": {
+    "uz": "Telefon raqami (+998…) yoki Telegram ID kiriting.",
+    "ru": "Введите номер телефона (+998…) или Telegram ID.",
+    "en": "Enter a phone number (+998…) or Telegram ID."
+  },
+  "Stop-list faqat egasi, menejer yoki oshpaz uchun.": {
+    "uz": "Stop-list faqat egasi, menejer yoki oshpaz uchun.",
+    "ru": "Стоп-лист — только для владельца, менеджера или повара.",
+    "en": "The stop list is for owners, managers and chefs only."
+  },
+  "Telegram orqali kirish hozircha yoqilmagan.": {
+    "uz": "Telegram orqali kirish hozircha yoqilmagan.",
+    "ru": "Вход через Telegram пока не включён.",
+    "en": "Telegram sign-in is not enabled yet."
+  },
+  "So‘rov eskirgan. “Telegram orqali kirish”ni qayta bosing.": {
+    "uz": "So‘rov eskirgan. “Telegram orqali kirish”ni qayta bosing.",
+    "ru": "Запрос устарел. Нажмите «Войти через Telegram» ещё раз.",
+    "en": "The request has expired. Tap “Sign in with Telegram” again."
+  },
+  "So‘rov allaqachon ishlatilgan.": {
+    "uz": "So‘rov allaqachon ishlatilgan.",
+    "ru": "Запрос уже использован.",
+    "en": "The request has already been used."
+  },
+  "Bu qurilma eslab qolinmagan. Telegram orqali kiring.": {
+    "uz": "Bu qurilma eslab qolinmagan. Telegram orqali kiring.",
+    "ru": "Это устройство не запомнено. Войдите через Telegram.",
+    "en": "This device is not remembered. Sign in with Telegram."
+  },
+  "Qurilma kaliti eskirgan. Telegram orqali qayta kiring.": {
+    "uz": "Qurilma kaliti eskirgan. Telegram orqali qayta kiring.",
+    "ru": "Ключ устройства устарел. Войдите через Telegram снова.",
+    "en": "The device key has expired. Sign in with Telegram again."
+  },
+  "Telegram Mini App hozircha yoqilmagan.": {
+    "uz": "Telegram Mini App hozircha yoqilmagan.",
+    "ru": "Telegram Mini App пока не включён.",
+    "en": "The Telegram Mini App is not enabled yet."
+  },
+  "Telegram ma’lumotlari tasdiqlanmadi. Mini App’ni qayta oching.": {
+    "uz": "Telegram ma’lumotlari tasdiqlanmadi. Mini App’ni qayta oching.",
+    "ru": "Данные Telegram не подтвердились. Откройте Mini App заново.",
+    "en": "The Telegram data could not be verified. Reopen the Mini App."
+  },
+  "Administrator akkaunti Mini App orqali faqat ulangan Telegram’dan kira oladi.": {
+    "uz": "Administrator akkaunti Mini App orqali faqat ulangan Telegram’dan kira oladi.",
+    "ru": "Аккаунт администратора может войти через Mini App только из привязанного Telegram.",
+    "en": "An administrator account can sign in to the Mini App only from its linked Telegram."
+  },
+  "Avval Telegram Mini App orqali kiring.": {
+    "uz": "Avval Telegram Mini App orqali kiring.",
+    "ru": "Сначала войдите через Telegram Mini App.",
+    "en": "Sign in through the Telegram Mini App first."
+  },
+  "Summani kiriting: 1 000 dan 100 000 000 so‘mgacha.": {
+    "uz": "Summani kiriting: 1 000 dan 100 000 000 so‘mgacha.",
+    "ru": "Введите сумму: от 1 000 до 100 000 000 сум.",
+    "en": "Enter an amount from 1 000 to 100 000 000 so'm."
+  },
+  "Bu stolda ochiq hisob bor. Uni \"Ochiq stollar\"dan yoping yoki taom qo‘shing.": {
+    "uz": "Bu stolda ochiq hisob bor. Uni \"Ochiq stollar\"dan yoping yoki taom qo‘shing.",
+    "ru": "На этом столе есть открытый счёт. Закройте его в «Открытых столах» или добавьте блюдо.",
+    "en": "This table has an open bill. Close it in “Open tables” or add a dish."
+  },
+  "Stolsiz zakaz darhol yopiladi: \"Darhol yopish va to‘lov\"ni bosing.": {
+    "uz": "Stolsiz zakaz darhol yopiladi: \"Darhol yopish va to‘lov\"ni bosing.",
+    "ru": "Заказ без стола закрывается сразу: нажмите «Закрыть сразу и оплатить».",
+    "en": "An order without a table closes at once: tap “Close now and pay”."
+  },
+  "Faqat yopilgan chekni bekor qilish mumkin.": {
+    "uz": "Faqat yopilgan chekni bekor qilish mumkin.",
+    "ru": "Отменить можно только закрытый чек.",
+    "en": "Only a closed receipt can be voided."
+  },
+  "Bekor qilish sababini yozing.": {
+    "uz": "Bekor qilish sababini yozing.",
+    "ru": "Укажите причину отмены.",
+    "en": "Write the reason for voiding."
+  },
+  "Chek allaqachon bekor qilingan.": {
+    "uz": "Chek allaqachon bekor qilingan.",
+    "ru": "Чек уже отменён.",
+    "en": "The receipt is already voided."
   }
 }

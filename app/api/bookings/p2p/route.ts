@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { identity } from '../../../access';
 import { ApiError, json, failure, sameOrigin, throttle } from '../../../http';
-import { submitReceipt, p2pState, paymentInfo } from '../../../p2p';
+import { submitReceipt, p2pState, paymentInfo, payHelp } from '../../../p2p';
 import { restaurantAccess } from '../../../staff';
 import { getMedia } from '../../../media-store';
 export const dynamic = 'force-dynamic';
@@ -47,7 +47,7 @@ export async function GET(request: Request) {
     const b = await ownWaiting(id, u.userId);
     const s = await p2pState(id);
     if (!s) throw new ApiError(404, 'To‘lov kutilayotgan bron topilmadi.');
-    return json({ ...paymentInfo(s), status: b.deposit_status });
+    return json({ ...paymentInfo(s), help: await payHelp(id), status: b.deposit_status });
   } catch (e) {
     return failure(e);
   }

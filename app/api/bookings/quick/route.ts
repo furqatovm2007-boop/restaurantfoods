@@ -3,7 +3,7 @@ import { identity } from '../../../access';
 import { ApiError, json, failure, body, text, integer, phone, throttle, clientIp } from '../../../http';
 import { intlPhone } from '../../../phone-codes';
 import { banned, restricted, guestKeys, BAN_MESSAGE, STRIKE_MESSAGE } from '../../../guest-policy';
-import { p2pEnabled, startP2P } from '../../../p2p';
+import { p2pEnabled, startP2P, payHelp } from '../../../p2p';
 import { DEPOSIT_MIN } from '../../../deposits';
 import { addGroupTables, GROUP_MAX_TABLES } from '../../../table-group';
 import { interval, minutes, endMinuteSQL } from '../../../table-rules';
@@ -156,7 +156,7 @@ export async function POST(request: Request) {
     } else if (userId.startsWith('guest:')) {
       await env.DB!.prepare('UPDATE accounts SET name=?,contact_phone=? WHERE id=?').bind(name, contact, userId).run();
     }
-    if (await otherHold(restaurantId, tablesAll, date, start, end, userId)) throw new ApiError(409, 'Bu stolni hozirgina boshqa mijoz tanladi. Boshqa stol tanlang.');
+    if (await otherHold(restaurantId, tablesAll, date, start, end, userId)) throw new ApiError(409, 'Bu stol ayni vaqtda boshqa mehmon tomonidan band qilindi. Boshqa stol yoki vaqtni tanlang.');
     if (seatedWindow(date, slot) && (await env.DB!.prepare("SELECT 1 FROM table_live_status WHERE restaurant_id=? AND table_number IN (SELECT value FROM json_each(?)) AND status='occupied' AND updated_at>=strftime('%Y-%m-%dT%H:%M:%fZ','now','-20 minutes')").bind(restaurantId, JSON.stringify(tablesAll)).first())) throw new ApiError(409, SEATED_MESSAGE);
     // An open hall bill ("+ Offline zakaz" / the cash desk) keeps the table Band however long the guests stay.
     if (seatedWindow(date, slot) && (await openOnTables(restaurantId, tablesAll.map(Number)))) throw new ApiError(409, SEATED_MESSAGE);
@@ -166,7 +166,7 @@ export async function POST(request: Request) {
     )
       .bind(id, restaurantId, userId, date, slot, endSlot, tableNumber, guests, contact, amount ? 'pending' : 'confirmed', new Date().toISOString(), JSON.stringify(preorder.items), preorder.total, amount ? 'p2p_wait' : 'not_required', general ? general.code : null, discount, discountReason, discountAmount, discountMin, restaurantId, date, tableNumber, tableNumber, end, start)
       .run();
-    if (!result.meta.changes) throw new ApiError(409, 'Bu stol tanlangan vaqtda band. Boshqa vaqt yoki stol tanlang.');
+    if (!result.meta.changes) throw new ApiError(409, 'Bu stol ayni vaqtda boshqa mehmon tomonidan band qilindi. Boshqa stol yoki vaqtni tanlang.');
     if (extras.length) {
       const group = await addGroupTables({ id, restaurantId, userId, date, slot, endSlot, guests, phone: contact, status: amount ? 'pending' : 'confirmed', createdAt: new Date().toISOString() }, extras, [{ number: tableNumber, seats: Number(table.seats) || 0 }, ...extras]);
       if (!group) throw new ApiError(409, 'Tanlangan stollardan biri shu vaqtda band bo‘lib qoldi. Zalni yangilab, boshqa stol tanlang.');
@@ -182,7 +182,7 @@ export async function POST(request: Request) {
     const telegramLink = bot ? `https://t.me/${bot}?start=book_${id}` : '';
     if (amount) {
       // Held for the transfer: the restaurant hears about it only after the receipt is approved.
-      const payment = await startP2P(id, amount, minDeposit, Date.now(), restaurantId);
+      const payment = { ...(await startP2P(id, amount, minDeposit, Date.now(), restaurantId)), help: await payHelp(id) };
       return json({ ok: true, demo: false, id, status: 'pending', passCode: code, passPayload: code ? PASS_PREFIX + code : '', notified: false, telegramLink, payment, restricted: strike ? STRIKE_MESSAGE + ' Oldindan to‘lov bilan bron qilishingiz mumkin.' : '', ...summary }, 201);
     }
     // No prepayment: the booking is confirmed at once (4-step wizard, step 4 = the receipt and QR). The restaurant

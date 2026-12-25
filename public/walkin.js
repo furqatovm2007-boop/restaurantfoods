@@ -17,7 +17,7 @@
   'use strict';
   const L = {
     uz: {
-      add: '+ Offline zakaz', title: 'Offline zakaz', close: 'Yopish', back: 'Orqaga', tabMenu: 'Menyudan tanlash', tabQuick: 'Tezkor summa', noTable: 'Stolsiz / Olib ketish', table: (n) => `Stol ${n}`, busy: 'Band', reserved: (t) => `Bron ${t}`, free: 'Bo‘sh',
+      add: '+ Offline zakaz', title: 'Offline zakaz', close: 'Yopish', back: 'Orqaga', tabMenu: 'Menyudan tanlash', tabQuick: 'Tezkor summa', noTable: 'Stolsiz / Olib ketish', table: (n) => `Stol ${n}`, busy: 'Band', reserved: (t) => `Bron ${t}`, soonWarn: (t, m) => (m > 0 ? `Diqqat: bu stolga soat ${t} da onlayn bron bor (${m} daqiqadan keyin).` : `Diqqat: bu stolning ${t} dagi onlayn broni boshlangan, mehmon hali kelmagan.`), soonAsk: (t) => `Bu stolga soat ${t} da onlayn bron bor. Shunga qaramay mehmonni shu stolga o‘tqazasizmi?`, free: 'Bo‘sh',
       search: 'Taom qidirish', all: 'Hammasi', kds: 'Oshxonaga yuborish (KDS)', open: 'Stolni ochish', payNow: 'Darhol yopish va to‘lov', items: (n) => `${n} ta taom`, empty: 'Taom tanlang', total: 'Jami', service: (p) => `Xizmat haqi ${p}%`,
       amount: 'Jami summa (so‘m)', pay: 'To‘lov turi', cash: 'Naqd', card: 'Karta', transfer: 'O‘tkazma', payme: 'Payme', click: 'Click', note: 'Izoh', notePh: 'Ixtiyoriy: masalan, 2 kishi, choy', save: 'Kassaga saqlash', tableOpt: 'Stol (ixtiyoriy)',
       openT: 'Ochiq stollar', openNone: 'Hozir ochiq stol yo‘q.', addDish: '+ Taom qo‘shish', bill: 'Hisobni yopish', since: (m) => (m < 60 ? `${m} daq` : `${Math.floor(m / 60)} soat ${m % 60} daq`), by: 'Ochgan',
@@ -26,7 +26,7 @@
       quick: 'Tezkor summa', walkin: 'Offline', booking: 'Bron', badAmount: 'Summani kiriting: kamida 1 000 so‘m.', noMenu: 'Menyu bo‘sh. Avval menyuga taom qo‘shing.', nothing: 'Hech narsa topilmadi.', loading: 'Yuklanmoqda…', soon: 'bron yaqin',
     },
     ru: {
-      add: '+ Офлайн заказ', title: 'Офлайн заказ', close: 'Закрыть', back: 'Назад', tabMenu: 'Из меню', tabQuick: 'Быстрая сумма', noTable: 'Без стола / С собой', table: (n) => `Стол ${n}`, busy: 'Занят', reserved: (t) => `Бронь ${t}`, free: 'Свободен',
+      add: '+ Офлайн заказ', title: 'Офлайн заказ', close: 'Закрыть', back: 'Назад', tabMenu: 'Из меню', tabQuick: 'Быстрая сумма', noTable: 'Без стола / С собой', table: (n) => `Стол ${n}`, busy: 'Занят', reserved: (t) => `Бронь ${t}`, soonWarn: (t, m) => (m > 0 ? `Внимание: на этот стол есть онлайн-бронь на ${t} (через ${m} мин).` : `Внимание: онлайн-бронь на ${t} уже началась, гость ещё не пришёл.`), soonAsk: (t) => `На этот стол есть онлайн-бронь на ${t}. Всё равно посадить гостя за этот стол?`, free: 'Свободен',
       search: 'Поиск блюда', all: 'Все', kds: 'Отправить на кухню (KDS)', open: 'Открыть стол', payNow: 'Сразу закрыть и оплатить', items: (n) => `блюд: ${n}`, empty: 'Выберите блюда', total: 'Итого', service: (p) => `Обслуживание ${p}%`,
       amount: 'Итоговая сумма (сум)', pay: 'Способ оплаты', cash: 'Наличные', card: 'Карта', transfer: 'Перевод', payme: 'Payme', click: 'Click', note: 'Комментарий', notePh: 'Необязательно: например, 2 гостя, чай', save: 'Сохранить в кассу', tableOpt: 'Стол (необязательно)',
       openT: 'Открытые столы', openNone: 'Сейчас открытых столов нет.', addDish: '+ Добавить блюдо', bill: 'Закрыть счёт', since: (m) => (m < 60 ? `${m} мин` : `${Math.floor(m / 60)} ч ${m % 60} мин`), by: 'Открыл',
@@ -35,7 +35,7 @@
       quick: 'Быстрая сумма', walkin: 'Офлайн', booking: 'Бронь', badAmount: 'Введите сумму: не меньше 1 000 сум.', noMenu: 'Меню пустое. Сначала добавьте блюда.', nothing: 'Ничего не найдено.', loading: 'Загрузка…', soon: 'скоро бронь',
     },
     en: {
-      add: '+ Walk-in Order', title: 'Walk-in order', close: 'Close', back: 'Back', tabMenu: 'From the menu', tabQuick: 'Quick amount', noTable: 'No table / Takeaway', table: (n) => `Table ${n}`, busy: 'Busy', reserved: (t) => `Booked ${t}`, free: 'Free',
+      add: '+ Walk-in Order', title: 'Walk-in order', close: 'Close', back: 'Back', tabMenu: 'From the menu', tabQuick: 'Quick amount', noTable: 'No table / Takeaway', table: (n) => `Table ${n}`, busy: 'Busy', reserved: (t) => `Booked ${t}`, soonWarn: (t, m) => (m > 0 ? `Heads up: this table has an online booking at ${t} (in ${m} min).` : `Heads up: the ${t} online booking for this table has started; the guest has not arrived yet.`), soonAsk: (t) => `This table has an online booking at ${t}. Seat the walk-in guest here anyway?`, free: 'Free',
       search: 'Search dishes', all: 'All', kds: 'Send to kitchen (KDS)', open: 'Open table', payNow: 'Close and pay now', items: (n) => `${n} items`, empty: 'Pick dishes', total: 'Total', service: (p) => `Service ${p}%`,
       amount: 'Total amount (UZS)', pay: 'Payment', cash: 'Cash', card: 'Card', transfer: 'Transfer', payme: 'Payme', click: 'Click', note: 'Note', notePh: 'Optional: e.g. 2 guests, tea', save: 'Save to till', tableOpt: 'Table (optional)',
       openT: 'Open tables', openNone: 'No open tables right now.', addDish: '+ Add dishes', bill: 'Close the bill', since: (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`), by: 'Opened by',
@@ -171,11 +171,24 @@
       const sub = t.status === 'busy' ? w('busy') : t.status === 'reserved' && t.booking ? w('reserved')(t.booking.slot) : w('free');
       return `<button type="button" class="wk-table ${t.status}${st.table === t.number ? ' on' : ''}" data-wk-table="${t.number}" ${bad ? 'disabled aria-disabled="true"' : ''} aria-pressed="${st.table === t.number}"><b>${t.vip ? 'VIP ' : ''}${t.number}</b><small>${esc(sub)}</small></button>`;
     };
+    // An online booking on the chosen table within the next 60 minutes (or started, guest not here yet).
+    const soonOf = (n) => {
+      const b = n ? data.tables.find((t) => t.number === n)?.booking : null;
+      return b && !b.checkedIn && b.startsIn <= 60 ? b : null;
+    };
+    const soonNote = () => {
+      const b = soonOf(st.table);
+      return b ? `<p class="wk-warn" role="alert">${esc(w('soonWarn')(b.slot, Math.max(0, Math.round(b.startsIn))))}</p>` : '';
+    };
+    const okToSeat = () => {
+      const b = soonOf(st.table);
+      return !b || window.confirm(w('soonAsk')(b.slot));
+    };
     function draw() {
       const s = sum();
       const tabs = addTo ? '' : `<div class="wk-tabs" role="tablist"><button type="button" role="tab" aria-selected="${st.tab === 'menu'}" data-wk-tab="menu">${esc(w('tabMenu'))}</button><button type="button" role="tab" aria-selected="${st.tab === 'quick'}" data-wk-tab="quick">${esc(w('tabQuick'))}</button></div>`;
       if (st.tab === 'quick') {
-        body.innerHTML = `${tabs}<div class="wk-form"><label class="wk-field"><span>${esc(w('tableOpt'))}</span><select data-wk-qtable><option value="0">${esc(w('noTable'))}</option>${data.tables.filter((t) => t.status !== 'busy').map((t) => `<option value="${t.number}" ${st.table === t.number ? 'selected' : ''}>${esc(tName(t.number))}</option>`).join('')}</select></label>
+        body.innerHTML = `${tabs}<div class="wk-form"><label class="wk-field"><span>${esc(w('tableOpt'))}</span><select data-wk-qtable><option value="0">${esc(w('noTable'))}</option>${data.tables.filter((t) => t.status !== 'busy').map((t) => `<option value="${t.number}" ${st.table === t.number ? 'selected' : ''}>${esc(tName(t.number))}</option>`).join('')}</select></label>${soonNote()}
 <label class="wk-field"><span>${esc(w('amount'))}</span><input class="wk-amount" data-wk-amount inputmode="numeric" autocomplete="off" placeholder="245 000" value="${st.amount ? num(st.amount) : ''}"></label>
 <div class="wk-field"><span>${esc(w('pay'))}</span>${payPills('wk-qpay', st.pay)}</div>
 <label class="wk-field"><span>${esc(w('note'))}</span><textarea data-wk-note rows="2" maxlength="200" placeholder="${esc(w('notePh'))}">${esc(st.note || '')}</textarea></label></div>
@@ -186,7 +199,10 @@
           st.amount = Number(digits(amt.value)) || 0;
           amt.value = st.amount ? num(st.amount) : '';
         };
-        body.querySelector('[data-wk-qtable]').onchange = (e) => (st.table = Number(e.target.value) || 0);
+        body.querySelector('[data-wk-qtable]').onchange = (e) => {
+          st.table = Number(e.target.value) || 0;
+          draw();
+        };
         body.querySelectorAll('input[name="wk-qpay"]').forEach((r) => (r.onchange = () => (st.pay = r.value)));
         body.querySelector('[data-wk-note]').oninput = (e) => (st.note = e.target.value);
         body.querySelector('[data-wk-quick]').onclick = (e) => submitQuick(e.currentTarget);
@@ -207,7 +223,7 @@
       const q = st.q.trim().toLowerCase();
       const shown = menu.filter((m) => (!st.cat || m.category === st.cat) && (!q || String(m.name).toLowerCase().includes(q)));
       body.innerHTML = `${tabs}${addTo ? '' : `<div class="wk-tables" role="group" aria-label="${esc(w('tableOpt'))}"><button type="button" class="wk-table none${st.table === 0 ? ' on' : ''}" data-wk-table="0" aria-pressed="${st.table === 0}"><b>${esc(w('noTable'))}</b></button>${data.tables.map(tableChip).join('')}</div>`}
-<div class="wk-find"><input type="search" data-wk-q placeholder="${esc(w('search'))}" value="${esc(st.q)}" aria-label="${esc(w('search'))}"></div>
+${addTo ? '' : soonNote()}<div class="wk-find"><input type="search" data-wk-q placeholder="${esc(w('search'))}" value="${esc(st.q)}" aria-label="${esc(w('search'))}"></div>
 ${cats.length > 1 ? `<div class="wk-cats"><button type="button" class="${st.cat ? '' : 'on'}" data-wk-cat="">${esc(w('all'))}</button>${cats.map((c) => `<button type="button" class="${st.cat === c ? 'on' : ''}" data-wk-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
 <ul class="wk-menu">${menu.length ? (shown.length ? shown.map((m) => {
         const n = st.cart.get(m.id)?.qty || 0;
@@ -277,6 +293,7 @@ ${cats.length > 1 ? `<div class="wk-cats"><button type="button" class="${st.cat 
       }
     }
     function submitMenu(mode, btn) {
+      if (mode !== 'add' && !okToSeat()) return;
       return run(btn, async () => {
         const base = { restaurantId, items: items(), servicePercent: fee };
         let out;
@@ -288,6 +305,7 @@ ${cats.length > 1 ? `<div class="wk-cats"><button type="button" class="${st.cat 
     }
     function submitQuick(btn) {
       if (!(st.amount >= 1000)) return toast(w('badAmount'));
+      if (!okToSeat()) return;
       return run(btn, async () => {
         const out = await api('/api/table-orders', 'POST', { restaurantId, action: 'walkin_now', table: st.table, manualTotal: st.amount, payment: st.pay, note: st.note || '', kds: false });
         done(out.order, w('saved'));

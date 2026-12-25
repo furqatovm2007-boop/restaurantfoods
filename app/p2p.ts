@@ -124,6 +124,18 @@ export const paymentInfo = (s: P2PState) => {
   return { card: c.card, holder: c.holder, clickPayUrl: s.clickPayUrl || '', payee: s.payee || 'central', amount: totalOf(s), total: totalOf(s), minDeposit: minDepositOf(s), until: new Date(s.until).toISOString() };
 };
 
+/**
+ * The payment screen's safety net: the restaurant's phone (tel:) and the support Telegram (SUPPORT_TELEGRAM,
+ * else the bot), so a guest who paid near the 20-minute cutoff can reach someone at once.
+ */
+export async function payHelp(bookingId: string) {
+  const r = await env.DB!.prepare('SELECT r.phone FROM bookings b JOIN restaurants r ON r.id=b.restaurant_id WHERE b.id=?').bind(bookingId).first<{ phone: string | null }>().catch(() => null);
+  const e = env as unknown as { SUPPORT_TELEGRAM?: string; TELEGRAM_BOT_USERNAME?: string };
+  const user = String(e.SUPPORT_TELEGRAM || e.TELEGRAM_BOT_USERNAME || '').trim().replace(/^@/, '');
+  const phone = String(r?.phone || '').replace(/[^\d+]/g, '');
+  return { phone: phone.length >= 7 ? phone : '', support: /^[A-Za-z0-9_]{4,32}$/.test(user) ? 'https://t.me/' + user : '' };
+}
+
 const money = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const hhmm = (ms: number) => new Date(ms + 5 * 3600000).toISOString().slice(11, 16);
 function dishes(raw: string | null | undefined) {

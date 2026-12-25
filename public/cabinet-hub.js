@@ -312,7 +312,7 @@
             .map((r) => {
               const p = r.plan_state,
                 u = until(p);
-              return `<article class="cab-item" data-rid="${h(r.id)}"><div class="cab-item-top"><div><b>${h(r.name)}</b><small>${h(c('until'))}: ${u ? h(new Date(u).toLocaleDateString()) + (p.daysLeft < 3650 ? ` · ${p.daysLeft} ${h(c('days'))}` : '') : '—'}</small></div><span class="cab-st pl-${h(p?.status || 'none')}">${h(planText(p))}</span></div>
+              return `<article class="cab-item" data-rid="${h(r.id)}"><div class="cab-item-top"><div><b>${h(r.name)}</b><small>${h(c('until'))}: ${u ? h(new Date(u).toLocaleDateString('ru-RU', { timeZone: 'Asia/Tashkent' })) + (p.daysLeft < 3650 ? ` · ${p.daysLeft} ${h(c('days'))}` : '') : '—'}</small></div><span class="cab-st pl-${h(p?.status || 'none')}">${h(planText(p))}</span></div>
 <form class="cab-plan form" data-plan><label>${h(c('plan'))}<select name="plan">${ids.map((id) => `<option value="${id}" ${p?.plan === id ? 'selected' : ''}>${h(id[0].toUpperCase() + id.slice(1))} — ${money(data.plans[id].price)} ${h(c('perMonth'))}</option>`).join('')}</select></label><label>${h(c('months'))}<input name="months" type="number" min="1" max="24" value="1"></label><div class="row-actions"><button type="button" class="quiet" data-plan-save>${h(c('setPlan'))}</button><button type="button" class="primary" data-plan-paid>${h(c('confirm'))}</button></div></form></article>`;
             })
             .join('')
