@@ -105,7 +105,9 @@
         result.querySelector('[data-arrived]').onclick = async (e) => {
           e.currentTarget.disabled = true;
           try {
-            await post({ code, confirm: true });
+            const done = await post({ code, confirm: true });
+            // Open hall maps (staff tables grid, the 2D / 3D booking map) reload at once instead of waiting for their poll.
+            window.dispatchEvent(new CustomEvent('rf:tables-changed', { detail: { restaurantId: done.booking?.restaurantId || '', table: done.booking?.table ?? null } }));
             result.querySelector('.rf-scan-card').insertAdjacentHTML('beforeend', '<p class="rf-scan-ok">' + esc(w.ok) + '</p>');
           } catch (err) {
             result.insertAdjacentHTML('beforeend', '<p class="notice">' + esc(err.message) + '</p>');

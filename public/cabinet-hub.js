@@ -771,6 +771,15 @@ ${r ? `<div class="own-status"><span class="cab-st st-${h(r.status)}">${h(o('st'
         .join('');
     };
     const timer = setInterval(tick, 30000);
+    // A QR check-in ("Mijoz keldi") or coming back to the app redraws the grid at once.
+    const now = (e) => {
+      if (!grid.isConnected) return (removeEventListener('rf:tables-changed', now), document.removeEventListener('visibilitychange', now));
+      if (e.type === 'visibilitychange' && document.hidden) return;
+      if (e.detail?.restaurantId && e.detail.restaurantId !== place.restaurantId) return;
+      tick();
+    };
+    addEventListener('rf:tables-changed', now);
+    document.addEventListener('visibilitychange', now);
     await tick();
   }
   // #/qr — the owner's centre button in the bottom bar: the door check-in scanner (public/checkin.js) on a
