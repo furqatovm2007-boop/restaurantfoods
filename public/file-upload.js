@@ -98,3 +98,77 @@
   else start();
   window.RFUpload = { enhance, refresh: render };
 })();
+
+/*
+ * RFImage: every photo is made small in the browser before it is uploaded (Owner, Hostess, Client, Admin).
+ * WebP (JPEG where the browser cannot encode WebP), never wider than the preset, quality stepped down until
+ * the file fits its target size:
+ *   dish / decor / receipt / table / flower  1200 px, q 0.80, target <= 250 KB
+ *   cover (restaurant cover / hero)          1600 px, q 0.82, target <= 400 KB
+ * RFImage.compress(file, kind) -> Blob, RFImage.fromCanvas(canvas, kind) -> Blob (for editors that crop first).
+ */
+window.RFImage = (() => {
+  'use strict';
+  const PRESETS = {
+    cover: { max: 1600, q: 0.82, target: 400 * 1024 },
+    dish: { max: 1200, q: 0.8, target: 250 * 1024 },
+  };
+  const preset = (kind) => PRESETS[kind] || PRESETS.dish;
+  const encode = (canvas, type, q) => new Promise((ok) => canvas.toBlob(ok, type, q));
+  function sized(src, w, h, white) {
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w));
+    c.height = Math.max(1, Math.round(h));
+    const g = c.getContext('2d');
+    if (white) {
+      g.fillStyle = '#fff';
+      g.fillRect(0, 0, c.width, c.height);
+    }
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(src, 0, 0, c.width, c.height);
+    return c;
+  }
+  async function fromCanvas(src, kind) {
+    const p = preset(kind);
+    const c = src.width > p.max ? sized(src, p.max, (src.height * p.max) / src.width) : src;
+    let type = 'image/webp',
+      q = p.q,
+      blob = await encode(c, type, q);
+    let out = c;
+    // No WebP encoder (older Safari answers PNG): JPEG on white instead.
+    if (!blob || blob.type !== 'image/webp') {
+      type = 'image/jpeg';
+      out = sized(c, c.width, c.height, true);
+      blob = await encode(out, type, q);
+    }
+    while (blob && blob.size > p.target && q > 0.6) {
+      q = Math.round((q - 0.08) * 100) / 100;
+      blob = (await encode(out, type, q)) || blob;
+    }
+    if (!blob) throw new Error('Image');
+    return blob;
+  }
+  async function compress(file, kind) {
+    if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type) || typeof createImageBitmap !== 'function') return file;
+    let bmp;
+    try {
+      bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    } catch {
+      try {
+        bmp = await createImageBitmap(file);
+      } catch {
+        return file;
+      }
+    }
+    try {
+      const p = preset(kind),
+        s = Math.min(1, p.max / bmp.width);
+      const blob = await fromCanvas(sized(bmp, bmp.width * s, bmp.height * s), kind);
+      // Already small and no smaller after re-encoding: the original is sent as it is.
+      return blob.size < file.size ? blob : file;
+    } finally {
+      bmp.close?.();
+    }
+  }
+  return { compress, fromCanvas, PRESETS };
+})();

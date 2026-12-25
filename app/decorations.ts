@@ -1,11 +1,12 @@
 import { env } from 'cloudflare:workers';
 import { ApiError } from './http';
+import { deleteMedia } from './media-store';
 
 // A decoration photo: only our own uploads (/api/media) or demo assets — never an outside address
 // (the same rule as app/geo.ts imageUrl, kept here so this module needs nothing else).
 function imageUrl(value: unknown) {
   if (!value) return '';
-  if (typeof value === 'string' && (/^\/demo-assets\/[a-z-]+\.jpg$/.test(value) || /^\/api\/media\?key=photos%2F[a-f0-9-]{36}\.(jpg|png|webp)$/.test(value))) return value;
+  if (typeof value === 'string' && (/^\/demo-assets\/[a-z-]+\.jpg$/.test(value) || /^\/api\/media\?key=(photos%2F|(restaurants|menu|decorations|flowers)%2F[A-Za-z0-9_-]{1,80}%2F)[a-f0-9-]{36}\.(jpg|png|webp)$/.test(value))) return value;
   throw new ApiError(400, 'Rasm havolasi noto‘g‘ri.');
 }
 
@@ -57,9 +58,14 @@ export async function decorationsOf(restaurantId: string): Promise<Decoration[]>
 }
 
 export async function saveDecorations(restaurantId: string, list: Decoration[], by: string) {
+  // Photos of removed decorations (or replaced photos) are deleted from storage after the save.
+  const before = await decorationsOf(restaurantId).catch(() => [] as Decoration[]);
   await env.DB!.prepare("INSERT INTO app_settings (key,value,updated_at,updated_by) VALUES (?,?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at,updated_by=excluded.updated_by")
     .bind(key(restaurantId), JSON.stringify(list), new Date().toISOString(), by)
     .run();
+  const kept = new Set(list.map((d) => d.image).filter(Boolean));
+  const gone = before.map((d) => d.image).filter((img) => img && !kept.has(img));
+  if (gone.length) await deleteMedia(...gone);
 }
 
 /**

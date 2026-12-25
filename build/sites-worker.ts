@@ -10,6 +10,7 @@ import { runHourPing } from "../app/hour-ping";
 import { runReviewPing } from "../app/review-ping";
 import { runDailyReports, REPORT_CRON } from "../app/daily-report";
 import { expireUnpaid } from "../app/payment-window";
+import { cleanupOldReceipts } from "../app/media-store";
 import { ensureDemoAmanda } from "../app/mvp";
 import { advanceOffers } from "../app/courier-dispatch";
 import { runWithContext } from "../lib/after-response";
@@ -58,6 +59,8 @@ export default {
     // 23:30 Tashkent ("30 18 * * *"): only the owners' daily report; every other job runs on the 5-minute cron.
     if (controller?.cron === REPORT_CRON) {
       ctx.waitUntil(runDailyReports().catch(() => console.error(JSON.stringify({ event: "daily_report_failed" }))));
+      // P2P receipt screenshots older than 60 days: deleted from R2 / Supabase Storage (app/media-store.ts).
+      ctx.waitUntil(cleanupOldReceipts().catch(() => console.error(JSON.stringify({ event: "receipt_cleanup_failed" }))));
       return;
     }
     ctx.waitUntil(runCallAi().catch(() => console.error(JSON.stringify({ event: "call_ai_failed" }))));

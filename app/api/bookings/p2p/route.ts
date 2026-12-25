@@ -3,6 +3,7 @@ import { identity } from '../../../access';
 import { ApiError, json, failure, sameOrigin, throttle } from '../../../http';
 import { submitReceipt, p2pState, paymentInfo } from '../../../p2p';
 import { restaurantAccess } from '../../../staff';
+import { getMedia } from '../../../media-store';
 export const dynamic = 'force-dynamic';
 
 /*
@@ -39,9 +40,9 @@ export async function GET(request: Request) {
       const row = await env.DB!.prepare('SELECT user_id,restaurant_id FROM bookings WHERE id=?').bind(id).first<{ user_id: string; restaurant_id: string }>();
       const ok = !!row && (row.user_id === u.userId || u.role === 'admin' || !!(await restaurantAccess(row.restaurant_id, u, 'hostess').catch(() => null)));
       const key = ok ? (await p2pState(id))?.receiptKey : '';
-      const obj = key ? await (env as any).BUCKET?.get(key) : null;
+      const obj = key ? await getMedia(key) : null;
       if (!obj) throw new ApiError(404, 'Chek rasmi topilmadi.');
-      return new Response(obj.body, { headers: { 'Content-Type': obj.httpMetadata?.contentType || 'image/jpeg', 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } });
+      return new Response(obj.body, { headers: { 'Content-Type': obj.type || 'image/jpeg', 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } });
     }
     const b = await ownWaiting(id, u.userId);
     const s = await p2pState(id);

@@ -2714,7 +2714,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
     send.onclick = async () => {
       // "To‘lov qildim": the screenshot is optional (made small first); the restaurant checks its card statement.
       const picked0 = dlg.querySelector('[data-receipt]').files?.[0];
-      const file = picked0 ? await shrinkImage(picked0) : null;
+      const file = picked0 ? (window.RFImage ? await window.RFImage.compress(picked0, 'receipt') : await shrinkImage(picked0)) : null;
       const deposit = chosen();
       if (!(deposit >= min && deposit <= total)) return (msg.textContent = c('payBad'));
       send.disabled = true;

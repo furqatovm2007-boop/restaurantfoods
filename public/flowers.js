@@ -118,7 +118,9 @@
     });
   }
 
-  async function uploadPhoto(file) {
+  async function uploadPhoto(picked) {
+    // WebP, 1200 px, ~250 KB before upload (public/file-upload.js RFImage).
+    const file = window.RFImage ? await window.RFImage.compress(picked, 'flower') : picked;
     const res = await fetch('/api/media?scope=flowers', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': file.type || 'image/jpeg' }, body: file });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || w().uploadFail);

@@ -1,4 +1,5 @@
 import { env } from 'cloudflare:workers';
+import { putMedia } from './media-store';
 import { ApiError } from './http';
 import { telegram, html, notifyBooking, customerLines, restaurantChats } from './telegram';
 import { adminChats } from './health';
@@ -184,7 +185,7 @@ async function readImage(request: Request) {
   if (!bytes.length) return null;
   if (bytes.length > MAX_BYTES) throw new ApiError(413, 'Rasm 5 MB dan kichik bo‘lsin.');
   const content = imageContent(bytes);
-  if (!content) throw new ApiError(400, 'Rasm ochilmadi. Chekning JPG yoki PNG skrinshotini tanlang.');
+  if (!content) throw new ApiError(400, 'Rasm ochilmadi. Chekning JPG, PNG yoki WebP skrinshotini tanlang.');
   return { bytes, type: content.type };
 }
 export const sha256Hex = async (bytes: Uint8Array) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>)), (v) => v.toString(16).padStart(2, '0')).join('');
@@ -212,11 +213,11 @@ export async function submitReceipt(id: string, userId: string, request: Request
   if (!full) throw new ApiError(404, 'Bron topilmadi.');
   // The receipt kept privately in R2 (receipts/<booking>-<hash>.<ext>): staff open it through /api/bookings/p2p.
   let receiptKey = '';
-  const bucket = (env as any).BUCKET;
-  if (image && bucket)
+  // R2 first, Supabase Storage as fallback (app/media-store.ts); never public.
+  if (image)
     try {
-      receiptKey = 'receipts/' + id + '-' + hash.slice(0, 12) + '.' + (image.type.split('/')[1] || 'jpg');
-      await bucket.put(receiptKey, image.bytes, { httpMetadata: { contentType: image.type } });
+      receiptKey = 'receipts/' + id + '-' + hash.slice(0, 12) + '.' + ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[image.type] || 'jpg');
+      await putMedia(receiptKey, image.bytes, image.type, { bookingId: id });
     } catch {
       receiptKey = '';
     }

@@ -1,4 +1,5 @@
 import { env } from 'cloudflare:workers';
+import { deleteMedia } from './media-store';
 import { ApiError } from './http';
 
 /*
@@ -42,6 +43,9 @@ export function mediaKeys(...texts: unknown[]): string[] {
   for (const t of texts) {
     const s = typeof t === 'string' ? t : t == null ? '' : JSON.stringify(t);
     for (const m of s.matchAll(/key=((?:photos|models)(?:%2F|\/)[a-f0-9-]{36}\.(?:jpg|png|webp|glb))/gi)) out.add(decodeURIComponent(m[1]));
+    // Folder keys (restaurants/<id>/…, menu/<id>/…, decorations/<id>/…) and private P2P receipts (p2p state).
+    for (const m of s.matchAll(/key=((?:restaurants|menu|decorations)(?:%2F|\/)[A-Za-z0-9_-]{1,80}(?:%2F|\/)[a-f0-9-]{36}\.(?:jpg|png|webp))/gi)) out.add(decodeURIComponent(m[1]));
+    for (const m of s.matchAll(/"receiptKey":"(receipts\/[A-Za-z0-9_-]{1,80}\.(?:jpg|png|webp))"/g)) out.add(m[1]);
   }
   return [...out];
 }
@@ -55,7 +59,7 @@ export async function purgeRestaurant(id: string, actorId: string) {
   const [menu, tables, settings] = await Promise.all([
     env.DB!.prepare('SELECT image_url FROM menu WHERE restaurant_id=?').bind(id).all<any>(),
     env.DB!.prepare('SELECT image_url,view_url FROM restaurant_tables WHERE restaurant_id=?').bind(id).all<any>(),
-    env.DB!.prepare("SELECT value FROM app_settings WHERE key LIKE '%:'||?1 OR key LIKE '%:'||?1||':%' OR key IN (SELECT 'dish3d:'||id FROM menu WHERE restaurant_id=?1)").bind(id).all<any>(),
+    env.DB!.prepare("SELECT value FROM app_settings WHERE key LIKE '%:'||?1 OR key LIKE '%:'||?1||':%' OR key IN (SELECT 'dish3d:'||id FROM menu WHERE restaurant_id=?1) OR key IN (SELECT 'p2p:'||id FROM bookings WHERE restaurant_id=?1)").bind(id).all<any>(),
   ]);
   const keys = mediaKeys(r.image_url, r.gallery, ...menu.results.map((m) => m.image_url), ...tables.results.flatMap((t) => [t.image_url, t.view_url]), ...settings.results.map((s) => s.value));
   const owned = (col = 'restaurant_id') => `${col}=?1`;
@@ -81,13 +85,8 @@ export async function purgeRestaurant(id: string, actorId: string) {
   }
   // Photos and 3D models (best effort).
   let files = 0;
-  const bucket = (env as any).BUCKET;
-  if (bucket && keys.length) {
-    try {
-      await bucket.delete(keys);
-      files = keys.length;
-    } catch {}
-  }
+  // R2 and, when configured, the Supabase Storage fallback (app/media-store.ts).
+  if (keys.length) files = await deleteMedia(...keys);
   return { ok: true, id, name: r.name as string, files };
 }
 

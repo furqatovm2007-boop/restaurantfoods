@@ -231,8 +231,9 @@
     g.fillRect(0, 0, cv.width, cv.height);
     g.drawImage(bmp, 0, 0, cv.width, cv.height);
     bmp.close?.();
-    const blob = await new Promise((ok) => cv.toBlob(ok, 'image/jpeg', 0.84));
-    const res = await fetch('/api/media?scope=decor&restaurantId=' + encodeURIComponent(rid), { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
+    // WebP, 1200 px, ~250 KB (public/file-upload.js RFImage).
+    const blob = window.RFImage ? await window.RFImage.fromCanvas(cv, 'decor') : await new Promise((ok) => cv.toBlob(ok, 'image/jpeg', 0.84));
+    const res = await fetch('/api/media?scope=decor&restaurantId=' + encodeURIComponent(rid), { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': blob.type || 'image/jpeg' }, body: blob });
     const d = await res.json();
     if (!res.ok) throw new Error(d.error || 'Upload failed');
     return d.url;
