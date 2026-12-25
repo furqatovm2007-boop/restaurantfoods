@@ -21,7 +21,7 @@
       search: 'Taom qidirish', all: 'Hammasi', kds: 'Oshxonaga yuborish (KDS)', open: 'Stolni ochish', payNow: 'Darhol yopish va to‘lov', items: (n) => `${n} ta taom`, empty: 'Taom tanlang', total: 'Jami', service: (p) => `Xizmat haqi ${p}%`,
       amount: 'Jami summa (so‘m)', pay: 'To‘lov turi', cash: 'Naqd', card: 'Karta', transfer: 'O‘tkazma', payme: 'Payme', click: 'Click', note: 'Izoh', notePh: 'Ixtiyoriy: masalan, 2 kishi, choy', save: 'Kassaga saqlash', tableOpt: 'Stol (ixtiyoriy)',
       openT: 'Ochiq stollar', openNone: 'Hozir ochiq stol yo‘q.', addDish: '+ Taom qo‘shish', bill: 'Hisobni yopish', since: (m) => (m < 60 ? `${m} daq` : `${Math.floor(m / 60)} soat ${m % 60} daq`), by: 'Ochgan',
-      closeT: (n) => `Hisobni yopish · ${n}`, adjust: 'Olingan summa (o‘zgartirish mumkin)', adjusted: 'Summa o‘zgartirildi', confirm: 'Tasdiqlash va yopish', saved: 'Saqlandi', closed: (r) => `Hisob yopildi. Chek ${r}`, opened: (n) => `${n} ochildi. Zal xaritasida Band.`,
+      closeT: (n) => `Hisobni yopish · ${n}`, adjust: 'Olingan summa (o‘zgartirish mumkin)', adjusted: 'Summa o‘zgartirildi', pre: 'Oldindan buyurtma', hallSum: 'Zaldagi hisob', dep: 'Oldindan to‘langan zaklad', due: 'To‘lash kerak', confirm: 'Tasdiqlash va yopish', saved: 'Saqlandi', closed: (r) => `Hisob yopildi. Chek ${r}`, opened: (n) => `${n} ochildi. Zal xaritasida Band.`,
       receipt: 'Chekni ko‘rish', addT: (n) => `${n} · taom qo‘shish`, saveAdd: 'Saqlash', todayT: 'Bugungi cheklar', todayNone: 'Bugun yopilgan chek yo‘q.', ownerOnly: 'Faqat egasi uchun', voidB: 'Bekor qilish', voidT: 'Chekni bekor qilish', voidWhy: 'Sabab (majburiy)', voidOk: 'Chek bekor qilindi', voided: 'Bekor qilingan',
       quick: 'Tezkor summa', walkin: 'Offline', booking: 'Bron', badAmount: 'Summani kiriting: kamida 1 000 so‘m.', noMenu: 'Menyu bo‘sh. Avval menyuga taom qo‘shing.', nothing: 'Hech narsa topilmadi.', loading: 'Yuklanmoqda…', soon: 'bron yaqin',
     },
@@ -30,7 +30,7 @@
       search: 'Поиск блюда', all: 'Все', kds: 'Отправить на кухню (KDS)', open: 'Открыть стол', payNow: 'Сразу закрыть и оплатить', items: (n) => `блюд: ${n}`, empty: 'Выберите блюда', total: 'Итого', service: (p) => `Обслуживание ${p}%`,
       amount: 'Итоговая сумма (сум)', pay: 'Способ оплаты', cash: 'Наличные', card: 'Карта', transfer: 'Перевод', payme: 'Payme', click: 'Click', note: 'Комментарий', notePh: 'Необязательно: например, 2 гостя, чай', save: 'Сохранить в кассу', tableOpt: 'Стол (необязательно)',
       openT: 'Открытые столы', openNone: 'Сейчас открытых столов нет.', addDish: '+ Добавить блюдо', bill: 'Закрыть счёт', since: (m) => (m < 60 ? `${m} мин` : `${Math.floor(m / 60)} ч ${m % 60} мин`), by: 'Открыл',
-      closeT: (n) => `Закрыть счёт · ${n}`, adjust: 'Полученная сумма (можно изменить)', adjusted: 'Сумма изменена', confirm: 'Подтвердить и закрыть', saved: 'Сохранено', closed: (r) => `Счёт закрыт. Чек ${r}`, opened: (n) => `${n} открыт. На схеме зала: занят.`,
+      closeT: (n) => `Закрыть счёт · ${n}`, adjust: 'Полученная сумма (можно изменить)', adjusted: 'Сумма изменена', pre: 'Предзаказ', hallSum: 'Счёт в зале', dep: 'Предоплата (залог)', due: 'К оплате', confirm: 'Подтвердить и закрыть', saved: 'Сохранено', closed: (r) => `Счёт закрыт. Чек ${r}`, opened: (n) => `${n} открыт. На схеме зала: занят.`,
       receipt: 'Открыть чек', addT: (n) => `${n} · добавить блюда`, saveAdd: 'Сохранить', todayT: 'Чеки за сегодня', todayNone: 'Сегодня закрытых чеков нет.', ownerOnly: 'Только для владельца', voidB: 'Аннулировать', voidT: 'Аннулировать чек', voidWhy: 'Причина (обязательно)', voidOk: 'Чек аннулирован', voided: 'Аннулирован',
       quick: 'Быстрая сумма', walkin: 'Офлайн', booking: 'Бронь', badAmount: 'Введите сумму: не меньше 1 000 сум.', noMenu: 'Меню пустое. Сначала добавьте блюда.', nothing: 'Ничего не найдено.', loading: 'Загрузка…', soon: 'скоро бронь',
     },
@@ -39,7 +39,7 @@
       search: 'Search dishes', all: 'All', kds: 'Send to kitchen (KDS)', open: 'Open table', payNow: 'Close and pay now', items: (n) => `${n} items`, empty: 'Pick dishes', total: 'Total', service: (p) => `Service ${p}%`,
       amount: 'Total amount (UZS)', pay: 'Payment', cash: 'Cash', card: 'Card', transfer: 'Transfer', payme: 'Payme', click: 'Click', note: 'Note', notePh: 'Optional: e.g. 2 guests, tea', save: 'Save to till', tableOpt: 'Table (optional)',
       openT: 'Open tables', openNone: 'No open tables right now.', addDish: '+ Add dishes', bill: 'Close the bill', since: (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`), by: 'Opened by',
-      closeT: (n) => `Close the bill · ${n}`, adjust: 'Amount received (can be changed)', adjusted: 'Amount changed', confirm: 'Confirm and close', saved: 'Saved', closed: (r) => `Bill closed. Receipt ${r}`, opened: (n) => `${n} opened. Shown as busy on the hall map.`,
+      closeT: (n) => `Close the bill · ${n}`, adjust: 'Amount received (can be changed)', adjusted: 'Amount changed', pre: 'Pre-order', hallSum: 'Hall bill', dep: 'Prepaid deposit', due: 'To pay', confirm: 'Confirm and close', saved: 'Saved', closed: (r) => `Bill closed. Receipt ${r}`, opened: (n) => `${n} opened. Shown as busy on the hall map.`,
       receipt: 'View receipt', addT: (n) => `${n} · add dishes`, saveAdd: 'Save', todayT: 'Today’s receipts', todayNone: 'No receipts closed today.', ownerOnly: 'Owner only', voidB: 'Void', voidT: 'Void the receipt', voidWhy: 'Reason (required)', voidOk: 'Receipt voided', voided: 'Voided',
       quick: 'Quick amount', walkin: 'Walk-in', booking: 'Booking', badAmount: 'Enter an amount of at least 1 000 UZS.', noMenu: 'The menu is empty. Add dishes first.', nothing: 'Nothing found.', loading: 'Loading…', soon: 'booking soon',
     },
@@ -104,10 +104,12 @@
       const box = el.querySelector('[data-wk-today]');
       const list = data.receipts || [];
       const live = list.filter((o) => o.status === 'closed');
-      const by = (p) => live.filter((o) => o.payment === p).reduce((a, o) => a + o.total, 0);
+      // Money taken at the desk (a booking's deposit was paid earlier).
+      const got = (o) => (o.settle ? o.settle.received ?? o.settle.due : o.total);
+      const by = (p) => live.filter((o) => o.payment === p).reduce((a, o) => a + got(o), 0);
       box.innerHTML = `<h2 class="wk-h">${esc(w('todayT'))}<small class="muted">${esc(w('ownerOnly'))}</small></h2>${
         list.length
-          ? `<p class="wk-totals"><span>${esc(w('total'))} <b>${money(live.reduce((a, o) => a + o.total, 0))}</b></span>${PAYS.map((p) => `<span>${esc(w(p))} <b>${money(by(p))}</b></span>`).join('')}</p><ul class="wk-receipts">${list
+          ? `<p class="wk-totals"><span>${esc(w('total'))} <b>${money(live.reduce((a, o) => a + got(o), 0))}</b></span>${PAYS.map((p) => `<span>${esc(w(p))} <b>${money(by(p))}</b></span>`).join('')}</p><ul class="wk-receipts">${list
               .map((o) => `<li class="${o.status === 'void' ? 'is-void' : ''}"><span><b>${esc(o.receiptNo || '')}</b> · ${esc(tName(o.table))}${o.manual ? ` · ${esc(w('quick'))}` : ''}<small class="muted"> · ${esc(w(o.payment) || o.payment || '')}${o.closedBy ? ' · ' + esc(o.closedBy) : ''}${o.adjust ? ' · ' + esc(w('adjusted')) : ''}${o.voided ? ` · ${esc(w('voided'))}: ${esc(o.voided.reason)}` : ''}</small></span><b>${money(o.total)}</b>${o.status === 'closed' ? `<button type="button" class="quiet wk-void" data-wk-void="${esc(o.id)}">${esc(w('voidB'))}</button>` : ''}</li>`)
               .join('')}</ul>`
           : `<p class="muted wk-none">${esc(w('todayNone'))}</p>`
@@ -323,7 +325,7 @@ ${cats.length > 1 ? `<div class="wk-cats"><button type="button" class="${st.cat 
   }
 
   function success(body, o) {
-    body.innerHTML = `<div class="wk-done" role="status"><span class="wk-check" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><h3>${esc(w('closed')(o.receiptNo || ''))}</h3><p class="wk-paysum"><span>${esc(tName(o.table))} · ${esc(w(o.payment) || o.payment)}</span><b>${money(o.total)}</b></p><div class="wk-btns"><a class="quiet" href="${esc(o.receiptUrl)}" target="_blank" rel="noopener">${esc(w('receipt'))}</a><button type="button" class="wk-cta" data-wk-closeall>${esc(w('close'))}</button></div></div>`;
+    body.innerHTML = `<div class="wk-done" role="status"><span class="wk-check" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><h3>${esc(w('closed')(o.receiptNo || ''))}</h3><p class="wk-paysum"><span>${esc(tName(o.table))} · ${esc(w(o.payment) || o.payment)}</span><b>${money(o.settle ? o.settle.received ?? o.settle.due : o.total)}</b></p><div class="wk-btns"><a class="quiet" href="${esc(o.receiptUrl)}" target="_blank" rel="noopener">${esc(w('receipt'))}</a><button type="button" class="wk-cta" data-wk-closeall>${esc(w('close'))}</button></div></div>`;
     body.querySelector('[data-wk-closeall]').onclick = () => body.closest('dialog')?.close();
   }
 
@@ -334,26 +336,28 @@ ${cats.length > 1 ? `<div class="wk-cats"><button type="button" class="${st.cat 
     const d = dialogShell('wk-dialog', w('closeT')(tName(t.number)));
     const body = d.querySelector('.wk-body');
     let pay = 'cash';
+    const due = o.settle ? o.settle.due : o.total; // a booked guest pays what is left after the deposit
     body.innerHTML = `<ul class="wk-billlines">${o.items.map((i) => `<li><span>${esc(i.name)} × ${i.qty}</span><b>${money(i.price * i.qty)}</b></li>`).join('')}${o.service ? `<li class="muted"><span>${esc(w('service')(o.servicePercent))}</span><b>${money(o.service)}</b></li>` : ''}</ul>
-<p class="wk-paysum"><span>${esc(w('total'))}</span><b>${money(o.total)}</b></p>
+${o.settle ? `<ul class="wk-billlines"><li><span>${esc(w('hallSum'))}</span><b>${money(o.total)}</b></li>${o.settle.preorder ? `<li><span>${esc(w('pre'))}${o.settle.items?.length ? `<br><small class="muted">${esc(o.settle.items.map((i) => `${i.name} × ${i.quantity}`).join(', '))}</small>` : ''}</span><b>${money(o.settle.preorder)}</b></li>` : ''}<li><span>${esc(w('dep'))}</span><b>−${money(o.settle.prepaid)}</b></li></ul>` : ''}
+<p class="wk-paysum"><span>${esc(w(o.settle ? 'due' : 'total'))}</span><b>${money(due)}</b></p>
 <div class="wk-field"><span>${esc(w('pay'))}</span>${payPills('wk-bpay', pay)}</div>
-<label class="wk-field"><span>${esc(w('adjust'))}</span><input class="wk-amount" data-wk-final inputmode="numeric" value="${num(o.total)}"></label>
+<label class="wk-field"><span>${esc(w('adjust'))}</span><input class="wk-amount" data-wk-final inputmode="numeric" value="${num(due)}"></label>
 <p class="wk-warn" data-wk-adjnote hidden>${esc(w('adjusted'))}</p>
 <div class="wk-bar"><button type="button" class="wk-cta" data-wk-closebill>${esc(w('confirm'))}</button></div>`;
     const fin = body.querySelector('[data-wk-final]');
     fin.oninput = () => {
       const v = Number(digits(fin.value)) || 0;
-      fin.value = v ? num(v) : '';
-      body.querySelector('[data-wk-adjnote]').hidden = v === o.total;
+      fin.value = v || !due ? num(v) : '';
+      body.querySelector('[data-wk-adjnote]').hidden = v === due;
     };
     body.querySelectorAll('input[name="wk-bpay"]').forEach((r) => (r.onchange = () => (pay = r.value)));
     body.querySelector('[data-wk-closebill]').onclick = async (e) => {
       const btn = e.currentTarget,
         v = Number(digits(fin.value)) || 0;
-      if (!v) return toast(w('badAmount'));
+      if (!v && due) return toast(w('badAmount'));
       btn.disabled = true;
       try {
-        const out = await api('/api/table-orders', 'POST', { restaurantId, action: 'close', orderId: o.id, version: o.version, payment: pay, ...(v !== o.total ? { finalTotal: v } : {}) });
+        const out = await api('/api/table-orders', 'POST', { restaurantId, action: 'close', orderId: o.id, version: o.version, payment: pay, ...(v !== due ? (o.settle ? { received: v } : { finalTotal: v }) : {}) });
         reload();
         success(body, out.order);
       } catch (err) {

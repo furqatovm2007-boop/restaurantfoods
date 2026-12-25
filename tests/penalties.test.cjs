@@ -18,7 +18,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
   return Response.json({error:{code:-32601,message:'?'}})};
  const extras={fetch,Date:FixedDate};
  const cf={'cloudflare:workers':{env}},http=load('app/http.ts',cf),noLimit={...http,throttle:async()=>{}};
- const rules=load('app/booking-rules.ts',{'./http':http},{Date:FixedDate}),cards=load('app/payme-cards.ts',{...cf,'./http':http},extras),penalties=load('app/penalties.ts',{...cf,'./booking-rules':rules,'./payme-cards':cards},extras);
+ const rules=require('./harness.cjs').rulesOneHourLead({'./http':http},{Date:FixedDate}),cards=load('app/payme-cards.ts',{...cf,'./http':http},extras),penalties=load('app/penalties.ts',{...cf,'./booking-rules':rules,'./payme-cards':cards},extras);
  let user={userId:'c1',role:'customer'};
  const deps={...cf,...integrationDeps(env,http,'../../',extras),'../../access':{identity:async()=>user},'../../http':noLimit,'../../plans':load('app/plans.ts',{...cf,'./http':http}),'../../geo':load('app/geo.ts',{'./http':http}),'../../table-rules':load('app/table-rules.ts',{'./http':http}),'../../booking-rules':rules,'../../booking-preorder':load('app/booking-preorder.ts',{'./http':http}),'../../payme-cards':cards,'../../penalties':penalties};
  Object.assign(deps,{'../../account-admin':{audit:()=>{}},'../../demo-drinks':load('app/demo-drinks.ts',{}),'../../auth-service':{authConfig:()=>({url:'',key:''})}});

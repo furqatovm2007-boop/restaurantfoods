@@ -47,7 +47,7 @@
   async function receiptHtml(r, o) {
     const qr = await qrSvg(o.receiptUrl, 170);
     const rows = o.items.map((i) => `<tr><td>${esc(i.name)}${i.comment ? `<br><small>(${esc(i.comment)})</small>` : ''}</td><td class="n">${i.qty}</td><td class="n">${esc(money(i.price).replace(' so‘m', ''))}</td><td class="n">${esc(money(i.price * i.qty).replace(' so‘m', ''))}</td></tr>`).join('');
-    return `<div class="hr-receipt"><h1>${esc(r.name)}</h1>${r.address ? `<p class="c">${esc(r.address)}</p>` : ''}${r.phone ? `<p class="c">${esc(r.phone)}</p>` : ''}<div class="dash"></div><p><b>Chek №:</b> ${esc(o.receiptNo || '')}</p><p><b>Stol raqami:</b> ${o.table}</p><p><b>Ofitsiant:</b> ${esc(o.waiter || '—')}</p>${o.customer?.name ? `<p><b>Mijoz ismi:</b> ${esc(o.customer.name)}</p>` : ''}<p><b>Sana va vaqt:</b> ${esc(when(o.closedAt || o.openedAt))}</p><div class="dash"></div><table><thead><tr><th>Taom nomi</th><th class="n">Soni</th><th class="n">Narxi</th><th class="n">Jami</th></tr></thead><tbody>${rows}</tbody></table><div class="dash"></div><p class="row"><span>Taomlar summasi:</span><span>${esc(money(o.subtotal))}</span></p><p class="row"><span>Xizmat haqi (${o.servicePercent}%):</span><span>${esc(money(o.service))}</span></p><p class="row big"><span>Umumiy summa:</span><span>${esc(money(o.total))}</span></p><p class="row"><span>To‘lov turi:</span><span>${esc(PAY[o.payment] || o.payment || '')}</span></p><div class="dash"></div><div class="qr">${qr}</div><p class="c"><small>Chekni tekshirish uchun QR-kodni skanerlang</small></p><p class="c"><small>Fiskal chek emas — elektron chek</small></p><p class="c thanks">Xaridingiz uchun rahmat!</p></div>`;
+    return `<div class="hr-receipt"><h1>${esc(r.name)}</h1>${r.address ? `<p class="c">${esc(r.address)}</p>` : ''}${r.phone ? `<p class="c">${esc(r.phone)}</p>` : ''}<div class="dash"></div><p><b>Chek №:</b> ${esc(o.receiptNo || '')}</p><p><b>Stol raqami:</b> ${o.table}</p><p><b>Ofitsiant:</b> ${esc(o.waiter || '—')}</p>${o.customer?.name ? `<p><b>Mijoz ismi:</b> ${esc(o.customer.name)}</p>` : ''}<p><b>Sana va vaqt:</b> ${esc(when(o.closedAt || o.openedAt))}</p><div class="dash"></div><table><thead><tr><th>Taom nomi</th><th class="n">Soni</th><th class="n">Narxi</th><th class="n">Jami</th></tr></thead><tbody>${rows}</tbody></table><div class="dash"></div><p class="row"><span>Taomlar summasi:</span><span>${esc(money(o.subtotal))}</span></p><p class="row"><span>Xizmat haqi (${o.servicePercent}%):</span><span>${esc(money(o.service))}</span></p>${o.settle ? `<p class="row"><span>Zaldagi hisob:</span><span>${esc(money(o.total))}</span></p>${o.settle.preorder ? `<p class="row"><span>Oldindan buyurtma:</span><span>${esc(money(o.settle.preorder))}</span></p>` : ''}<p class="row"><span>Oldindan to‘langan zaklad:</span><span>−${esc(money(o.settle.prepaid))}</span></p>` : ''}<p class="row big"><span>${o.settle ? 'Kassada to‘landi:' : 'Umumiy summa:'}</span><span>${esc(money(o.settle ? o.settle.received ?? o.settle.due : o.total))}</span></p><p class="row"><span>To‘lov turi:</span><span>${esc(PAY[o.payment] || o.payment || '')}</span></p><div class="dash"></div><div class="qr">${qr}</div><p class="c"><small>Chekni tekshirish uchun QR-kodni skanerlang</small></p><p class="c"><small>Fiskal chek emas — elektron chek</small></p><p class="c thanks">Xaridingiz uchun rahmat!</p></div>`;
   }
   const RECEIPT_CSS = `.hr-receipt{width:76mm;margin:0 auto;padding:2mm;font:12px/1.35 "Courier New",ui-monospace,monospace;color:#000;background:#fff}.hr-receipt h1{font-size:16px;margin:0 0 2px;text-align:center}.hr-receipt p{margin:1px 0}.hr-receipt .c{text-align:center}.hr-receipt .dash{border-top:1px dashed #000;margin:5px 0}.hr-receipt table{width:100%;border-collapse:collapse}.hr-receipt th,.hr-receipt td{text-align:left;padding:1px 0;vertical-align:top;font-size:11px}.hr-receipt .n{text-align:right;white-space:nowrap;padding-left:4px}.hr-receipt .row{display:flex;justify-content:space-between;gap:6px}.hr-receipt .big{font-size:15px;font-weight:700}.hr-receipt .qr svg{display:block;width:40mm;height:auto;margin:4px auto}.hr-receipt .thanks{margin-top:4px;font-weight:700}`;
   const receiptDoc = (inner) => `<!doctype html><html lang="uz"><head><meta charset="utf-8"><title>Chek</title><style>body{margin:0;background:#fff}${RECEIPT_CSS}</style></head><body>${inner}</body></html>`;
@@ -302,7 +302,11 @@
     const sums = () => {
       const subtotal = ws.lines.reduce((n, l) => n + l.price * l.qty, 0),
         service = Math.round((subtotal * ws.percent) / 100);
-      return { subtotal, service, total: subtotal + service };
+      // A booked guest: pre-order + this bill − deposit (the server computes the same on closing).
+      const t = table(ws.table),
+        side = t.order ? t.order.settle : t.booking?.soon ? t.booking.money : null,
+        total = subtotal + service;
+      return { subtotal, service, total, side, due: side ? Math.max(0, side.preorder + total - side.prepaid) : total };
     };
     function drawWorkspace() {
       const t = table(ws.table);
@@ -377,13 +381,13 @@
         root.querySelector('[data-dirty]').hidden = false;
       }));
       const s = sums();
-      root.querySelector('[data-sums]').innerHTML = `<div><dt>Taomlar summasi</dt><dd>${esc(money(s.subtotal))}</dd></div><div><dt>Xizmat haqi (${ws.percent}%)</dt><dd>${esc(money(s.service))}</dd></div><div class="hp-total"><dt>Jami to‘lov</dt><dd>${esc(money(s.total))}</dd></div>`;
+      root.querySelector('[data-sums]').innerHTML = `<div><dt>Taomlar summasi</dt><dd>${esc(money(s.subtotal))}</dd></div><div><dt>Xizmat haqi (${ws.percent}%)</dt><dd>${esc(money(s.service))}</dd></div>${s.side ? `${s.side.preorder ? `<div><dt>Oldindan buyurtma${s.side.items?.length ? `<br><small>${esc(s.side.items.map((i) => `${i.name} × ${i.quantity}`).join(', '))}</small>` : ''}</dt><dd>${esc(money(s.side.preorder))}</dd></div>` : ''}<div><dt>Oldindan to‘langan zaklad</dt><dd>−${esc(money(s.side.prepaid))}</dd></div>` : ''}<div class="hp-total"><dt>${s.side ? 'To‘lash kerak' : 'Jami to‘lov'}</dt><dd>${esc(money(s.due))}</dd></div>`;
       root.querySelector('[data-dirty]').hidden = !ws.dirty;
       root.querySelector('[data-close]').disabled = !ws.lines.length;
       const jump = root.querySelector('[data-jump]'),
         count = ws.lines.reduce((n, l) => n + l.qty, 0);
       jump.hidden = !count;
-      jump.textContent = `Zakaz: ${count} ta · ${money(s.total)}`;
+      jump.textContent = `Zakaz: ${count} ta · ${money(s.due)}`;
     }
     function changed() {
       ws.dirty = true;

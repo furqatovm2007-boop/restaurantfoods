@@ -5,6 +5,7 @@ import { restaurantAccess } from '../../staff';
 import { html, telegram } from '../../telegram';
 import { sendSms, smsConfigured } from '../../sms';
 import { orderById, orderItems } from '../../hall';
+import { orderSettle } from '../../hall-settle';
 export const dynamic = 'force-dynamic';
 
 /*
@@ -35,6 +36,8 @@ export async function POST(request: Request) {
     const r = await env.DB!.prepare('SELECT name FROM restaurants WHERE id=?').bind(order.restaurant_id).first<{ name: string }>();
     const customer = order.customer_id ? await env.DB!.prepare('SELECT name,telegram_chat_id FROM accounts WHERE id=?').bind(order.customer_id).first<{ name: string; telegram_chat_id: string | null }>() : null;
     const items = orderItems(order);
+    const settle = await orderSettle(order);
+    const payable = settle ? (settle.received ?? settle.due) : order.total;
     const url = site() + '/#/chek/' + encodeURIComponent(order.id) + '/' + order.receipt_key;
 
     let tg: Outcome = 'skipped';
@@ -45,7 +48,8 @@ export async function POST(request: Request) {
         `Chek № <b>${html(order.receipt_no || '')}</b> · ${order.table_number}-stol\n\n${lines}\n\n` +
         `Taomlar summasi: ${money(order.subtotal)}\n` +
         (order.service ? `Xizmat haqi (${order.service_percent}%): ${money(order.service)}\n` : '') +
-        `<b>Jami to‘lov: ${money(order.total)}</b>\n\nTashrifingiz uchun rahmat! Yana kutib qolamiz`;
+        (settle ? `Zaldagi hisob: ${money(order.total)}\n${settle.preorder ? `Oldindan buyurtma: ${money(settle.preorder)}\n` : ''}Oldindan to‘langan zaklad: −${money(settle.prepaid)}\n` : '') +
+        `<b>${settle ? 'To‘landi (kassada)' : 'Jami to‘lov'}: ${money(payable)}</b>\n\nTashrifingiz uchun rahmat! Yana kutib qolamiz`;
       const sent = await telegram('sendMessage', { chat_id: customer.telegram_chat_id, text: textMsg, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: 'Elektron chekni ochish', url }]] } });
       tg = sent ? 'sent' : 'failed';
     }
@@ -54,7 +58,7 @@ export async function POST(request: Request) {
     if (/^\+998\d{9}$/.test(order.customer_phone) && smsConfigured()) {
       try {
         // Short and plain: Eskiz sends only texts approved in its cabinet.
-        await sendSms(order.customer_phone, `${(r?.name || 'RestaurantFoods').slice(0, 40)}: chek ${order.receipt_no}, jami ${money(order.total)}. Tashrifingiz uchun rahmat!`);
+        await sendSms(order.customer_phone, `${(r?.name || 'RestaurantFoods').slice(0, 40)}: chek ${order.receipt_no}, jami ${money(payable)}. Tashrifingiz uchun rahmat!`);
         sms = 'sent';
       } catch {
         sms = 'failed';

@@ -14,7 +14,7 @@ const deq=(a,b,m)=>assert.deepEqual(JSON.parse(JSON.stringify(a)),b,m);
  let user=null;const access={identity:async()=>user};
  const api=load('app/api/table-orders/route.ts',{...cf,'../../access':access,'../../http':noLimit,'../../staff':staffMod,'../../hall':hall,'../../walkin':walkin});
  db.prepare("INSERT INTO restaurants(id,name,status,owner_id,plan,paid_until,service_fee_percent) VALUES ('r','Oqsaroy','active','owner','business',?,10)").run(new Date(Date.now()+30*86400000).toISOString());
- db.exec("INSERT INTO restaurant_tables(id,restaurant_id,number,seats,atmosphere) VALUES ('t1','r',1,4,''),('t2','r',2,4,''),('t3','r',3,6,'')");
+ db.exec("INSERT INTO restaurant_tables(id,restaurant_id,number,seats,atmosphere) VALUES ('t1','r',1,4,''),('t2','r',2,4,''),('t3','r',3,6,''),('t4','r',4,6,''),('t5','r',5,6,'')");
  db.exec("INSERT INTO menu(id,restaurant_id,name,price,category,available) VALUES ('m1','r','Osh',45000,'Milliy',1),('m2','r','Choy',6000,'Ichimlik',1)");
  db.exec("INSERT INTO accounts(id,email,name,created_at,role) VALUES ('owner','o@x','Ega','now','restaurant_owner'),('h1','h@x','Hostes Dilnoza','now','customer'),('w1','w@x','Ofitsiant Bobur','now','customer'),('m1u','m@x','Menejer','now','customer'),('ch','c@x','Oshpaz','now','customer')");
  db.exec("INSERT INTO restaurant_staff(restaurant_id,user_id,role,created_by,created_at) VALUES ('r','h1','hostess','owner','now'),('r','w1','waiter','owner','now'),('r','m1u','manager','owner','now'),('r','ch','chef','owner','now')");
@@ -91,6 +91,20 @@ const deq=(a,b,m)=>assert.deepEqual(JSON.parse(JSON.stringify(a)),b,m);
  // A booking-linked hall bill counts as Bron.
  db.prepare("INSERT INTO table_orders (id,restaurant_id,table_number,booking_id,waiter_id,items,total,status,payment,receipt_no,receipt_key,opened_at,updated_at,closed_at) VALUES ('tb_b','r',3,'bk1','w1','[]',30000,'closed','cash','Z-X','k',?,?,?)").run(new Date().toISOString(),new Date().toISOString(),new Date().toISOString());
  assert.equal((await walkin.hallMoney('r',from)).booking,30000);
+
+ // Booked guest: pre-order 90 000 + hall bill 30 000 − deposit 50 000 = 70 000 to pay; the deposit is not counted twice.
+ {const now=new Date().toISOString();const bk=(id,t,items)=>db.prepare("INSERT INTO bookings(id,restaurant_id,user_id,date,slot,end_slot,table_number,guests,phone,status,created_at,deposit_status,preorder_items,preorder_total) VALUES (?,'r','h1','2030-01-01','18:00','20:00',?,2,'+998900000000','confirmed',?,'paid',?,0)").run(id,t,now,JSON.stringify(items));
+ const open=(id,t,sum)=>db.prepare("INSERT INTO table_orders (id,restaurant_id,table_number,booking_id,waiter_id,items,service_percent,subtotal,total,status,receipt_key,opened_at,updated_at) VALUES (?,'r',?,?,'w1',?,0,?,?,'open',?,?,?)").run('tb_'+id,t,id,JSON.stringify([{menuId:'m1',name:'Osh',price:sum,qty:1,comment:''}]),sum,sum,'a'.repeat(36),now,now);
+ const dep=(id,a)=>db.prepare("INSERT INTO deposits(id,booking_id,restaurant_id,amount,state,provider,created_at) VALUES (?,?,'r',?,'paid','click',?)").run('d'+id,id,a,now);
+ db.exec("UPDATE restaurants SET service_fee_percent=0 WHERE id='r'");
+ bk('bkA',5,[{id:'m1',name:'Osh',price:45000,quantity:2}]);dep('bkA',50000);open('bkA',5,30000);
+ bk('bkB',4,[]);dep('bkB',100000);open('bkB',4,60000);
+ const before=await walkin.hallMoney('r',from);
+ const o=(await get(W)).body.tables.find(t=>t.number===5).order;deq([o.settle.preorder,o.settle.prepaid,o.settle.due],[90000,50000,70000]);
+ r=await post(W,{action:'close',orderId:'tb_bkA',payment:'cash'});deq([r.status,r.body.order.total,r.body.order.settle.received,r.body.order.adjust],[200,30000,70000,null]);
+ r=await post(W,{action:'close',orderId:'tb_bkB',payment:'card'});deq([r.status,r.body.order.settle.due,r.body.order.settle.received],[200,0,0],'the deposit covers the bill: nothing to take');
+ const after=await walkin.hallMoney('r',from);deq([after.collected-before.collected,after.pay.cash-before.pay.cash,after.pay.card-before.pay.card],[70000,70000,0]);
+ bk('bkC',5,[]);dep('bkC',50000);open('bkC',5,80000);r=await post(W,{action:'close',orderId:'tb_bkC',payment:'cash',received:25000});deq([r.body.order.settle.due,r.body.order.settle.received,r.body.order.total,r.body.order.adjust],[30000,25000,75000,{from:80000,to:75000}]);}
 
  // The UI module: three languages, no emoji, no secrets.
  const ui=fs.readFileSync('public/walkin.js','utf8');

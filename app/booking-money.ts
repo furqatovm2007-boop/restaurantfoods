@@ -36,7 +36,7 @@ export function itemsOf(raw: string | null | undefined): { id?: string; name: st
 
 export async function bookingMoney(b: MoneyRow) {
   const [dep, p2p] = await Promise.all([
-    env.DB!.prepare('SELECT amount,state FROM deposits WHERE booking_id=? ORDER BY created_at DESC LIMIT 1').bind(b.id).first<{ amount: number; state: string }>(),
+    env.DB!.prepare("SELECT amount,state FROM deposits WHERE booking_id=? ORDER BY CASE WHEN state='paid' THEN 0 ELSE 1 END,created_at DESC LIMIT 1").bind(b.id).first<{ amount: number; state: string }>(),
     env.DB!.prepare('SELECT value FROM app_settings WHERE key=?').bind('p2p:' + b.id).first<{ value: string }>(),
   ]);
   let s: any = null;

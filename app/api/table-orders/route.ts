@@ -4,7 +4,8 @@ import { ApiError, body, failure, integer, json, sameOrigin, text, throttle } fr
 import { restaurantAccess } from '../../staff';
 import { walkinTables, GRACE_MIN } from '../../hall-layout';
 import { cancelOrder, closeOrder, orderById, orderItems, paymentOf, saveOrder, SERVICE_RATES, todaysBookings, totals, type TableOrderRow } from '../../hall';
-import { cleanNote, closeNow, metaOf, openWalkin, recordClose, sourceOf, todaysReceipts, voidReceipt, type WalkinMeta } from '../../walkin';
+import { bookingSide, orderSettle, settleOf, type Settle } from '../../hall-settle';
+import { cleanNote, closeNow, metaOf, openWalkin, putMeta, recordClose, sourceOf, todaysReceipts, voidReceipt, type WalkinMeta } from '../../walkin';
 export const dynamic = 'force-dynamic';
 
 /*
@@ -17,7 +18,9 @@ export const dynamic = 'force-dynamic';
  * today's closed receipts and their totals are returned to the owner alone (?receipts=1).
  */
 const site = () => (env.SITE_URL?.trim() || 'https://restaurantfoods.online').replace(/\/$/, '');
-const orderView = (o: TableOrderRow, m: WalkinMeta = {}) => ({
+const orderView = (o: TableOrderRow, m: WalkinMeta = {}, settle: Settle | null = m.settle || null) => ({
+  // A booked guest: pre-order + this bill − deposit = due (null without a booking's money).
+  settle,
   id: o.id,
   table: o.table_number,
   items: orderItems(o),
@@ -69,6 +72,10 @@ export async function GET(request: Request) {
     // Today's closed receipts with their sums: the owner only (staff never see revenue).
     const receipts = owner && q.get('receipts') === '1' ? await todaysReceipts(restaurantId) : [];
     const meta = await metaOf([...open.results, ...receipts].map((o) => o.id));
+    // The pre-order and the deposit of the bookings shown now (an open bill's booking, or the table's next one).
+    const ids = new Set<string>(open.results.map((o) => o.booking_id).filter((x): x is string => !!x));
+    for (const b of bookings.values()) if (b.startsIn <= 180) ids.add(b.id);
+    const sides = new Map(await Promise.all([...ids].map(async (id) => [id, await bookingSide(id).catch(() => null)] as const)));
     return json({
       restaurant: { id: r.id, name: r.name, address: r.address || '', phone: r.phone || '', serviceFee: SERVICE_RATES.includes(Number(r.service_fee_percent)) ? Number(r.service_fee_percent) : 0 },
       canCancel: level === 'manager' || level === 'owner',
@@ -88,8 +95,8 @@ export async function GET(request: Request) {
           vip: /vip/i.test(t.atmosphere || ''),
           walkin: walkins.has(t.number),
           status: o ? 'busy' : reserved ? 'reserved' : 'free',
-          order: o ? orderView(o, meta[o.id]) : null,
-          booking: b ? { id: b.id, name: b.name, phone: b.phone, slot: b.slot, endSlot: b.endSlot, guests: b.guests, telegram: b.telegram, status: b.status, soon: b.startsIn <= 180, checkedIn: b.checkedIn, startsIn: b.startsIn, callStatus: b.callStatus } : null,
+          order: o ? orderView(o, meta[o.id], settleOf(sides.get(o.booking_id || '') || null, o.total)) : null,
+          booking: b ? { id: b.id, name: b.name, phone: b.phone, slot: b.slot, endSlot: b.endSlot, guests: b.guests, telegram: b.telegram, status: b.status, soon: b.startsIn <= 180, checkedIn: b.checkedIn, startsIn: b.startsIn, callStatus: b.callStatus, money: sides.get(b.id) || null } : null,
         };
       }),
       menu: menu.results,
@@ -111,11 +118,11 @@ export async function POST(request: Request) {
     const percent = Number(b.servicePercent ?? 0);
     if (action === 'save') {
       const order = await saveOrder(restaurantId, integer(b.table, 1, 999), who, b.items, percent, typeof b.version === 'string' ? b.version : null);
-      return json({ order: orderView(order, (await metaOf([order.id]))[order.id]) });
+      return json({ order: orderView(order, (await metaOf([order.id]))[order.id], await orderSettle(order)) });
     }
     if (action === 'walkin_open') {
       const order = await openWalkin(restaurantId, integer(b.table, 1, 999), who, b.items, percent, b.kds !== false, cleanNote(b.note));
-      return json({ order: orderView(order, (await metaOf([order.id]))[order.id]) });
+      return json({ order: orderView(order, (await metaOf([order.id]))[order.id], await orderSettle(order)) });
     }
     if (action === 'walkin_now') {
       const order = await closeNow(restaurantId, { table: integer(b.table ?? 0, 0, 999), staff: who, items: b.items, manualTotal: b.manualTotal, percent, payment: paymentOf(b.payment), note: cleanNote(b.note), kds: b.kds !== false });
@@ -126,8 +133,16 @@ export async function POST(request: Request) {
     if (action === 'close') {
       if (typeof b.version === 'string' && b.version !== order.updated_at) throw new ApiError(409, 'Zakaz o‘zgargan. Stolni qayta oching va tekshiring.');
       const computed = totals(orderItems(order), order.service_percent).total;
-      const finalTotal = b.finalTotal != null && b.finalTotal !== '' ? integer(b.finalTotal, 1, 100_000_000) : null;
+      const settle = settleOf(await bookingSide(order.booking_id), computed);
+      let finalTotal: number | null, received: number | null = null;
+      if (settle) {
+        // A booked guest: the desk takes what is left after the deposit (0 when it covers everything); a changed
+        // amount moves the hall bill by the same difference.
+        received = b.received != null && b.received !== '' ? integer(b.received, 0, 100_000_000) : settle.due;
+        finalTotal = received !== settle.due ? Math.max(1, computed + received - settle.due) : null;
+      } else finalTotal = b.finalTotal != null && b.finalTotal !== '' ? integer(b.finalTotal, 1, 100_000_000) : null;
       const closed = await closeOrder(order, paymentOf(b.payment), finalTotal);
+      if (settle && received != null) await putMeta(closed.id, { settle: { preorder: settle.preorder, prepaid: settle.prepaid, due: settle.due, received } }, who.id);
       await recordClose(closed, who, computed);
       return json({ order: orderView(closed, (await metaOf([closed.id]))[closed.id]) });
     }

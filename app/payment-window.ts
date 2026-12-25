@@ -39,8 +39,13 @@ export const deadlineOf = (b: { created_at: string; date: string; slot: string }
 /** ISO deadline for an unpaid booking, '' otherwise (shown as the countdown). */
 export const paymentExpiresAt = (b: { status: string; deposit_status?: string | null; created_at: string; date: string; slot: string }) =>
   b.status === 'pending' && (UNPAID_STATES as readonly string[]).includes(String(b.deposit_status || '')) ? new Date(deadlineOf(b)).toISOString() : '';
-/** May the guest's cancellation be refunded? (≥ 2 h before the start). */
-export const refundable = (b: { date: string; slot: string }, now = Date.now()) => bookingStartMs(b.date, String(b.slot).slice(0, 5)) - now >= REFUND_CUTOFF_MS;
+/**
+ * The prepaid deposit (zaklad) is not refunded when the guest cancels or does not come: it stays with the
+ * restaurant. Set DEPOSIT_REFUNDABLE = true to bring back "refunded when cancelled ≥ 2 h before".
+ */
+export const DEPOSIT_REFUNDABLE = false;
+/** May the guest's cancellation be refunded? */
+export const refundable = (b: { date: string; slot: string }, now = Date.now()) => DEPOSIT_REFUNDABLE && bookingStartMs(b.date, String(b.slot).slice(0, 5)) - now >= REFUND_CUTOFF_MS;
 
 /**
  * Cancels every unpaid booking whose deadline has passed (both payment ways), frees its table and tells the guest.

@@ -10,7 +10,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  class FixedDate extends Date{constructor(...a){super(...(a.length?a:[NOW]))}static now(){return NOW}}
  const env={DB},cw={'cloudflare:workers':{env}};let user={userId:'owner',role:'restaurant_owner'};
  const http=load('app/http.ts',cw),httpNoLimit={...http,throttle:async()=>{}},plans=load('app/plans.ts',{...cw,'./http':http});
- const rules=load('app/booking-rules.ts',{'./http':http},{Date:FixedDate});
+ const rules=require('./harness.cjs').rulesOneHourLead({'./http':http},{Date:FixedDate});
  const deps={...cw,'../../access':{identity:async()=>user},'../../http':httpNoLimit,'../../plans':plans,'../../geo':load('app/geo.ts',{'./http':http}),'../../table-rules':load('app/table-rules.ts',{'./http':http}),'../../booking-rules':rules,'../../booking-preorder':load('app/booking-preorder.ts',{'./http':http})};Object.assign(deps,integrationDeps(Object.assign(env,{CLICK_SERVICE_ID:'11',CLICK_MERCHANT_ID:'22',CLICK_SECRET_KEY:'click-secret'}),http));
  const bookings=load('app/api/bookings/route.ts',{...deps,'../../mvp':{SIMPLE_MVP_MODE:false}});
  const camAuth=load('app/camera-auth.ts',{...cw,'./access':{identity:async()=>user},'./http':http});

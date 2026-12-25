@@ -8348,5 +8348,30 @@
     "uz": "Chek allaqachon bekor qilingan.",
     "ru": "Чек уже отменён.",
     "en": "The receipt is already voided."
+  },
+  "Onlayn bron kelishdan kamida 2 soat oldin qilinadi (ko‘pi bilan 90 kun oldin). Undan yaqin vaqtga restoranga qo‘ng‘iroq qiling.": {
+    "uz": "Onlayn bron kelishdan kamida 2 soat oldin qilinadi (ko‘pi bilan 90 kun oldin). Undan yaqin vaqtga restoranga qo‘ng‘iroq qiling.",
+    "ru": "Онлайн-бронь делается минимум за 2 часа (и не раньше чем за 90 дней). На более близкое время позвоните в ресторан.",
+    "en": "Online bookings are made at least 2 hours ahead (and at most 90 days ahead). For a sooner time, call the restaurant."
+  },
+  "Bu to‘lov usuli tez orada ishga tushadi. Hozircha karta orqali o‘tkazing.": {
+    "uz": "Bu to‘lov usuli tez orada ishga tushadi. Hozircha karta orqali o‘tkazing.",
+    "ru": "Этот способ оплаты скоро заработает. Пока переведите на карту.",
+    "en": "This payment method is coming soon. For now, pay by card transfer."
+  },
+  "Summa ruxsat etilgan oraliqda emas.": {
+    "uz": "Summa ruxsat etilgan oraliqda emas.",
+    "ru": "Сумма вне допустимого диапазона.",
+    "en": "The amount is outside the allowed range."
+  },
+  "Diqqat: oldindan to‘langan zaklad qaytarilmaydi — bronni bekor qilsangiz yoki kelmasangiz ham. Zaklad restoranda yakuniy hisobdan ayiriladi.": {
+    "uz": "Diqqat: oldindan to‘langan zaklad qaytarilmaydi — bronni bekor qilsangiz yoki kelmasangiz ham. Zaklad restoranda yakuniy hisobdan ayiriladi.",
+    "ru": "Внимание: предоплата (залог) не возвращается — ни при отмене брони, ни при неявке. В ресторане залог вычитается из итогового счёта.",
+    "en": "Please note: the prepaid deposit is not refunded, whether you cancel or do not come. At the restaurant it is taken off your final bill."
+  },
+  "Avvalgi onlayn to‘lov hali yakunlanmagan. Uni tugating yoki boshqa usulda to‘lang.": {
+    "uz": "Avvalgi onlayn to‘lov hali yakunlanmagan. Uni tugating yoki boshqa usulda to‘lang.",
+    "ru": "Предыдущая онлайн-оплата ещё не завершена. Завершите её или выберите другой способ.",
+    "en": "Your previous online payment is not finished. Complete it or pay another way."
   }
 }

@@ -3535,3 +3535,15 @@ html:root body .wk-warn[role="alert"]{margin:8px 0;padding:10px 12px;border-radi
 /* Payment safety net: call the restaurant / support in Telegram (20-minute hold, expired bookings). */
 html:root body .mvp-pay-help{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
 html:root body .mvp-pay-help a{flex:1 1 140px;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 12px;border-radius:12px;border:1px solid var(--rf-acc-border);background:var(--rf-acc-tint);color:var(--rf-acc-text);font-weight:700;font-size:13px;text-decoration:none}
+/* "Onlayn to'lov": Click / Payme; "Tez orada" until the merchant keys are set. */
+html:root body .mvp-online{margin:10px 0}
+html:root body .mvp-online>small{display:block;margin-bottom:6px;color:var(--rf-muted);font-weight:700}
+html:root body .mvp-online-btns{display:flex;gap:8px}
+html:root body .mvp-online-btn{flex:1;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;border:1px solid var(--rf-acc-border);background:var(--rf-acc);color:var(--rf-on-acc);font-weight:800;font-size:15px;cursor:pointer}
+html:root body .mvp-online-btn:disabled{background:transparent;color:var(--rf-muted);border-color:var(--rf-border);cursor:not-allowed}
+html:root body .mvp-soon{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--rf-acc-tint);color:var(--rf-acc-text)}
+/* "Bronlarim": the QR pass one tap away. */
+html:root body .mvp-bk-qr{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+html:root body .mvp-bk-qr .mvp-bk-pass{flex:1 1 160px;min-height:44px;font-weight:800}
+html:root body .mvp-bk-qr .mvp-bk-receipt{flex:1 1 160px;min-height:44px}
+html:root body .mvp-bk-tap{cursor:pointer}

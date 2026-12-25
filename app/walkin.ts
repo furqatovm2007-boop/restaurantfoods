@@ -29,6 +29,8 @@ export interface WalkinMeta {
   manualTotal?: number;
   adjust?: { from: number; to: number };
   voided?: { by: string; at: string; reason: string };
+  /** A booking's bill: pre-order, deposit taken off, sum left and really taken (app/hall-settle.ts). */
+  settle?: { preorder: number; prepaid: number; due: number; received?: number };
 }
 export const META = (id: string) => 'tbmeta:' + id;
 export const MANUAL_ID = 'manual';
@@ -159,18 +161,26 @@ export async function openOnTables(restaurantId: string, tables: number[]) {
  */
 export async function hallMoney(restaurantId: string, fromIso: string, toIso?: string) {
   const rows = (await env.DB!.prepare(`SELECT id,booking_id,items,total,payment FROM table_orders WHERE restaurant_id=? AND status='closed' AND closed_at>=?${toIso ? ' AND closed_at<?' : ''}`).bind(...(toIso ? [restaurantId, fromIso, toIso] : [restaurantId, fromIso])).all<any>()).results;
-  const out = { total: 0, count: 0, walkIn: 0, walkInCount: 0, booking: 0, pay: { cash: 0, card: 0, transfer: 0, online: 0 }, items: [] as { id: string; name: string; quantity: number; price: number }[] };
+  const meta = await metaOf(rows.filter((r) => r.booking_id).map((r) => r.id));
+  // total = sales on the hall bills; collected = money taken at the desk (a booking's deposit is already counted
+  // with the deposits, so it is not in collected or in the payment split).
+  const out = { total: 0, collected: 0, bookingCollected: 0, count: 0, walkIn: 0, walkInCount: 0, booking: 0, pay: { cash: 0, card: 0, transfer: 0, online: 0 }, items: [] as { id: string; name: string; quantity: number; price: number }[] };
   for (const r of rows) {
-    const t = Number(r.total) || 0;
+    const t = Number(r.total) || 0,
+      settle = r.booking_id ? meta[r.id]?.settle : null,
+      got = settle ? Number(settle.received ?? settle.due) || 0 : t;
     out.total += t;
+    out.collected += got;
     out.count++;
-    if (r.booking_id) out.booking += t;
-    else {
+    if (r.booking_id) {
+      out.booking += t;
+      out.bookingCollected += got;
+    } else {
       out.walkIn += t;
       out.walkInCount++;
     }
     const p = r.payment === 'cash' || r.payment === 'card' || r.payment === 'transfer' ? r.payment : 'online';
-    out.pay[p as keyof typeof out.pay] += t;
+    out.pay[p as keyof typeof out.pay] += got;
     for (const i of orderItems(r)) if (i.menuId !== MANUAL_ID) out.items.push({ id: i.menuId, name: i.name, quantity: i.qty, price: i.price });
   }
   return out;

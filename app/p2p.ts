@@ -75,6 +75,7 @@ export interface P2PState {
   remaining?: number;
   paymentStatus?: 'pending' | 'partially_paid' | 'paid';
   payee?: 'restaurant' | 'click' | 'central';
+  provider?: 'click' | 'payme'; // paid online (Click / Payme webhook)
   clickPayUrl?: string;
   card?: string;
   holder?: string;
@@ -121,7 +122,10 @@ export async function startP2P(id: string, total: number, minDeposit = total, no
 export const paymentInfo = (s: P2PState) => {
   const c = s.payee ? { card: s.card || '', holder: s.holder || '' } : p2pCard();
   // clickPayUrl: the page adds &amount=<chosen>&transaction_param=<booking id> (the guest picks full or advance).
-  return { card: c.card, holder: c.holder, clickPayUrl: s.clickPayUrl || '', payee: s.payee || 'central', amount: totalOf(s), total: totalOf(s), minDeposit: minDepositOf(s), until: new Date(s.until).toISOString() };
+  // Click / Payme in the app: on once the merchant keys are set, "Tez orada" until then.
+  const e = env as unknown as Record<string, string | undefined>;
+  const online = { click: !!(e.CLICK_SERVICE_ID?.trim() && e.CLICK_MERCHANT_ID?.trim() && e.CLICK_SECRET_KEY?.trim()), payme: !!(e.PAYME_MERCHANT_ID?.trim() && e.PAYME_KEY?.trim()) };
+  return { card: c.card, holder: c.holder, clickPayUrl: s.clickPayUrl || '', payee: s.payee || 'central', amount: totalOf(s), total: totalOf(s), minDeposit: minDepositOf(s), until: new Date(s.until).toISOString(), online };
 };
 
 /**
@@ -257,6 +261,8 @@ export async function submitReceipt(id: string, userId: string, request: Request
 export async function confirmP2P(id: string) {
   const res = await env.DB!.prepare("UPDATE bookings SET status='confirmed',deposit_status='p2p_paid' WHERE id=? AND status='pending' AND deposit_status='p2p_review'").bind(id).run();
   if (!res.meta.changes) return false;
+  // An unfinished Click / Payme attempt is closed, so the same deposit cannot be paid twice.
+  await env.DB!.prepare("UPDATE deposits SET state='cancelled' WHERE booking_id=? AND state='pending' AND COALESCE(payme_state,0)<>1").bind(id).run().catch(() => null);
   const state = await p2pState(id);
   if (state) {
     const total = totalOf(state),
@@ -269,6 +275,32 @@ export async function confirmP2P(id: string) {
   await sendBookingConfirmed(id).catch(() => 'failed');
   return true;
 }
+/**
+ * Click / Payme paid a wizard booking (called from deposits.markPaid after the signed webhook): the booking is
+ * confirmed, the paid sum is recorded (remaining = total - paid, shown on the site and the receipt), the restaurant
+ * and the administrator get a message, the guest gets the confirmation. False when the booking has no card-transfer
+ * state (older booking flow) or is no longer pending.
+ */
+export async function confirmOnline(id: string, amount: number, provider: 'click' | 'payme') {
+  const state = await p2pState(id);
+  if (!state) return false;
+  const res = await env.DB!.prepare("UPDATE bookings SET status='confirmed',deposit_status='paid' WHERE id=? AND status='pending'").bind(id).run();
+  if (!res.meta.changes) return false;
+  const total = totalOf(state),
+    paid = Math.min(total, Math.max(0, Math.round(amount))),
+    remaining = total - paid;
+  await saveState(id, { ...state, deposit: paid, paid, remaining, paymentStatus: remaining > 0 ? 'partially_paid' : 'paid', provider, approvedAt: Date.now() });
+  // Other unpaid online attempts of this booking are closed (without touching the booking).
+  await env.DB!.prepare("UPDATE deposits SET state='cancelled' WHERE booking_id=? AND state='pending'").bind(id).run();
+  await notifyBooking(id);
+  const { sendBookingConfirmed } = await import('./telegram-menu');
+  await sendBookingConfirmed(id).catch(() => 'failed');
+  const b = await loadGuestBooking(id).catch(() => null);
+  const text = `<b>Onlayn to‘lov tushdi (${provider === 'click' ? 'Click' : 'Payme'})</b>\n${html(b?.restaurant_name || '')} · ${html(b?.date || '')} ${html(String(b?.slot || '').slice(0, 5))} · Stol #${b?.table_number ?? ''}\nTo‘landi: ${money(paid)} so‘m · Restoranda qoladi: ${money(remaining)} so‘m\nStol shu vaqtga band qilindi.`;
+  for (const chat_id of await adminChats().catch(() => [] as string[])) await telegram('sendMessage', { chat_id, text, parse_mode: 'HTML' }).catch(() => null);
+  return true;
+}
+
 /** The payment did not arrive (the restaurant's "Rad etish"): the booking is cancelled, the table freed, the guest told. */
 export async function rejectP2P(id: string) {
   const res = await env.DB!.prepare("UPDATE bookings SET status='cancelled',deposit_status='p2p_fake' WHERE id=? AND status='pending' AND deposit_status IN ('p2p_review','p2p_wait')").bind(id).run();

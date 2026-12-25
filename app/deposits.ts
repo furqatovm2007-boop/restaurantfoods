@@ -43,6 +43,21 @@ export async function createDeposit(bookingId: string, restaurantId: string, amo
   return id;
 }
 
+/**
+ * The Click / Payme attempt of a wizard booking. A booking has one deposits row (unique index), so a second try —
+ * another sum, the other provider, a declined card — reuses it. Null when it cannot be reused now: it is already
+ * paid, or a Payme transaction is running (its sum must not change) or was used on this row (Payme keeps it).
+ */
+export async function openDeposit(bookingId: string, restaurantId: string, amount: number, provider: Provider): Promise<string | null> {
+  const read = () => env.DB!.prepare('SELECT id,amount,state,payme_transaction,payme_state FROM deposits WHERE booking_id=?').bind(bookingId).first<{ id: string; amount: number; state: string; payme_transaction: string | null; payme_state: number | null }>();
+  const old = await read();
+  if (!old) return createDeposit(bookingId, restaurantId, amount).catch(async () => (await read())?.id ?? null);
+  if (old.payme_state === 1 && old.state === 'pending') return provider === 'payme' && old.amount === amount ? old.id : null;
+  if (provider === 'payme' && old.payme_transaction) return null;
+  const done = await env.DB!.prepare("UPDATE deposits SET amount=?,state='pending',click_trans_id=NULL,click_prepare_id=NULL,created_at=? WHERE id=? AND state IN ('pending','cancelled') AND COALESCE(payme_state,0)<>1").bind(amount, new Date().toISOString(), old.id).run();
+  return done.meta.changes ? old.id : null;
+}
+
 export interface DepositRow {
   id: string;
   booking_id: string;
@@ -107,6 +122,11 @@ export async function markPaid(id: string, provider: Provider) {
   const done = await env.DB!.prepare("UPDATE deposits SET state='paid',provider=?,paid_at=? WHERE id=? AND state='pending'").bind(provider, new Date().toISOString(), id).run();
   if (!done.meta.changes) return false;
   const d = await depositById(id);
+  // A 4-step-wizard booking (card-transfer state kept in app_settings): paid online = confirmed at once, the
+  // deposit counted on the bill, the guest and the restaurant / administrator told (app/p2p.ts confirmOnline).
+  // (If that step fails, the older path below still records the payment and tells the restaurant.)
+  const online = d ? await import('./p2p').then((m) => m.confirmOnline(d.booking_id, Number(d.amount) || 0, provider)).catch(() => false) : false;
+  if (online) return true;
   if (d) {
     await env.DB!.prepare("UPDATE bookings SET deposit_status='paid' WHERE id=?").bind(d.booking_id).run();
     await notifyBooking(d.booking_id);
@@ -122,7 +142,10 @@ export async function cancelDeposit(id: string, refunded = false, expired = fals
     to = refunded ? 'refunded' : expired ? 'expired' : 'cancelled';
   const done = await env.DB!.prepare('UPDATE deposits SET state=? WHERE id=? AND state=?').bind(to, id, from).run();
   if (!done.meta.changes) return false;
-  await env.DB!.prepare("UPDATE bookings SET deposit_status=?,status=CASE WHEN status IN ('pending','confirmed') THEN 'cancelled' ELSE status END WHERE id=(SELECT booking_id FROM deposits WHERE id=?)").bind(to, id).run();
+  // A declined online attempt of a wizard booking leaves the booking: the guest may retry or pay by card until the
+  // deadline (its receipt may even be under review).
+  const keep = refunded || expired ? '' : " AND COALESCE(deposit_status,'') NOT LIKE 'p2p%'";
+  await env.DB!.prepare("UPDATE bookings SET deposit_status=?,status=CASE WHEN status IN ('pending','confirmed') THEN 'cancelled' ELSE status END WHERE id=(SELECT booking_id FROM deposits WHERE id=?)" + keep).bind(to, id).run();
   return true;
 }
 
@@ -131,7 +154,7 @@ export async function sweepDeposits(now = Date.now()) {
   // Pending deposits (oldest first) — each judged by its own booking's deadline.
   const rows = (
     await env.DB!.prepare(
-      "SELECT d.id,d.booking_id,d.created_at,d.payme_state,d.payme_create_time,b.date,b.slot,b.created_at AS booking_created FROM deposits d JOIN bookings b ON b.id=d.booking_id WHERE d.state='pending' AND b.status='pending' AND d.created_at<? ORDER BY d.created_at LIMIT 200",
+      "SELECT d.id,d.booking_id,d.created_at,d.payme_state,d.payme_create_time,b.date,b.slot,b.created_at AS booking_created FROM deposits d JOIN bookings b ON b.id=d.booking_id WHERE d.state='pending' AND b.status='pending' AND COALESCE(b.deposit_status,'') NOT IN ('p2p_review','p2p_paid','paid') AND d.created_at<? ORDER BY d.created_at LIMIT 200",
     )
       .bind(new Date(now - 15 * 60000).toISOString())
       .all<any>()

@@ -214,7 +214,7 @@ const CUSTOMER_TEXT: Record<string, (restaurant: string) => string> = {
   expired: () => 'To‘lov vaqti tugadi — bron avtomatik bekor qilindi va stol boshqa mehmonlar uchun ochildi.',
   refunded: () => 'Bron bekor qilindi va zaklad avtomatik qaytarildi. Pul kartangizga 1–3 ish kunida tushadi.',
   refund_due: () => 'Bron bekor qilindi. Zakladingiz qaytariladi — 1–3 ish kuni ichida.',
-  deposit_kept: () => 'Bron bekor qilindi. Bron vaqtiga 2 soatdan kam qolgani uchun zaklad restoranda qoladi.',
+  deposit_kept: () => 'Bron bekor qilindi. Oldindan to‘langan zaklad qaytarilmaydi — u restoranda qoladi.',
 };
 
 /** Booking update to the customer who made it, when their Telegram is linked. Never throws. */

@@ -17,7 +17,7 @@ export async function GET(request: Request) {
     // Total / paid (card transfer approved or Click / Payme) / remaining — app/booking-money.ts.
     const money = await bookingMoney(b);
     const totals = money.totals;
-    const dep = await env.DB!.prepare('SELECT amount,state FROM deposits WHERE booking_id=? ORDER BY created_at DESC LIMIT 1').bind(b.id).first<{ amount: number; state: string }>();
+    const dep = await env.DB!.prepare("SELECT amount,state FROM deposits WHERE booking_id=? ORDER BY CASE WHEN state='paid' THEN 0 ELSE 1 END,created_at DESC LIMIT 1").bind(b.id).first<{ amount: number; state: string }>();
     // Bouquets ordered to this table (paid from the card, delivered by the florist).
     const flowers = (await env.DB!.prepare("SELECT title,quantity,total,status FROM flower_orders WHERE booking_id=? AND status IN ('paid','accepted','delivering','delivered') ORDER BY created_at").bind(b.id).all<{ title: string; quantity: number; total: number; status: string }>()).results;
     const [noteRow, tableRow] = await Promise.all([

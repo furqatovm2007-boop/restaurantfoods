@@ -30,7 +30,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  // 3) The guest's cancel and the refund rule.
  const sent=[];const tg={telegram:async(m,p)=>(sent.push(p),true),html:s=>String(s),restaurantChats:async()=>[],customerLines:()=>['','',''],notifyCustomer:async(id,kind)=>(sent.push({kind,id}),true),notifyBooking:async()=>true};
  const deposits=load('app/deposits.ts',{...cw,'./telegram':tg,'./pos':{isPosId:()=>false,saleById:async()=>null,completeSale:async()=>false,cancelSale:async()=>false},'./payment-window':pw,'./booking-rules':rules,'./full-waitlist':{bookingFreed:async()=>null}});
- const policy=load('app/guest-policy.ts',{...cw,'./telegram':tg,'./booking-rules':rules,'./table-group':load('app/table-group.ts',cw),'./payment-window':pw,'./payment-gateway':gw,'./deposits':deposits,'./health':{adminChats:async()=>['ADMIN']}});
+ // Today's rule: the deposit is never refunded on a guest's cancel (DEPOSIT_REFUNDABLE=false). The older "≥ 2 h = refund"
+ // code stays behind the flag and is tested with it on (pwRefund).
+ assert.equal(pw.DEPOSIT_REFUNDABLE,false);const pwRefund={...pw,refundable:(b,now)=>rules.bookingStartMs(b.date,b.slot)-now>=pw.REFUND_CUTOFF_MS};
+ const mkPolicy=window=>load('app/guest-policy.ts',{...cw,'./telegram':tg,'./booking-rules':rules,'./table-group':load('app/table-group.ts',cw),'./payment-window':window,'./payment-gateway':gw,'./deposits':deposits,'./health':{adminChats:async()=>['ADMIN']}});
+ const policy=mkPolicy(pwRefund),policyNow=mkPolicy(pw);
  const cols=db.prepare('PRAGMA table_info(restaurants)').all().filter(x=>x.notnull&&x.dflt_value==null&&!x.pk).map(x=>x.name);
  const v={id:'r1',name:'Oqsaroy',owner_id:'own',status:'active',phone:'+998900000000'};for(const k of cols)if(!(k in v))v[k]=/at$/.test(k)?'2026-01-01':'x';db.prepare(`INSERT INTO restaurants (${Object.keys(v)}) VALUES (${Object.keys(v).map(()=>'?')})`).run(...Object.values(v));
  db.prepare("INSERT INTO accounts(id,email,name,created_at,role) VALUES ('g','','Guest','now','customer')").run();
@@ -52,6 +56,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  r=await policy.cancelByGuest('b3',{userId:'g'});assert.equal(r.refund,'kept');assert.equal(st('b3').deposit_status,'paid');assert.ok(sent.some(x=>x.kind==='deposit_kept'));
  // Card transfer ≥ 2 h: refund_due (by hand).
  book('b4',6*H,'p2p_paid');sent.length=0;r=await policy.cancelByGuest('b4',{userId:'g'});assert.equal(r.refund,'refund_due');assert.ok(sent.some(x=>x.chat_id==='ADMIN'));
+ // The rule in force: paid online or by card, 5 h before -> kept, nothing sent back.
+ db.exec('DELETE FROM app_settings');calls.length=0;
+ for(const [id,dep] of [['n1','paid'],['n2','p2p_paid']]){book(id,5*H,dep);if(dep==='paid')pay('dn','n1','click');sent.length=0;r=await policyNow.cancelByGuest(id,{userId:'g'});assert.equal(r.refund,'kept',id);assert.equal(st(id).deposit_status,dep);assert.ok(sent.some(x=>x.kind==='deposit_kept'))}
+ assert.equal(calls.length,0,'no reversal request');
  // Nothing paid: no refund talk.
  book('b5',6*H,'p2p_wait');r=await policy.cancelByGuest('b5',{userId:'g'});assert.equal(r.refund,'none');
  // Cron + lazy: one expiry for both ways; the client sees the deadline in its bookings list.

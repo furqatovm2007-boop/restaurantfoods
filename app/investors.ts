@@ -30,11 +30,11 @@ export const FAQ: [string, string][] = [
   ['Restoran nega obuna uchun pul to‘laydi?', 'Bo‘sh stollar to‘ladi, mehmon kelmasdan oldin taom buyurtma qiladi (oshxona tayyor turadi), kelmay qolishlar kamayadi, tug‘ilgan kun mijozlari qaytib keladi. Hammasi bitta kabinetda: bron, stop-list, xodimlar va oshxona ekrani, jonli zal xaritasi, AI tahlil.'],
   [
     'Kelmay qolish (No-Show) muammosi qanday hal qilinadi?',
-    'Uch qatlamli himoya: onlayn bron kamida 1 soat oldin yopiladi; tanlangan stol 5 daqiqa ushlab turiladi va to‘lanmasa avtomatik bo‘shaydi; bron vaqtiga 2 soat qolganda Call AI mijozga qo‘ng‘iroq qilib, kelishini tasdiqlatadi. Onlayn zaklad (Payme / Click) bilan mehmon jiddiy bron qiladi.',
+    'Uch qatlamli himoya: onlayn bron kamida 2 soat oldin yopiladi; tanlangan stol 5 daqiqa ushlab turiladi va to‘lanmasa avtomatik bo‘shaydi; bron vaqtiga 2 soat qolganda Call AI mijozga qo‘ng‘iroq qilib, kelishini tasdiqlatadi. Onlayn zaklad (Payme / Click) bilan mehmon jiddiy bron qiladi.',
   ],
   [
     'Jonli navbat va onlayn bron to‘qnashmaydimi?',
-    'Yo‘q. 70/30 qoidasi: egasi stollarning ≈30% ini «Faqat jonli mehmonlar (Walk-in) uchun» deb belgilaydi — ular onlayn bron qilinmaydi. Onlayn bron 1 soat oldin yopiladi; bron mijozi 10 daqiqa ichida kelmasa, hostess stolni bir bosishda jonli mehmonga beradi. Stol hali tayyor bo‘lmasa, mijozga Telegram’da «5 daqiqa kuting» xabari va bepul ichimlik kuponi boradi (virtual kutish zali).',
+    'Yo‘q. 70/30 qoidasi: egasi stollarning ≈30% ini «Faqat jonli mehmonlar (Walk-in) uchun» deb belgilaydi — ular onlayn bron qilinmaydi. Onlayn bron 2 soat oldin yopiladi; bron mijozi 10 daqiqa ichida kelmasa, hostess stolni bir bosishda jonli mehmonga beradi. Stol hali tayyor bo‘lmasa, mijozga Telegram’da «5 daqiqa kuting» xabari va bepul ichimlik kuponi boradi (virtual kutish zali).',
   ],
   ['Smart Vision kameralari uchun qo‘shimcha xarajat bormi?', 'Restoranning mavjud kameralari 0 so‘m qo‘shimcha xarajat bilan ulanadi. AI to‘g‘ridan-to‘g‘ri qurilmada ishlaydi va stollarni «Bo‘sh / Band» deb belgilaydi; kamera tasviri serverga yuborilmaydi.'],
   ['Tug‘ilgan kun CRM qanday ishlaydi va suiiste’moldan qanday himoyalangan?', 'Mijoz tug‘ilgan kunida 15% chegirma oladi. Tug‘ilgan sana bir marta kiritiladi va keyin o‘zgartirilmaydi — har oy «tug‘ilgan kun» qilib chegirma olishning iloji yo‘q.'],

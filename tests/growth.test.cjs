@@ -20,7 +20,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  const plans=load('app/plans.ts',{...cf,'./http':http});
  const growth=load('app/growth.ts',{...cf,'./plans':plans,'./telegram':telegram},extras);
  const staffMod=load('app/staff.ts',{...cf,'./http':http,'./plans':plans});
- const rules=load('app/booking-rules.ts',{'./http':http},{Date:FixedDate});
+ const rules=require('./harness.cjs').rulesOneHourLead({'./http':http},{Date:FixedDate});
  const cards=load('app/payme-cards.ts',{...cf,'./http':http},extras);
  let user={userId:'c1',role:'customer'};
  const access={identity:async()=>user,privateHeaders:{}};

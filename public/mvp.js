@@ -272,6 +272,7 @@
       paySent: 'Chek yuborildi! Tekshirilgach stolingiz tasdiqlanadi va restoranga xabar boradi.',
       payTgHint: 'Natijani Telegram’da olish uchun:',
       openReceipt: 'Chek va QR-kodni ko‘rish',
+      openPass: 'QR-kodni ochish',
       payUpload: 'Chekni yuklash',
       payChoose: 'Qancha to‘laysiz?',
       payFull: 'To‘liq summa (100%)',
@@ -286,9 +287,12 @@
       payLeft: (t) => `To‘lov uchun qolgan vaqt: ${t} — vaqt tugasa bron avtomatik bekor qilinadi`,
       payGone: 'To‘lov vaqti tugadi — bron avtomatik bekor qilinadi.',
       callRest: 'Restoranga qo‘ng‘iroq',
+      onlineTitle: 'Onlayn to‘lov',
+      soon: 'Tez orada',
+      onlineWait: 'To‘lov sahifasi ochilmoqda…',
       helpTg: 'Yordam (Telegram)',
-      refundRule: 'Bekor qilish qoidasi: bron vaqtidan kamida 2 soat oldin bekor qilsangiz, to‘lov avtomatik qaytariladi. 2 soatdan kam qolganda yoki kelmasangiz, to‘lov qaytarilmaydi.',
-      refundOut: { refunded: 'Bron bekor qilindi. To‘lov avtomatik qaytarildi.', refund_due: 'Bron bekor qilindi. To‘lovni qaytarish rasmiylashtirilmoqda — administrator bog‘lanadi.', kept: 'Bron bekor qilindi. 2 soatdan kam qolgani uchun to‘lov qaytarilmaydi.', none: '' },
+      refundRule: 'Diqqat: oldindan to‘langan zaklad qaytarilmaydi — bronni bekor qilsangiz yoki kelmasangiz ham. Zaklad restoranda yakuniy hisobdan ayiriladi.',
+      refundOut: { refunded: 'Bron bekor qilindi. To‘lov avtomatik qaytarildi.', refund_due: 'Bron bekor qilindi. To‘lovni qaytarish rasmiylashtirilmoqda — administrator bog‘lanadi.', kept: 'Bron bekor qilindi. Oldindan to‘langan zaklad qaytarilmaydi.', none: '' },
       lateCancel: (p) => `Bron vaqtiga 1 soatdan kam qoldi. Bekor qilish uchun restoran admini bilan bog‘laning: ${p || 'restoran telefoni'}`,
       guestsShort: 'kishi',
       sum: 'so‘m',
@@ -320,6 +324,7 @@
       bkFind: 'Restoran tanlash',
       bkCancel: 'Bekor qilish',
       bkCancelAsk: 'Bu bronni bekor qilasizmi?',
+      bkCancelPaid: 'Oldindan to‘langan zaklad qaytarilmaydi. Baribir bronni bekor qilasizmi?',
       bkDishes: 'Taomlar',
       st: { pending: 'Tasdiq kutilmoqda', confirmed: 'Tasdiqlangan', cancelled: 'Bekor qilingan', rejected: 'Joy band', completed: 'Yakunlangan', no_show: 'Kelinmagan', seated: 'Joyida' },
       close: 'Yopish',
@@ -585,6 +590,7 @@
       paySent: 'Чек отправлен! После проверки столик подтвердят, а ресторан получит уведомление.',
       payTgHint: 'Чтобы получить ответ в Telegram:',
       openReceipt: 'Чек и QR-код',
+      openPass: 'Открыть QR-код',
       payUpload: 'Загрузить чек',
       payChoose: 'Сколько оплатите сейчас?',
       payFull: 'Полная сумма (100%)',
@@ -599,9 +605,12 @@
       payLeft: (t) => `Время на оплату: ${t} — по истечении бронь отменится автоматически`,
       payGone: 'Время оплаты истекло — бронь отменяется автоматически.',
       callRest: 'Позвонить в ресторан',
+      onlineTitle: 'Онлайн-оплата',
+      soon: 'Скоро',
+      onlineWait: 'Открываем страницу оплаты…',
       helpTg: 'Поддержка (Telegram)',
-      refundRule: 'Правило отмены: если отменить бронь минимум за 2 часа, оплата вернётся автоматически. Если осталось меньше 2 часов или вы не пришли — оплата не возвращается.',
-      refundOut: { refunded: 'Бронь отменена. Оплата возвращена автоматически.', refund_due: 'Бронь отменена. Возврат оформляется — с вами свяжется администратор.', kept: 'Бронь отменена. До начала меньше 2 часов, оплата не возвращается.', none: '' },
+      refundRule: 'Внимание: предоплата (залог) не возвращается — ни при отмене брони, ни при неявке. В ресторане залог вычитается из итогового счёта.',
+      refundOut: { refunded: 'Бронь отменена. Оплата возвращена автоматически.', refund_due: 'Бронь отменена. Возврат оформляется — с вами свяжется администратор.', kept: 'Бронь отменена. Предоплата (залог) не возвращается.', none: '' },
       lateCancel: (p) => `До брони меньше 1 часа. Чтобы отменить, свяжитесь с администратором ресторана: ${p || 'телефон ресторана'}`,
       guestsShort: 'гост.',
       sum: 'сум',
@@ -633,6 +642,7 @@
       bkFind: 'Выбрать ресторан',
       bkCancel: 'Отменить',
       bkCancelAsk: 'Отменить эту бронь?',
+      bkCancelPaid: 'Предоплата (залог) не возвращается. Всё равно отменить бронь?',
       bkDishes: 'Блюда',
       st: { pending: 'Ждёт подтверждения', confirmed: 'Подтверждена', cancelled: 'Отменена', rejected: 'Мест нет', completed: 'Завершена', no_show: 'Не пришли', seated: 'На месте' },
       close: 'Закрыть',
@@ -898,6 +908,7 @@
       paySent: 'Receipt sent! Once it is checked your table is confirmed and the restaurant is told.',
       payTgHint: 'To get the answer in Telegram:',
       openReceipt: 'Receipt & QR code',
+      openPass: 'Open QR code',
       payUpload: 'Upload receipt',
       payChoose: 'How much will you pay now?',
       payFull: 'Full amount (100%)',
@@ -912,9 +923,12 @@
       payLeft: (t) => `Time left to pay: ${t} — when it runs out the booking is cancelled automatically`,
       payGone: 'The payment time is over — the booking is being cancelled automatically.',
       callRest: 'Call the restaurant',
+      onlineTitle: 'Pay online',
+      soon: 'Coming soon',
+      onlineWait: 'Opening the payment page…',
       helpTg: 'Help (Telegram)',
-      refundRule: 'Cancellation rule: cancel at least 2 hours before the booking and the payment is refunded automatically. Under 2 hours, or a no-show, is not refunded.',
-      refundOut: { refunded: 'Booking cancelled. The payment was refunded automatically.', refund_due: 'Booking cancelled. The refund is being processed — an administrator will contact you.', kept: 'Booking cancelled. Less than 2 hours were left, so the payment is not refunded.', none: '' },
+      refundRule: 'Please note: the prepaid deposit is not refunded, whether you cancel or do not come. At the restaurant it is taken off your final bill.',
+      refundOut: { refunded: 'Booking cancelled. The payment was refunded automatically.', refund_due: 'Booking cancelled. The refund is being processed — an administrator will contact you.', kept: 'Booking cancelled. The prepaid deposit is not refunded.', none: '' },
       lateCancel: (p) => `Less than 1 hour to your booking. To cancel, contact the restaurant admin: ${p || 'the restaurant phone'}`,
       guestsShort: 'guests',
       sum: 'UZS',
@@ -946,6 +960,7 @@
       bkFind: 'Choose a restaurant',
       bkCancel: 'Cancel',
       bkCancelAsk: 'Cancel this booking?',
+      bkCancelPaid: 'The prepaid deposit is not refunded. Cancel the booking anyway?',
       bkDishes: 'Dishes',
       st: { pending: 'Waiting for confirmation', confirmed: 'Confirmed', cancelled: 'Cancelled', rejected: 'No seats', completed: 'Completed', no_show: 'No-show', seated: 'Seated' },
       close: 'Close',
@@ -2611,6 +2626,10 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
       tg = /^https:\/\/t\.me\/[A-Za-z0-9_]{4,32}$/.test(support || '') ? support : '';
     return tel.length >= 7 || tg ? `<div class="mvp-pay-help">${tel.length >= 7 ? `<a class="quiet" href="tel:${h(tel)}">${h(c('callRest'))}</a>` : ''}${tg ? `<a class="quiet" href="${h(tg)}" target="_blank" rel="noopener">${h(c('helpTg'))}</a>` : ''}</div>` : '';
   };
+  // "Onlayn to‘lov": Click and Payme; a method without merchant keys yet shows "Tez orada" and cannot be pressed.
+  const onlineRow = (online) => `<div class="mvp-online"><small>${h(c('onlineTitle'))}</small><div class="mvp-online-btns">${['click', 'payme']
+    .map((p) => (online?.[p] ? `<button type="button" class="mvp-online-btn" data-online="${p}">${p === 'click' ? 'Click' : 'Payme'}</button>` : `<button type="button" class="mvp-online-btn" disabled aria-disabled="true">${p === 'click' ? 'Click' : 'Payme'}<span class="mvp-soon">${h(c('soon'))}</span></button>`))
+    .join('')}</div></div>`;
   const fmtMoney = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   const tashkentTime = (iso) => new Date(Date.parse(iso) + 5 * 3600000).toISOString().slice(11, 16);
   // A receipt photo is made small before it leaves the phone (≤ 1600 px JPEG) — quicker on mobile data.
@@ -2652,7 +2671,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
       min < total
         ? `<fieldset class="mvp-pay-choice"><legend>${h(c('payChoose'))}</legend><label><input type="radio" name="payMode" value="full" checked> ${h(c('payFull'))} — <b>${h(fmtMoney(total))} so‘m</b></label>${advance < total ? `<label><input type="radio" name="payMode" value="advance"> ${h(c('payAdvance'))} — <b>${h(fmtMoney(advance))} so‘m</b></label>` : ''}<label><input type="radio" name="payMode" value="custom"> ${h(c('payCustom'))}</label><input type="number" inputmode="numeric" data-custom min="${min}" max="${total}" step="1000" placeholder="${h(c('payRange')(fmtMoney(min), fmtMoney(total)))}" hidden><p class="mvp-pay-err" data-custom-err role="alert" hidden></p></fieldset>`
         : '';
-    dlg.innerHTML = `<h2>${h(c('payTitle'))}</h2>${res.restricted ? `<p class="mvp-pay-warn">${h(res.restricted)}</p>` : ''}<p class="mvp-pay-why">${h(c('payWhy'))}</p>${choice}<div class="mvp-pay-sum"><small>${h(c('payNow'))}</small><b data-now>${h(fmtMoney(total))} so‘m</b><small data-rest-line ${total > 0 ? '' : 'hidden'}>${h(c('payRest'))}: <b data-rest>0</b> so‘m</small></div>${pay.clickPayUrl ? `<a class="mvp-click-pay" data-click href="#" target="_blank" rel="noopener"></a><p class="muted mvp-click-hint">${h(c('clickHint'))}</p>` : ''}${pay.card ? `<div class="mvp-pay-card"><small>${h(pay.clickPayUrl ? c('payCardOr') : c('payCard'))}</small><b data-card>${h(pay.card)}</b><small>${h(c('payHolder'))}: <b>${h(pay.holder)}</b></small><button type="button" class="quiet mvp-pay-copy" data-copy>${h(c('payCopy'))}</button></div>` : ''}<p class="mvp-pay-until">${h(c('payUntil')(tashkentTime(pay.until)))}</p><p class="mvp-pay-left" data-countdown="${h(pay.until)}"></p>${helpRow(pay.help?.phone, pay.help?.support || me()?.supportTelegram)}<p class="mvp-refund-rule">${h(c('refundRule'))}</p><label class="mvp-pay-file">${h(c('payFile'))}<input type="file" accept="image/*" data-receipt></label><button type="button" class="primary mvp-pay-send" data-send>${h(c('paySend'))}</button><p class="form-message" role="status" data-pay-msg></p><button type="button" class="quiet" data-close>${h(c('close'))}</button>`;
+    dlg.innerHTML = `<h2>${h(c('payTitle'))}</h2>${res.restricted ? `<p class="mvp-pay-warn">${h(res.restricted)}</p>` : ''}<p class="mvp-pay-why">${h(c('payWhy'))}</p>${choice}<div class="mvp-pay-sum"><small>${h(c('payNow'))}</small><b data-now>${h(fmtMoney(total))} so‘m</b><small data-rest-line ${total > 0 ? '' : 'hidden'}>${h(c('payRest'))}: <b data-rest>0</b> so‘m</small></div>${onlineRow(pay.online)}${pay.clickPayUrl ? `<a class="mvp-click-pay" data-click href="#" target="_blank" rel="noopener"></a><p class="muted mvp-click-hint">${h(c('clickHint'))}</p>` : ''}${pay.card ? `<div class="mvp-pay-card"><small>${h(pay.clickPayUrl ? c('payCardOr') : c('payCard'))}</small><b data-card>${h(pay.card)}</b><small>${h(c('payHolder'))}: <b>${h(pay.holder)}</b></small><button type="button" class="quiet mvp-pay-copy" data-copy>${h(c('payCopy'))}</button></div>` : ''}<p class="mvp-pay-until">${h(c('payUntil')(tashkentTime(pay.until)))}</p><p class="mvp-pay-left" data-countdown="${h(pay.until)}"></p>${helpRow(pay.help?.phone, pay.help?.support || me()?.supportTelegram)}<p class="mvp-refund-rule">${h(c('refundRule'))}</p><label class="mvp-pay-file">${h(c('payFile'))}<input type="file" accept="image/*" data-receipt></label><button type="button" class="primary mvp-pay-send" data-send>${h(c('paySend'))}</button><p class="form-message" role="status" data-pay-msg></p><button type="button" class="quiet" data-close>${h(c('close'))}</button>`;
     const msg = dlg.querySelector('[data-pay-msg]');
     const customBox = dlg.querySelector('[data-custom]');
     const chosen = () => {
@@ -2703,6 +2722,23 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
       if (e.currentTarget.hasAttribute('aria-disabled')) e.preventDefault();
     });
     showSplit();
+    // Click / Payme: a checkout link for the chosen sum; the signed webhook confirms the booking.
+    dlg.querySelectorAll('[data-online]').forEach((b) =>
+      b.addEventListener('click', async () => {
+        if (b.disabled) return;
+        const now = chosen();
+        if (!(now >= min && now <= total)) return;
+        b.disabled = true;
+        msg.textContent = c('onlineWait');
+        try {
+          const r = await api('/api/bookings/online-pay', 'POST', { id: res.id, provider: b.dataset.online, amount: now });
+          location.href = r.url;
+        } catch (err) {
+          msg.textContent = err.message;
+          b.disabled = false;
+        }
+      }),
+    );
     if (opts.host) {
       // Inside the wizard: no dialog to close — "Bronlarim" instead.
       const b = dlg.querySelector('[data-close]');
@@ -3631,15 +3667,32 @@ ${bd ? `<a class="adm-card st-wide" href="#/stats?v=kpi"><div class="adm-card-to
         }
       } catch {}
       const left = b.status === 'pending' && b.payment_expires_at ? `<p class="mvp-pay-left" data-countdown="${h(b.payment_expires_at)}"></p>` : '';
-      const receiptBtn = live && window.RFReceipt ? `<button type="button" class="quiet mvp-bk-receipt" data-receipt-open="${h(b.id)}">${h(c('openReceipt'))}</button>` : '';
+      // The QR pass never gets lost: one big button (and a tap on the card) opens it, also after signing in again
+      // (stored on the server, cached on the device by public/receipt.js for the door without signal).
+      const unpaid = b.status === 'pending' && ['p2p_wait', 'pending'].includes(b.deposit_status); // no pass until the prepayment
+      const receiptBtn = live && !unpaid && window.RFReceipt ? `<div class="mvp-bk-qr"><button type="button" class="primary mvp-bk-pass" data-pass-open="${h(b.id)}">${h(c('openPass'))}</button><button type="button" class="quiet mvp-bk-receipt" data-receipt-open="${h(b.id)}">${h(c('openReceipt'))}</button></div>` : '';
       const upload = b.status === 'pending' && b.deposit_status === 'p2p_wait' ? `<button type="button" class="primary mvp-bk-pay" data-pay="${h(b.id)}">${h(c('payUpload'))}</button>` : '';
-      return `<li class="mvp-bk st-${h(b.status)}"><div class="mvp-bk-top"><b>${h(b.restaurant_name || '')}</b><span class="mvp-bk-st">${h(dep && (b.status === 'pending' || (b.status === 'cancelled' && ['expired', 'refunded', 'refund_due'].includes(b.deposit_status))) ? dep : c('st')[b.status] || b.status)}</span></div><div class="mvp-bk-line">${h(groupOf(b) ? groupOf(b).tables.map((n) => '#' + n).join(', ') : String(b.table_number) + '-' + c('table'))} · ${h(String(b.guests))} · ${h(b.date)} · ${h(b.slot)}${b.end_slot ? '–' + h(b.end_slot) : ''}</div>${dishes ? `<div class="mvp-bk-dish">${h(c('bkDishes'))}: ${h(dishes)}</div>` : ''}${window.RFReviews ? window.RFReviews.card(b) : ''}${live && window.RFInvite ? window.RFInvite.button({ rid: b.restaurant_id, name: b.restaurant_name, date: b.date, slot: b.slot, end: b.end_slot, table: b.table_number, tables: groupOf(b)?.tables, guests: b.guests }) : ''}${balance}${left}${(b.status === 'pending' && b.payment_expires_at) || b.deposit_status === 'expired' ? helpRow(b.restaurant_phone, me()?.supportTelegram) : ''}${receiptBtn}${upload}${late}${canCancel ? `<button type="button" class="quiet mvp-bk-cancel" data-cancel="${h(b.id)}">${h(c('bkCancel'))}</button>` : ''}<p class="form-message" data-bk-msg></p></li>`;
+      return `<li class="mvp-bk st-${h(b.status)}"><div class="mvp-bk-top"><b>${h(b.restaurant_name || '')}</b><span class="mvp-bk-st">${h(dep && (b.status === 'pending' || (b.status === 'cancelled' && ['expired', 'refunded', 'refund_due'].includes(b.deposit_status))) ? dep : c('st')[b.status] || b.status)}</span></div><div class="mvp-bk-line">${h(groupOf(b) ? groupOf(b).tables.map((n) => '#' + n).join(', ') : String(b.table_number) + '-' + c('table'))} · ${h(String(b.guests))} · ${h(b.date)} · ${h(b.slot)}${b.end_slot ? '–' + h(b.end_slot) : ''}</div>${dishes ? `<div class="mvp-bk-dish">${h(c('bkDishes'))}: ${h(dishes)}</div>` : ''}${window.RFReviews ? window.RFReviews.card(b) : ''}${live && window.RFInvite ? window.RFInvite.button({ rid: b.restaurant_id, name: b.restaurant_name, date: b.date, slot: b.slot, end: b.end_slot, table: b.table_number, tables: groupOf(b)?.tables, guests: b.guests }) : ''}${balance}${left}${(b.status === 'pending' && b.payment_expires_at) || b.deposit_status === 'expired' ? helpRow(b.restaurant_phone, me()?.supportTelegram) : ''}${receiptBtn}${upload}${late}${canCancel ? `<button type="button" class="quiet mvp-bk-cancel" data-cancel="${h(b.id)}"${['paid', 'p2p_paid', 'p2p_review'].includes(b.deposit_status) ? ' data-paid="1"' : ''}>${h(c('bkCancel'))}</button>` : ''}<p class="form-message" data-bk-msg></p></li>`;
     };
     const list = (title, xs) => (xs.length ? `<h4>${h(title)}</h4><ul class="mvp-bk-list">${xs.map(item).join('')}</ul>` : '');
     box.innerHTML = rows.length ? list(c('bkActive'), active) + list(c('bkPast'), past.slice(0, 20)) : `<p class="muted">${h(c('bkNone'))}</p><a class="primary mvp-pass-link" href="#/discover" data-close-go>${h(c('bkFind'))}</a>`;
     box.querySelector('[data-close-go]')?.addEventListener('click', () => dlg.close?.());
     box.querySelectorAll('[data-pay]').forEach((btn) => (btn.onclick = () => (dlg.close?.(), payStep({ id: btn.dataset.pay }))));
     box.querySelectorAll('[data-receipt-open]').forEach((btn) => (btn.onclick = () => window.RFReceipt.open(btn.dataset.receiptOpen)));
+    box.querySelectorAll('[data-pass-open]').forEach((btn) => {
+      btn.onclick = () => window.RFReceipt.open(btn.dataset.passOpen, { mode: 'pass' });
+      // A tap anywhere on the booking card (not on its own buttons or links) opens the QR too.
+      const card = btn.closest('.mvp-bk');
+      if (card && !card.dataset.passTap) {
+        card.dataset.passTap = '1';
+        card.classList.add('mvp-bk-tap');
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('button,a,input,label,select,textarea,details')) return;
+          window.RFReceipt.open(btn.dataset.passOpen, { mode: 'pass' });
+        });
+      }
+    });
+    window.RFReceipt?.prefetch?.([...box.querySelectorAll('[data-pass-open]')].map((b) => b.dataset.passOpen));
     // The Telegram button "QR-kod va chekni ochish" lands on #/bookings?receipt=<id>.
     const want = (location.hash.match(/[?&]receipt=([0-9a-f-]{36})/) || [])[1];
     if (want && window.RFReceipt && !box.dataset.receiptShown) {
@@ -3648,7 +3701,7 @@ ${bd ? `<a class="adm-card st-wide" href="#/stats?v=kpi"><div class="adm-card-to
     }
     box.querySelectorAll('[data-cancel]').forEach((btn) => {
       btn.onclick = async () => {
-        if (!confirm(c('bkCancelAsk'))) return;
+        if (!confirm(c(btn.dataset.paid ? 'bkCancelPaid' : 'bkCancelAsk'))) return;
         btn.disabled = true;
         try {
           const res = await api('/api/bookings', 'PATCH', { id: btn.dataset.cancel });
