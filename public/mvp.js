@@ -1754,7 +1754,9 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
     if (/caf[eé]|kafe|кафе|coffee|kofe|qahva|bakery|nonvoy|lounge|choyxona|чайхан|tea/.test(text)) return 'cozy_lamp';
     return 'classic_plate';
   };
-  const showTheme = (r) => (SHOW_THEMES.includes(r?.visual_theme) ? r.visual_theme : r?.visual_theme === 'default' ? '' : fallbackTheme(r));
+  // Off: every restaurant has the same plain page (no picker in the restaurant form either, ui/restaurant.js).
+  const THEMED_PAGES = false;
+  const showTheme = (r) => (!THEMED_PAGES ? '' : SHOW_THEMES.includes(r?.visual_theme) ? r.visual_theme : r?.visual_theme === 'default' ? '' : fallbackTheme(r));
   const IMG = (n, cls, extra = '') => `<img class="${cls}" src="/showcase/${n}.webp" alt="" decoding="async" ${extra}>`;
   const decorLabel = () => ({ uz: 'Dekoratsiya', ru: 'Декор', en: 'Decor' })[lang()] || 'Dekoratsiya';
   // Dekoratsiya inside a restaurant (public/decor.js): its own screen with a back link to the restaurant.

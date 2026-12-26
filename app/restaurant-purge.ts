@@ -38,6 +38,17 @@ const CHILDREN = [
   'restaurant_staff',
 ] as const;
 
+/** Whose id app_settings keys end with ('<kind>:<id>', '<kind>:b:<booking>', '<kind>:h:<table order>'). */
+const SETTING_OWNERS = [
+  ['orders', ''],
+  ['bookings', ''],
+  ['bookings', 'b:'],
+  ['menu', ''],
+  ['service_requests', ''],
+  ['table_orders', ''],
+  ['table_orders', 'h:'],
+] as const;
+
 /** R2 keys ('photos/<uuid>.jpg', 'models/<uuid>.glb') named in any text (image links, galleries, JSON settings). */
 export function mediaKeys(...texts: unknown[]): string[] {
   const out = new Set<string>();
@@ -66,9 +77,10 @@ export async function purgeRestaurant(id: string, actorId: string) {
   const owned = (col = 'restaurant_id') => `${col}=?1`;
   const stmts: any[] = [
     // Settings of the restaurant and of its orders / bookings / dishes / service requests.
-    env.DB!.prepare(
-      "DELETE FROM app_settings WHERE key LIKE '%:'||?1 OR key LIKE '%:'||?1||':%' OR substr(key,instr(key,':')+1) IN (SELECT id FROM orders WHERE restaurant_id=?1 UNION SELECT id FROM bookings WHERE restaurant_id=?1 UNION SELECT 'b:'||id FROM bookings WHERE restaurant_id=?1 UNION SELECT id FROM menu WHERE restaurant_id=?1 UNION SELECT id FROM service_requests WHERE restaurant_id=?1 UNION SELECT id FROM table_orders WHERE restaurant_id=?1 UNION SELECT 'h:'||id FROM table_orders WHERE restaurant_id=?1)",
-    ).bind(id),
+    // One statement per kind of owner: D1 refuses a SELECT with more than 5 UNION terms ("too many terms in compound
+    // SELECT"), which plain SQLite accepts.
+    env.DB!.prepare("DELETE FROM app_settings WHERE key LIKE '%:'||?1 OR key LIKE '%:'||?1||':%'").bind(id),
+    ...SETTING_OWNERS.map(([t, prefix]) => env.DB!.prepare(`DELETE FROM app_settings WHERE substr(key,instr(key,':')+1) IN (SELECT '${prefix}'||id FROM ${t} WHERE restaurant_id=?1)`).bind(id)),
     env.DB!.prepare('UPDATE flower_orders SET booking_id=NULL WHERE booking_id IN (SELECT id FROM bookings WHERE restaurant_id=?1)').bind(id),
     ...CHILDREN.map((t) => env.DB!.prepare(`DELETE FROM ${t} WHERE ${owned()}`).bind(id)),
     env.DB!.prepare('DELETE FROM restaurants WHERE id=?1').bind(id),

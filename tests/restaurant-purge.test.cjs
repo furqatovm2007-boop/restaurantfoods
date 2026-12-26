@@ -5,7 +5,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
 // DEMO venue goes with "Barcha DEMO" — and the public catalog query never lists a demo venue.
 (async()=>{
  const db=new DatabaseSync(':memory:');for(const f of fs.readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())db.exec(fs.readFileSync('drizzle/'+f,'utf8'));db.exec('PRAGMA foreign_keys=ON');
- const DB={prepare(sql){let args=[];return{bind(...v){args=v;return this},first:async()=>db.prepare(sql).get(...args)||null,all:async()=>({results:db.prepare(sql).all(...args)}),run:async()=>({meta:{changes:Number(db.prepare(sql).run(...args).changes)}})}},batch:async list=>{db.exec('BEGIN');try{for(const s of list)await s.run();db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}}};
+ const DB={prepare(sql){let args=[];assert.ok((sql.match(/\b(UNION|INTERSECT|EXCEPT)\b/g)||[]).length<5,'D1 allows at most 5 terms in a compound SELECT');return{bind(...v){args=v;return this},first:async()=>db.prepare(sql).get(...args)||null,all:async()=>({results:db.prepare(sql).all(...args)}),run:async()=>({meta:{changes:Number(db.prepare(sql).run(...args).changes)}})}},batch:async list=>{db.exec('BEGIN');try{for(const s of list)await s.run();db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}}};
  const deleted=[];const env={DB,BUCKET:{delete:async k=>deleted.push(...[].concat(k))}},cw={'cloudflare:workers':{env}},http=load('app/http.ts',cw);
  const pg=load('app/restaurant-purge.ts',{...cw,'./http':http}),mvp=load('app/mvp.ts',cw);
  const demosSeeded=db.prepare("SELECT COUNT(*) n FROM restaurants WHERE id LIKE 'rf-demo-%' OR is_demo=1").get().n;assert.ok(demosSeeded>=10,'the migrations seed demo venues');

@@ -2,7 +2,8 @@ import { env } from 'cloudflare:workers';
 export class ApiError extends Error { constructor(public status:number,message:string){super(message)} }
 // API data is always live: no browser, proxy or edge copy may be reused.
 export const json=(value:unknown,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'private, no-store, no-cache, must-revalidate, max-age=0','Pragma':'no-cache','Vary':'Cookie'}});
-export function failure(e:unknown){return json({error:e instanceof ApiError?e.message:'So‘rov bajarilmadi. Keyinroq qayta urinib ko‘ring.'},e instanceof ApiError?e.status:503)}
+// The user sees a general message; the real cause goes to the Worker's log (no request data).
+export function failure(e:unknown){if(!(e instanceof ApiError))console.error(JSON.stringify({event:'request_failed',name:e instanceof Error?e.name:'unknown',message:e instanceof Error?e.message.slice(0,300):''}));return json({error:e instanceof ApiError?e.message:'So‘rov bajarilmadi. Keyinroq qayta urinib ko‘ring.'},e instanceof ApiError?e.status:503)}
 export function sameOrigin(request:Request){if(request.headers.get('origin')!==new URL(request.url).origin)throw new ApiError(403,'So‘rov manbasi tasdiqlanmadi.')}
 export async function body(request:Request){
  sameOrigin(request);
