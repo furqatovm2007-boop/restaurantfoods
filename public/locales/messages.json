@@ -8443,5 +8443,10 @@
     "uz": "Boshqa akkaunt bilan kirish",
     "ru": "Войти в другой аккаунт",
     "en": "Use another account"
+  },
+  "Sahifa eskirgan. Uni yangilab, qayta urinib ko‘ring.": {
+    "uz": "Sahifa eskirgan. Uni yangilab, qayta urinib ko‘ring.",
+    "ru": "Страница устарела. Обновите её и попробуйте ещё раз.",
+    "en": "This page is out of date. Refresh it and try again."
   }
 }

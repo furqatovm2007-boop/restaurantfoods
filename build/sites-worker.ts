@@ -14,11 +14,14 @@ import { cleanupOldReceipts } from "../app/media-store";
 import { ensureDemoAmanda } from "../app/mvp";
 import { advanceOffers } from "../app/courier-dispatch";
 import { runWithContext } from "../lib/after-response";
+import { csrfDenied, csrfOk } from "../app/csrf";
 
 export default {
   async fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
     const path = new URL(request.url).pathname;
     if ((path === "/.well-known/security.txt" || path === "/security.txt") && (request.method === "GET" || request.method === "HEAD")) return securityTxt();
+    // Every write needs the page's CSRF token (app/csrf.ts), whatever route it goes to.
+    if (!csrfOk(request)) return csrfDenied();
     let binding = ctx.props?.CONNECTORS;
     // Local preview emulates the same request-scoped capability. This branch and
     // the auxiliary service binding are absent from production builds.
