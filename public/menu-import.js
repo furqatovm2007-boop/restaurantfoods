@@ -2,17 +2,20 @@
  * "Rasmdan menyu yuklash" — AI menu photo importer (server: /api/manage/menu-import, app/menu-import.ts).
  *   RFMenuImport.mount(host, restaurantId, { onSaved })   in the owner's Menyu (#menuEditor — also Step 3 of
  *       "Restoranni sozlash") and in the owner / manager Menyu screen (#/stoplist).
- *   1) "AI orqali rasmdan yuklash": 1–5 photos (JPG, PNG, WebP), compressed here (longest side ≤ 1400 px,
- *      WebP or JPEG at 0.75) and sent to the Worker — the AI key never reaches the browser;
- *   2) review: every dish with a checkbox (all on), editable Nomi / Bo‘lim / Narxi (so‘m), a delete button;
- *   3) "{count} ta taomni menyuga qo‘shish" — one bulk insert, then "{count} ta taom muvaffaqiyatli qo‘shildi".
+ *   1) "AI orqali rasmdan yuklash": up to 20 photos, menu pages and dish photos together (JPG, PNG, WebP). Each is
+ *      made smaller here and read on its own — the AI key never reaches the browser;
+ *   2) dish pictures printed on a page are cut out of the original photo. Every picture (cut out or separate) is then
+ *      looked at once more without saying which dish it was taken for; it is attached only when that answer agrees.
+ *      A picture that is not certain is left out, never put on a guess;
+ *   3) review: name / section / price / photo can be changed. Lines two readings disagree on start unchecked;
+ *   4) "{count} ta taomni menyuga qo'shish": photos to storage, then one bulk insert.
  */
 (() => {
   'use strict';
   const L = {
-    uz: { btn: 'AI orqali rasmdan yuklash', title: 'Rasmdan menyu yuklash', sub: 'Menyu rasmini yuklang — AI taomlar, bo‘limlar va narxlarni o‘zi o‘qiydi. Saqlashdan oldin hammasini tekshirasiz.', hint: '1–5 ta rasm · JPG, PNG, WebP', reading: (n) => `AI ${n} ta rasmni o‘qiyapti…`, compress: 'Rasmlar tayyorlanmoqda…', found: (n) => `${n} ta taom topildi`, check: 'Belgilanganlar menyuga qo‘shiladi. Nom, bo‘lim va narxni tahrirlashingiz mumkin.', all: 'Hammasi', name: 'Nomi', cat: 'Bo‘lim', price: 'Narxi (so‘m)', desc: 'Tavsif (ixtiyoriy)', del: 'Qatorni o‘chirish', add: (n) => `${n} ta taomni menyuga qo‘shish`, cancel: 'Bekor qilish', more: 'Boshqa rasm', saved: (n) => `${n} ta taom muvaffaqiyatli qo‘shildi`, skipped: (n) => `${n} ta taom menyuda allaqachon bor edi`, saving: 'Saqlanmoqda…', fix: 'Belgilangan qatorlarda nom va narxni to‘ldiring.', none: 'Hech bo‘lmasa bitta taomni belgilang.', tooMany: 'Ko‘pi bilan 5 ta rasm tanlang.', badType: 'Faqat JPG, PNG yoki WebP rasm.', unreadable: 'Rasmdan menyuni o‘qib bo‘lmadi. Yorug‘roq va tekisroq suratga olib, qayta urinib ko‘ring.', notCfg: 'AI kaliti serverda sozlanmagan — platforma administratori kalitni qo‘shishi kerak.', keyBad: 'AI kaliti yaroqsiz yoki ruxsati yo‘q — platforma administratori kalitni tekshirishi kerak.', billing: 'AI hisobida mablag‘ tugagan — platforma administratori to‘ldirishi kerak.', model: 'AI modeli hozir mavjud emas. Birozdan so‘ng qayta urinib ko‘ring.', proxy: 'AI xizmati ulanmagan (server sozlamasi). Platforma administratoriga xabar bering.', timeout: 'AI javobi juda uzoq kutildi. Kamroq rasm bilan qayta urinib ko‘ring.', badImg: 'Rasm o‘qilmadi: faqat JPG, PNG yoki WebP yuboring.', role: 'Menyuni faqat restoran egasi, menejer yoki administrator yuklay oladi.', login: 'Avval akkauntingizga kiring.', limit: 'AI band — bir daqiqadan so‘ng qayta urinib ko‘ring.', fail: 'AI javob bermadi. Qayta urinib ko‘ring.', big: 'Rasmlar juda katta.', noPrice: 'narx?' },
-    ru: { btn: 'Загрузить меню с фото (AI)', title: 'Меню с фото', sub: 'Загрузите фото меню — AI сам прочитает блюда, разделы и цены. Перед сохранением вы всё проверите.', hint: '1–5 фото · JPG, PNG, WebP', reading: (n) => `AI читает фото: ${n}…`, compress: 'Готовим фото…', found: (n) => `Найдено блюд: ${n}`, check: 'Отмеченные блюда будут добавлены. Название, раздел и цену можно изменить.', all: 'Все', name: 'Название', cat: 'Раздел', price: 'Цена (сум)', desc: 'Описание (необязательно)', del: 'Удалить строку', add: (n) => `Добавить в меню: ${n}`, cancel: 'Отмена', more: 'Другое фото', saved: (n) => `Добавлено блюд: ${n}`, skipped: (n) => `Уже были в меню: ${n}`, saving: 'Сохраняем…', fix: 'Заполните название и цену в отмеченных строках.', none: 'Отметьте хотя бы одно блюдо.', tooMany: 'Не больше 5 фото.', badType: 'Только JPG, PNG или WebP.', unreadable: 'Не удалось прочитать меню на фото. Снимите светлее и ровнее и попробуйте снова.', notCfg: 'Ключ AI не настроен на сервере — администратор платформы должен его добавить.', keyBad: 'Ключ AI недействителен или без доступа — администратор платформы должен проверить ключ.', billing: 'На счёте AI закончились средства — администратор платформы должен пополнить.', model: 'Модель AI сейчас недоступна. Попробуйте чуть позже.', proxy: 'Сервис AI не подключён (настройка сервера). Сообщите администратору платформы.', timeout: 'AI отвечал слишком долго. Попробуйте с меньшим числом фото.', badImg: 'Фото не прочитано: отправьте JPG, PNG или WebP.', role: 'Загружать меню может только владелец, менеджер или администратор.', login: 'Сначала войдите в аккаунт.', limit: 'AI занят — попробуйте через минуту.', fail: 'AI не ответил. Попробуйте ещё раз.', big: 'Фото слишком большие.', noPrice: 'цена?' },
-    en: { btn: 'Import menu from photos (AI)', title: 'Menu from photos', sub: 'Upload photos of your menu — AI reads the dishes, sections and prices. You check everything before saving.', hint: '1–5 photos · JPG, PNG, WebP', reading: (n) => `AI is reading ${n} photo(s)…`, compress: 'Preparing photos…', found: (n) => `${n} dishes found`, check: 'Checked dishes will be added. You can edit the name, section and price.', all: 'All', name: 'Name', cat: 'Section', price: 'Price (UZS)', desc: 'Description (optional)', del: 'Delete row', add: (n) => `Add ${n} dishes to the menu`, cancel: 'Cancel', more: 'Other photos', saved: (n) => `${n} dishes added`, skipped: (n) => `${n} were already on the menu`, saving: 'Saving…', fix: 'Fill in the name and price in the checked rows.', none: 'Check at least one dish.', tooMany: 'Choose up to 5 photos.', badType: 'JPG, PNG or WebP only.', unreadable: 'The menu could not be read from the photo. Take a brighter, straighter photo and try again.', notCfg: 'The AI key is not set up on the server — the platform administrator needs to add it.', keyBad: 'The AI key is invalid or has no access — the platform administrator needs to check it.', billing: 'The AI account is out of credit — the platform administrator needs to top it up.', model: 'The AI model is unavailable right now. Please try again shortly.', proxy: 'The AI service is not connected (server setting). Please tell the platform administrator.', timeout: 'The AI took too long. Try again with fewer photos.', badImg: 'The photo could not be read: send JPG, PNG or WebP.', role: 'Only the restaurant’s owner, manager or an administrator can import a menu.', login: 'Please sign in first.', limit: 'AI is busy — try again in a minute.', fail: 'AI did not answer. Please try again.', big: 'The photos are too large.', noPrice: 'price?' },
+    uz: { btn: 'AI orqali rasmdan yuklash', title: 'Rasmdan menyu yuklash', sub: 'Menyu sahifalari va taom rasmlarini birga yuklang. AI nom, bo‘lim va narxni o‘qiydi, har bir rasmni o‘z taomiga qo‘yadi.', hint: '20 tagacha rasm · JPG, PNG, WebP', reading: (n) => `AI ${n} ta rasmni o‘qiyapti…`, found: (n) => `${n} ta taom topildi`, check: 'Belgilanganlar menyuga qo‘shiladi. AI ishonch hosil qilmagan qatorlar belgilanmagan: ularni o‘zingiz ko‘rib, belgilang.', all: 'Hammasi', name: 'Nomi', cat: 'Bo‘lim', price: 'Narxi (so‘m)', desc: 'Tavsif (ixtiyoriy)', del: 'Qatorni o‘chirish', add: (n) => `${n} ta taomni menyuga qo‘shish`, cancel: 'Bekor qilish', more: 'Boshqa rasm', saved: (n) => `${n} ta taom muvaffaqiyatli qo‘shildi`, skipped: (n) => `${n} ta taom menyuda allaqachon bor edi`, saving: 'Saqlanmoqda…', fix: 'Belgilangan qatorlarda nom va narxni to‘ldiring.', none: 'Hech bo‘lmasa bitta taomni belgilang.', tooMany: 'Ko‘pi bilan 20 ta rasm tanlang.', matching: 'Rasmlar taomlarga solishtirilmoqda…', photo: 'Rasm', noPhoto: 'Rasmni olib tashlash', ckPrice: 'Narxini menyudan tekshiring', ckName: 'Nomi va narxini menyudan tekshiring', doubt: (n) => `Tekshirish kerak: ${n} ta`, withPhoto: (n) => `Rasmi bor: ${n} ta`, unread: (n) => `${n} ta rasm o‘qilmadi`, unplaced: (n) => `${n} ta rasm qaysi taomniki ekani aniq emas, qo‘yilmadi`, lost: (n) => `${n} ta rasm yuklanmadi`, photos: (n) => `${n} ta rasm qo‘yildi`, noMatch: 'Rasmlar menyudagi taomlarga aniq mos kelmadi. Menyu sahifasi rasmini ham qo‘shing.', badType: 'Faqat JPG, PNG yoki WebP rasm.', unreadable: 'Rasmdan menyuni o‘qib bo‘lmadi. Yorug‘roq va tekisroq suratga olib, qayta urinib ko‘ring.', notCfg: 'AI kaliti serverda sozlanmagan — platforma administratori kalitni qo‘shishi kerak.', keyBad: 'AI kaliti yaroqsiz yoki ruxsati yo‘q — platforma administratori kalitni tekshirishi kerak.', billing: 'AI hisobida mablag‘ tugagan — platforma administratori to‘ldirishi kerak.', model: 'AI modeli hozir mavjud emas. Birozdan so‘ng qayta urinib ko‘ring.', proxy: 'AI xizmati ulanmagan (server sozlamasi). Platforma administratoriga xabar bering.', timeout: 'AI javobi juda uzoq kutildi. Kamroq rasm bilan qayta urinib ko‘ring.', badImg: 'Rasm o‘qilmadi: faqat JPG, PNG yoki WebP yuboring.', role: 'Menyuni faqat restoran egasi, menejer yoki administrator yuklay oladi.', login: 'Avval akkauntingizga kiring.', limit: 'AI band — bir daqiqadan so‘ng qayta urinib ko‘ring.', fail: 'AI javob bermadi. Qayta urinib ko‘ring.', big: 'Rasmlar juda katta.', noPrice: 'narx?' },
+    ru: { btn: 'Загрузить меню с фото (AI)', title: 'Меню с фото', sub: 'Загрузите вместе страницы меню и фото блюд. AI прочитает названия, разделы и цены и поставит каждое фото к своему блюду.', hint: 'До 20 фото · JPG, PNG, WebP', reading: (n) => `AI читает фото: ${n}…`, found: (n) => `Найдено блюд: ${n}`, check: 'Отмеченные блюда будут добавлены. Строки, в которых AI не уверен, не отмечены: проверьте их и отметьте сами.', all: 'Все', name: 'Название', cat: 'Раздел', price: 'Цена (сум)', desc: 'Описание (необязательно)', del: 'Удалить строку', add: (n) => `Добавить в меню: ${n}`, cancel: 'Отмена', more: 'Другое фото', saved: (n) => `Добавлено блюд: ${n}`, skipped: (n) => `Уже были в меню: ${n}`, saving: 'Сохраняем…', fix: 'Заполните название и цену в отмеченных строках.', none: 'Отметьте хотя бы одно блюдо.', tooMany: 'Не больше 20 фото.', matching: 'Сопоставляем фото с блюдами…', photo: 'Фото', noPhoto: 'Убрать фото', ckPrice: 'Сверьте цену с меню', ckName: 'Сверьте название и цену с меню', doubt: (n) => `Нужно проверить: ${n}`, withPhoto: (n) => `С фото: ${n}`, unread: (n) => `Не прочитано фото: ${n}`, unplaced: (n) => `Неясно, к какому блюду относятся фото: ${n}. Они не добавлены`, lost: (n) => `Не загружено фото: ${n}`, photos: (n) => `Поставлено фото: ${n}`, noMatch: 'Фото не удалось точно сопоставить с блюдами меню. Добавьте и фото страницы меню.', badType: 'Только JPG, PNG или WebP.', unreadable: 'Не удалось прочитать меню на фото. Снимите светлее и ровнее и попробуйте снова.', notCfg: 'Ключ AI не настроен на сервере — администратор платформы должен его добавить.', keyBad: 'Ключ AI недействителен или без доступа — администратор платформы должен проверить ключ.', billing: 'На счёте AI закончились средства — администратор платформы должен пополнить.', model: 'Модель AI сейчас недоступна. Попробуйте чуть позже.', proxy: 'Сервис AI не подключён (настройка сервера). Сообщите администратору платформы.', timeout: 'AI отвечал слишком долго. Попробуйте с меньшим числом фото.', badImg: 'Фото не прочитано: отправьте JPG, PNG или WebP.', role: 'Загружать меню может только владелец, менеджер или администратор.', login: 'Сначала войдите в аккаунт.', limit: 'AI занят — попробуйте через минуту.', fail: 'AI не ответил. Попробуйте ещё раз.', big: 'Фото слишком большие.', noPrice: 'цена?' },
+    en: { btn: 'Import menu from photos (AI)', title: 'Menu from photos', sub: 'Upload menu pages and dish photos together. AI reads the names, sections and prices and puts each photo on its own dish.', hint: 'Up to 20 photos · JPG, PNG, WebP', reading: (n) => `AI is reading ${n} photo(s)…`, found: (n) => `${n} dishes found`, check: 'Checked dishes will be added. Lines the AI is not sure about are unchecked: look at them and check them yourself.', all: 'All', name: 'Name', cat: 'Section', price: 'Price (UZS)', desc: 'Description (optional)', del: 'Delete row', add: (n) => `Add ${n} dishes to the menu`, cancel: 'Cancel', more: 'Other photos', saved: (n) => `${n} dishes added`, skipped: (n) => `${n} were already on the menu`, saving: 'Saving…', fix: 'Fill in the name and price in the checked rows.', none: 'Check at least one dish.', tooMany: 'Choose up to 20 photos.', matching: 'Matching photos to dishes…', photo: 'Photo', noPhoto: 'Remove photo', ckPrice: 'Compare the price with the menu', ckName: 'Compare the name and price with the menu', doubt: (n) => `To check: ${n}`, withPhoto: (n) => `With a photo: ${n}`, unread: (n) => `Photos not read: ${n}`, unplaced: (n) => `Unclear which dish these photos show: ${n}. They were left out`, lost: (n) => `Photos not uploaded: ${n}`, photos: (n) => `Photos added: ${n}`, noMatch: 'The photos could not be matched to menu dishes with certainty. Add a photo of the menu page too.', badType: 'JPG, PNG or WebP only.', unreadable: 'The menu could not be read from the photo. Take a brighter, straighter photo and try again.', notCfg: 'The AI key is not set up on the server — the platform administrator needs to add it.', keyBad: 'The AI key is invalid or has no access — the platform administrator needs to check it.', billing: 'The AI account is out of credit — the platform administrator needs to top it up.', model: 'The AI model is unavailable right now. Please try again shortly.', proxy: 'The AI service is not connected (server setting). Please tell the platform administrator.', timeout: 'The AI took too long. Try again with fewer photos.', badImg: 'The photo could not be read: send JPG, PNG or WebP.', role: 'Only the restaurant’s owner, manager or an administrator can import a menu.', login: 'Please sign in first.', limit: 'AI is busy — try again in a minute.', fail: 'AI did not answer. Please try again.', big: 'The photos are too large.', noPrice: 'price?' },
   };
   const lang = () => ((typeof RF_I18N !== 'undefined' && RF_I18N.lang) || document.documentElement.lang || 'uz').slice(0, 2);
   const w = (k) => (L[lang()] || L.uz)[k];
@@ -23,13 +26,27 @@
   const SCAN = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg>';
   const TRASH = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
   const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-  const MAX = 5,
-    SIDE = 1400, // longest side; 5 photos stay well under the Worker's request limit
-    Q = 0.75;
+  const MAX = 20,
+    SIDE = 2000, // longest side of a page: small print stays readable; one photo per request
+    Q = 0.85,
+    LOOK = 512, // side of a dish picture in the second look
+    NAMES = 4400; // characters of dish names per request (the server's limit is 4500)
   const SECTIONS = ['Issiq taomlar', 'Birinchi taomlar', 'Salatlar', 'Shashlik', 'Fastfood', 'Pitsa', 'Garnirlar', 'Non va pishiriqlar', 'Desertlar', 'Issiq ichimliklar', 'Ichimliklar', 'Boshqalar'];
 
-  /** One photo → { mimeType, data (base64) }: the longest side at most 1600 px, WebP (or JPEG) at 0.8. */
-  async function compress(file) {
+  /** `job` over the list, `n` at a time, answers in order. */
+  async function pool(list, n, job) {
+    const out = [];
+    let next = 0;
+    await Promise.all(Array.from({ length: Math.min(n, list.length) }, async () => {
+      while (next < list.length) {
+        const i = next++;
+        out[i] = await job(list[i], i);
+      }
+    }));
+    return out;
+  }
+  /** One photo (file or canvas) → { mimeType, data (base64) }: the longest side at most `side` px, WebP (or JPEG). */
+  async function compress(file, side = SIDE) {
     const bmp = await (window.createImageBitmap ? createImageBitmap(file).catch(() => null) : null);
     let src = bmp,
       sw = bmp?.width,
@@ -45,7 +62,7 @@
       sw = src.naturalWidth;
       sh = src.naturalHeight;
     }
-    const k = Math.min(1, SIDE / Math.max(sw, sh));
+    const k = Math.min(1, side / Math.max(sw, sh));
     const c = document.createElement('canvas');
     c.width = Math.max(1, Math.round(sw * k));
     c.height = Math.max(1, Math.round(sh * k));
@@ -60,6 +77,29 @@
     let bin = '';
     for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
     return { mimeType: out.type, data: btoa(bin) };
+  }
+  /** The dishes' own pictures cut out of the original page photo → [{ item, canvas }]; tiny or odd cuts are dropped. */
+  async function cutOut(file, items) {
+    const boxed = items.filter((x) => x.box);
+    if (!boxed.length) return [];
+    const bmp = await createImageBitmap(file).catch(() => null);
+    if (!bmp) return [];
+    const out = [];
+    for (const item of boxed) {
+      const [t, l, b, r] = item.box,
+        x = (l / 1000) * bmp.width,
+        y = (t / 1000) * bmp.height,
+        cw = ((r - l) / 1000) * bmp.width,
+        ch = ((b - t) / 1000) * bmp.height;
+      if (Math.min(cw, ch) < 140 || cw / ch > 3 || ch / cw > 3) continue;
+      const c = document.createElement('canvas');
+      c.width = Math.round(cw);
+      c.height = Math.round(ch);
+      c.getContext('2d').drawImage(bmp, x, y, cw, ch, 0, 0, c.width, c.height);
+      out.push({ item, canvas: c });
+    }
+    bmp.close?.();
+    return out;
   }
   // Each real cause has its own message (the server's codes, app/api/manage/menu-import/route.ts).
   const ERR = [
@@ -88,8 +128,12 @@
     host.dataset.miMounted = rid;
     host.className = 'rf-mi';
     let items = [],
+      notes = [],
       sections = SECTIONS;
     const start = () => {
+      items.forEach((x) => x.thumb && URL.revokeObjectURL(x.thumb));
+      items = [];
+      notes = [];
       host.innerHTML = `<div class="rf-mi-start"><span class="rf-mi-ico">${SCAN}</span><div class="rf-mi-txt"><b>${h(w('title'))}</b><small>${h(w('sub'))}</small></div><button type="button" class="rf-mi-btn" data-mi-pick>${SPARK}<span>${h(w('btn'))}</span></button><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-mi-file hidden><small class="rf-mi-hint">${h(w('hint'))}</small></div>`;
       host.querySelector('[data-mi-file]').onchange = (e) => pick([...e.target.files]);
       host.querySelector('[data-mi-pick]').onclick = () => host.querySelector('[data-mi-file]').click();
@@ -97,24 +141,99 @@
     const busy = (msg) => {
       host.innerHTML = `<div class="rf-mi-busy" role="status" aria-live="polite"><span class="rf-mi-scan" aria-hidden="true">${SCAN}<i></i></span><b>${h(msg)}</b></div>`;
     };
+    /** A second look at the pictures: for each, the dishes (indexes in `names`) it can show; [] when unsure or not clean. */
+    async function look(sources, names) {
+      const groups = [];
+      for (let i = 0; i < sources.length; i += 5) groups.push(sources.slice(i, i + 5));
+      const answers = await pool(groups, 3, async (g) => {
+        try {
+          const images = await Promise.all(g.map((x) => compress(x, LOOK)));
+          return (await call({ action: 'match', restaurantId: rid, names, images })).results.map((x) => (x.clean ? x.dishes : []));
+        } catch {
+          return g.map(() => []); // no answer: no picture, never a guess
+        }
+      });
+      return answers.flat();
+    }
+    const setPhoto = (x, blob) => {
+      if (x.thumb) URL.revokeObjectURL(x.thumb);
+      x.photo = blob;
+      x.thumb = blob ? URL.createObjectURL(blob) : '';
+      x.url = '';
+    };
     async function pick(files) {
       if (!files.length) return;
       if (files.length > MAX) return toast(w('tooMany'), 'error');
       if (files.some((f) => !TYPES.includes(f.type))) return toast(w('badType'), 'error');
-      busy(w('compress'));
+      busy(w('reading')(files.length));
       try {
-        const images = await Promise.all(files.map(compress));
-        busy(w('reading')(files.length));
-        const d = await call({ action: 'parse', restaurantId: rid, images });
-        items = d.items.map((x, i) => ({ ...x, key: i, on: true }));
-        sections = [...new Set([...(d.sections || []), ...SECTIONS])];
+        const errors = [];
+        const pages = await pool(files, 3, async (file) => {
+          try {
+            return { file, ...(await call({ action: 'parse', restaurantId: rid, images: [await compress(file)] })) };
+          } catch (e) {
+            errors.push(e);
+            return null;
+          }
+        });
+        const read = pages.filter(Boolean);
+        if (!read.length) throw errors[0];
+        // The dishes of all pages; one printed on two pages is kept once.
+        const seen = new Set();
+        items = [];
+        for (const p of read)
+          p.items = p.items.filter((x) => {
+            const k = x.name.toLowerCase() + '|' + x.price;
+            if (seen.has(k)) return false;
+            seen.add(k);
+            x.key = items.length;
+            x.on = !x.check;
+            items.push(x);
+            return true;
+          });
+        items = items.slice(0, 200);
+        sections = [...new Set([...read.flatMap((p) => p.sections || []), ...SECTIONS])];
+        busy(w('matching'));
+        let unplaced = 0;
+        await pool(read.filter((p) => p.items.some((x) => x.box)), 2, async (p) => {
+          const cuts = await cutOut(p.file, p.items);
+          const names = p.items.map((x) => x.name);
+          const seenBy = names.join('').length > NAMES ? [] : await look(cuts.map((c) => c.canvas), names);
+          for (let i = 0; i < cuts.length; i++) {
+            if (seenBy[i]?.includes(p.items.indexOf(cuts[i].item))) setPhoto(cuts[i].item, await window.RFImage.fromCanvas(cuts[i].canvas, 'dish'));
+            else unplaced++;
+          }
+        });
+        // Separate dish photos: the dishes still without a picture, then those already on the menu without one.
+        const loose = read.filter((p) => p.kind === 'dish');
+        if (loose.length) {
+          let chars = 0;
+          const free = [...items.filter((x) => !x.photo), ...(loose[0].missing || []).filter((m) => !seen.has(m.name.toLowerCase() + '|' + m.price))].filter((x) => (chars += x.name.length) <= NAMES).slice(0, 200);
+          const seenBy = free.length ? await look(loose.map((p) => p.file), free.map((x) => x.name)) : [];
+          for (let i = 0; i < loose.length; i++) {
+            const x = seenBy[i]?.length === 1 ? free[seenBy[i][0]] : null;
+            if (!x || x.photo) {
+              unplaced++;
+              continue;
+            }
+            if (!items.includes(x)) {
+              x.key = items.length;
+              x.on = true;
+              items.push(x);
+            }
+            setPhoto(x, await window.RFImage.compress(loose[i].file, 'dish'));
+          }
+        }
+        if (!items.length) throw new Error(w('noMatch'));
+        notes = [errors.length && w('unread')(errors.length), unplaced && w('unplaced')(unplaced)].filter(Boolean);
         review();
       } catch (e) {
         toast(errText(String(e?.message || e)), 'error');
         start();
       }
     }
-    const row = (x) => `<li class="rf-mi-row${x.on ? '' : ' off'}" data-k="${x.key}"><label class="rf-mi-chk"><input type="checkbox" data-mi-on ${x.on ? 'checked' : ''} aria-label="${h(x.name)}"></label><div class="rf-mi-fields"><label class="rf-mi-f rf-mi-name"><span>${h(w('name'))}</span><input data-mi="name" maxlength="100" value="${h(x.name)}"></label><label class="rf-mi-f rf-mi-cat"><span>${h(w('cat'))}</span><input data-mi="category" maxlength="100" list="rfMiSections" value="${h(x.category)}"></label><label class="rf-mi-f rf-mi-price"><span>${h(w('price'))}</span><input data-mi="price" type="number" inputmode="numeric" min="1" step="500" placeholder="${h(w('noPrice'))}" value="${x.price || ''}"></label>${x.description ? `<label class="rf-mi-f rf-mi-desc"><span>${h(w('desc'))}</span><input data-mi="description" maxlength="300" value="${h(x.description)}"></label>` : ''}</div><button type="button" class="quiet rf-mi-del" data-mi-del aria-label="${h(w('del'))}" title="${h(w('del'))}">${TRASH}</button></li>`;
+    const pic = (x) => `<div class="rf-mi-pic">${x.thumb ? `<img src="${x.thumb}" alt="${h(x.name)}"><button type="button" data-mi-nophoto aria-label="${h(w('noPhoto'))}" title="${h(w('noPhoto'))}">×</button>` : `<label><span>${h(w('photo'))}</span><input type="file" accept="image/jpeg,image/png,image/webp" data-mi-photo aria-label="${h(w('photo'))}: ${h(x.name)}"></label>`}</div>`;
+    const row = (x) => `<li class="rf-mi-row${x.on ? '' : ' off'}${x.check ? ' warn' : ''}" data-k="${x.key}"><div class="rf-mi-side"><label class="rf-mi-chk"><input type="checkbox" data-mi-on ${x.on ? 'checked' : ''} aria-label="${h(x.name)}"></label>${pic(x)}</div><div class="rf-mi-fields">${x.check ? `<p class="rf-mi-warn">${h(w(x.check === 'price' ? 'ckPrice' : 'ckName'))}</p>` : ''}<label class="rf-mi-f rf-mi-name"><span>${h(w('name'))}</span><input data-mi="name" maxlength="100" value="${h(x.name)}"></label><label class="rf-mi-f rf-mi-cat"><span>${h(w('cat'))}</span><input data-mi="category" maxlength="100" list="rfMiSections" value="${h(x.category)}"></label><label class="rf-mi-f rf-mi-price"><span>${h(w('price'))}</span><input data-mi="price" type="number" inputmode="numeric" min="1" step="500" placeholder="${h(w('noPrice'))}" value="${x.price || ''}"></label>${x.description ? `<label class="rf-mi-f rf-mi-desc"><span>${h(w('desc'))}</span><input data-mi="description" maxlength="300" value="${h(x.description)}"></label>` : ''}</div><button type="button" class="quiet rf-mi-del" data-mi-del aria-label="${h(w('del'))}" title="${h(w('del'))}">${TRASH}</button></li>`;
     const picked = () => items.filter((x) => x.on);
     const sync = () => {
       const n = picked().length;
@@ -130,7 +249,7 @@
       }
     };
     function review() {
-      host.innerHTML = `<div class="rf-mi-review"><div class="rf-mi-head"><span class="rf-mi-ico">${SPARK}</span><div><b>${h(w('found')(items.length))}</b><small>${h(w('check'))}</small></div><label class="rf-mi-allbox"><input type="checkbox" data-mi-all><span>${h(w('all'))}</span></label></div><datalist id="rfMiSections">${sections.map((s) => `<option value="${h(s)}">`).join('')}</datalist><ul class="rf-mi-list">${items.map(row).join('')}</ul><div class="rf-mi-bar"><button type="button" class="quiet" data-mi-cancel>${h(w('cancel'))}</button><button type="button" class="primary" data-mi-save></button></div></div>`;
+      host.innerHTML = `<div class="rf-mi-review"><div class="rf-mi-head"><span class="rf-mi-ico">${SPARK}</span><div><b>${h(w('found')(items.length))}</b><small>${h(w('check'))}</small><small class="rf-mi-sum">${h([w('withPhoto')(items.filter((x) => x.photo).length), items.some((x) => x.check) && w('doubt')(items.filter((x) => x.check).length), ...notes].filter(Boolean).join(' · '))}</small></div><label class="rf-mi-allbox"><input type="checkbox" data-mi-all><span>${h(w('all'))}</span></label></div><datalist id="rfMiSections">${sections.map((s) => `<option value="${h(s)}">`).join('')}</datalist><ul class="rf-mi-list">${items.map(row).join('')}</ul><div class="rf-mi-bar"><button type="button" class="quiet" data-mi-cancel>${h(w('cancel'))}</button><button type="button" class="primary" data-mi-save></button></div></div>`;
       sync();
     }
     host.addEventListener('input', (e) => {
@@ -141,7 +260,16 @@
       x[f.dataset.mi] = f.dataset.mi === 'price' ? Math.round(Number(f.value) || 0) : f.value;
       f.closest('.rf-mi-row').classList.remove('bad');
     });
-    host.addEventListener('change', (e) => {
+    host.addEventListener('change', async (e) => {
+      const file = e.target.matches('[data-mi-photo]') && e.target.files[0];
+      if (file) {
+        const box = e.target.closest('.rf-mi-pic'),
+          own = items.find((i) => i.key === Number(box.closest('[data-k]').dataset.k));
+        if (!TYPES.includes(file.type)) return toast(w('badType'), 'error');
+        setPhoto(own, await window.RFImage.compress(file, 'dish'));
+        box.outerHTML = pic(own);
+        return;
+      }
       if (e.target.matches('[data-mi-all]')) {
         items.forEach((x) => (x.on = e.target.checked));
         host.querySelectorAll('[data-mi-on]').forEach((c) => {
@@ -158,6 +286,13 @@
       sync();
     });
     host.addEventListener('click', async (e) => {
+      const off = e.target.closest('[data-mi-nophoto]');
+      if (off) {
+        const own = items.find((i) => i.key === Number(off.closest('[data-k]').dataset.k));
+        setPhoto(own, null);
+        off.closest('.rf-mi-pic').outerHTML = pic(own);
+        return;
+      }
       const del = e.target.closest('[data-mi-del]');
       if (del) {
         const li = del.closest('[data-k]');
@@ -167,7 +302,7 @@
         host.querySelector('.rf-mi-head b').textContent = w('found')(items.length);
         return sync();
       }
-      if (e.target.closest('[data-mi-cancel]')) return ((items = []), start());
+      if (e.target.closest('[data-mi-cancel]')) return start();
       const save = e.target.closest('[data-mi-save]');
       if (!save) return;
       const list = picked();
@@ -181,9 +316,18 @@
       save.disabled = true;
       save.textContent = w('saving');
       try {
-        const d = await call({ action: 'save', restaurantId: rid, items: list.map(({ name, category, price, description }) => ({ name: name.trim(), category: String(category || '').trim(), price, description: String(description || '').trim() })) });
-        toast(w('saved')(d.added) + (d.skipped ? ' · ' + w('skipped')(d.skipped) : ''), 'success');
-        items = [];
+        let lost = 0;
+        await pool(list.filter((x) => x.photo && !x.url), 3, async (x) => {
+          try {
+            const res = await fetch('/api/upload?scope=menu&restaurantId=' + encodeURIComponent(rid), { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': x.photo.type }, body: x.photo });
+            if (!res.ok) throw new Error(String(res.status));
+            x.url = (await res.json()).url;
+          } catch {
+            lost++; // the dish is still saved; its photo can be added later
+          }
+        });
+        const d = await call({ action: 'save', restaurantId: rid, items: list.map(({ name, category, price, description, url }) => ({ imageUrl: url || '', name: name.trim(), category: String(category || '').trim(), price, description: String(description || '').trim() })) });
+        toast([w('saved')(d.added), d.photos && w('photos')(d.photos), d.skipped && w('skipped')(d.skipped), lost && w('lost')(lost)].filter(Boolean).join(' · '), lost ? 'info' : 'success');
         start();
         if (typeof state !== 'undefined') state.catalogAt = 0;
         opts.onSaved?.(d);

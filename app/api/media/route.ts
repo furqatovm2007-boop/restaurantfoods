@@ -14,6 +14,7 @@ const LIMIT = 5 * 1024 * 1024;
  * fallback, app/media-store.ts) and linked as /api/media?key=… .
  *   ?restaurantId=…&kind=cover|gallery|table|dish   the restaurant's owner (or admin)
  *   ?scope=decor&restaurantId=…                      the restaurant's manager too  -> decorations/<id>/
+ *   ?scope=menu&restaurantId=…                       photos from the AI menu import (manager too) -> menu/<id>/
  *   ?scope=flowers                                   florists                      -> flowers/<user>/
  */
 export async function POST(request: Request) {
@@ -23,17 +24,19 @@ export async function POST(request: Request) {
     const url = new URL(request.url),
       scope = url.searchParams.get('scope'),
       flowerPhoto = scope === 'flowers',
+      menuPhoto = scope === 'menu',
       decorPhoto = scope === 'decor';
-    if (decorPhoto) {
+    if (decorPhoto || menuPhoto) {
       if (!u) throw new ApiError(401, 'Avval kiring.');
       await restaurantAccess(text(url.searchParams.get('restaurantId')), u, 'manager');
     } else if (!u || !(flowerPhoto ? ['florist', 'admin'] : ['restaurant_owner', 'admin']).includes(u.role)) throw new ApiError(403, 'Rasm yuklashga ruxsat yo‘q.');
     const restaurantId = flowerPhoto ? '' : text(url.searchParams.get('restaurantId'));
-    if (!flowerPhoto && !decorPhoto) {
+    if (!flowerPhoto && !decorPhoto && !menuPhoto) {
       const r = await env.DB!.prepare('SELECT owner_id FROM restaurants WHERE id=?').bind(restaurantId).first<any>();
       if (!r || (u!.role !== 'admin' && r.owner_id !== u!.userId)) throw new ApiError(403, 'Bu restoran sizga tegishli emas.');
     }
-    await throttle('image:' + u!.userId, 20);
+    // A whole menu has many dish photos at once.
+    await (menuPhoto ? throttle('menu-photos:' + u!.userId, 200) : throttle('image:' + u!.userId, 20));
     if (Number(request.headers.get('content-length')) > LIMIT) throw new ApiError(413, 'Rasm 5 MB dan kichik bo‘lsin.');
     const reader = request.body?.getReader();
     if (!reader) throw new ApiError(400, 'Rasm yuborilmadi.');
@@ -61,7 +64,7 @@ export async function POST(request: Request) {
     }
     const content = imageContent(bytes);
     if (!content) throw new ApiError(400, 'Rasm ochilmadi. Boshqa JPG, PNG yoki WebP tanlang.');
-    const kind = flowerPhoto ? 'flower' : decorPhoto ? 'decor' : url.searchParams.get('kind') === 'dish' ? 'dish' : 'restaurant';
+    const kind = flowerPhoto ? 'flower' : decorPhoto ? 'decor' : menuPhoto || url.searchParams.get('kind') === 'dish' ? 'dish' : 'restaurant';
     const key = folderFor(kind, flowerPhoto ? u!.userId : restaurantId) + '/' + crypto.randomUUID() + '.' + content.ext;
     try {
       await putMedia(key, bytes, content.type, flowerPhoto ? { floristId: u!.userId } : { restaurantId });

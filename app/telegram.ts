@@ -269,7 +269,7 @@ export async function upsertTelegramAccount(chatId: string, from: { id: number; 
   const digits = phone.slice(1);
   const existing = await env.DB!.prepare("SELECT id,role,status,telegram_chat_id FROM accounts WHERE telegram_chat_id=? OR (contact_phone=? AND contact_phone_verified=1) OR (phone=? AND phone_verified=1) ORDER BY CASE WHEN telegram_chat_id=? THEN 0 ELSE 1 END LIMIT 1").bind(chatId, phone, digits, chatId).first<{ id: string; role: string; status: string; telegram_chat_id: string | null }>();
   // An administrator signs in through Telegram only from the Telegram account linked to it (never by a phone match).
-  if (existing && (existing.id === ADMIN_ID || existing.role === 'admin') && existing.telegram_chat_id !== chatId) return { ok: false as const, reason: 'login_admin', text: 'Administrator akkaunti Telegram orqali kira olmaydi. Saytda odatdagidek kiring.' };
+  if (existing && (existing.id === ADMIN_ID || existing.role === 'admin') && existing.telegram_chat_id !== chatId) return { ok: false as const, reason: 'login_admin', text: 'Bu Telegram administrator akkauntiga ulanmagan. Saytda /admin-login sahifasidan kiring, keyin Profil bo‘limida Telegram’ni ulang.' };
   if (existing?.status === 'suspended') return { ok: false as const, reason: 'login_suspended', text: 'Akkaunt to‘xtatilgan. Supportga murojaat qiling.' };
   const birthday = await telegramBirthday(chatId);
   const name = [from.first_name, from.last_name].filter(Boolean).join(' ').trim().slice(0, 80) || 'Mijoz';

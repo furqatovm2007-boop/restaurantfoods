@@ -5259,11 +5259,6 @@
     "ru": "Время вышло. Попробуйте снова.",
     "en": "Time is up. Please try again."
   },
-  "Bu raqam bilan Telegram orqali kirib bo‘lmadi. Boshqa usulni tanlang.": {
-    "uz": "Bu raqam bilan Telegram orqali kirib bo‘lmadi. Boshqa usulni tanlang.",
-    "ru": "Войти через Telegram с этим номером нельзя. Выберите другой способ.",
-    "en": "You cannot sign in with Telegram using this number. Choose another way."
-  },
   "To‘lovlarim va kartalar": {
     "uz": "To‘lovlarim va kartalar",
     "ru": "Мои платежи и карты",
@@ -8393,5 +8388,30 @@
     "uz": "Ma’lumotlar o‘zgardi. Ro‘yxatni qayta ko‘rib chiqing.",
     "ru": "Данные изменились. Проверьте список ещё раз.",
     "en": "The data has changed. Review the list again."
+  },
+  "Bu raqam bilan Telegram orqali kirib bo‘lmadi. Yordam bo‘limiga yozing.": {
+    "uz": "Bu raqam bilan Telegram orqali kirib bo‘lmadi. Yordam bo‘limiga yozing.",
+    "ru": "Не удалось войти через Telegram с этим номером. Напишите в поддержку.",
+    "en": "This number could not be used to sign in with Telegram. Please write to support."
+  },
+  "Telegram orqali kiring": {
+    "uz": "Telegram orqali kiring",
+    "ru": "Войдите через Telegram",
+    "en": "Sign in with Telegram"
+  },
+  "Parol kerak emas. Tugmani bosing, Telegram’da raqamingizni yuboring va shu sahifaga qayting. Yangi bo‘lsangiz, akkaunt o‘zi ochiladi.": {
+    "uz": "Parol kerak emas. Tugmani bosing, Telegram’da raqamingizni yuboring va shu sahifaga qayting. Yangi bo‘lsangiz, akkaunt o‘zi ochiladi.",
+    "ru": "Пароль не нужен. Нажмите кнопку, отправьте свой номер в Telegram и вернитесь на эту страницу. Если вы здесь впервые, аккаунт создастся сам.",
+    "en": "No password needed. Tap the button, share your number in Telegram and come back to this page. If you are new, your account is created for you."
+  },
+  "Telegram orqali kirish hozir ishlamayapti. Birozdan keyin qayta urinib ko‘ring.": {
+    "uz": "Telegram orqali kirish hozir ishlamayapti. Birozdan keyin qayta urinib ko‘ring.",
+    "ru": "Вход через Telegram сейчас не работает. Попробуйте чуть позже.",
+    "en": "Sign-in with Telegram is not working right now. Please try again shortly."
+  },
+  "Administrator kirishi": {
+    "uz": "Administrator kirishi",
+    "ru": "Вход администратора",
+    "en": "Administrator sign-in"
   }
 }

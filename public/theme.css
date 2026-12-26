@@ -3596,3 +3596,24 @@ html:root body .adm-wipe>div{display:flex;justify-content:space-between;gap:12px
 html:root body .adm-wipe dt{color:var(--rf-text-2)}
 html:root body .adm-wipe dd{margin:0;font-weight:800;color:var(--rf-text)}
 html:root body [data-wipe]{display:grid;gap:12px;margin-top:12px}
+
+/* AI menu import: the dish photo under the checkbox, lines to check. */
+.rf-mi-side{display:grid;gap:6px;justify-items:center}
+.rf-mi-pic{position:relative;width:56px;height:56px}
+.rf-mi-pic img{width:56px;height:56px;object-fit:cover;border-radius:10px;display:block}
+html:root body #content .rf-mi-pic label{position:relative;display:grid;place-items:center;width:56px;height:56px;margin:0;border-radius:10px;border:1px dashed var(--rf-muted);color:var(--rf-text-2);font-size:12px;cursor:pointer;overflow:hidden}
+html:root body #content .rf-mi-pic input[type=file]{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer}
+html:root body #content .rf-mi-pic button{position:absolute;top:-8px;right:-8px;width:26px;height:26px;min-width:0;min-height:0;padding:0;border-radius:50%;border:1px solid var(--rf-border);background:#141416;color:#FFFFFF;font-size:16px;line-height:1}
+html:root body .rf-mi-row.warn{border-color:var(--rf-warn)}
+html:root body .rf-mi-row.warn.off{opacity:.85}
+html:root body #content .rf-mi-warn{grid-column:1/-1;margin:0;font-size:13px;font-weight:700;color:var(--rf-warn)}
+html:root body[data-theme=light] #content .rf-mi-warn{color:#B45309}
+html:root body .rf-mi-sum{display:block;margin-top:4px;font-weight:700}
+/* Sign-in with Telegram only. */
+html:root body #auth .auth-diagonal .social-providers.tg-only{display:block}
+html:root body #auth .auth-diagonal .social-providers.tg-only .telegram-login{width:100%;height:auto;flex-direction:row;min-height:56px!important;display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;font-weight:800;background:var(--rf-acc)!important;color:var(--rf-on-acc)!important}
+html:root body .auth-diagonal .tg-only-text{margin:0;color:#D4D4D8;line-height:1.5}
+html:root body .auth-diagonal .tg-only .device-who{color:inherit!important}
+/* White words on the welcome panel need a dark green behind them, not lime. */
+html:root body:not([data-theme=light]) .auth-diagonal .curved-shape{background:linear-gradient(135deg,#1C1C1F 0%,#3F6212 60%,#7C4A03 100%)}
+html:root body:not([data-theme=light]) #content .rf-mi-chk input:checked::after,html:root body:not([data-theme=light]) #content .rf-mi-allbox input:checked::after{border-color:#0B0B0C}
