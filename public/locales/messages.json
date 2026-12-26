@@ -8413,5 +8413,35 @@
     "uz": "Administrator kirishi",
     "ru": "Вход администратора",
     "en": "Administrator sign-in"
+  },
+  "Bu akkauntda restoran yo‘q": {
+    "uz": "Bu akkauntda restoran yo‘q",
+    "ru": "В этом аккаунте нет ресторана",
+    "en": "No restaurant on this account"
+  },
+  "Avval tizimga kiring": {
+    "uz": "Avval tizimga kiring",
+    "ru": "Сначала войдите",
+    "en": "Sign in first"
+  },
+  "Siz mijoz akkaunti bilan kirgansiz": {
+    "uz": "Siz mijoz akkaunti bilan kirgansiz",
+    "ru": "Вы вошли как клиент",
+    "en": "You are signed in as a customer"
+  },
+  "Kabinet restoran egasi va xodimlari uchun ochiladi.": {
+    "uz": "Kabinet restoran egasi va xodimlari uchun ochiladi.",
+    "ru": "Кабинет открыт для владельца и сотрудников ресторана.",
+    "en": "The dashboard is for restaurant owners and staff."
+  },
+  "Restoran egasi yoki xodimi sifatida Telegram orqali kiring.": {
+    "uz": "Restoran egasi yoki xodimi sifatida Telegram orqali kiring.",
+    "ru": "Войдите через Telegram как владелец или сотрудник ресторана.",
+    "en": "Sign in with Telegram as a restaurant owner or staff member."
+  },
+  "Boshqa akkaunt bilan kirish": {
+    "uz": "Boshqa akkaunt bilan kirish",
+    "ru": "Войти в другой аккаунт",
+    "en": "Use another account"
   }
 }
