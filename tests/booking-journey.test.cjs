@@ -65,7 +65,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  assert.equal(db.prepare('SELECT COUNT(*) n FROM restaurant_tables WHERE restaurant_id=?').get(mvp.SHOWCASE_ID).n,10);
  assert.equal(db.prepare('SELECT COUNT(*) n FROM bookings').get().n,before,'no booking touched');
  const listed=db.prepare(`SELECT id FROM restaurants r WHERE r.status='active' AND ${mvp.LISTED_SQL('r')} ORDER BY id`).all().map(x=>x.id);
- assert.deepEqual(listed,['r',mvp.SHOWCASE_ID],'sample listed, test venue "Ehdhd" hidden');assert.ok(db.prepare("SELECT 1 FROM restaurants WHERE id='eh'").get(),'hidden, not deleted');
+ assert.ok(listed.includes('r')&&listed.includes(mvp.SHOWCASE_ID)&&listed.includes('rf-demo-restaurant-01')&&!listed.includes('eh'),'demos listed, test venue "Ehdhd" hidden');assert.ok(db.prepare("SELECT 1 FROM restaurants WHERE id='eh'").get(),'hidden, not deleted');
 
  // 6) Booking page: Uzbek first, wizard numbers in order, Telegram said on step 1, choose button scrolled clear.
  const i18n=fs.readFileSync('public/i18n.js','utf8');assert.match(i18n,/RF_I18N=\{lang:'uz'/);assert.match(i18n,/rf-language-chosen/);

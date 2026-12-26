@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { deleteMedia } from './media-store';
 import { ApiError } from './http';
-import { DEMO_SWITCH_KEY, SHOWCASE_ID } from './mvp';
+import { SHOWCASE_GONE_KEY, SHOWCASE_ID } from './mvp';
 
 /*
  * "Butunlay o‘chirish" — the administrator's hard delete of a restaurant (test / demo venues), with everything
@@ -86,8 +86,8 @@ export async function purgeRestaurant(id: string, actorId: string) {
     env.DB!.prepare('DELETE FROM restaurants WHERE id=?1').bind(id),
     env.DB!.prepare('INSERT INTO admin_audit (id,actor_id,target_id,action,details,created_at) VALUES (?,?,?,?,?,?)').bind(crypto.randomUUID(), actorId, id, 'restaurant-purge', JSON.stringify({ name: r.name, demo: isDemoRestaurant(r), files: keys.length }), new Date().toISOString()),
   ];
-  // The sample restaurant would be created again by the next catalogue read: its switch goes off with it.
-  if (id === SHOWCASE_ID) stmts.push(env.DB!.prepare("INSERT INTO app_settings (key,value,updated_at,updated_by) VALUES (?,'0',?,?) ON CONFLICT(key) DO UPDATE SET value='0',updated_at=excluded.updated_at,updated_by=excluded.updated_by").bind(DEMO_SWITCH_KEY, new Date().toISOString(), actorId));
+  // The sample restaurant would be created again by the next catalogue read: remembered as gone (the other demos stay listed).
+  if (id === SHOWCASE_ID) stmts.push(env.DB!.prepare("INSERT INTO app_settings (key,value,updated_at,updated_by) VALUES (?,'1',?,?) ON CONFLICT(key) DO UPDATE SET value='1',updated_at=excluded.updated_at,updated_by=excluded.updated_by").bind(SHOWCASE_GONE_KEY, new Date().toISOString(), actorId));
   await env.DB!.batch(stmts);
   // Its 3D / 360° request in the admin's list.
   const leads = await env.DB!.prepare("SELECT value FROM app_settings WHERE key='hall3d-leads'").first<{ value: string }>();

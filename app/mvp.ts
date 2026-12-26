@@ -69,8 +69,8 @@ const MENU: [string, string, number, string, string, string][] = [
  */
 export const DEMO_SEED_ENABLED = false;
 /*
- * The public catalog (home, search, restaurant pages, rankings, the bot) never lists demo / test restaurants
- * ("rf-demo-*", is_demo = 1, "[DEMO] …") — whatever the demo switch in Supabase says. They stay visible to the admin
+ * Demo / test restaurants ("rf-demo-*", is_demo = 1, "[DEMO] …") are in the public catalog only through the admin's
+ * switch (LISTED_SQL below), whatever the demo switch in Supabase says; rankings and the bot never list them. They stay visible to the admin
  * in Restoranlarni boshqarish (filter DEMO) until purged with "Butunlay o‘chirish" (app/restaurant-purge.ts).
  * true only for a demo / staging deployment.
  */
@@ -84,8 +84,8 @@ export const HIDDEN_TEST_NAMES = ['ehdhd'];
 export const NOT_HIDDEN_SQL = (a: string) => `lower(trim(${a}.name)) NOT IN (${HIDDEN_TEST_NAMES.map((n) => `'${n.replace(/'/g, "''")}'`).join(',')})`;
 
 /*
- * "Lazurit Bistro" — the one public sample restaurant (is_demo=1, DEMO tag on its card and page). It is listed even
- * though PUBLIC_DEMO is off, so a visitor can try menu -> table -> booking on screen; as with every demo, bookings
+ * "Lazurit Bistro" — the main sample restaurant (is_demo=1, DEMO tag on its card and page). It and the other DEMO
+ * restaurants are listed while the admin's switch is on, so a visitor can try menu -> table -> booking on screen; as with every demo, bookings
  * for it are not saved or sent anywhere. Created once, idempotently (INSERT OR IGNORE), by the catalogue.
  * false hides it again (its rows stay; purge them from Restoranlarni boshqarish if needed).
  */
@@ -107,6 +107,8 @@ export const SHOWCASE_MENU: [string, string, number, string, string, string][] =
 let showcaseReady = false;
 /** The admin's switch (Admin -> Sozlamalar): '0' hides the sample restaurant and stops it from being created again. */
 export const DEMO_SWITCH_KEY = 'demo_showcase';
+/** Set when the admin deletes the sample restaurant for good: not created again until the switch is turned on. */
+export const SHOWCASE_GONE_KEY = 'demo_showcase_gone';
 export async function demoShown(db: { prepare(sql: string): any }) {
   const row = await db.prepare('SELECT value FROM app_settings WHERE key=?').bind(DEMO_SWITCH_KEY).first();
   return SHOWCASE_ENABLED && row?.value !== '0';
@@ -115,6 +117,7 @@ export async function setDemoShown(on: boolean, by: string) {
   await env.DB!.prepare('INSERT INTO app_settings (key,value,updated_at,updated_by) VALUES (?,?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at,updated_by=excluded.updated_by').bind(DEMO_SWITCH_KEY, on ? '1' : '0', new Date().toISOString(), by).run();
   if (!on) return;
   // Purged or suspended meanwhile: it comes back.
+  await env.DB!.prepare('DELETE FROM app_settings WHERE key=?').bind(SHOWCASE_GONE_KEY).run();
   showcaseReady = false;
   await ensureShowcase();
   await env.DB!.prepare("UPDATE restaurants SET status='active' WHERE id=? AND status<>'active'").bind(SHOWCASE_ID).run();
@@ -125,7 +128,7 @@ export async function ensureShowcase() {
     showcaseReady = true;
     return false;
   }
-  if (!(await demoShown(env.DB!))) return false;
+  if (!(await demoShown(env.DB!)) || (await env.DB!.prepare('SELECT 1 FROM app_settings WHERE key=?').bind(SHOWCASE_GONE_KEY).first())) return false;
   await env.DB!.batch([
     env.DB!.prepare(
       "INSERT OR IGNORE INTO restaurants (id,name,owner_id,status,address,phone,description,cuisine,tables,capacity,slots,latitude,longitude,image_url,hours,delivery_enabled,delivery_fee,delivery_minutes,hall_width,hall_length,floors,booking_open,booking_close,is_demo,gallery) VALUES (?,?,?,'active',?,'',?,?,?,?,'[]',39.6547,66.9758,'/demo-assets/room-green.jpg','10:00–23:00',0,0,0,16,12,1,'10:00','23:00',1,?)",
@@ -140,8 +143,8 @@ export async function ensureShowcase() {
   showcaseReady = true;
   return true;
 }
-/** Public listing: real restaurants plus the sample one, never the hidden test venues. */
-export const LISTED_SQL = (a: string) => `(${SHOWCASE_ENABLED ? `(${a}.id='${SHOWCASE_ID}' AND COALESCE((SELECT value FROM app_settings WHERE key='${DEMO_SWITCH_KEY}'),'1')<>'0') OR ` : ''}(${NOT_DEMO_SQL(a)})) AND ${NOT_HIDDEN_SQL(a)}`;
+/** Public listing: real restaurants, plus every DEMO one while the admin's switch is on; never the hidden test venues. */
+export const LISTED_SQL = (a: string) => `(${SHOWCASE_ENABLED ? `COALESCE((SELECT value FROM app_settings WHERE key='${DEMO_SWITCH_KEY}'),'1')<>'0' OR ` : ''}(${NOT_DEMO_SQL(a)})) AND ${NOT_HIDDEN_SQL(a)}`;
 export async function ensureDemoAmanda() {
   if (!SIMPLE_MVP_MODE || !DEMO_SEED_ENABLED) return false;
   if (await env.DB!.prepare('SELECT 1 FROM restaurants WHERE id=?').bind(AMANDA_ID).first()) return false;
@@ -173,8 +176,9 @@ const DEMO_SPOTS: [number, number, string][] = [
 ];
 const DEMO_SEATS = [2, 2, 4, 4, 4, 6, 6, 2, 8, 4, 4, 2];
 export async function ensureDemoTables(r: { id: string; is_demo?: number | null; tables?: number | null }) {
-  if (!SIMPLE_MVP_MODE || !DEMO_SEED_ENABLED || !(r.is_demo || r.id.startsWith('rf-demo-'))) return false;
+  if (!SIMPLE_MVP_MODE || !(r.is_demo || r.id.startsWith('rf-demo-'))) return false;
   if (await env.DB!.prepare('SELECT 1 FROM restaurant_tables WHERE restaurant_id=? LIMIT 1').bind(r.id).first()) return false;
+  if (!(await demoShown(env.DB!))) return false;
   const n = Math.max(4, Math.min(DEMO_SPOTS.length, Number(r.tables) || 8));
   await env.DB!.batch(
     DEMO_SPOTS.slice(0, n).map(([x, y, shape], i) =>

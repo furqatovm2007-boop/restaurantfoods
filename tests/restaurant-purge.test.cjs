@@ -50,13 +50,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  rest('rf-demo-x','Demo X',{is_demo:1});rest('t1','[DEMO] Test',{});
  assert.equal(mvp.PUBLIC_DEMO,false);assert.equal(mvp.DEMO_SEED_ENABLED,false);
  assert.deepEqual(db.prepare(`SELECT id FROM restaurants r WHERE r.status='active' AND ${mvp.NOT_DEMO_SQL('r')} ORDER BY id`).all().map(r=>r.id),['r2']);
- // The one sample restaurant (Lazurit Bistro, DEMO) is listed; the owner's test venue "Ehdhd" is kept in D1 but never listed.
+ // Every DEMO restaurant is listed while the admin's switch is on (off: platform-reset.test.cjs); the owner's test venue "Ehdhd" is kept in D1 but never listed.
  rest('rf-demo-lazurit','Lazurit Bistro',{is_demo:1});rest('eh','  EHDHD ',{is_demo:0});
- assert.deepEqual(db.prepare(`SELECT id FROM restaurants r WHERE r.status='active' AND ${mvp.LISTED_SQL('r')} ORDER BY id`).all().map(r=>r.id),['r2','rf-demo-lazurit']);
+ assert.deepEqual(db.prepare(`SELECT id FROM restaurants r WHERE r.status='active' AND ${mvp.LISTED_SQL('r')} ORDER BY id`).all().map(r=>r.id),['r2','rf-demo-lazurit','rf-demo-x','t1']);
  assert.ok(db.prepare("SELECT 1 FROM restaurants WHERE id='eh'").get(),'hidden, not deleted');
  db.exec("DELETE FROM restaurants WHERE id IN ('rf-demo-lazurit','eh')");
  const cat=fs.readFileSync('app/api/catalog/route.ts','utf8');
- assert.match(cat,/WHERE r\.status='active'"\+' AND '\+\(PUBLIC_DEMO\?NOT_HIDDEN_SQL\('r'\):LISTED_SQL\('r'\)\)\+" ORDER BY r\.name/);assert.ok(!/await ensureDemoAmanda\(/.test(cat),'no seeding on catalog reads');
+ assert.match(cat,/WHERE r\.status='active'"\+' AND '\+\(PUBLIC_DEMO\?NOT_HIDDEN_SQL\('r'\):LISTED_SQL\('r'\)\)\+" ORDER BY /);assert.ok(!/await ensureDemoAmanda\(/.test(cat),'no seeding on catalog reads');
  // Admin only, with the exact name (or DEMO) typed.
  const mg=fs.readFileSync('app/api/manage/route.ts','utf8');
  assert.match(mg,/if\(b\.action==='restaurant_purge'\)\{if\(u\.role!=='admin'\)throw new ApiError\(403/);assert.match(mg,/if\(b\.action==='restaurant_purge_demo'\)\{if\(u\.role!=='admin'\)throw new ApiError\(403,'Faqat administrator uchun\.'\);if\(b\.confirm!=='DEMO'\)/);

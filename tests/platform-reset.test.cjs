@@ -21,13 +21,14 @@ const ADMIN='sb:4fcd0d25-6ec1-4e10-a15f-8005d683edfe';
 
  // 1) The switch: listed, hidden for everyone, not re-created while off, back again when on (also after a purge).
  const listed=()=>db.prepare(`SELECT id FROM restaurants r WHERE r.status='active' AND ${mvp.LISTED_SQL('r')} ORDER BY id`).all().map(r=>r.id);
- await mvp.ensureShowcase();assert.deepEqual(listed(),['r1',mvp.SHOWCASE_ID]);
+ const others=db.prepare("SELECT id FROM restaurants WHERE id LIKE 'rf-demo-%' AND status='active' ORDER BY id").all().map(r=>r.id);assert.ok(others.length>=10);
+ await mvp.ensureShowcase();const all=['r1',mvp.SHOWCASE_ID,...others].sort();assert.deepEqual(listed(),all,'every demo is listed');
  user={userId:'tg:9',role:'customer'};assert.equal((await post({action:'demo',on:false})).status,403);assert.equal((await route.GET()).status,403);
  user={userId:'tg:2',role:'admin'};assert.equal((await post({action:'demo',on:'yes'})).status,400);assert.equal((await post({action:'demo',on:false})).status,200);assert.deepEqual(listed(),['r1'],'hidden');
  assert.equal((await (await route.GET()).json()).demo,false);assert.ok(db.prepare('SELECT 1 FROM restaurants WHERE id=?').get(mvp.SHOWCASE_ID),'hidden, not deleted');
- assert.equal((await post({action:'demo',on:true})).status,200);assert.deepEqual(listed(),['r1',mvp.SHOWCASE_ID]);
- await pg.purgeRestaurant(mvp.SHOWCASE_ID,ADMIN);const cold=load('app/mvp.ts',cw);assert.equal(await cold.ensureShowcase(),false,'a purged demo stays away');assert.deepEqual(listed(),['r1']);
- await post({action:'demo',on:true});assert.deepEqual(listed(),['r1',mvp.SHOWCASE_ID],'on: created again');assert.ok(count('menu')>10);
+ assert.equal((await post({action:'demo',on:true})).status,200);assert.deepEqual(listed(),all);
+ await pg.purgeRestaurant(mvp.SHOWCASE_ID,ADMIN);const cold=load('app/mvp.ts',cw);assert.equal(await cold.ensureShowcase(),false,'a purged demo stays away');assert.deepEqual(listed(),['r1',...others],'the other demos stay');
+ await post({action:'demo',on:true});assert.deepEqual(listed(),all,'on: created again');assert.ok(count('menu')>10);
  const demoMenu=db.prepare('SELECT COUNT(*) n FROM menu WHERE restaurant_id=?').get(mvp.SHOWCASE_ID).n,demos=db.prepare("SELECT COUNT(*) n FROM restaurants WHERE id LIKE 'rf-demo-%'").get().n;
 
  // 2) A row in every table.
@@ -51,7 +52,7 @@ const ADMIN='sb:4fcd0d25-6ec1-4e10-a15f-8005d683edfe';
  // 4) The clean-up: one admin and the demos.
  assert.equal((await post(go)).status,200);
  assert.deepEqual(db.prepare('SELECT id FROM accounts').all().map(r=>r.id),[ADMIN]);
- assert.equal(count('restaurants'),demos);assert.deepEqual(listed(),[mvp.SHOWCASE_ID]);assert.equal(db.prepare('SELECT COUNT(*) n FROM menu WHERE restaurant_id=?').get(mvp.SHOWCASE_ID).n,demoMenu,'the demo keeps its menu');
+ assert.equal(count('restaurants'),demos);assert.deepEqual(listed(),all.filter(id=>id!=='r1'));assert.equal(db.prepare('SELECT COUNT(*) n FROM menu WHERE restaurant_id=?').get(mvp.SHOWCASE_ID).n,demoMenu,'the demo keeps its menu');
  assert.equal(db.prepare("SELECT COUNT(*) n FROM menu WHERE restaurant_id='r1'").get().n,0);for(const t of ['bookings','deposits','orders','reviews','restaurant_staff','flowers','telegram_logins'])assert.equal(count(t),0,t);
  assert.deepEqual(db.prepare('SELECT user_id FROM telegram_sessions').all().map(r=>r.user_id),[ADMIN],'the admin stays signed in');assert.deepEqual(db.prepare('SELECT token_hash FROM persistent_sessions').all().map(r=>r.token_hash),['pa']);
  const keys=db.prepare('SELECT key FROM app_settings').all().map(r=>r.key);for(const k of ['openai_key','tg:setup','health:last','tglang:555','decor:'+mvp.SHOWCASE_ID,'demo_showcase'])assert.ok(keys.includes(k),k+' kept');for(const k of ['tglang:9','kds:o1','decor:r1','dish3d:m1','hall3d-leads','promos:platform'])assert.ok(!keys.includes(k),k+' gone');
