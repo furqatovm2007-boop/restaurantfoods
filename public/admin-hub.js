@@ -27,6 +27,7 @@
       p7: 'Oxirgi 7 kun', p365: 'Oxirgi 365 kun', pall: 'Barcha vaqt', comm: 'Platforma komissiyasi', flComm: 'Gullar komissiyasi', income: 'Jami platforma daromadi',
       gross: 'Tasdiqlangan to‘lovlar', refunds: 'Qaytarishlar', byRest: 'Restoranlar kesimida', noRest: 'Hali restoranlar qo‘shilmagan.', payNote: 'Onlayn to‘lov hali ulanmagan. Yakunlangan buyurtma avtomatik ravishda to‘langan hisoblanmaydi.',
       th: ['Restoran', 'To‘lovlar', 'Qaytarish', 'Komissiya', 'Tushum'], flTh: ['Gul', 'Gulchi', 'Summa', '3%', 'Holat'],
+      demoT: 'Demo restoran', demoOn: 'Mijozlarga ko‘rinadi', demoOff: 'Yashirilgan', wipeT: 'Tozalash', wipeNote: 'Asosiy administrator va demo restoranlardan boshqa hammasi butunlay o‘chiriladi. Buni saytdan qaytarib bo‘lmaydi.', wipeN: ['Foydalanuvchilar', 'Restoranlar', 'Bronlar', 'Shundan kelgusi bronlar', 'Yetkazib berish va olib ketish zakazlari', 'To‘langan zakladlar'], wipeList: 'O‘chadigan restoranlar', wipeWord: 'Tasdiqlash uchun TOZALASH deb yozing', wipeGo: 'Hammasini o‘chirish', wipeDone: 'Tozalandi', wipeNone: 'O‘chiradigan narsa yo‘q: faqat administrator va demo qolgan.', wipeMain: 'Tozalashni faqat asosiy administrator bajara oladi.',
       set: 'Sozlamalar', profile: 'Profil', theme: 'Yorug‘ / qorong‘i rejim', back: 'Orqaga', nav: ['Bosh sahifa', 'Statistika', 'Bot & AI', 'Sozlamalar'],
       fail: 'Yuklab bo‘lmadi', sum: 'so‘m',
     },
@@ -42,6 +43,7 @@
       p7: 'Последние 7 дней', p365: 'Последние 365 дней', pall: 'Всё время', comm: 'Комиссия платформы', flComm: 'Комиссия с цветов', income: 'Общий доход платформы',
       gross: 'Подтверждённые платежи', refunds: 'Возвраты', byRest: 'По ресторанам', noRest: 'Рестораны ещё не добавлены.', payNote: 'Онлайн-оплата ещё не подключена. Завершённый заказ не считается оплаченным автоматически.',
       th: ['Ресторан', 'Платежи', 'Возвраты', 'Комиссия', 'Выручка'], flTh: ['Цветы', 'Флорист', 'Сумма', '3%', 'Статус'],
+      demoT: 'Демо-ресторан', demoOn: 'Виден клиентам', demoOff: 'Скрыт', wipeT: 'Очистка', wipeNote: 'Всё, кроме главного администратора и демо-ресторанов, будет удалено навсегда. Отменить это на сайте нельзя.', wipeN: ['Пользователи', 'Рестораны', 'Брони', 'Из них предстоящие', 'Заказы на доставку и самовывоз', 'Оплаченные депозиты'], wipeList: 'Будут удалены рестораны', wipeWord: 'Для подтверждения введите TOZALASH', wipeGo: 'Удалить всё', wipeDone: 'Очищено', wipeNone: 'Удалять нечего: остались только администратор и демо.', wipeMain: 'Очистку может выполнить только главный администратор.',
       set: 'Настройки', profile: 'Профиль', theme: 'Светлая / тёмная тема', back: 'Назад', nav: ['Главная', 'Статистика', 'Бот и AI', 'Настройки'],
       fail: 'Не удалось загрузить', sum: 'сум',
     },
@@ -57,6 +59,7 @@
       p7: 'Last 7 days', p365: 'Last 365 days', pall: 'All time', comm: 'Platform commission', flComm: 'Flower commission', income: 'Total platform income',
       gross: 'Confirmed payments', refunds: 'Refunds', byRest: 'By restaurant', noRest: 'No restaurants yet.', payNote: 'Online payment is not connected yet. A completed order is not counted as paid automatically.',
       th: ['Restaurant', 'Payments', 'Refunds', 'Commission', 'Revenue'], flTh: ['Flowers', 'Florist', 'Total', '3%', 'Status'],
+      demoT: 'Demo restaurant', demoOn: 'Visible to guests', demoOff: 'Hidden', wipeT: 'Clean up', wipeNote: 'Everything except the main administrator and the demo restaurants is deleted for good. This cannot be undone on the site.', wipeN: ['Users', 'Restaurants', 'Bookings', 'Of these, upcoming', 'Delivery and pickup orders', 'Paid deposits'], wipeList: 'Restaurants to be deleted', wipeWord: 'Type TOZALASH to confirm', wipeGo: 'Delete everything', wipeDone: 'Cleaned up', wipeNone: 'Nothing to delete: only the administrator and the demo are left.', wipeMain: 'Only the main administrator can clean up.',
       set: 'Settings', profile: 'Profile', theme: 'Light / dark mode', back: 'Back', nav: ['Home', 'Statistics', 'Bot & AI', 'Settings'],
       fail: 'Could not load', sum: 'UZS',
     },
@@ -296,10 +299,58 @@
       return report();
     }
     if (v === 'settings') {
-      page(c('set'), `<div class="adm-root adm-sub">${subHead(c('set'), 'gear', 'cyan')}<nav class="adm-list">${linkRow('#/manage', 'store', 'violet', c('rest'))}${linkRow('#/users', 'users', 'cyan', c('users'))}${linkRow('#/account', 'user', 'violet', c('profile'))}<button type="button" class="adm-row" data-theme-toggle>${glow('moon', 'cyan')}<span>${h(c('theme'))}</span><span class="adm-arrow">${I('chev', 18)}</span></button></nav></div>`);
+      page(c('set'), `<div class="adm-root adm-sub">${subHead(c('set'), 'gear', 'cyan')}<nav class="adm-list">${linkRow('#/manage', 'store', 'violet', c('rest'))}${linkRow('#/users', 'users', 'cyan', c('users'))}${linkRow('#/account', 'user', 'violet', c('profile'))}<button type="button" class="adm-row" data-theme-toggle>${glow('moon', 'cyan')}<span>${h(c('theme'))}</span><span class="adm-arrow">${I('chev', 18)}</span></button></nav><div id="admPlatform"></div></div>`);
       mark();
+      platform(seq);
       document.querySelector('[data-theme-toggle]').onclick = () => document.querySelector('#topbar .mvp-theme, #topbar [data-theme-toggle], #topbar .theme-toggle')?.click();
     }
+  }
+
+  // Sozlamalar: the DEMO restaurant on / off and "Tozalash" (app/api/admin/platform).
+  async function platform(seq) {
+    const box = document.getElementById('admPlatform');
+    const d = await get('/api/admin/platform');
+    if (!live(seq) || !box?.isConnected) return;
+    if (!d) return (box.innerHTML = `<p class="notice">${h(c('fail'))}</p>`);
+    const p = d.preview,
+      rows = p ? [p.users, p.restaurants, p.bookings, p.upcoming, p.orders, p.paid] : [];
+    const wipe = !d.main
+      ? `<p class="muted">${h(c('wipeMain'))}</p>`
+      : !p.users && !p.restaurants && !p.bookings && !p.orders
+        ? `<p class="muted">${h(c('wipeNone'))}</p>`
+        : `<p>${h(c('wipeNote'))}</p><dl class="adm-wipe">${rows.map((n, i) => `<div><dt>${h(c('wipeN')[i])}</dt><dd>${h(n)}</dd></div>`).join('')}</dl>${p.names.length ? `<p class="muted">${h(c('wipeList'))}: ${h(p.names.join(', '))}</p>` : ''}<form data-wipe><label>${h(c('wipeWord'))}<input name="word" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button type="submit" class="danger-button" disabled>${h(c('wipeGo'))}</button><p class="notice" role="alert" data-wipe-msg hidden></p></form>`;
+    box.innerHTML = `<button type="button" class="adm-row adm-demo" role="switch" aria-checked="${d.demo}" data-demo-switch>${glow('store', 'violet')}<span>${h(c('demoT'))}<small>${h(c(d.demo ? 'demoOn' : 'demoOff'))}</small></span><i class="adm-switch" aria-hidden="true"></i></button><section class="panel adm-panel"><h2>${h(c('wipeT'))}</h2>${wipe}</section>`;
+    box.querySelector('[data-demo-switch]').onclick = async (e) => {
+      const b = e.currentTarget;
+      b.disabled = true;
+      try {
+        await api('/api/admin/platform', 'POST', { action: 'demo', on: !d.demo });
+        await platform(seq);
+      } catch (err) {
+        b.disabled = false;
+        if (typeof notify === 'function') notify(err.message);
+      }
+    };
+    const f = box.querySelector('[data-wipe]');
+    if (!f) return;
+    const btn = f.querySelector('button'),
+      msg = f.querySelector('[data-wipe-msg]');
+    f.word.oninput = () => (btn.disabled = f.word.value.trim() !== 'TOZALASH');
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      if (btn.disabled) return;
+      btn.disabled = true;
+      msg.hidden = true;
+      try {
+        await api('/api/admin/platform', 'POST', { action: 'reset', confirm: 'TOZALASH', users: p.users, restaurants: p.restaurants });
+        if (typeof notify === 'function') notify(c('wipeDone'));
+        await platform(seq);
+      } catch (err) {
+        msg.textContent = err.message;
+        msg.hidden = false;
+        btn.disabled = false;
+      }
+    };
   }
 
   async function render(seq) {

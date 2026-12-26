@@ -44,7 +44,7 @@
 .brand-name{width:calc(72% - 8px);height:auto;flex:none;overflow:hidden}
 @keyframes brand-turn{from{transform:rotateY(0deg)}to{transform:rotateY(360deg)}}
 body[data-theme=light] header,body[data-theme=light] #drawer{background:var(--panel);color:var(--text)}
-body[data-theme=light] .brand-name,body[data-theme=light] .drawer-top .logo{filter:brightness(.48)}
+body[data-theme=light] .brand-name,body[data-theme=light] .drawer-top .logo{filter:brightness(.3)}
 body[data-theme=light] #nav a:hover,body[data-theme=light] #nav a.active{background:#EDFDF2;color:#15803D}
 body[data-theme=light] .theme-control{background:var(--bg);color:var(--text);border-color:var(--line)}
 body[data-theme=light] .theme-symbol{color:#D97706}

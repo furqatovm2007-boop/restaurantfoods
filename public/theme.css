@@ -1513,7 +1513,7 @@ html:root body[data-theme='light'] .rf-side-shade {
   }
 }
 html:root body[data-theme='light'] .rf-side-brand img {
-  filter: brightness(0.48);
+  filter: brightness(.3);
 }
 /* The menu card's photo always fills the card (the older 96 px thumbnail rule is for the classic list). */
 html:root body .mm-card .mvp-dish-media {
@@ -3547,3 +3547,52 @@ html:root body .mvp-bk-qr{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 html:root body .mvp-bk-qr .mvp-bk-pass{flex:1 1 160px;min-height:44px;font-weight:800}
 html:root body .mvp-bk-qr .mvp-bk-receipt{flex:1 1 160px;min-height:44px}
 html:root body .mvp-bk-tap{cursor:pointer}
+/* Always-dark islands (hall map, table card, sign-in card) in the light theme: light text tokens, not the page's dark ones. */
+html:root body[data-theme=light] :is(.hp2d-stage,.hp2d-card,.auth-diagonal){--rf-text:#FFFFFF;--rf-text-2:#D4D4D8;--rf-muted:#A1A1AA;--rf-acc-text:#4ADE80;--rf-warn:#F59E0B;--rf-warn-rgb:245 158 11;--rf-danger-text:#F87171}
+html:root body .hp2d-stage .hp2d-legend{color:#D4D4D8}
+html:root body .hp2d-card .hp2d-card-body h4{color:#FFFFFF!important}
+html:root body .hp-cap{fill:#F4F4F5;stroke:rgba(11,11,12,.85)}
+/* Sign-in: "Ko'rsatish" is a word, not an icon, so its button is as wide as the word. */
+html:root body .auth-diagonal .lock-toggle{width:auto;padding:0 4px;color:#D4D4D8;font-size:13px}
+html:root body .auth-diagonal .float-field:has(.lock-toggle) input{padding-right:92px!important}
+html:root body .auth-diagonal .social-providers .social-button.telegram-login{color:#FFFFFF!important;background:rgb(var(--rf-acc-rgb) / .2)!important}
+html:root body .auth-diagonal .social-providers .social-button[disabled]{opacity:.8}
+html:root body .auth-diagonal .social-providers .social-button small{color:#D4D4D8!important;opacity:1}
+/* Search filters: the plain card surface (labels were lost on the accent gradient). */
+html:root body .search-panel{background:var(--rf-surface);border-color:var(--rf-border)}
+html:root body .search-panel label{color:var(--rf-text-2)}
+/* Hints inside empty fields and amber sums, readable on white. */
+html:root body[data-theme=light] :is(input,textarea)::placeholder{color:#6B6B73!important;opacity:1}
+html:root body[data-theme=light] :is(.hp2d-stage,.hp2d-card,.auth-diagonal) :is(input,textarea)::placeholder{color:#A1A1AA!important}
+html:root body[data-theme=light] .mvp-demo-tag,html:root body[data-theme=light] .card-demo-tag{color:#FFFFFF!important}
+html:root body[data-theme=light] .auth-diagonal :is(.auth-footer a,.notice){color:#D4D4D8!important}
+html:root body[data-theme=light] .auth-diagonal .link{color:#4ADE80!important}
+html:root body[data-theme=light] .plan-badge.plan-premium{color:#FFFFFF!important;background:#141416!important}
+html:root body[data-theme=light] .kds-sound,html:root body[data-theme=light] .rfw-money .rest dd,html:root body[data-theme=light] .mvp-balance li:nth-child(3) b{color:#B45309!important}
+/* One field, not a box in a box. */
+html.rf-mvp body #content .mvp-search #mvpSearch#mvpSearch{box-shadow:none!important;background:transparent!important;border:0!important}
+.mm-cat-name{max-width:84px}
+/* "Yaqin restoranlar". */
+html:root body .mvp-near{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:0 0 14px;padding:0 18px;border-radius:999px;border:1.5px solid var(--rf-acc-border);background:var(--rf-acc-tint);color:var(--rf-acc-text);font-weight:800;font-size:15px;cursor:pointer}
+html:root body .mvp-near[aria-pressed=true]{background:var(--rf-acc);border-color:var(--rf-acc);color:var(--rf-on-acc)}
+html:root body .mvp-near[aria-busy=true]{cursor:progress}
+html:root body .mvp-near[aria-busy=true] svg{animation:rfNear 1s ease-in-out infinite alternate}
+@keyframes rfNear{to{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){html:root body .mvp-near svg{animation:none!important}}
+@media (min-width:700px){html:root body .mvp-near{width:auto}}
+html:root body .mvp-near-msg{margin:-4px 0 14px;color:var(--rf-text-2);font-size:14px;line-height:1.45}
+html:root body .mvp-near-msg[hidden]{display:none}
+html:root body .mvp-card-body .mvp-away{display:flex;align-items:center;gap:5px;color:var(--rf-acc-text);font-size:14px;font-weight:600}
+html:root body .mvp-card-body .mvp-away svg{width:16px;height:16px;flex:none}
+/* Admin -> Sozlamalar: the demo switch and "Tozalash". */
+html:root body #admPlatform{display:grid;gap:16px;margin-top:12px}
+html:root body .adm-demo small{display:block;margin-top:2px;color:var(--rf-text-2);font-weight:500;font-size:13px}
+html:root body .adm-switch{flex:none;margin-left:auto;width:48px;height:28px;border-radius:999px;background:var(--rf-muted);position:relative;transition:background .2s}
+html:root body .adm-switch::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#FFFFFF;transition:transform .2s}
+html:root body [aria-checked=true]>.adm-switch{background:var(--rf-acc)}
+html:root body [aria-checked=true]>.adm-switch::after{transform:translateX(20px);background:var(--rf-on-acc)}
+html:root body .adm-wipe{display:grid;gap:8px;margin:12px 0}
+html:root body .adm-wipe>div{display:flex;justify-content:space-between;gap:12px}
+html:root body .adm-wipe dt{color:var(--rf-text-2)}
+html:root body .adm-wipe dd{margin:0;font-weight:800;color:var(--rf-text)}
+html:root body [data-wipe]{display:grid;gap:12px;margin-top:12px}

@@ -105,12 +105,27 @@ export const SHOWCASE_MENU: [string, string, number, string, string, string][] =
   ['cappuccino', 'Kapuchino', 26000, 'Ichimliklar', 'food-coffee.jpg', 'Arabika espresso va sut ko‘pigi, 250 ml.'],
 ];
 let showcaseReady = false;
+/** The admin's switch (Admin -> Sozlamalar): '0' hides the sample restaurant and stops it from being created again. */
+export const DEMO_SWITCH_KEY = 'demo_showcase';
+export async function demoShown(db: { prepare(sql: string): any }) {
+  const row = await db.prepare('SELECT value FROM app_settings WHERE key=?').bind(DEMO_SWITCH_KEY).first();
+  return SHOWCASE_ENABLED && row?.value !== '0';
+}
+export async function setDemoShown(on: boolean, by: string) {
+  await env.DB!.prepare('INSERT INTO app_settings (key,value,updated_at,updated_by) VALUES (?,?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at,updated_by=excluded.updated_by').bind(DEMO_SWITCH_KEY, on ? '1' : '0', new Date().toISOString(), by).run();
+  if (!on) return;
+  // Purged or suspended meanwhile: it comes back.
+  showcaseReady = false;
+  await ensureShowcase();
+  await env.DB!.prepare("UPDATE restaurants SET status='active' WHERE id=? AND status<>'active'").bind(SHOWCASE_ID).run();
+}
 export async function ensureShowcase() {
   if (!SHOWCASE_ENABLED || showcaseReady) return false;
   if (await env.DB!.prepare('SELECT 1 FROM restaurants WHERE id=?').bind(SHOWCASE_ID).first()) {
     showcaseReady = true;
     return false;
   }
+  if (!(await demoShown(env.DB!))) return false;
   await env.DB!.batch([
     env.DB!.prepare(
       "INSERT OR IGNORE INTO restaurants (id,name,owner_id,status,address,phone,description,cuisine,tables,capacity,slots,latitude,longitude,image_url,hours,delivery_enabled,delivery_fee,delivery_minutes,hall_width,hall_length,floors,booking_open,booking_close,is_demo,gallery) VALUES (?,?,?,'active',?,'',?,?,?,?,'[]',39.6547,66.9758,'/demo-assets/room-green.jpg','10:00–23:00',0,0,0,16,12,1,'10:00','23:00',1,?)",
@@ -126,7 +141,7 @@ export async function ensureShowcase() {
   return true;
 }
 /** Public listing: real restaurants plus the sample one, never the hidden test venues. */
-export const LISTED_SQL = (a: string) => `(${SHOWCASE_ENABLED ? `${a}.id='${SHOWCASE_ID}' OR ` : ''}(${NOT_DEMO_SQL(a)})) AND ${NOT_HIDDEN_SQL(a)}`;
+export const LISTED_SQL = (a: string) => `(${SHOWCASE_ENABLED ? `(${a}.id='${SHOWCASE_ID}' AND COALESCE((SELECT value FROM app_settings WHERE key='${DEMO_SWITCH_KEY}'),'1')<>'0') OR ` : ''}(${NOT_DEMO_SQL(a)})) AND ${NOT_HIDDEN_SQL(a)}`;
 export async function ensureDemoAmanda() {
   if (!SIMPLE_MVP_MODE || !DEMO_SEED_ENABLED) return false;
   if (await env.DB!.prepare('SELECT 1 FROM restaurants WHERE id=?').bind(AMANDA_ID).first()) return false;

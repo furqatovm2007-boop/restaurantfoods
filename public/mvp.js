@@ -300,6 +300,7 @@
       doneOk: 'Joyingiz muvaffaqiyatli band qilindi!',
       getPass: 'Telegram’da chiptani olish',
       passHint: 'Bir bosishda botni oching — bron chiptasi va restoran tasdig‘i Telegram’ga keladi.',
+      near: ['Yaqin restoranlar', 'Joylashuv aniqlanmoqda…', 'Sizga eng yaqinlari birinchi turibdi.', 'Joylashuv taxminiy aniqlandi, masofa farq qilishi mumkin.', 'Joylashuvga ruxsat berilmagan. Brauzer yoki telefon sozlamalarida shu sayt uchun joylashuvni yoqing va tugmani qayta bosing.', 'Joylashuvni aniqlab bo‘lmadi. Telefonda GPS yoqilganini tekshirib, qayta urinib ko‘ring.', 'Bu qurilma joylashuvni aniqlay olmaydi.', 'sizdan'],
       tabs: [['all', 'Barchasi'], ['national', 'Milliy taomlar'], ['europe', 'Yevropa'], ['fast', 'Fast-food']],
       tgBook: 'Telegram orqali band qilish',
       bookNow: 'Joyni band qilish',
@@ -618,6 +619,7 @@
       doneOk: 'Ваш столик успешно забронирован!',
       getPass: 'Получить бронь в Telegram',
       passHint: 'Откройте бота в одно касание — бронь и подтверждение ресторана придут в Telegram.',
+      near: ['Рестораны рядом', 'Определяем местоположение…', 'Сначала самые близкие к вам.', 'Местоположение определено примерно, расстояние может отличаться.', 'Нет доступа к геолокации. Разрешите её для этого сайта в настройках браузера или телефона и нажмите кнопку ещё раз.', 'Не удалось определить местоположение. Проверьте, что GPS включён, и попробуйте ещё раз.', 'Это устройство не определяет местоположение.', 'от вас'],
       tabs: [['all', 'Все'], ['national', 'Национальная кухня'], ['europe', 'Европейская'], ['fast', 'Фастфуд']],
       tgBook: 'Забронировать через Telegram',
       bookNow: 'Забронировать',
@@ -936,6 +938,7 @@
       doneOk: 'Booking Confirmed!',
       getPass: 'Get your pass in Telegram',
       passHint: 'Open the bot in one tap — your booking and the restaurant’s confirmation arrive in Telegram.',
+      near: ['Restaurants near me', 'Finding your location…', 'The closest ones come first.', 'Your location is approximate, so distances may differ.', 'Location access is off. Allow it for this site in your browser or phone settings, then tap the button again.', 'Could not find your location. Check that GPS is on and try again.', 'This device cannot find its location.', 'away'],
       tabs: [['all', 'All'], ['national', 'National cuisine'], ['europe', 'European'], ['fast', 'Fast-food']],
       tgBook: 'Book with Telegram',
       bookNow: 'Book Now',
@@ -1081,16 +1084,50 @@
   } catch {}
 
   // ---------- Step 1: home ----------
+  // "Yaqin restoranlar" (public/nearby.js): the visitor's position after a tap; kept only in this page's memory.
+  let near = null,
+    nearBusy = false,
+    nearMsg = '',
+    nearRun = 0;
+  const away = (r) => {
+    const d = near ? window.RFNear.km(near, r) : null;
+    return d === null ? '' : `<p class="mvp-away">${PIN}<b>${h(window.RFNear.label(d))}</b> ${h(c('near')[7])}</p>`;
+  };
+  const PIN = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>';
+  const nearBar = () => (window.RFNear ? `<button type="button" class="mvp-near" data-near aria-pressed="${!!near}"${nearBusy ? ' aria-busy="true"' : ''}>${PIN}<span>${h(c('near')[nearBusy ? 1 : 0])}</span></button><p class="mvp-near-msg" role="status"${nearMsg ? '' : ' hidden'}>${h(nearMsg)}</p>` : '');
+  async function nearTap(redraw) {
+    if (nearBusy) return;
+    const run = ++nearRun;
+    nearMsg = '';
+    if (near) {
+      near = null;
+      return redraw();
+    }
+    nearBusy = true;
+    redraw();
+    const show = (fix) => {
+      if (run !== nearRun) return;
+      near = fix;
+      nearMsg = c('near')[fix.acc > 1000 ? 3 : 2];
+    };
+    try {
+      show(await window.RFNear.locate((fix) => (show(fix), redraw())));
+    } catch (e) {
+      nearMsg = c('near')[e.code === 'denied' ? 4 : e.code === 'none' ? 6 : 5];
+    }
+    nearBusy = false;
+    redraw();
+  }
   function card(r) {
     // "Milliy · Samarqand · Registon ko‘chasi 5": the city once (addresses often start with it), no "DEMO —" prefix.
     const city = String(r.city || '').trim(),
       addr = String(r.address || '').replace(/^\s*DEMO\s*[—-]\s*/i, '').trim();
     const addrNoCity = city && addr.toLowerCase().startsWith(city.toLowerCase()) ? addr.slice(city.length).replace(/^[\s,·-]+/, '') : addr;
     const place = [r.cuisine, city, addrNoCity].filter(Boolean).join(' · ');
-    return `<article class="mvp-card${r.id === AMANDA ? ' featured' : ''}" data-restaurant-id="${h(r.id)}"><a class="mvp-card-photo" href="#/restaurant/${encodeURIComponent(r.id)}" tabindex="-1" aria-hidden="true">${r.image_url ? `<img src="${h(r.image_url)}" alt="" loading="lazy" decoding="async" width="640" height="400">` : `<span>${h(r.name[0] || '')}</span>`}${isDemo(r) ? '<span class="mvp-demo-tag">DEMO</span>' : ''}${window.RFPromo?.badge(r) || ''}</a><div class="mvp-card-body"><h3>${h(r.name)}</h3><p class="mvp-card-place" title="${h(place)}">${h(place)}</p><a class="primary mvp-book" href="#/restaurant/${encodeURIComponent(r.id)}">${h(c('enter'))} →</a></div></article>`;
+    return `<article class="mvp-card${r.id === AMANDA ? ' featured' : ''}" data-restaurant-id="${h(r.id)}"><a class="mvp-card-photo" href="#/restaurant/${encodeURIComponent(r.id)}" tabindex="-1" aria-hidden="true">${r.image_url ? `<img src="${h(r.image_url)}" alt="" loading="lazy" decoding="async" width="640" height="400">` : `<span>${h(r.name[0] || '')}</span>`}${isDemo(r) ? '<span class="mvp-demo-tag">DEMO</span>' : ''}${window.RFPromo?.badge(r) || ''}</a><div class="mvp-card-body"><h3>${h(r.name)}</h3>${away(r)}<p class="mvp-card-place" title="${h(place)}">${h(place)}</p><a class="primary mvp-book" href="#/restaurant/${encodeURIComponent(r.id)}">${h(c('enter'))} →</a></div></article>`;
   }
-  // No demo / test venue on the public list (the server leaves them out too: app/mvp.ts PUBLIC_DEMO).
-  const sorted = () => [...(state.catalog || [])].filter((r) => !isDemo(r));
+  // No demo / test venue on the public list, except the one sample restaurant the admin's switch shows (r.showcase).
+  const sorted = () => [...(state.catalog || [])].filter((r) => r.showcase || !isDemo(r));
   function matches(r, q) {
     if (!q) return true;
     const hay = [r.name, r.cuisine, r.address, r.city, ...(state.menu || []).filter((m) => m.restaurant_id === r.id).map((m) => m.name)].join(' ').toLowerCase();
@@ -1114,14 +1151,14 @@
   const tabs = () => `<div class="mvp-tabs" role="tablist">${c('tabs').map(([k, v]) => `<button type="button" role="tab" data-tab="${k}" aria-pressed="${tab === k}">${h(v)}</button>`).join('')}</div>`;
   function grid(q) {
     const list = sorted().filter((r) => inTab(r) && matches(r, q) && (!window.RFAmen || window.RFAmen.has(r, amenOn)));
-    return list.length ? `<div class="mvp-grid">${list.map(card).join('')}</div>` : `<p class="mvp-empty">${h(state.catalog?.length ? c('none') : c('empty'))}</p>`;
+    return list.length ? `<div class="mvp-grid">${(near ? window.RFNear.sort(list, near) : list).map(card).join('')}</div>` : `<p class="mvp-empty">${h(state.catalog?.length ? c('none') : c('empty'))}</p>`;
   }
   function home() {
     let q = '';
     try {
       q = sessionStorage.getItem('rf-mvp-q') || '';
     } catch {}
-    page(c('hero'), `<p class="mvp-sub">${h(c('sub'))}</p><div class="mm-repeat-home" data-mm-repeat></div><label class="mvp-search"><span aria-hidden="true"></span><input type="search" id="mvpSearch" value="${h(q)}" placeholder="${h(c('search'))}" aria-label="${h(c('search'))}" autocomplete="off" enterkeyhint="search"></label><div id="mvpTabs">${tabs()}</div><div id="mvpAmen">${window.RFAmen ? window.RFAmen.filters(amenOn) : ''}</div><section id="mvpGrid">${grid(q)}</section>`);
+    page(c('hero'), `<p class="mvp-sub">${h(c('sub'))}</p><div class="mm-repeat-home" data-mm-repeat></div><label class="mvp-search"><span aria-hidden="true"></span><input type="search" id="mvpSearch" value="${h(q)}" placeholder="${h(c('search'))}" aria-label="${h(c('search'))}" autocomplete="off" enterkeyhint="search"></label><div id="mvpNear">${nearBar()}</div><div id="mvpTabs">${tabs()}</div><div id="mvpAmen">${window.RFAmen ? window.RFAmen.filters(amenOn) : ''}</div><section id="mvpGrid">${grid(q)}</section>`);
     repeatCard(document.querySelector('#content [data-mm-repeat]'));
     const input = document.getElementById('mvpSearch');
     input.oninput = () => {
@@ -1129,6 +1166,15 @@
         sessionStorage.setItem('rf-mvp-q', input.value);
       } catch {}
       document.getElementById('mvpGrid').innerHTML = grid(input.value.trim());
+    };
+    document.getElementById('mvpNear').onclick = (e) => {
+      if (!e.target.closest('[data-near]')) return;
+      nearTap(() => {
+        const box = document.getElementById('mvpNear');
+        if (!box) return; // another page meanwhile
+        box.innerHTML = nearBar();
+        document.getElementById('mvpGrid').innerHTML = grid(document.getElementById('mvpSearch').value.trim());
+      });
     };
     document.getElementById('mvpAmen').onclick = (e) => {
       const b = e.target.closest('[data-amen-f]');

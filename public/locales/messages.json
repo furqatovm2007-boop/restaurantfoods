@@ -8373,5 +8373,25 @@
     "uz": "Avvalgi onlayn to‘lov hali yakunlanmagan. Uni tugating yoki boshqa usulda to‘lang.",
     "ru": "Предыдущая онлайн-оплата ещё не завершена. Завершите её или выберите другой способ.",
     "en": "Your previous online payment is not finished. Complete it or pay another way."
+  },
+  "Bu amalni faqat asosiy administrator bajara oladi.": {
+    "uz": "Bu amalni faqat asosiy administrator bajara oladi.",
+    "ru": "Это действие доступно только главному администратору.",
+    "en": "Only the main administrator can do this."
+  },
+  "Tasdiqlash uchun TOZALASH deb yozing.": {
+    "uz": "Tasdiqlash uchun TOZALASH deb yozing.",
+    "ru": "Для подтверждения введите TOZALASH.",
+    "en": "Type TOZALASH to confirm."
+  },
+  "Administrator hisobi topilmadi. Hech narsa o‘chirilmadi.": {
+    "uz": "Administrator hisobi topilmadi. Hech narsa o‘chirilmadi.",
+    "ru": "Аккаунт администратора не найден. Ничего не удалено.",
+    "en": "The administrator account was not found. Nothing was deleted."
+  },
+  "Ma’lumotlar o‘zgardi. Ro‘yxatni qayta ko‘rib chiqing.": {
+    "uz": "Ma’lumotlar o‘zgardi. Ro‘yxatni qayta ko‘rib chiqing.",
+    "ru": "Данные изменились. Проверьте список ещё раз.",
+    "en": "The data has changed. Review the list again."
   }
 }
