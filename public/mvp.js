@@ -17,7 +17,7 @@
   const COPY = {
     uz: {
       hero: 'Restoranni tanlang va stolingizni 30 soniyada band qiling',
-      sub: 'Zal xaritasidan stol tanlang, xohlasangiz taomlarni oldindan belgilang — to‘lovsiz, kodsiz.',
+      sub: 'Zal xaritasidan stol tanlang, xohlasangiz taomlarni oldindan belgilang.',
       search: 'Restoran, oshxona yoki taom qidirish…',
       book: 'Joy band qilish',
       none: 'Hech narsa topilmadi. Boshqa so‘z bilan qidiring.',
@@ -336,7 +336,7 @@
     },
     ru: {
       hero: 'Выберите ресторан и забронируйте стол за 30 секунд',
-      sub: 'Выберите стол на схеме зала и, если хотите, блюда заранее — без оплаты и кодов.',
+      sub: 'Выберите стол на схеме зала и, если хотите, блюда заранее.',
       search: 'Ресторан, кухня или блюдо…',
       book: 'Забронировать стол',
       none: 'Ничего не найдено. Попробуйте другой запрос.',
@@ -655,7 +655,7 @@
     },
     en: {
       hero: 'Choose a restaurant and book your table in 30 seconds',
-      sub: 'Pick a table on the hall plan and, if you like, your dishes in advance — no payment, no codes.',
+      sub: 'Pick a table on the hall plan and, if you like, your dishes in advance.',
       search: 'Search a restaurant, cuisine or dish…',
       book: 'Book a Table',
       none: 'Nothing found. Try another search.',

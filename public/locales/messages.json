@@ -2174,10 +2174,10 @@
     "ru": "Указывайте достоверные данные. Не передавайте пароль и коды подтверждения. Ресторан отвечает за блюда, цены, доступность и подтверждение бронирования.",
     "en": "Provide accurate information. Do not share your password or verification codes. Restaurants are responsible for dishes, prices, availability, and reservation confirmation."
   },
-  "Bron va buyurtma yuborilishi tasdiq degani emas: holatini shaxsiy panelda tekshiring. Bekor qilish imkoniyati bron yoki buyurtma holatiga bog‘liq. Hozir to‘lov restoran yoki yetkazib berish vaqtida amalga oshiriladi; onlayn to‘lov ulanmagan.": {
-    "uz": "Bron va buyurtma yuborilishi tasdiq degani emas: holatini shaxsiy panelda tekshiring. Bekor qilish imkoniyati bron yoki buyurtma holatiga bog‘liq. Hozir to‘lov restoran yoki yetkazib berish vaqtida amalga oshiriladi; onlayn to‘lov ulanmagan.",
-    "ru": "Отправка заказа или бронирования не означает подтверждение: проверьте статус в кабинете. Возможность отмены зависит от статуса. Сейчас оплата производится в ресторане или при доставке; онлайн-оплата не подключена.",
-    "en": "Submitting an order or reservation does not mean it is confirmed: check your dashboard. Cancellation depends on its status. Payment is currently made at the restaurant or on delivery; online payment is not connected."
+  "Bron va buyurtma yuborilishi tasdiq degani emas: holatini shaxsiy panelda tekshiring. Bekor qilish imkoniyati bron yoki buyurtma holatiga bog‘liq. Restoran oldindan to‘lov (zaklad) so‘rasa, u bron vaqtida to‘lanadi va qaytarilmaydi; qolgan summa restoranda yoki yetkazib berishda to‘lanadi.": {
+    "uz": "Bron va buyurtma yuborilishi tasdiq degani emas: holatini shaxsiy panelda tekshiring. Bekor qilish imkoniyati bron yoki buyurtma holatiga bog‘liq. Restoran oldindan to‘lov (zaklad) so‘rasa, u bron vaqtida to‘lanadi va qaytarilmaydi; qolgan summa restoranda yoki yetkazib berishda to‘lanadi.",
+    "ru": "Отправка заказа или бронирования не означает подтверждение: проверьте статус в кабинете. Возможность отмены зависит от статуса. Если ресторан просит предоплату (задаток), она вносится при бронировании и не возвращается; остаток оплачивается в ресторане или при доставке.",
+    "en": "Submitting an order or reservation does not mean it is confirmed: check your dashboard. Cancellation depends on its status. If the restaurant asks for a prepayment (deposit), it is paid when booking and is not refunded; the rest is paid at the restaurant or on delivery."
   },
   "Sharhlar haqiqiy tajribaga asoslanishi kerak. Firibgarlik, noqonuniy kontent va boshqalarning ma’lumotidan ruxsatsiz foydalanish taqiqlanadi.": {
     "uz": "Sharhlar haqiqiy tajribaga asoslanishi kerak. Firibgarlik, noqonuniy kontent va boshqalarning ma’lumotidan ruxsatsiz foydalanish taqiqlanadi.",

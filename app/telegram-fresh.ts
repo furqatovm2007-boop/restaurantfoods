@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { telegram, FRESH_TEXT, freshKeyboard } from './telegram';
+import { SUPER_ADMIN_TG_ID } from './mvp';
 import { chatLang, langChosen, type Lang } from './bot-i18n';
 
 /*
@@ -25,6 +26,14 @@ const known = async (chatId: string, strictPhone: boolean) => {
   if (strictPhone && a.id.startsWith('tg:') && !a.cp && !a.tp && !a.p) return false;
   return true;
 };
+/**
+ * A chat the platform writes work messages to without an account behind it: the configured administrator
+ * (payment receipts) or a restaurant's own Telegram. Its buttons check the right to press them themselves.
+ */
+async function workChat(chatId: string) {
+  if ([env.SUPER_ADMIN_TG_ID, SUPER_ADMIN_TG_ID, env.ADMIN_TELEGRAM_CHAT_ID].some((v) => v?.trim() === chatId)) return true;
+  return !!(await env.DB!.prepare('SELECT 1 AS x FROM restaurants WHERE telegram_chat_id=?').bind(chatId).first());
+}
 async function langOf(chatId: string, from: Who): Promise<Lang> {
   if (await langChosen(chatId).catch(() => false)) return chatLang(chatId);
   const c = String(from?.language_code || '').slice(0, 2);
@@ -44,7 +53,7 @@ export async function handleFreshStart(update: any): Promise<string | null> {
     if (!chat || chat.type !== 'private' || !cb.from) return null;
     const chatId = String(chat.id);
     // Old buttons of a known user (bookings, staff, couriers…) keep working as before.
-    if (await known(chatId, false)) return null;
+    if ((await known(chatId, false)) || (await workChat(chatId))) return null;
     await telegram('answerCallbackQuery', { callback_query_id: cb.id }).catch(() => null);
     try {
       await telegram('deleteMessage', { chat_id: chatId, message_id: cb.message.message_id });

@@ -37,6 +37,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  assert.deepEqual(sent[1].body,{chat_id:'700',message_id:42});
  let m=lastText();assert.match(m.text,/Система обновлена/,'the chat’s chosen language');assert.equal(m.reply_markup.keyboard[0][0].request_contact,true);assert.equal(m.reply_markup.keyboard[0][0].text,'Отправить контакт');
  assert.ok(!has('tgkbd-gone:700')&&!has('tgcontact:700'),'stale bot state cleared');assert.ok(has('tglang:700'),'language kept');
+ // The configured administrator (receipt buttons) and a restaurant's own chat need no account: nothing is deleted.
+ sent.length=0;env.SUPER_ADMIN_TG_ID='990099';db.prepare("INSERT INTO accounts(id,email,name,created_at,role) VALUES ('o1','o@x','O','now','owner')").run();
+ db.prepare("INSERT INTO restaurants(id,owner_id,name,telegram_chat_id) VALUES ('rw','o1','W','880088')").run();
+ for(const id of [990099,880088])assert.equal(await fresh.handleFreshStart({callback_query:{id:'q',from:{id},data:'pp:ok:b1',message:{message_id:2,chat:{id,type:'private'}}}}),null,'work chat '+id);
+ assert.equal(sent.length,0);
  // A button older than 48 h: the delete fails, the flow still goes on.
  sent.length=0;deleteFails=true;
  r=await fresh.handleFreshStart({callback_query:{id:'q2',from:{id:701},data:'my_bookings',message:{message_id:1,chat:{id:701,type:'private'}}}});
