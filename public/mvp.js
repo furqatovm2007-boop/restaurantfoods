@@ -1929,12 +1929,13 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
     const subtotal = wzDishTotal(r, wz.menu) + wzDecorTotal(r),
       p = ctx?.prepay || {},
       min = Number(p.min) || 50000,
-      share = Math.ceil((subtotal * (Number(p.percent) || 30)) / 100 / 1000) * 1000, // 30% of the bill, as on the server
+      // The least prepayment by the bill: the same steps as minAdvance() in app/deposits.ts.
+      stepOf = (sum) => (sum <= 300000 ? 50000 : sum <= 1000000 ? 100000 : 200000 + 100000 * Math.max(0, Math.floor(sum / 2000000) - 1)),
       n = ctx?.tables?.length || 1;
     // The same rule as the server (app/api/bookings/quick): the bill is the pre-order, or the deposit itself.
     const required = Math.max(Number(p.deposit) || 0, n > 1 ? min * n : 0);
     const total = p.enabled ? Math.max(subtotal, required) : subtotal;
-    const prepay = p.enabled && total > 0 ? Math.min(total, Math.max(required, min, share)) : 0;
+    const prepay = p.enabled && total > 0 ? Math.min(total, Math.max(required, min, stepOf(total))) : 0;
     return { subtotal, total, prepay, rest: Math.max(0, total - prepay) };
   }
   function wzGo(n) {
@@ -2664,7 +2665,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
       dlg.className = 'mvp-done mvp-pay';
       document.body.append(dlg);
     }
-    // Full bill or an advance (the minimum: 30%, at least 50 000, or a custom amount between the minimum and the bill).
+    // Full bill or an advance (the minimum for this bill, or a custom amount between the minimum and the bill).
     const total = Number(pay.total ?? pay.amount) || 0,
       min = Math.min(total, Number(pay.minDeposit ?? total) || total);
     const advance = min;

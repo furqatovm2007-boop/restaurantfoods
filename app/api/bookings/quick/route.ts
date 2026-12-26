@@ -138,7 +138,7 @@ export async function POST(request: Request) {
     if (strike && !prepay) throw new ApiError(403, STRIKE_MESSAGE);
     // Prepayment to the central card (app/p2p.ts). The bill: the pre-ordered dishes (or the deposit itself when
     // nothing is ordered). The least the guest may send now: the restaurant's deposit, 50 000 after strikes,
-    // else 30% of the bill (at least 50 000) or the whole bill when it is smaller — the guest picks full or an advance. 0 = no payment.
+    // else the step for this bill (minAdvance: 50 000, 100 000, 200 000…) or the whole bill when it is smaller — the guest picks full or an advance. 0 = no payment.
     // Several tables: the default advance grows with them (50 000 × tables).
     const required = Math.max(Number(r.deposit_amount) || 0, strike ? DEPOSIT_MIN : 0, extras.length ? DEPOSIT_MIN * tablesAll.length : 0);
     const amount = prepay ? Math.max(preorder.total, required) : 0;

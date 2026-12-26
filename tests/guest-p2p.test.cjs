@@ -63,7 +63,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),zlib=require('n
  told.length=0;r=await qpost(quickFor(real),{});assert.equal(r.status,201);let d=await r.json();assert.equal(d.payment.amount,50000);assert.equal(d.payment.card,'8600 1234 5678 9012');assert.equal(d.payment.holder,'MUHAMMADJON F.');assert.match(d.restricted,/cheklov/);
  assert.equal(db.prepare('SELECT deposit_status,status FROM bookings WHERE id=?').get(d.id).deposit_status,'p2p_wait');assert.equal(told.length,0,'restaurant not told before the payment');
  // Pre-ordered dishes → prepayment of exactly their total (no strike for this phone).
- r=await qpost(quickFor(real),{phone:'+998 97 000 11 22',tableNumber:3,tableId:'t3',preorderItems:[{id:'m1',quantity:6}]});const pre=await r.json();assert.equal(pre.payment.total,270000);assert.equal(pre.payment.minDeposit,81000,'advance from 30% of the bill');
+ r=await qpost(quickFor(real),{phone:'+998 97 000 11 22',tableNumber:3,tableId:'t3',preorderItems:[{id:'m1',quantity:6}]});const pre=await r.json();assert.equal(pre.payment.total,270000);assert.equal(pre.payment.minDeposit,50000,'a 270 000 bill: advance from 50 000');
  // Nothing to prepay → booked at once, restaurant told.
  r=await qpost(quickFor(real),{phone:'+998 97 000 33 44',tableNumber:4,tableId:'t4'});const plain=await r.json();assert.equal(plain.payment,undefined);assert.deepEqual(told,[plain.id]);
 
@@ -73,7 +73,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),zlib=require('n
  const up=(id,bytes,uid=userId,deposit)=>p2p.submitReceipt(id,uid,new Request('https://test/api/bookings/p2p?id='+id,{method:'POST',body:bytes,headers:{'Content-Type':'image/png'}}),Date.now(),deposit);
  await assert.rejects(up(pre.id,png(1),'guest:other'),e=>e.status===404,'only the booking’s browser');
  await assert.rejects(up(pre.id,Buffer.from('not an image')),e=>e.status===400);
- await assert.rejects(up(pre.id,png(9),userId,50000),e=>e.status===400,'advance below the minimum');await assert.rejects(up(pre.id,png(9),userId,300000),e=>e.status===400,'more than the bill');
+ await assert.rejects(up(pre.id,png(9),userId,49000),e=>e.status===400,'advance below the minimum');await assert.rejects(up(pre.id,png(9),userId,300000),e=>e.status===400,'more than the bill');
  sent.length=0;const out=await up(pre.id,png(1),userId,100000);assert.equal(out.status,'p2p_review');assert.equal(out.remaining,170000);
  const photo=sent.find(s=>s.method==='sendPhoto');assert.equal(photo.chat,'4242');
  for(const part of ['Kutilayotgan summa: <b>100 000 UZS</b>','Jami zakaz summasi: <b>270 000 UZS</b>','Hozir o‘tkazilgan avans (Depozit): <b>100 000 UZS</b>','Qoldiq (Restoranda to‘lanadi): <b>170 000 UZS</b>','Zakaz vaqti: <b>','(chekdagi vaqt bilan solishtiring!)','Restoran: <b>Amanda</b> | Stol #3','Mijoz: Dilnoza (+998970001122)','Taomlar: Osh × 6'])assert.ok(photo.caption.includes(part),part);

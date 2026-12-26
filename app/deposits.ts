@@ -13,15 +13,20 @@ import { bookingFreed } from './full-waitlist';
  */
 export const HOLD_MS = 30 * 60000;
 /**
- * The least a guest prepays (zaklad): 30% of the bill, rounded up to 1 000 so'm and never under 50 000. The booking
- * wizard also caps it at the bill itself and raises it to the restaurant's own deposit (app/api/bookings/quick).
+ * The least a guest prepays (zaklad), by the bill: up to 300 000 → 50 000; up to 1 000 000 → 100 000; under 4 000 000 →
+ * 200 000; from 4 000 000 → 300 000, then +100 000 for every further 2 000 000. The booking wizard also caps it at the
+ * bill itself and raises it to the restaurant's own deposit (app/api/bookings/quick). public/mvp.js has the same steps.
  */
 export const DEPOSIT_MIN = 50000,
-  DEPOSIT_PERCENT = 30,
   DEPOSIT_MAX = 600000;
-export const minAdvance = (total: number) => Math.max(DEPOSIT_MIN, Math.ceil(((Number(total) || 0) * DEPOSIT_PERCENT) / 100 / 1000) * 1000);
-/** The older one-sum online deposit (POST /api/bookings): the same least sum, up to 600 000. */
-export const bookingDeposit = (preorderTotal: number, base = 0) => Math.min(DEPOSIT_MAX, Math.max(minAdvance(preorderTotal), Number(base) || 0));
+export function minAdvance(bill: number) {
+  const total = Number(bill) || 0;
+  if (total <= 300000) return DEPOSIT_MIN;
+  if (total <= 1000000) return 100000;
+  return 200000 + 100000 * Math.max(0, Math.floor(total / 2000000) - 1);
+}
+/** The older one-sum online deposit (POST /api/bookings): the same least sum, or a restaurant / peak deposit up to 600 000. */
+export const bookingDeposit = (preorderTotal: number, base = 0) => Math.max(minAdvance(preorderTotal), Math.min(DEPOSIT_MAX, Number(base) || 0));
 export type Provider = 'click' | 'payme';
 export const ONLINE_PAYMENT_MISSING = 'Bron uchun onlayn zaklad (Payme / Click) shart. Onlayn to‘lov hali ulanmagan — bron vaqtincha qabul qilinmaydi.';
 

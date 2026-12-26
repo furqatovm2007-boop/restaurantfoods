@@ -269,7 +269,7 @@ export function legacyBusinessPlanHtml(today = new Date()) {
     <tr><th>Offline QR chipta</th><td>Aktiv bron va QR chek telefonda saqlanadi: internet bo‘lmasa ham eshikda 1 soniyada ochiladi.</td></tr>
     <tr><th>Tug‘ilgan kun himoyasi</th><td>Sana bir marta saqlanib qulflanadi; chegirma yiliga bir marta, tug‘ilgan kunning ±3 kuni ichida.</td></tr>
     <tr><th>Stol xizmati</th><td>Mijoz stoldan “Ofitsiantni chaqirish” yoki “Hisobni so‘rash” tugmasini bosadi — xodimga ovozli signal va Telegram xabar.</td></tr>
-    <tr><th>Onlayn zaklad</th><td>Bron faqat Payme / Click orqali zaklad to‘langach tasdiqlanadi: <b>jami summaning 30% i, kamida 50 000 so‘m</b>, oldindan buyurtma qilingan taomlarga qarab; 30 daqiqada to‘lanmasa bron bekor bo‘ladi.</td></tr>
+    <tr><th>Onlayn zaklad</th><td>Bron faqat Payme / Click orqali zaklad to‘langach tasdiqlanadi: <b>jami summaga qarab: 300 minggacha 50 000, 1 mln gacha 100 000, 4 mln gacha 200 000, 4 mln dan 300 000 so‘m va undan yuqori</b>, oldindan buyurtma qilingan taomlarga qarab; 30 daqiqada to‘lanmasa bron bekor bo‘ladi.</td></tr>
     <tr><th>Dekoratsiyalar</th><td>“Marry me”, tug‘ilgan kun, sharlar — restoran narxini o‘zi belgilaydi, mijoz bron paytida tanlaydi; summa zaklad va chekka qo‘shiladi, restoranga Telegram’da xabar boradi — qo‘shimcha daromad.</td></tr>
     <tr><th>Yetkazish va menyu</th><td>Yetkazish vaqti xaritadan avtomatik: tayyorlash 15–20 daqiqa + yo‘l. 3D menyu kattalashadi, “+” bosilganda taom savatga uchib tushadi.</td></tr>
   </tbody></table>
