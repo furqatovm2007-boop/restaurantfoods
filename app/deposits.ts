@@ -12,10 +12,16 @@ import { bookingFreed } from './full-waitlist';
  * provider callbacks (app/api/payments/*), never from the browser.
  */
 export const HOLD_MS = 30 * 60000;
-/** Online booking deposit: the preordered dishes' total, never under 100 000 and never over 600 000 so'm. */
-export const DEPOSIT_MIN = 100000,
+/**
+ * The least a guest prepays (zaklad): 30% of the bill, rounded up to 1 000 so'm and never under 50 000. The booking
+ * wizard also caps it at the bill itself and raises it to the restaurant's own deposit (app/api/bookings/quick).
+ */
+export const DEPOSIT_MIN = 50000,
+  DEPOSIT_PERCENT = 30,
   DEPOSIT_MAX = 600000;
-export const bookingDeposit = (preorderTotal: number, base = 0) => Math.min(DEPOSIT_MAX, Math.max(DEPOSIT_MIN, Number(preorderTotal) || 0, Number(base) || 0));
+export const minAdvance = (total: number) => Math.max(DEPOSIT_MIN, Math.ceil(((Number(total) || 0) * DEPOSIT_PERCENT) / 100 / 1000) * 1000);
+/** The older one-sum online deposit (POST /api/bookings): the same least sum, up to 600 000. */
+export const bookingDeposit = (preorderTotal: number, base = 0) => Math.min(DEPOSIT_MAX, Math.max(minAdvance(preorderTotal), Number(base) || 0));
 export type Provider = 'click' | 'payme';
 export const ONLINE_PAYMENT_MISSING = 'Bron uchun onlayn zaklad (Payme / Click) shart. Onlayn to‘lov hali ulanmagan — bron vaqtincha qabul qilinmaydi.';
 

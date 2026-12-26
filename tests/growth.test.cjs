@@ -54,7 +54,7 @@ const fri=(()=>{let d=new Date(NOW+3*86400000);while(d.getUTCDay()!==5)d=new Dat
  const book=(who,r,table,date,slot,endSlot,extra={})=>{user={userId:who,role:'customer'};return bookings.POST(request('/api/bookings',{restaurantId:r,date,slot,endSlot,tableNumber:table,guests:2,phone:'+998901234567',acceptPenalty:true,...extra}))};
  pay.length=0;let r=await book('c1','biz',1,fri,'19:00','20:00');assert.equal(r.status,201);let res=await r.json();assert.equal(res.deposit.amount,150000);assert.equal(res.deposit.paid,true);assert.equal(pay.find(p=>p.method==='receipts.create').params.amount,15000000);
  const peakBooking=res.id;r=await receipt.GET(new Request('https://test/api/bookings/receipt?id='+peakBooking));let rc=await r.json();assert.equal(rc.deposit.amount,150000);assert.equal(rc.deposit.status,'paid');
- r=await book('c1','biz',2,fri,'13:00','14:00');res=await r.json();assert.equal(res.deposit.amount,100000,'outside peak: the online minimum 100 000');assert.equal(res.deposit.peak,false);
+ r=await book('c1','biz',2,fri,'13:00','14:00');res=await r.json();assert.equal(res.deposit.amount,50000,'outside peak: the online minimum 50 000');assert.equal(res.deposit.peak,false);
 
  // 2. Table merging: 1+2 (neighbours) for 8 guests; the merged table is busy for others; far tables refused; Start refused.
  const tomorrow=new Date(NOW+5*3600000+86400000).toISOString().slice(0,10);

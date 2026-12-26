@@ -25,7 +25,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  r=await book({decorationId:marry.id,preorderItems:[{id:'dish',quantity:2}]});assert.equal(r.status,201);const res=await r.json();
  const row=db.prepare('SELECT preorder_items,preorder_total FROM bookings WHERE id=?').get(res.id),items=JSON.parse(row.preorder_items);
  assert.deepEqual(items.map(i=>[i.name,i.price,i.quantity]),[['Plov',45000,2],['Marry me',450000,1]]);assert.equal(row.preorder_total,540000);
- assert.equal(res.deposit.amount,540000,'deposit = dishes + decoration (within 100 000–600 000)');
+ assert.equal(res.deposit.amount,162000,'deposit = 30% of dishes + decoration');
  // The restaurant's Telegram card names the decoration.
  const telegram=deps['../../telegram'];assert.match(telegram.bookingText({...db.prepare('SELECT * FROM bookings WHERE id=?').get(res.id),restaurant_name:'Real'}),/<b>Dekoratsiya:<\/b> Marry me · 450 000 so‘m/);
  // Removing it: owner only.

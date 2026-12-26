@@ -4,7 +4,7 @@ import { ApiError, json, failure, body, text, integer, phone, throttle, clientIp
 import { intlPhone } from '../../../phone-codes';
 import { banned, restricted, guestKeys, BAN_MESSAGE, STRIKE_MESSAGE } from '../../../guest-policy';
 import { p2pEnabled, startP2P, payHelp } from '../../../p2p';
-import { DEPOSIT_MIN } from '../../../deposits';
+import { DEPOSIT_MIN, minAdvance } from '../../../deposits';
 import { addGroupTables, GROUP_MAX_TABLES } from '../../../table-group';
 import { interval, minutes, endMinuteSQL } from '../../../table-rules';
 import { quoteBookingMeals } from '../../../booking-preorder';
@@ -137,12 +137,12 @@ export async function POST(request: Request) {
     const prepay = await p2pEnabled(restaurantId);
     if (strike && !prepay) throw new ApiError(403, STRIKE_MESSAGE);
     // Prepayment to the central card (app/p2p.ts). The bill: the pre-ordered dishes (or the deposit itself when
-    // nothing is ordered). The least the guest may send now: the restaurant's deposit, 100 000 after strikes,
-    // else 100 000 or the whole bill when it is smaller — the guest picks full or an advance. 0 = no payment.
-    // Several tables: the default advance grows with them (100 000 × tables).
+    // nothing is ordered). The least the guest may send now: the restaurant's deposit, 50 000 after strikes,
+    // else 30% of the bill (at least 50 000) or the whole bill when it is smaller — the guest picks full or an advance. 0 = no payment.
+    // Several tables: the default advance grows with them (50 000 × tables).
     const required = Math.max(Number(r.deposit_amount) || 0, strike ? DEPOSIT_MIN : 0, extras.length ? DEPOSIT_MIN * tablesAll.length : 0);
     const amount = prepay ? Math.max(preorder.total, required) : 0;
-    const minDeposit = Math.min(amount, Math.max(required, DEPOSIT_MIN));
+    const minDeposit = Math.min(amount, Math.max(required, minAdvance(amount)));
     let userId = u?.userId || '';
     if (!userId) {
       /*

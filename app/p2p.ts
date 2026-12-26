@@ -61,7 +61,7 @@ export async function payeeFor(restaurantId: string) {
 /*
  * Balance of a prepaid booking (no migration: app_settings p2p:<id>):
  *  total     — the whole bill (pre-ordered dishes, or the deposit itself when nothing was ordered);
- *  minDeposit— the least the guest may send now (the restaurant's deposit / 100 000, never above total);
+ *  minDeposit— the least the guest may send now (the restaurant's deposit / 30% of the bill, at least 50 000, never above total);
  *  deposit   — what the guest chose to send now (full = total, or an advance), set with the receipt;
  *  paid / remaining / paymentStatus — after the owner's: paid = deposit, remaining = total − paid,
  *  'paid' when nothing is left, else 'partially_paid'.

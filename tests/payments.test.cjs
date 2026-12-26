@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require(
 // Booking SMS OTP, Click / Payme deposits and Telegram notifications on real SQLite with mocked providers.
 (async()=>{
 const db=new DatabaseSync(':memory:');for(const f of fs.readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())db.exec(fs.readFileSync('drizzle/'+f,'utf8'));
-db.exec("INSERT INTO restaurants(id,name,status,owner_id,deposit_amount,telegram_chat_id) VALUES ('r','Real <Osh>','active','owner',50000,'777');INSERT INTO restaurant_tables(id,restaurant_id,number,seats) VALUES ('t1','r',1,4),('t2','r',2,4),('t3','r',3,4),('t4','r',4,4)");
+db.exec("INSERT INTO restaurants(id,name,status,owner_id,deposit_amount,telegram_chat_id) VALUES ('r','Real <Osh>','active','owner',100000,'777');INSERT INTO restaurant_tables(id,restaurant_id,number,seats) VALUES ('t1','r',1,4),('t2','r',2,4),('t3','r',3,4),('t4','r',4,4)");
 const DB={prepare(sql){let args=[];return{bind(...a){args=a;return this},first:async()=>db.prepare(sql).get(...args)||null,all:async()=>({results:db.prepare(sql).all(...args)}),run:async()=>({meta:{changes:Number(db.prepare(sql).run(...args).changes)}})}}};
 DB.batch=async ops=>{db.exec('BEGIN');try{const r=[];for(const op of ops)r.push(await op.run());db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}};
 const env={DB,TELEGRAM_BOT_TOKEN:'bot:secret',TELEGRAM_WEBHOOK_SECRET:'hook-secret',TELEGRAM_BOT_USERNAME:'rf_bot',CLICK_SERVICE_ID:'11',CLICK_MERCHANT_ID:'22',CLICK_SECRET_KEY:'click-key',PAYME_MERCHANT_ID:'pm',PAYME_KEY:'payme-key',ESKIZ_EMAIL:'e@x',ESKIZ_PASSWORD:'p',BOOKING_PHONE_OTP:'true'};
@@ -41,9 +41,13 @@ assert.equal((await book({phoneOtpId:otp.id,phoneCode:smsCode,phone:'+9989011111
 db.prepare("INSERT OR IGNORE INTO accounts(id,email,name,created_at) VALUES ('client','c@x','C','now')").run();
 r=await book({phoneOtpId:otp.id,phoneCode:smsCode});assert.equal(r.status,201);const created=await r.json();
 assert.deepEqual({...db.prepare("SELECT contact_phone,contact_phone_verified FROM accounts WHERE id='client'").get()},{contact_phone:'+998901234567',contact_phone_verified:1},'a booking code also verifies the account phone');db.prepare("UPDATE accounts SET contact_phone_verified=0 WHERE id='client'").run();
-assert.equal(created.deposit.amount,100000,'restaurant asked 50 000: the online minimum is 100 000');
+assert.equal(created.deposit.amount,100000,'the restaurant asked 100 000: more than the 50 000 minimum');
 {const {bookingDeposit}=load('app/deposits.ts',{'cloudflare:workers':{env:{}},'./telegram':{},'./pos':{}});
-assert.equal(bookingDeposit(0),100000,'no preorder: 100 000');assert.equal(bookingDeposit(350000),350000,'preorder total');assert.equal(bookingDeposit(2000000),600000,'capped at 600 000');assert.equal(bookingDeposit(0,150000),150000,'a higher restaurant or peak deposit');assert.equal(bookingDeposit(0,900000),600000,'cap applies to it too');}assert.ok(created.deposit.links.click.includes('transaction_param='+created.deposit.id));
+assert.equal(bookingDeposit(0),50000,'no preorder: 50 000');assert.equal(bookingDeposit(135000),50000,'never under 50 000');assert.equal(bookingDeposit(500000),150000,'30%');assert.equal(bookingDeposit(350500),106000,'rounded up to 1 000');assert.equal(bookingDeposit(3000000),600000,'capped at 600 000');
+// The wizard's own preview (public/mvp.js wzMoney) shows the same least sum as the server.
+{const {minAdvance}=load('app/deposits.ts',{'cloudflare:workers':{env:{}},'./telegram':{},'./pos':{}});const src=fs.readFileSync('public/mvp.js','utf8');const fn=src.slice(src.indexOf('function wzMoney('),src.indexOf('function wzGo('));
+for(const sum of [0,40000,60000,135000,166667,500000,3000000]){const m=new Function('wz','wzDishTotal','wzDecorTotal',fn+';return wzMoney')({menu:[]},()=>sum,()=>0)({}, {prepay:{enabled:true,deposit:0,min:50000,percent:30}});assert.equal(m.prepay,Math.min(sum,minAdvance(sum)),'preview for '+sum);assert.equal(m.rest,sum-m.prepay)}}
+assert.equal(bookingDeposit(0,150000),150000,'a higher restaurant or peak deposit');assert.equal(bookingDeposit(0,900000),600000,'cap applies to it too');}assert.ok(created.deposit.links.click.includes('transaction_param='+created.deposit.id));
 assert.ok(atob(created.deposit.links.payme.split('/').pop()).includes('ac.deposit_id='+created.deposit.id+';a=10000000;'));
 assert.equal(calls.length,0,'restaurant is not notified before the deposit is paid');
 assert.equal(db.prepare('SELECT phone_verified,deposit_status FROM bookings WHERE id=?').get(created.id).deposit_status,'pending');

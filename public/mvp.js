@@ -1928,12 +1928,13 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
   function wzMoney(r, ctx) {
     const subtotal = wzDishTotal(r, wz.menu) + wzDecorTotal(r),
       p = ctx?.prepay || {},
-      min = Number(p.min) || 100000,
+      min = Number(p.min) || 50000,
+      share = Math.ceil((subtotal * (Number(p.percent) || 30)) / 100 / 1000) * 1000, // 30% of the bill, as on the server
       n = ctx?.tables?.length || 1;
     // The same rule as the server (app/api/bookings/quick): the bill is the pre-order, or the deposit itself.
     const required = Math.max(Number(p.deposit) || 0, n > 1 ? min * n : 0);
     const total = p.enabled ? Math.max(subtotal, required) : subtotal;
-    const prepay = p.enabled && total > 0 ? Math.min(total, Math.max(required, min)) : 0;
+    const prepay = p.enabled && total > 0 ? Math.min(total, Math.max(required, min, share)) : 0;
     return { subtotal, total, prepay, rest: Math.max(0, total - prepay) };
   }
   function wzGo(n) {
@@ -2663,10 +2664,10 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
       dlg.className = 'mvp-done mvp-pay';
       document.body.append(dlg);
     }
-    // Full bill or an advance (fixed 100 000 / the minimum, or a custom amount between the minimum and the bill).
+    // Full bill or an advance (the minimum: 30%, at least 50 000, or a custom amount between the minimum and the bill).
     const total = Number(pay.total ?? pay.amount) || 0,
       min = Math.min(total, Number(pay.minDeposit ?? total) || total);
-    const advance = Math.min(total, Math.max(min, 100000));
+    const advance = min;
     const choice =
       min < total
         ? `<fieldset class="mvp-pay-choice"><legend>${h(c('payChoose'))}</legend><label><input type="radio" name="payMode" value="full" checked> ${h(c('payFull'))} — <b>${h(fmtMoney(total))} so‘m</b></label>${advance < total ? `<label><input type="radio" name="payMode" value="advance"> ${h(c('payAdvance'))} — <b>${h(fmtMoney(advance))} so‘m</b></label>` : ''}<label><input type="radio" name="payMode" value="custom"> ${h(c('payCustom'))}</label><input type="number" inputmode="numeric" data-custom min="${min}" max="${total}" step="1000" placeholder="${h(c('payRange')(fmtMoney(min), fmtMoney(total)))}" hidden><p class="mvp-pay-err" data-custom-err role="alert" hidden></p></fieldset>`
