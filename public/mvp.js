@@ -22,7 +22,7 @@
       book: 'Joy band qilish',
       none: 'Hech narsa topilmadi. Boshqa so‘z bilan qidiring.',
       empty: 'Hozircha restoranlar qo‘shilmagan.',
-      back: '← Restoranlar',
+      back: 'Restoranlar',
       hall: 'Stolni tanlang',
       hallHint: 'Sana va vaqtni belgilang, so‘ng zal xaritasidan bo‘sh stolni bosing.',
       menu: 'Menyu (ixtiyoriy)',
@@ -341,7 +341,7 @@
       book: 'Забронировать стол',
       none: 'Ничего не найдено. Попробуйте другой запрос.',
       empty: 'Пока рестораны не добавлены.',
-      back: '← Рестораны',
+      back: 'Рестораны',
       hall: 'Выберите стол',
       hallHint: 'Укажите дату и время, затем нажмите свободный стол на схеме зала.',
       menu: 'Меню (по желанию)',
@@ -660,7 +660,7 @@
       book: 'Book a Table',
       none: 'Nothing found. Try another search.',
       empty: 'No restaurants have been added yet.',
-      back: '← Restaurants',
+      back: 'Restaurants',
       hall: 'Choose your table',
       hallHint: 'Set the date and time, then tap a free table on the hall plan.',
       menu: 'Menu (optional)',
@@ -1842,7 +1842,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
     hubOn(false);
     const sel = picked(r.id);
     const place = [r.cuisine, r.address].filter(Boolean).join(' · ');
-    page(r.name, `${showcase(r)}<a class="link back" href="#/discover">${h(c('back'))}</a>${isDemo(r) ? `<p class="notice mvp-demo-note">${h(c('demo'))}</p>` : ''}${modeSwitch(r, getMode(r), true)}${!showTheme(r) && window.RFDecor ? `<a class="rf-dec-entry" href="${hubHref(r, 'decor')}">${h(decorLabel())}</a>` : ''}<p class="mvp-place">${h(place)}</p>${window.RFAmen ? window.RFAmen.chips(r.amenities) : ''}${window.RFBanquet ? `<div class="bq-row">${window.RFBanquet.button(r)}</div>` : ''}<p class="notice mvp-dlv-hint" data-dlv-hint hidden>${h(c('deliveryHint'))}${Number(r.delivery_fee) >= 0 ? ` · ${h(c('deliveryFee'))}: <b>${money(r.delivery_fee)}</b>` : ''}${r.delivery_minutes ? ` · ~${Number(r.delivery_minutes)} ${h(c('min'))}` : ''}</p>${BOOKING_WIZARD ? `<section class="panel mvp-step rfw-entry" id="mvpHall"><h2>${h(wt('title'))}</h2><ol class="rfw-mini">${wt('steps').map((x, i) => `<li><b>${i + 1}</b> ${h(x)}</li>`).join('')}</ol><a class="primary rfw-entry-go" href="${hubHref(r, 'booking')}">${h(wt('start'))}</a></section>` : `<section class="panel mvp-step" id="mvpHall"><h2>${h(c('hall'))}</h2><p class="muted">${h(c('hallHint'))}</p><div class="booking-panel" id="bookingPlan"><p>…</p></div></section>`}<section class="panel mvp-step" id="mvpMenu">${menuInner(r, menu, sel)}</section>${window.RFReviews ? `<section class="panel rf-rev" data-reviews><p class="muted">…</p></section>` : ''}`);
+    page(r.name, `${showcase(r)}<a class="link back rf-back3d" href="#/discover">${h(c('back'))}</a>${isDemo(r) ? `<p class="notice mvp-demo-note">${h(c('demo'))}</p>` : ''}${modeSwitch(r, getMode(r), true)}${!showTheme(r) && window.RFDecor ? `<a class="rf-dec-entry" href="${hubHref(r, 'decor')}">${h(decorLabel())}</a>` : ''}<p class="mvp-place">${h(place)}</p>${window.RFAmen ? window.RFAmen.chips(r.amenities) : ''}${window.RFBanquet ? `<div class="bq-row">${window.RFBanquet.button(r)}</div>` : ''}<p class="notice mvp-dlv-hint" data-dlv-hint hidden>${h(c('deliveryHint'))}${Number(r.delivery_fee) >= 0 ? ` · ${h(c('deliveryFee'))}: <b>${money(r.delivery_fee)}</b>` : ''}${r.delivery_minutes ? ` · ~${Number(r.delivery_minutes)} ${h(c('min'))}` : ''}</p>${BOOKING_WIZARD ? `<section class="panel mvp-step rfw-entry" id="mvpHall"><h2>${h(wt('title'))}</h2><ol class="rfw-mini">${wt('steps').map((x, i) => `<li><b>${i + 1}</b> ${h(x)}</li>`).join('')}</ol><a class="primary rfw-entry-go" href="${hubHref(r, 'booking')}">${h(wt('start'))}</a></section>` : `<section class="panel mvp-step" id="mvpHall"><h2>${h(c('hall'))}</h2><p class="muted">${h(c('hallHint'))}</p><div class="booking-panel" id="bookingPlan"><p>…</p></div></section>`}<section class="panel mvp-step" id="mvpMenu">${menuInner(r, menu, sel)}</section>${window.RFReviews ? `<section class="panel rf-rev" data-reviews><p class="muted">…</p></section>` : ''}`);
     window.RFReviews?.section(document.querySelector('#content [data-reviews]'), r.id);
     const box = document.getElementById('mvpMenu');
     menuExtras(box, r, menu);
