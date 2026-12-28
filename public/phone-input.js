@@ -244,3 +244,42 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
 })();
+
+/*
+ * Input masks: the separators appear while typing.
+ *  card    — 8600 1234 5678 9012
+ *  booking — RF-261228-EC4639 (receipt / Telegram code); anything else is the QR's 16 characters, in fours.
+ */
+(() => {
+  const clean = (kind, v) => (kind === 'card' ? v.replace(/\D/g, '') : v.toUpperCase().replace(/^\s*RFB1:/, '').replace(/[^A-Z0-9]/g, '')).slice(0, 16);
+  const fours = (v) => v.replace(/(.{4})(?=.)/g, '$1 ');
+  // `typing`: the dash comes right after a finished part; not while deleting, so Backspace can pass it.
+  function maskText(kind, value, typing = true) {
+    const v = clean(kind, String(value ?? ''));
+    if (kind === 'card' || !/^RF(\d{0,6}$|\d{6})/.test(v)) return fours(v);
+    const date = v.slice(2, 8),
+      id = v.slice(8);
+    return 'RF' + (date || typing ? '-' : '') + date + (id || (typing && date.length === 6) ? '-' : '') + id;
+  }
+  function mask(input, kind) {
+    const apply = (typing) => {
+      const old = input.value,
+        caret = input.selectionStart ?? old.length,
+        atEnd = caret >= old.length,
+        next = maskText(kind, old, typing && atEnd);
+      if (next === old) return;
+      const before = clean(kind, old.slice(0, caret)).length;
+      input.value = next;
+      if (document.activeElement !== input) return;
+      let pos = atEnd ? next.length : 0;
+      for (let seen = 0; !atEnd && pos < next.length && seen < before; pos++) if (/[A-Z0-9]/.test(next[pos])) seen++;
+      try {
+        input.setSelectionRange(pos, pos);
+      } catch {}
+    };
+    input.addEventListener('input', (e) => apply(!/^delete/.test(e.inputType || '')));
+    apply(true);
+  }
+  if (typeof window !== 'undefined') window.RFMask = mask;
+  if (typeof module !== 'undefined' && module.exports) module.exports.maskText = maskText;
+})();

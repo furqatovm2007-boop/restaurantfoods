@@ -54,6 +54,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),zlib=require('n
  // The receipt's money (paid from the approved transfer).
  const m=await money.bookingMoney(db.prepare("SELECT * FROM bookings WHERE id='b1'").get());assert.deepEqual([m.total,m.paid,m.remaining],[210000,100000,110000]);
  assert.equal(await p2p.handleP2P(cb(900,'pp:ok:b1')),'p2p_stale','pressed once');
+ // Arrival confirmed at the door: the guest's own chat gets the welcome with the table and what is left to pay.
+ sent.length=0;assert.equal(await menu.sendGuestArrived('b1'),'sent');assert.equal(sent.length,1);assert.equal(sent[0].chat,'7');
+ for(const line of ['<b>Xush kelibsiz!</b>','Osh Markazi restoraniga kelganingiz tasdiqlandi','Stol: <b>#1</b>','Qoldiq (kassada): <b>110 000 so‘m</b>'])assert.ok(sent[0].text.includes(line),line);
+ assert.doesNotMatch(sent[0].text,/\p{Extended_Pictographic}/u);assert.match(sent[0].markup.inline_keyboard[0][0].web_app.url,/receipt%3Db1/);
  // The restaurant's: cancelled, table freed, the guest told.
  book('b2');await p2p.startP2P('b2',210000,100000,Date.now(),'r');
  const png=seed=>{const chunk=(t,data)=>{const b=Buffer.alloc(12+data.length);b.writeUInt32BE(data.length,0);b.write(t,4,'ascii');data.copy(b,8);b.writeUInt32BE(zlib.crc32(Buffer.concat([Buffer.from(t,'ascii'),data]))>>>0,8+data.length);return b};const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(1,0);ihdr.writeUInt32BE(1,4);ihdr[8]=8;ihdr[9]=0;return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',ihdr),chunk('IDAT',zlib.deflateSync(Buffer.from([0,seed]))),chunk('IEND',Buffer.alloc(0))])};

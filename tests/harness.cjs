@@ -16,3 +16,5 @@ exports.clientAiFlagStub={CLIENT_AI_ENABLED:true,CLIENT_AI_OFF_MESSAGE:'',client
 // Booking rules with the older 1-hour lead: for tests of the rules inside the last 2 hours (seated table, live
 // queue, late cancel) — the 2-hour lead itself is tested in booking-integrity.test.cjs.
 exports.rulesOneHourLead=(imports,extras={})=>{const fs=require('node:fs'),os=require('node:os'),path=require('node:path');const src=fs.readFileSync('app/booking-rules.ts','utf8').replace('BOOKING_LEAD_MS=2*3600000','BOOKING_LEAD_MS=3600000').replace(/kamida 2 soat/,'kamida 1 soat');const f=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'rf-rules-')),'booking-rules.ts');fs.writeFileSync(f,src);return exports.load(f,imports,extras)};
+// What the check-in route (app/api/manage/checkin) uses to message the guest on arrival.
+exports.arrivalStub={'../../../telegram-menu':{sendGuestArrived:async()=>'not_linked'},'../../../../lib/after-response':{afterResponse:()=>{}}};

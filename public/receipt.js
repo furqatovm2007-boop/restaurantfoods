@@ -27,6 +27,8 @@
     s.onerror = () => ((qrLib = null), fail(new Error('QR')));
     document.head.append(s);
   }));
+  // Paid online (Click / Payme) or by an approved card transfer.
+  const depositPaid = (d) => ['paid', 'p2p_paid'].includes(d.deposit.status);
   function qrModules(text) {
     const qr = window.qrcode(0, 'M');
     qr.addData(text);
@@ -162,7 +164,7 @@
       '<dl class="rf-rc-grid"><div><dt>' + esc(w.date) + '</dt><dd>' + esc(d.booking.date) + '</dd></div><div><dt>' + esc(w.time) + '</dt><dd>' + esc(String(d.booking.slot).slice(0, 5)) + '–' + esc(String(d.booking.endSlot || '').slice(0, 5)) + '</dd></div><div><dt>' + esc(w.table) + '</dt><dd>' + esc((d.booking.table + (d.booking.mergedTable ? "+" + d.booking.mergedTable : ""))) + (d.booking.floor ? ' · ' + esc(d.booking.floor) + '-' + esc(w.floor.toLowerCase()) : '') + '</dd></div><div><dt>' + esc(w.guests) + '</dt><dd>' + esc(d.booking.guests) + '</dd></div></dl>' +
       (d.booking.note ? '<p class="rf-rc-note">' + esc(w.note) + ': ' + esc(d.booking.note) + '</p>' : '') +
       rows +
-      '<dl class="rf-rc-totals"><div><dt>' + esc(w.subtotal) + '</dt><dd>' + esc(money(d.subtotal)) + '</dd></div>' + (d.discount ? '<div><dt>' + esc(discountLabel(d, w)) + '</dt><dd>' + (d.discount.applied === false ? '0' : '−' + esc(money(d.discount.amount))) + '</dd></div>' : '') + (d.gift ? '<div><dt>' + esc(w.gift) + ': ' + esc(d.gift.text) + '</dt><dd>' + esc(money(0)) + '</dd></div>' : '') + (d.serviceFee ? '<div><dt>' + esc(w.fee) + ' (' + d.serviceFeePercent + '%)</dt><dd>' + esc(money(d.serviceFee)) + '</dd></div>' : '') + (d.deposit ? '<div><dt>' + esc(w.deposit) + (d.deposit.amount ? ' · ' + esc(money(d.deposit.amount)) : '') + '</dt><dd>' + esc(d.deposit.status === 'paid' ? w.paid : w.pending) + '</dd></div>' : '') + '<div class="rf-rc-total"><dt>' + esc(w.total) + '</dt><dd>' + esc(money(d.total)) + '</dd></div>' + (d.due != null && d.due !== d.total ? '<div><dt>' + esc(w.due) + '</dt><dd>' + esc(money(d.due)) + '</dd></div>' : '') + (d.flowers || []).map((f) => '<div><dt>' + esc(f.title) + ' × ' + f.quantity + ' · ' + esc(w.flowers) + '</dt><dd>' + esc(money(f.total)) + '</dd></div>').join('') + (d.flowersTotal ? '<div class="rf-rc-total"><dt>' + esc(w.grand) + '</dt><dd>' + esc(money(d.total + d.flowersTotal)) + '</dd></div>' : '') + '</dl>' +
+      '<dl class="rf-rc-totals"><div><dt>' + esc(w.subtotal) + '</dt><dd>' + esc(money(d.subtotal)) + '</dd></div>' + (d.discount ? '<div><dt>' + esc(discountLabel(d, w)) + '</dt><dd>' + (d.discount.applied === false ? '0' : '−' + esc(money(d.discount.amount))) + '</dd></div>' : '') + (d.gift ? '<div><dt>' + esc(w.gift) + ': ' + esc(d.gift.text) + '</dt><dd>' + esc(money(0)) + '</dd></div>' : '') + (d.serviceFee ? '<div><dt>' + esc(w.fee) + ' (' + d.serviceFeePercent + '%)</dt><dd>' + esc(money(d.serviceFee)) + '</dd></div>' : '') + (d.deposit ? '<div><dt>' + esc(w.deposit) + (d.deposit.amount ? ' · ' + esc(money(d.deposit.amount)) : '') + '</dt><dd>' + esc(depositPaid(d) ? w.paid : w.pending) + '</dd></div>' : '') + '<div class="rf-rc-total"><dt>' + esc(w.total) + '</dt><dd>' + esc(money(d.total)) + '</dd></div>' + (d.due != null && d.due !== d.total ? '<div><dt>' + esc(w.due) + '</dt><dd>' + esc(money(d.due)) + '</dd></div>' : '') + (d.flowers || []).map((f) => '<div><dt>' + esc(f.title) + ' × ' + f.quantity + ' · ' + esc(w.flowers) + '</dt><dd>' + esc(money(f.total)) + '</dd></div>').join('') + (d.flowersTotal ? '<div class="rf-rc-total"><dt>' + esc(w.grand) + '</dt><dd>' + esc(money(d.total + d.flowersTotal)) + '</dd></div>' : '') + '</dl>' +
       '<p class="rf-rc-muted">' + esc(w.payNote) + '</p>' +
       moneyHtml(d, w) +
 
@@ -198,7 +200,7 @@
     if (d.discount) add('pair', discountLabel(d, w), d.discount.applied === false ? '0' : '−' + money(d.discount.amount));
     if (d.gift) add('pair', w.gift + ': ' + d.gift.text.slice(0, 40), money(0));
     if (d.serviceFee) add('pair', w.fee + ' (' + d.serviceFeePercent + '%)', money(d.serviceFee));
-    if (d.deposit) add('pair', w.deposit, d.deposit.status === 'paid' ? w.paid : w.pending);
+    if (d.deposit) add('pair', w.deposit, depositPaid(d) ? w.paid : w.pending);
     add('total', w.total, money(d.total));
     if (d.due != null && d.due !== d.total) add('pair', w.due, money(d.due));
     for (const f of d.flowers || []) add('pair', '' + f.title.slice(0, 30) + ' × ' + f.quantity, money(f.total));

@@ -52,7 +52,7 @@
       '<button type="button" class="rfqr-btn rfqr-icon" data-flip aria-label="' + esc(w.flip) + '">' + svg('<path d="M20 7h-9a4 4 0 0 0-4 4v1"/><path d="m17 4 3 3-3 3"/><path d="M4 17h9a4 4 0 0 0 4-4v-1"/><path d="m7 20-3-3 3-3"/>') + '</button></div></div>' +
       '<p class="rfqr-hint">' + esc(w.hint) + '</p>' +
       '<div class="rfqr-bottom"><button type="button" class="rfqr-pill" data-manual aria-expanded="false">' + svg('<rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/>') + '<span>' + esc(w.manual) + '</span></button></div>' +
-      '<form class="rf-scan-manual rfqr-sheet" hidden><label>' + esc(w.manual) + '<input name="code" autocomplete="off" autocapitalize="characters" inputmode="text" placeholder="RF-261228-1E9A9B" aria-describedby="rfqrErr"></label><button class="primary">' + esc(w.check) + '</button><p class="rfqr-err" id="rfqrErr" role="alert" hidden></p></form>' +
+      '<form class="rf-scan-manual rfqr-sheet" hidden><label>' + esc(w.manual) + '<input name="code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" inputmode="text" placeholder="RF-261228-1E9A9B" aria-describedby="rfqrErr"></label><button class="primary">' + esc(w.check) + '</button><p class="rfqr-err" id="rfqrErr" role="alert" hidden></p></form>' +
       '<div class="rf-scan-result rfqr-result" aria-live="polite"></div>';
     document.body.append(dialog);
     dialog.showModal();
@@ -89,6 +89,7 @@
       stream?.getTracks().forEach((t) => t.stop());
       stream = null;
     };
+    window.RFMask?.(sheet.elements.code, 'booking');
     dialog.addEventListener('close', () => ((alive = false), stop(), dialog.remove()));
     dialog.querySelector('[data-close]').onclick = () => dialog.close();
 

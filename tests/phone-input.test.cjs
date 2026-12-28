@@ -3,6 +3,12 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{load}=require(
 // its dial code (and switches the country), the booking gets E.164; the server accepts the same list.
 const vm=require('node:vm'),mod={exports:{}};vm.runInNewContext(fs.readFileSync('public/phone-input.js','utf8'),{module:mod});const P=mod.exports;
 assert.equal(P.format('993847384','uz'),'99 384 73 84');
+// Card number in fours; the booking code gets its dashes while typing, and Backspace can pass them.
+const M=P.maskText;assert.equal(M('card','8600123456789012'),'8600 1234 5678 9012');assert.equal(M('card','86001'),'8600 1');assert.equal(M('card','8600'),'8600');assert.equal(M('card','8600-1234 5678 9012 77'),'8600 1234 5678 9012');
+let typed='';for(const ch of 'rf261228ec4639')typed=M('booking',typed+ch);assert.equal(typed,'RF-261228-EC4639');
+assert.equal(M('booking','rf'),'RF-');assert.equal(M('booking','RF-261228'),'RF-261228-');assert.equal(M('booking','RF-261228',false),'RF-261228');assert.equal(M('booking','RF',false),'RF');
+for(const v of ['#RF-261228-EC4639','RF261228EC4639',' rf 261228 ec4639'])assert.equal(M('booking',v),'RF-261228-EC4639',v);
+assert.equal(M('booking','RFB1:ABCDEFGHJKLMNPQR'),'ABCD EFGH JKLM NPQR');assert.equal(M('booking','RFK2AB'),'RFK2 AB');
 assert.equal(P.format('9131234567','ru'),'913 123 45 67');
 assert.equal(P.format('5551234567','us'),'555 123 4567');
 assert.equal(P.format('9938','uz'),'99 38','partial numbers are spaced too');

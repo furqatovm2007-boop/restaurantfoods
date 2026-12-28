@@ -521,6 +521,34 @@ export async function sendBookingConfirmed(bookingId: string): Promise<'sent' | 
   }
 }
 
+/*
+ * "Xush kelibsiz!" to the guest's own Telegram once the staff confirms the arrival (QR scan or typed code):
+ * the table, the time and what is left to pay at the till. One message per booking (the caller sends it only for
+ * the first confirmation). Never throws.
+ */
+const ARRIVED_TEXT: Record<Lang, { head: string; body: (r: string) => string; end: string; open: string }> = {
+  uz: { head: 'Xush kelibsiz!', body: (r) => `${r} restoraniga kelganingiz tasdiqlandi, stolingiz tayyor.`, end: 'Yoqimli ishtaha! Tashrifdan keyin «Bronlarim» bo‘limida baho qoldirishingiz mumkin.', open: 'Bron va chekni ochish' },
+  ru: { head: 'Добро пожаловать!', body: (r) => `Ваш приход в ресторан ${r} подтверждён, стол готов.`, end: 'Приятного аппетита! После визита вы можете оставить оценку в разделе «Брони».', open: 'Открыть бронь и чек' },
+  en: { head: 'Welcome!', body: (r) => `Your arrival at ${r} is confirmed and your table is ready.`, end: 'Enjoy your meal! After the visit you can leave a rating under “Bookings”.', open: 'Open the booking and receipt' },
+};
+export async function sendGuestArrived(bookingId: string): Promise<'sent' | 'not_linked' | 'failed'> {
+  try {
+    const b = await env.DB!.prepare("SELECT b.*,r.name AS restaurant_name,r.service_fee_percent,COALESCE(NULLIF(a.telegram_chat_id,''),c.value) AS chat FROM bookings b JOIN restaurants r ON r.id=b.restaurant_id LEFT JOIN accounts a ON a.id=b.user_id LEFT JOIN app_settings c ON c.key='bookchat:'||b.id WHERE b.id=?").bind(bookingId).first<any>();
+    if (!b) return 'failed';
+    if (!b.chat) return 'not_linked';
+    const l = await chatLang(b.chat),
+      t = ARRIVED_TEXT[l],
+      w = CONFIRMED_TEXT[l],
+      m = await bookingMoney(b),
+      group = parseGroup(b.group_tables || null);
+    const lines = [`${w.table}: <b>${group ? group.tables.map((n: number) => '#' + n).join(', ') : '#' + b.table_number}</b>`, `${w.when}: ${html(b.date)} · ${html(String(b.slot).slice(0, 5))}${b.end_slot ? '–' + html(String(b.end_slot).slice(0, 5)) : ''}`, ...(m.total ? [`${w.total}: ${som(m.total)}`, `${w.paid}: ${som(m.paid)}`, `${w.rest}: <b>${som(m.remaining)}</b>`] : [])];
+    const text = [`<b>${t.head}</b>`, t.body(html(b.restaurant_name)), lines.join('\n'), t.end].join('\n\n');
+    return (await telegram('sendMessage', { chat_id: b.chat, text, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.open, web_app: { url: miniAppUrl('/bookings?receipt=' + b.id, l) } }]] } })) ? 'sent' : 'failed';
+  } catch {
+    return 'failed';
+  }
+}
+
 async function sendPng(chatId: string, png: Uint8Array, caption: string, reply_markup: unknown) {
   const token = env.TELEGRAM_BOT_TOKEN?.trim();
   if (!token) return false;

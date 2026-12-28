@@ -3645,3 +3645,4 @@ html:root body[data-theme='light'] dialog.rfqr .rfqr-err{color:#B91C1C}
 /* "Mijoz keldi" stays in view however long the card is. */
 html:root body dialog.rfqr .rf-scan-card .row-actions{position:sticky;bottom:0;z-index:1;margin:12px -16px -16px;padding:12px 16px 14px;background:#0B0B0C;border-radius:0 0 20px 20px}
 html:root body[data-theme='light'] dialog.rfqr .rf-scan-card .row-actions{background:#FFFFFF}
+html:root body .rfw-money dd{white-space:nowrap}
