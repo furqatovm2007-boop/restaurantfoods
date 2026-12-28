@@ -22,6 +22,16 @@ export function parsePass(value: unknown) {
 
 export const receiptNumber = (b: { id: string; date: string }) => 'RF-' + b.date.replace(/-/g, '').slice(2) + '-' + b.id.replace(/-/g, '').slice(0, 6).toUpperCase();
 
+/**
+ * The readable code from the receipt and the Telegram message (RF-YYMMDD-XXXXXX), typed by hand: with or without
+ * '#', 'RF', dashes and spaces. It is short, so it is only looked up inside the staff member's own restaurants.
+ */
+export function parseReceiptNumber(value: unknown) {
+  if (typeof value !== 'string') return null;
+  const m = value.trim().toUpperCase().replace(/^RFB1:/, '').replace(/[#\s\u2010-\u2015-]/g, '').match(/^(?:RF)?(\d{2})(\d{2})(\d{2})([0-9A-FOIL]{6})$/);
+  return m ? { date: `20${m[1]}-${m[2]}-${m[3]}`, id: m[4].replace(/O/g, '0').replace(/[IL]/g, '1').toLowerCase() } : null;
+}
+
 export interface ReceiptItem {
   name: string;
   price: number;

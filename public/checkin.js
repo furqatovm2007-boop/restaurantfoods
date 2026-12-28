@@ -8,7 +8,7 @@
  * 100vw × 100dvh on black; the camera fills it (object-fit: cover). On top, dark-glass controls only: "× Yopish"
  * (top-left, safe-area aware), torch (when the camera has one) and camera switch (top-right), an emerald scan
  * square over a darkened vignette, and a bottom pill "Kodni qo‘lda kiritish" that opens a small sheet for
- * XXXX XXXX XXXX XXXX + "Tekshirish". The booking found is shown in a bottom sheet over the camera.
+ * the booking code (RF-YYMMDD-XXXXXX) or the 16 characters under the QR + "Tekshirish". The booking found is shown in a bottom sheet over the camera.
  */
 (() => {
   'use strict';
@@ -20,6 +20,7 @@
   };
   const words = () => COPY[document.documentElement.lang] || COPY.uz;
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const tr = (s) => (typeof t === 'function' ? t(s) : s);
   let jsqr = null;
   const loadJsQr = () => (jsqr ??= window.jsQR ? Promise.resolve() : new Promise((ok, fail) => {
     const s = document.createElement('script');
@@ -51,7 +52,7 @@
       '<button type="button" class="rfqr-btn rfqr-icon" data-flip aria-label="' + esc(w.flip) + '">' + svg('<path d="M20 7h-9a4 4 0 0 0-4 4v1"/><path d="m17 4 3 3-3 3"/><path d="M4 17h9a4 4 0 0 0 4-4v-1"/><path d="m7 20-3-3 3-3"/>') + '</button></div></div>' +
       '<p class="rfqr-hint">' + esc(w.hint) + '</p>' +
       '<div class="rfqr-bottom"><button type="button" class="rfqr-pill" data-manual aria-expanded="false">' + svg('<rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/>') + '<span>' + esc(w.manual) + '</span></button></div>' +
-      '<form class="rf-scan-manual rfqr-sheet" hidden><label>' + esc(w.manual) + '<input name="code" autocomplete="off" autocapitalize="characters" inputmode="text" placeholder="XXXX XXXX XXXX XXXX"></label><button class="primary">' + esc(w.check) + '</button></form>' +
+      '<form class="rf-scan-manual rfqr-sheet" hidden><label>' + esc(w.manual) + '<input name="code" autocomplete="off" autocapitalize="characters" inputmode="text" placeholder="RF-261228-1E9A9B" aria-describedby="rfqrErr"></label><button class="primary">' + esc(w.check) + '</button><p class="rfqr-err" id="rfqrErr" role="alert" hidden></p></form>' +
       '<div class="rf-scan-result rfqr-result" aria-live="polite"></div>';
     document.body.append(dialog);
     dialog.showModal();
@@ -61,7 +62,9 @@
     pill.onclick = () => {
       sheet.hidden = !sheet.hidden;
       pill.setAttribute('aria-expanded', String(!sheet.hidden));
-      if (!sheet.hidden) sheet.elements.code.focus();
+      if (sheet.hidden) return;
+      result.innerHTML = '';
+      sheet.elements.code.focus();
     };
     dialog.querySelector('[data-flip]').onclick = () => {
       facing = facing === 'environment' ? 'user' : 'environment';
@@ -89,12 +92,21 @@
     dialog.addEventListener('close', () => ((alive = false), stop(), dialog.remove()));
     dialog.querySelector('[data-close]').onclick = () => dialog.close();
 
-    async function show(code) {
+    // An error about a typed code is shown under its field; on the camera it would cover the "Tekshirish" button.
+    const typedError = (text) => {
+      const p = sheet.querySelector('.rfqr-err');
+      p.textContent = text;
+      p.hidden = !text;
+    };
+    async function show(code, typed = false) {
       if (busy) return;
       busy = true;
+      typedError('');
       try {
         const { booking } = await post({ code });
         stop();
+        sheet.hidden = true;
+        pill.setAttribute('aria-expanded', 'false');
         result.innerHTML =
           '<div class="rf-scan-card"><b>' + esc(booking.restaurant) + '</b><p>' + esc(booking.date) + ' · ' + esc(String(booking.slot).slice(0, 5)) + '–' + esc(String(booking.endSlot || '').slice(0, 5)) + ' · ' + esc(w.table) + ' ' + esc(booking.table) + (booking.mergedTable ? '+' + esc(booking.mergedTable) : '') + ' · ' + esc(booking.guests) + ' ' + esc(w.guests) + '</p><p>' + esc(booking.customer || '') + ' · ' + esc(booking.receiptNo) + (booking.noShowCount ? ' · ' + esc(w.noShows) + ': ' + booking.noShowCount : '') + '</p>' +
           (booking.total ? '<dl class="rf-scan-money"><div><dt>' + esc(w.mTotal) + '</dt><dd>' + esc(sum(booking.total)) + '</dd></div><div><dt>' + esc(w.mPaid) + '</dt><dd>' + esc(sum(booking.paid)) + '</dd></div><div class="due"><dt>' + esc(w.mRest) + '</dt><dd>' + esc(sum(booking.remaining)) + '</dd></div></dl>' : '') +
@@ -116,7 +128,8 @@
         };
         result.querySelector('[data-again]').onclick = () => ((result.innerHTML = ''), startCamera());
       } catch (err) {
-        result.innerHTML = '<p class="notice">' + esc(err.message) + '</p>';
+        if (typed) typedError(tr(err.message));
+        else if (sheet.hidden) result.innerHTML = '<p class="notice">' + esc(tr(err.message)) + '</p>';
       } finally {
         busy = false;
       }
@@ -124,7 +137,7 @@
 
     function found(text) {
       if (!text) return;
-      if (!/^RFB1:/i.test(text)) return void (result.innerHTML = '<p class="notice">' + esc(w.notOurs) + '</p>');
+      if (!/^RFB1:/i.test(text)) return void (sheet.hidden && (result.innerHTML = '<p class="notice">' + esc(w.notOurs) + '</p>'));
       show(text);
     }
 
@@ -177,7 +190,7 @@
     dialog.querySelector('.rf-scan-manual').onsubmit = (e) => {
       e.preventDefault();
       const code = e.currentTarget.elements.code.value.trim();
-      if (code) show(/^RFB1:/i.test(code) ? code : 'RFB1:' + code);
+      if (code) show(/^RFB1:/i.test(code) ? code : 'RFB1:' + code, true);
     };
     startCamera();
   }

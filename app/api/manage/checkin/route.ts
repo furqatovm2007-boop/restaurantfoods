@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { identity } from '../../../access';
 import { ApiError, json, failure, body, throttle } from '../../../http';
-import { parsePass, receiptNumber } from '../../../booking-pass';
+import { parsePass, parseReceiptNumber, receiptNumber } from '../../../booking-pass';
 import { bookingMoney } from '../../../booking-money';
 import { restaurantAccess } from '../../../staff';
 import { planState } from '../../../plans';
@@ -21,13 +21,22 @@ export async function POST(request: Request) {
     const u = await identity();
     if (!u) throw new ApiError(401, 'Avval kiring.');
     await throttle('checkin:' + u.userId, 120);
-    const code = parsePass(b.code);
-    if (!code) throw new ApiError(400, 'QR kod RestaurantFoods broniga tegishli emas.');
-    const row = await env.DB!.prepare('SELECT b.*,r.name AS restaurant_name,r.owner_id,a.name AS customer_name,a.no_show_count FROM bookings b JOIN restaurants r ON r.id=b.restaurant_id LEFT JOIN accounts a ON a.id=b.user_id WHERE b.pass_code=?').bind(code).first<any>();
-    if (!row) throw new ApiError(404, 'Bu restoranda bunday bron yo‘q.');
-    // Owner, admin or any staff member of this restaurant (hostess included).
-    const access = await restaurantAccess(row.restaurant_id, u, 'hostess').catch(() => null);
-    if (!access) throw new ApiError(404, 'Bu restoranda bunday bron yo‘q.');
+    // The QR's pass code, or the readable booking code (RF-YYMMDD-XXXXXX) the guest reads out from the message.
+    const code = parsePass(b.code),
+      number = code ? null : parseReceiptNumber(b.code);
+    if (!code && !number) throw new ApiError(400, 'Kod noto‘g‘ri. Bron kodini (RF-261228-1E9A9B) yoki QR ostidagi 16 belgili kodni kiriting.');
+    const found = await env.DB!.prepare("SELECT b.*,r.name AS restaurant_name,r.owner_id,a.name AS customer_name,a.no_show_count FROM bookings b JOIN restaurants r ON r.id=b.restaurant_id LEFT JOIN accounts a ON a.id=b.user_id WHERE " + (code ? 'b.pass_code=?' : "b.date=? AND substr(b.id,1,6)=? ORDER BY b.status IN ('pending','confirmed') DESC,b.created_at,b.id LIMIT 10")).bind(...(code ? [code] : [number!.date, number!.id])).all<any>();
+    // Owner, admin or any staff member of this restaurant (hostess included); another restaurant's booking stays unknown.
+    let row: any = null,
+      access: Awaited<ReturnType<typeof restaurantAccess>> | null = null;
+    for (const x of found.results) {
+      access = await restaurantAccess(x.restaurant_id, u, 'hostess').catch(() => null);
+      if (access) {
+        row = x;
+        break;
+      }
+    }
+    if (!row || !access) throw new ApiError(404, 'Bu restoranda bunday bron yo‘q.');
     const warnings: string[] = [];
     if (!['pending', 'confirmed'].includes(row.status)) warnings.push('Bron faol emas: ' + row.status);
     if (row.date !== tashkentToday()) warnings.push('Bron sanasi bugun emas: ' + row.date);

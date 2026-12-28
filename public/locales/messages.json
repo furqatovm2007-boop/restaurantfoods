@@ -8418,5 +8418,10 @@
     "uz": "Sahifa eskirgan. Uni yangilab, qayta urinib ko‘ring.",
     "ru": "Страница устарела. Обновите её и попробуйте ещё раз.",
     "en": "This page is out of date. Refresh it and try again."
+  },
+  "Kod noto‘g‘ri. Bron kodini (RF-261228-1E9A9B) yoki QR ostidagi 16 belgili kodni kiriting.": {
+    "uz": "Kod noto‘g‘ri. Bron kodini (RF-261228-1E9A9B) yoki QR ostidagi 16 belgili kodni kiriting.",
+    "ru": "Неверный код. Введите код брони (RF-261228-1E9A9B) или 16 символов под QR-кодом.",
+    "en": "Wrong code. Enter the booking code (RF-261228-1E9A9B) or the 16 characters under the QR code."
   }
 }
