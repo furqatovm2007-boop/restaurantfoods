@@ -3619,7 +3619,7 @@ html:root body .auth-diagonal .tg-only .device-who{color:inherit!important}
 html:root body:not([data-theme=light]) .auth-diagonal .curved-shape{background:linear-gradient(135deg,#1C1C1F 0%,#3F6212 60%,#7C4A03 100%)}
 html:root body:not([data-theme=light]) #content .rf-mi-chk input:checked::after,html:root body:not([data-theme=light]) #content .rf-mi-allbox input:checked::after{border-color:#0B0B0C}
 /* Restaurant page: "Restoranlar" (back to the list) is a raised 3D button that sinks when pressed. */
-html:root body #content a.rf-back3d{--b3-edge:#CBD5D1;display:inline-flex;align-items:center;gap:10px;width:fit-content;min-height:50px;margin:2px 0 20px;padding:0 24px;border:1px solid var(--rf-border);border-radius:14px;background:linear-gradient(180deg,#FFFFFF,#F1F5F3);color:#14532D;font-size:16px;font-weight:800;line-height:1.2;text-decoration:none;box-shadow:0 5px 0 var(--b3-edge),0 12px 20px rgb(11 11 12/.14);transition:transform .12s ease,box-shadow .12s ease}
+html:root body #content a.rf-back3d{--b3-edge:#CBD5D1;display:inline-flex;align-items:center;gap:10px;width:fit-content;min-height:50px;margin:2px 0 20px;padding:0 20px 0 8px;border:1px solid var(--rf-border);border-radius:14px;background:linear-gradient(180deg,#FFFFFF,#F1F5F3);color:#14532D;font-size:16px;font-weight:800;line-height:1.2;text-decoration:none;box-shadow:0 5px 0 var(--b3-edge),0 12px 20px rgb(11 11 12/.14);transition:transform .12s ease,box-shadow .12s ease}
 html:root body:not([data-theme=light]) #content a.rf-back3d{--b3-edge:#050506;border-color:rgb(255 255 255/.14);background:linear-gradient(180deg,#26262A,#18181B);color:#FFFFFF;box-shadow:0 5px 0 var(--b3-edge),0 12px 22px rgb(0 0 0/.5)}
 html:root body #content a.rf-back3d:active{transform:translateY(4px);box-shadow:0 1px 0 var(--b3-edge),0 3px 8px rgb(11 11 12/.18)}
 html:root body #content a.rf-back3d:focus-visible{outline:3px solid var(--rf-acc);outline-offset:3px}
@@ -3634,3 +3634,8 @@ html:root body #content .rf-addr-go{display:flex;flex-wrap:wrap;gap:8px;margin-t
 html:root body #content .rf-addr-go a{display:inline-flex;align-items:center;justify-content:center;flex:1 1 120px;min-height:44px;margin:0;padding:8px 12px;font-size:14px;font-weight:700;text-align:center}
 .mvp-near-src{display:block;margin-top:4px;font-size:12px;line-height:1.4;color:var(--rf-text-2)}
 .mvp-near-src a{color:inherit;text-decoration:underline}
+/* Every "back" button at the top of a page: the arrow in a green square (drawn here once, no arrow in the texts). */
+html:root body #content :is(a.rf-back3d,.rf-subback,.adm-back)::before{content:"";flex:none;width:36px;height:36px;border-radius:10px;background:var(--rf-acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M12 19l-7-7 7-7'/%3E%3C/svg%3E") center/20px no-repeat}
+html:root body:not([data-theme=light]) #content :is(a.rf-back3d,.rf-subback,.adm-back)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B0B0C' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M12 19l-7-7 7-7'/%3E%3C/svg%3E")}
+html:root body #content :is(.rf-subback,.adm-back){gap:8px;min-height:48px;padding:5px 16px 5px 6px;border-radius:14px}
+html:root body #content :is(.rf-subback,.adm-back)::before{width:34px;height:34px;background-size:19px}
