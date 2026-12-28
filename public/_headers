@@ -15,6 +15,9 @@
 # Vite's hashed chunks (3D menu book and the other React islands).
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
+# Road network for "nearby" distances (the map release is in the file name).
+/roads/*
+  Cache-Control: public, max-age=31536000, immutable
 # Recorded voices: a week, then revalidated in the background (rename the file when its content changes).
 /audio/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=2592000

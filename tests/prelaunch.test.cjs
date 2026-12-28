@@ -33,7 +33,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  const mode=fs.readFileSync('public/mvp-mode.js','utf8');assert.match(mode,/window\.RFLazy/);assert.match(fs.readFileSync('ui/restaurant.js','utf8'),/RFLazy\.needed\(state\.user\)\|\|route==='chek'\)\)await RFLazy\.staff\(\)/);
  // Caching: immutable only for content-named files; the live API is never cached.
  const hd=fs.readFileSync('public/_headers','utf8');for(const p of ['/vendor/*','/_next/static/*','/audio/*'])assert.ok(hd.includes('\n'+p+'\n'),p);
- assert.equal((hd.match(/^ +Cache-Control:/gm)||[]).length,3,'no overlapping Cache-Control rules');
+ assert.equal((hd.match(/^ +Cache-Control:/gm)||[]).length,4,'no overlapping Cache-Control rules');
  const http=load('app/http.ts',cw);assert.match(http.json({}).headers.get('cache-control'),/no-store/);
  assert.match(fs.readFileSync('build/sites-worker.ts','utf8'),/path\.startsWith\("\/api\/"\) && !response\.headers\.has\("Cache-Control"\)/);
  // Kassa takings are money: manager / owner only.

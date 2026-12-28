@@ -300,7 +300,7 @@
       doneOk: 'Joyingiz muvaffaqiyatli band qilindi!',
       getPass: 'Telegram’da chiptani olish',
       passHint: 'Bir bosishda botni oching — bron chiptasi va restoran tasdig‘i Telegram’ga keladi.',
-      near: ['Yaqin restoranlar', 'Joylashuv aniqlanmoqda…', 'Sizga eng yaqinlari birinchi turibdi.', 'Joylashuv taxminiy aniqlandi, masofa farq qilishi mumkin.', 'Joylashuvga ruxsat berilmagan. Brauzer yoki telefon sozlamalarida shu sayt uchun joylashuvni yoqing va tugmani qayta bosing.', 'Joylashuvni aniqlab bo‘lmadi. Telefonda GPS yoqilganini tekshirib, qayta urinib ko‘ring.', 'Bu qurilma joylashuvni aniqlay olmaydi.', 'sizdan'],
+      near: ['Yaqin restoranlar', 'Joylashuv aniqlanmoqda…', 'Sizga eng yaqinlari birinchi turibdi.', 'Joylashuv taxminiy aniqlandi, masofa farq qilishi mumkin.', 'Joylashuvga ruxsat berilmagan. Brauzer yoki telefon sozlamalarida shu sayt uchun joylashuvni yoqing va tugmani qayta bosing.', 'Joylashuvni aniqlab bo‘lmadi. Telefonda GPS yoqilganini tekshirib, qayta urinib ko‘ring.', 'Bu qurilma joylashuvni aniqlay olmaydi.', 'yo‘l bo‘ylab', 'to‘g‘ri chiziqda', 'Masofa mashina yo‘li bo‘ylab hisoblangan. Yo‘llar:'],
       tabs: [['all', 'Barchasi'], ['national', 'Milliy taomlar'], ['europe', 'Yevropa'], ['fast', 'Fast-food']],
       tgBook: 'Telegram orqali band qilish',
       bookNow: 'Joyni band qilish',
@@ -619,7 +619,7 @@
       doneOk: 'Ваш столик успешно забронирован!',
       getPass: 'Получить бронь в Telegram',
       passHint: 'Откройте бота в одно касание — бронь и подтверждение ресторана придут в Telegram.',
-      near: ['Рестораны рядом', 'Определяем местоположение…', 'Сначала самые близкие к вам.', 'Местоположение определено примерно, расстояние может отличаться.', 'Нет доступа к геолокации. Разрешите её для этого сайта в настройках браузера или телефона и нажмите кнопку ещё раз.', 'Не удалось определить местоположение. Проверьте, что GPS включён, и попробуйте ещё раз.', 'Это устройство не определяет местоположение.', 'от вас'],
+      near: ['Рестораны рядом', 'Определяем местоположение…', 'Сначала самые близкие к вам.', 'Местоположение определено примерно, расстояние может отличаться.', 'Нет доступа к геолокации. Разрешите её для этого сайта в настройках браузера или телефона и нажмите кнопку ещё раз.', 'Не удалось определить местоположение. Проверьте, что GPS включён, и попробуйте ещё раз.', 'Это устройство не определяет местоположение.', 'по дороге', 'по прямой', 'Расстояние посчитано по автодорогам. Данные карты:'],
       tabs: [['all', 'Все'], ['national', 'Национальная кухня'], ['europe', 'Европейская'], ['fast', 'Фастфуд']],
       tgBook: 'Забронировать через Telegram',
       bookNow: 'Забронировать',
@@ -938,7 +938,7 @@
       doneOk: 'Booking Confirmed!',
       getPass: 'Get your pass in Telegram',
       passHint: 'Open the bot in one tap — your booking and the restaurant’s confirmation arrive in Telegram.',
-      near: ['Restaurants near me', 'Finding your location…', 'The closest ones come first.', 'Your location is approximate, so distances may differ.', 'Location access is off. Allow it for this site in your browser or phone settings, then tap the button again.', 'Could not find your location. Check that GPS is on and try again.', 'This device cannot find its location.', 'away'],
+      near: ['Restaurants near me', 'Finding your location…', 'The closest ones come first.', 'Your location is approximate, so distances may differ.', 'Location access is off. Allow it for this site in your browser or phone settings, then tap the button again.', 'Could not find your location. Check that GPS is on and try again.', 'This device cannot find its location.', 'by road', 'in a straight line', 'Distances are by car, along the roads. Map data:'],
       tabs: [['all', 'All'], ['national', 'National cuisine'], ['europe', 'European'], ['fast', 'Fast-food']],
       tgBook: 'Book with Telegram',
       bookNow: 'Book Now',
@@ -1091,10 +1091,10 @@
     nearRun = 0;
   const away = (r) => {
     const d = near ? window.RFNear.km(near, r) : null;
-    return d === null ? '' : `<p class="mvp-away">${PIN}<b>${h(window.RFNear.label(d))}</b> ${h(c('near')[7])}</p>`;
+    return d === null ? '' : `<p class="mvp-away">${PIN}<b>${h(window.RFNear.label(d))}</b> ${h(c('near')[window.RFNear.byRoad(near, r) ? 7 : 8])}</p>`;
   };
   const PIN = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>';
-  const nearBar = () => (window.RFNear ? `<button type="button" class="mvp-near" data-near aria-pressed="${!!near}"${nearBusy ? ' aria-busy="true"' : ''}>${PIN}<span>${h(c('near')[nearBusy ? 1 : 0])}</span></button><p class="mvp-near-msg" role="status"${nearMsg ? '' : ' hidden'}>${h(nearMsg)}</p>` : '');
+  const nearBar = () => (window.RFNear ? `<button type="button" class="mvp-near" data-near aria-pressed="${!!near}"${nearBusy ? ' aria-busy="true"' : ''}>${PIN}<span>${h(c('near')[nearBusy ? 1 : 0])}</span></button><p class="mvp-near-msg" role="status"${nearMsg ? '' : ' hidden'}>${h(nearMsg)}${near?.road?.size ? `<small class="mvp-near-src">${h(c('near')[9])} © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>, Overture Maps</small>` : ''}</p>` : '');
   async function nearTap(redraw) {
     if (nearBusy) return;
     const run = ++nearRun;
@@ -1105,13 +1105,14 @@
     }
     nearBusy = true;
     redraw();
-    const show = (fix) => {
-      if (run !== nearRun) return;
+    const show = async (fix) => {
+      await window.RFNear.roads(fix, state.catalog || []);
+      if (run !== nearRun || (near && fix.acc > near.acc)) return;
       near = fix;
       nearMsg = c('near')[fix.acc > 1000 ? 3 : 2];
     };
     try {
-      show(await window.RFNear.locate((fix) => (show(fix), redraw())));
+      await show(await window.RFNear.locate((fix) => show(fix).then(() => run === nearRun && redraw())));
     } catch (e) {
       nearMsg = c('near')[e.code === 'denied' ? 4 : e.code === 'none' ? 6 : 5];
     }

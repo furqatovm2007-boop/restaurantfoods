@@ -3632,3 +3632,5 @@ html:root body #content .rf-addr small{color:var(--rf-text-2);font-size:13px}
 html:root body #content .rf-addr b{font-size:16px;line-height:1.4;overflow-wrap:anywhere}
 html:root body #content .rf-addr-go{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 html:root body #content .rf-addr-go a{display:inline-flex;align-items:center;justify-content:center;flex:1 1 120px;min-height:44px;margin:0;padding:8px 12px;font-size:14px;font-weight:700;text-align:center}
+.mvp-near-src{display:block;margin-top:4px;font-size:12px;line-height:1.4;color:var(--rf-text-2)}
+.mvp-near-src a{color:inherit;text-decoration:underline}
