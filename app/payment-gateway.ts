@@ -1,5 +1,5 @@
 import { env } from 'cloudflare:workers';
-import { clickAccount } from './restaurant-pay';
+import { clickAccount, paymeAccount } from './restaurant-pay';
 import { paymentLinks, depositProviders, type Provider } from './deposits';
 
 /*
@@ -47,8 +47,9 @@ export async function refundPayment(d: { provider?: string | null; click_trans_i
       if (res.ok && Number(body.error_code) === 0) return { ok: true, provider, reference: String(body.payment_id || d.click_trans_id) };
       return { ok: false, provider, reason: 'provider_error', detail: String(body.error_note || res.status) };
     }
-    const merchant = e().PAYME_MERCHANT_ID?.trim(),
-      key = e().PAYME_KEY?.trim();
+    const mine = d.restaurant_id ? await paymeAccount(d.restaurant_id) : null;
+    const merchant = mine ? mine.merchantId : e().PAYME_MERCHANT_ID?.trim(),
+      key = mine ? mine.secret : e().PAYME_KEY?.trim();
     if (!merchant || !key) return { ok: false, provider, reason: 'not_configured' };
     if (!d.payme_transaction) return { ok: false, provider, reason: 'no_transaction' };
     const res = await fetch('https://checkout.paycom.uz/api', {

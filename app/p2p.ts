@@ -6,7 +6,7 @@ import { adminChats } from './health';
 import { CENTRAL_PAYMENT_CARD, CENTRAL_PAYMENT_HOLDER, SUPER_ADMIN_TG_ID } from './mvp';
 import { imageContent } from './image-content';
 import { groupLine, parseGroup } from './table-group';
-import { clickAccount, getRestaurantPay } from './restaurant-pay';
+import { getRestaurantPay, ownPay } from './restaurant-pay';
 import { bookingFreed } from './full-waitlist';
 import { ban, guestKeys, loadGuestBooking, type GuestBooking } from './guest-policy';
 import { paymentDeadline } from './payment-window';
@@ -47,13 +47,13 @@ export function onlineProviders() {
 /**
  * Card transfers (and the restaurant's own Click link) are checked by hand, so they go away by themselves once online
  * payment works: new bookings are paid only there and confirmed by the signed webhook. With the restaurant's own Click
- * account that is after its first completed payment (the keys are proven); with the site's Click / Payme at once.
+ * or Payme account that is after its first completed payment (the keys are proven); with the site's at once.
  * Bookings already waiting for a transfer keep their card. The Worker variable CARD_PAYMENTS=on brings the card back.
  */
 export async function cardPaymentsOff(restaurantId = '') {
   if ((env as unknown as Record<string, string | undefined>).CARD_PAYMENTS?.trim().toLowerCase() === 'on') return false;
-  const own = await clickAccount(restaurantId);
-  if (own) return !!own.verified;
+  const own = await ownPay(restaurantId);
+  if (own) return !!(own.click?.verified || own.payme?.verified);
   const on = onlineProviders();
   return on.click || on.payme;
 }
@@ -63,7 +63,7 @@ export async function cardPaymentsOff(restaurantId = '') {
  */
 export const p2pEnabled = async (restaurantId?: string) => {
   const on = onlineProviders();
-  if (on.click || on.payme || (restaurantId && (await clickAccount(restaurantId)))) return true;
+  if (on.click || on.payme || (restaurantId && (await ownPay(restaurantId)))) return true;
   if (!(await ownerChats()).length) return false;
   if (p2pCard().ready) return true;
   if (!restaurantId) return false;
@@ -73,15 +73,16 @@ export const p2pEnabled = async (restaurantId?: string) => {
 const ONLINE_PAYEE = { payee: 'online' as const, clickPayUrl: '', card: '', holder: '' };
 /** Where this booking's money goes: the restaurant's Click link / card, or the central card. */
 export async function payeeFor(restaurantId: string) {
-  if (await cardPaymentsOff(restaurantId)) return { ...ONLINE_PAYEE, click: !!(await clickAccount(restaurantId)) };
-  const own = await clickAccount(restaurantId);
+  const own = await ownPay(restaurantId);
+  const online = own ? { click: !!own.click, payme: !!own.payme } : undefined;
+  if (await cardPaymentsOff(restaurantId)) return { ...ONLINE_PAYEE, online };
   const pay = await getRestaurantPay(restaurantId);
   const central = p2pCard();
   if (own) {
-    // Its own Click account, not proven yet: Click works, a card (when there is one) stays beside it.
-    if (pay.card) return { payee: 'restaurant' as const, clickPayUrl: '', card: pay.card, holder: pay.holder, click: true };
-    if (central.ready && (await ownerChats()).length) return { payee: 'central' as const, clickPayUrl: '', card: central.card, holder: central.holder, click: true };
-    return { ...ONLINE_PAYEE, click: true };
+    // Its own Click / Payme, not proven yet: they work, a card (when there is one) stays beside it.
+    if (pay.card) return { payee: 'restaurant' as const, clickPayUrl: '', card: pay.card, holder: pay.holder, online };
+    if (central.ready && (await ownerChats()).length) return { payee: 'central' as const, clickPayUrl: '', card: central.card, holder: central.holder, online };
+    return { ...ONLINE_PAYEE, online };
   }
   if (pay.card) return { payee: 'restaurant' as const, clickPayUrl: pay.clickPayUrl, card: pay.card, holder: pay.holder };
   return { payee: pay.clickPayUrl ? ('click' as const) : ('central' as const), clickPayUrl: pay.clickPayUrl, card: central.ready ? central.card : '', holder: central.ready ? central.holder : '' };
@@ -104,7 +105,7 @@ export interface P2PState {
   remaining?: number;
   paymentStatus?: 'pending' | 'partially_paid' | 'paid';
   payee?: 'restaurant' | 'click' | 'central' | 'online'; // online: Click / Payme only, no card
-  click?: boolean; // the restaurant's own Click account
+  online?: { click: boolean; payme: boolean }; // the restaurant's own accounts (without them: the site's)
   provider?: 'click' | 'payme'; // paid online (Click / Payme webhook)
   clickPayUrl?: string;
   card?: string;
@@ -152,8 +153,7 @@ export async function startP2P(id: string, total: number, minDeposit = total, no
 export const paymentInfo = (s: P2PState) => {
   const c = s.payee ? { card: s.card || '', holder: s.holder || '' } : p2pCard();
   // clickPayUrl: the page adds &amount=<chosen>&transaction_param=<booking id> (the guest picks full or advance).
-  const site = onlineProviders(),
-    online = { click: site.click || !!s.click, payme: site.payme };
+  const online = s.online || onlineProviders();
   return { card: c.card, holder: c.holder, clickPayUrl: s.clickPayUrl || '', payee: s.payee || 'central', amount: totalOf(s), total: totalOf(s), minDeposit: minDepositOf(s), until: new Date(s.until).toISOString(), online };
 };
 

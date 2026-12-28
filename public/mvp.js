@@ -249,7 +249,7 @@
       payMinErr: (m) => `Minimal oldindan to‘lov summasi — ${m} so‘m`,
       payMaxErr: (m) => `Maksimal summa — ${m} so‘m (jami hisob)`,
       payTitle: 'Oldindan to‘lov (Card Transfer)',
-      onlineAuto: 'Click orqali to‘lasangiz, bron o‘zi tasdiqlanadi, chek yuborish shart emas.',
+      onlineAuto: 'Click yoki Payme orqali to‘lasangiz, bron o‘zi tasdiqlanadi, chek yuborish shart emas.',
       payWhyOnline: 'Restoran oldindan to‘lovni so‘raydi (yoki taomlar oldindan buyurtma qilingan). Click yoki Payme orqali to‘lang — to‘lov o‘tishi bilan bron o‘zi tasdiqlanadi, chek yuborish shart emas.',
       payWhy: 'Restoran oldindan to‘lovni so‘raydi (yoki taomlar oldindan buyurtma qilingan). Pulni quyidagi kartaga o‘tkazing va chek rasmini yuklang — tekshirilgach stolingiz tasdiqlanadi.',
       payAmount: 'O‘tkaziladigan summa',
@@ -571,7 +571,7 @@
       payMinErr: (m) => `Минимальная предоплата — ${m} сум`,
       payMaxErr: (m) => `Максимум — ${m} сум (весь счёт)`,
       payTitle: 'Предоплата (перевод на карту)',
-      onlineAuto: 'При оплате через Click бронь подтвердится сама, чек отправлять не нужно.',
+      onlineAuto: 'При оплате через Click или Payme бронь подтвердится сама, чек отправлять не нужно.',
       payWhyOnline: 'Ресторан просит предоплату (или блюда заказаны заранее). Оплатите через Click или Payme — бронь подтвердится сама сразу после оплаты, чек отправлять не нужно.',
       payWhy: 'Ресторан просит предоплату (или заказаны блюда заранее). Переведите сумму на карту ниже и загрузите снимок чека — после проверки столик будет подтверждён.',
       payAmount: 'Сумма перевода',
@@ -893,7 +893,7 @@
       payMinErr: (m) => `Minimum prepayment — ${m} UZS`,
       payMaxErr: (m) => `Maximum — ${m} UZS (the whole bill)`,
       payTitle: 'Prepayment (card transfer)',
-      onlineAuto: 'If you pay with Click, the booking is confirmed by itself, no receipt needed.',
+      onlineAuto: 'If you pay with Click or Payme, the booking is confirmed by itself, no receipt needed.',
       payWhyOnline: 'The restaurant asks for a prepayment (or dishes are pre-ordered). Pay with Click or Payme — the booking is confirmed by itself once the payment goes through, no receipt needed.',
       payWhy: 'The restaurant asks for a prepayment (or dishes are pre-ordered). Transfer the amount to the card below and upload a screenshot of the receipt — your table is confirmed once it is checked.',
       payAmount: 'Amount to transfer',
@@ -2751,7 +2751,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
       min < total
         ? `<fieldset class="mvp-pay-choice"><legend>${h(c('payChoose'))}</legend><label><input type="radio" name="payMode" value="full" checked> ${h(c('payFull'))} — <b>${h(fmtMoney(total))} so‘m</b></label>${advance < total ? `<label><input type="radio" name="payMode" value="advance"> ${h(c('payAdvance'))} — <b>${h(fmtMoney(advance))} so‘m</b></label>` : ''}<label><input type="radio" name="payMode" value="custom"> ${h(c('payCustom'))}</label><input type="number" inputmode="numeric" data-custom min="${min}" max="${total}" step="1000" placeholder="${h(c('payRange')(fmtMoney(min), fmtMoney(total)))}" hidden><p class="mvp-pay-err" data-custom-err role="alert" hidden></p></fieldset>`
         : '';
-    dlg.innerHTML = `<h2>${h(onlineOnly ? c('payTitle').replace(/\s*\(.*\)$/, '') : c('payTitle'))}</h2>${res.restricted ? `<p class="mvp-pay-warn">${h(res.restricted)}</p>` : ''}<p class="mvp-pay-why">${h(c(onlineOnly ? 'payWhyOnline' : 'payWhy'))}</p>${choice}<div class="mvp-pay-sum"><small>${h(c('payNow'))}</small><b data-now>${h(fmtMoney(total))} so‘m</b><small data-rest-line ${total > 0 ? '' : 'hidden'}>${h(c('payRest'))}: <b data-rest>0</b> so‘m${Number(pay.help?.serviceFee) > 0 ? ` + ${h(wt('fee'))} ${Number(pay.help.serviceFee)}%` : ''}</small></div>${onlineRow(pay.online)}${!onlineOnly && pay.online?.click ? `<p class="muted mvp-click-hint">${h(c('onlineAuto'))}</p>` : ''}${pay.clickPayUrl ? `<a class="mvp-click-pay" data-click href="#" target="_blank" rel="noopener"></a><p class="muted mvp-click-hint">${h(c('clickHint'))}</p>` : ''}${pay.card ? `<div class="mvp-pay-card"><small>${h(pay.clickPayUrl ? c('payCardOr') : c('payCard'))}</small><b data-card>${h(pay.card)}</b><small>${h(c('payHolder'))}: <b>${h(pay.holder)}</b></small><button type="button" class="quiet mvp-pay-copy" data-copy>${h(c('payCopy'))}</button></div>` : ''}<p class="mvp-pay-until">${h(c('payUntil')(tashkentTime(pay.until)))}</p><p class="mvp-pay-left" data-countdown="${h(pay.until)}"></p>${helpRow(pay.help?.phone, pay.help?.support || me()?.supportTelegram)}<p class="mvp-refund-rule">${h(c('refundRule'))}</p>${onlineOnly ? '' : `<label class="mvp-pay-file">${h(c('payFile'))}<input type="file" accept="image/*" data-receipt></label><button type="button" class="primary mvp-pay-send" data-send>${h(c('paySend'))}</button>`}<p class="form-message" role="status" data-pay-msg></p><button type="button" class="quiet" data-close>${h(c('close'))}</button>`;
+    dlg.innerHTML = `<h2>${h(onlineOnly ? c('payTitle').replace(/\s*\(.*\)$/, '') : c('payTitle'))}</h2>${res.restricted ? `<p class="mvp-pay-warn">${h(res.restricted)}</p>` : ''}<p class="mvp-pay-why">${h(c(onlineOnly ? 'payWhyOnline' : 'payWhy'))}</p>${choice}<div class="mvp-pay-sum"><small>${h(c('payNow'))}</small><b data-now>${h(fmtMoney(total))} so‘m</b><small data-rest-line ${total > 0 ? '' : 'hidden'}>${h(c('payRest'))}: <b data-rest>0</b> so‘m${Number(pay.help?.serviceFee) > 0 ? ` + ${h(wt('fee'))} ${Number(pay.help.serviceFee)}%` : ''}</small></div>${onlineRow(pay.online)}${!onlineOnly && (pay.online?.click || pay.online?.payme) ? `<p class="muted mvp-click-hint">${h(c('onlineAuto'))}</p>` : ''}${pay.clickPayUrl ? `<a class="mvp-click-pay" data-click href="#" target="_blank" rel="noopener"></a><p class="muted mvp-click-hint">${h(c('clickHint'))}</p>` : ''}${pay.card ? `<div class="mvp-pay-card"><small>${h(pay.clickPayUrl ? c('payCardOr') : c('payCard'))}</small><b data-card>${h(pay.card)}</b><small>${h(c('payHolder'))}: <b>${h(pay.holder)}</b></small><button type="button" class="quiet mvp-pay-copy" data-copy>${h(c('payCopy'))}</button></div>` : ''}<p class="mvp-pay-until">${h(c('payUntil')(tashkentTime(pay.until)))}</p><p class="mvp-pay-left" data-countdown="${h(pay.until)}"></p>${helpRow(pay.help?.phone, pay.help?.support || me()?.supportTelegram)}<p class="mvp-refund-rule">${h(c('refundRule'))}</p>${onlineOnly ? '' : `<label class="mvp-pay-file">${h(c('payFile'))}<input type="file" accept="image/*" data-receipt></label><button type="button" class="primary mvp-pay-send" data-send>${h(c('paySend'))}</button>`}<p class="form-message" role="status" data-pay-msg></p><button type="button" class="quiet" data-close>${h(c('close'))}</button>`;
     const msg = dlg.querySelector('[data-pay-msg]');
     const customBox = dlg.querySelector('[data-custom]');
     const chosen = () => {

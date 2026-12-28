@@ -8334,11 +8334,6 @@
     "ru": "Внимание: предоплата (залог) не возвращается — ни при отмене брони, ни при неявке. В ресторане залог вычитается из итогового счёта.",
     "en": "Please note: the prepaid deposit is not refunded, whether you cancel or do not come. At the restaurant it is taken off your final bill."
   },
-  "Avvalgi onlayn to‘lov hali yakunlanmagan. Uni tugating yoki boshqa usulda to‘lang.": {
-    "uz": "Avvalgi onlayn to‘lov hali yakunlanmagan. Uni tugating yoki boshqa usulda to‘lang.",
-    "ru": "Предыдущая онлайн-оплата ещё не завершена. Завершите её или выберите другой способ.",
-    "en": "Your previous online payment is not finished. Complete it or pay another way."
-  },
   "Bu amalni faqat asosiy administrator bajara oladi.": {
     "uz": "Bu amalni faqat asosiy administrator bajara oladi.",
     "ru": "Это действие доступно только главному администратору.",
@@ -8509,11 +8504,6 @@
     "ru": "Отключить Click? Гости не смогут платить через Click.",
     "en": "Disconnect Click? Guests will not be able to pay with Click."
   },
-  "Click Business bo‘lmasa: karta": {
-    "uz": "Click Business bo‘lmasa: karta",
-    "ru": "Если нет Click Business: карта",
-    "en": "Without Click Business: a card"
-  },
   "Mijoz pulni shu kartaga o‘tkazadi va chekni yuklaydi. To‘lovni o‘zingiz tekshirib tasdiqlaysiz. Bo‘sh qoldirilsa, markaziy karta ko‘rsatiladi.": {
     "uz": "Mijoz pulni shu kartaga o‘tkazadi va chekni yuklaydi. To‘lovni o‘zingiz tekshirib tasdiqlaysiz. Bo‘sh qoldirilsa, markaziy karta ko‘rsatiladi.",
     "ru": "Гость переводит деньги на эту карту и загружает чек. Оплату вы проверяете и подтверждаете сами. Если оставить пустым, показывается центральная карта.",
@@ -8528,11 +8518,6 @@
     "uz": "CLICK HAVOLASI (ixtiyoriy, chek qo‘lda tekshiriladi)",
     "ru": "ССЫЛКА CLICK (необязательно, чек проверяется вручную)",
     "en": "CLICK LINK (optional, the receipt is checked by hand)"
-  },
-  "Click kalitini saqlab bo‘lmadi. Administratorga murojaat qiling.": {
-    "uz": "Click kalitini saqlab bo‘lmadi. Administratorga murojaat qiling.",
-    "ru": "Не удалось сохранить ключ Click. Обратитесь к администратору.",
-    "en": "The Click key could not be saved. Contact the administrator."
   },
   "Service ID faqat raqamlardan iborat bo‘lishi kerak.": {
     "uz": "Service ID faqat raqamlardan iborat bo‘lishi kerak.",
@@ -8553,5 +8538,100 @@
     "uz": "Secret key’ni kiriting (Click bergan maxfiy kalit, bo‘sh joysiz).",
     "ru": "Введите Secret key (секретный ключ от Click, без пробелов).",
     "en": "Enter the Secret key (from Click, without spaces)."
+  },
+  "Payme Business: avtomatik to‘lov": {
+    "uz": "Payme Business: avtomatik to‘lov",
+    "ru": "Payme Business: автоматическая оплата",
+    "en": "Payme Business: automatic payment"
+  },
+  "Kalitlarni kiritsangiz, mijozlar darhol Payme orqali to‘lay oladi. Pul to‘g‘ridan-to‘g‘ri restoran hisobiga tushadi va bron o‘zi tasdiqlanadi.": {
+    "uz": "Kalitlarni kiritsangiz, mijozlar darhol Payme orqali to‘lay oladi. Pul to‘g‘ridan-to‘g‘ri restoran hisobiga tushadi va bron o‘zi tasdiqlanadi.",
+    "ru": "Введите ключи, и гости сразу смогут платить через Payme. Деньги поступают прямо на счёт ресторана, а бронь подтверждается сама.",
+    "en": "Enter the keys and guests can pay with Payme right away. The money goes straight to the restaurant’s account and the booking is confirmed by itself."
+  },
+  "Payme ishlayapti: to‘lovlar avtomatik tasdiqlanadi, karta kerak emas.": {
+    "uz": "Payme ishlayapti: to‘lovlar avtomatik tasdiqlanadi, karta kerak emas.",
+    "ru": "Payme работает: оплата подтверждается автоматически, карта не нужна.",
+    "en": "Payme works: payments are confirmed automatically, no card is needed."
+  },
+  "Payme ochildi: mijozlar hozirdan to‘lay oladi. Birinchi to‘lov o‘tgach, karta mijozlarga ko‘rinmay qoladi.": {
+    "uz": "Payme ochildi: mijozlar hozirdan to‘lay oladi. Birinchi to‘lov o‘tgach, karta mijozlarga ko‘rinmay qoladi.",
+    "ru": "Payme открыт: гости уже могут платить. После первой оплаты карта перестанет показываться гостям.",
+    "en": "Payme is open: guests can pay now. After the first payment the card is no longer shown to guests."
+  },
+  "Payme hali ulanmagan.": {
+    "uz": "Payme hali ulanmagan.",
+    "ru": "Payme ещё не подключён.",
+    "en": "Payme is not connected yet."
+  },
+  "Payme Business bilan shartnoma tuzing va kabinetda Merchant API turidagi kassa oching.": {
+    "uz": "Payme Business bilan shartnoma tuzing va kabinetda Merchant API turidagi kassa oching.",
+    "ru": "Заключите договор с Payme Business и создайте в кабинете кассу типа Merchant API.",
+    "en": "Sign a contract with Payme Business and open a Merchant API cash register in its dashboard."
+  },
+  "Kassa sozlamalarida Endpoint URL maydoniga shu manzilni yozing:": {
+    "uz": "Kassa sozlamalarida Endpoint URL maydoniga shu manzilni yozing:",
+    "ru": "В настройках кассы укажите этот адрес в поле Endpoint URL:",
+    "en": "In the register’s settings put this address in the Endpoint URL field:"
+  },
+  "Hisob (account) maydonining nomini shunday yozing:": {
+    "uz": "Hisob (account) maydonining nomini shunday yozing:",
+    "ru": "Название поля счёта (account) укажите так:",
+    "en": "Name the account field like this:"
+  },
+  "Kassaning Merchant ID raqami va kalitini quyiga yozing. Test kaliti emas, asosiy kalit kerak.": {
+    "uz": "Kassaning Merchant ID raqami va kalitini quyiga yozing. Test kaliti emas, asosiy kalit kerak.",
+    "ru": "Введите ниже Merchant ID кассы и её ключ. Нужен основной ключ, а не тестовый.",
+    "en": "Enter the register’s Merchant ID and its key below. The live key is needed, not the test key."
+  },
+  "24 ta belgi": {
+    "uz": "24 ta belgi",
+    "ru": "24 символа",
+    "en": "24 characters"
+  },
+  "PAYME KALITI": {
+    "uz": "PAYME KALITI",
+    "ru": "КЛЮЧ PAYME",
+    "en": "PAYME KEY"
+  },
+  "Payme’ni ulash": {
+    "uz": "Payme’ni ulash",
+    "ru": "Подключить Payme",
+    "en": "Connect Payme"
+  },
+  "Payme’ni uzish": {
+    "uz": "Payme’ni uzish",
+    "ru": "Отключить Payme",
+    "en": "Disconnect Payme"
+  },
+  "Payme uzilsinmi? Mijozlar Payme orqali to‘lay olmay qoladi.": {
+    "uz": "Payme uzilsinmi? Mijozlar Payme orqali to‘lay olmay qoladi.",
+    "ru": "Отключить Payme? Гости не смогут платить через Payme.",
+    "en": "Disconnect Payme? Guests will not be able to pay with Payme."
+  },
+  "Click yoki Payme bo‘lmasa: karta": {
+    "uz": "Click yoki Payme bo‘lmasa: karta",
+    "ru": "Если нет Click или Payme: карта",
+    "en": "Without Click or Payme: a card"
+  },
+  "To‘lov kalitini saqlab bo‘lmadi. Administratorga murojaat qiling.": {
+    "uz": "To‘lov kalitini saqlab bo‘lmadi. Administratorga murojaat qiling.",
+    "ru": "Не удалось сохранить ключ оплаты. Обратитесь к администратору.",
+    "en": "The payment key could not be saved. Contact the administrator."
+  },
+  "Payme Merchant ID 24 ta belgidan iborat bo‘lishi kerak (raqamlar va a–f harflari).": {
+    "uz": "Payme Merchant ID 24 ta belgidan iborat bo‘lishi kerak (raqamlar va a–f harflari).",
+    "ru": "Payme Merchant ID должен состоять из 24 символов (цифры и буквы a–f).",
+    "en": "The Payme Merchant ID must be 24 characters long (digits and letters a–f)."
+  },
+  "Payme kalitini kiriting (kassa kaliti, bo‘sh joysiz).": {
+    "uz": "Payme kalitini kiriting (kassa kaliti, bo‘sh joysiz).",
+    "ru": "Введите ключ Payme (ключ кассы, без пробелов).",
+    "en": "Enter the Payme key (the register’s key, without spaces)."
+  },
+  "Avvalgi onlayn to‘lov hali yakunlanmagan. Uni tugating, boshqa usulda to‘lang yoki bronni bekor qilib, qaytadan bron qiling.": {
+    "uz": "Avvalgi onlayn to‘lov hali yakunlanmagan. Uni tugating, boshqa usulda to‘lang yoki bronni bekor qilib, qaytadan bron qiling.",
+    "ru": "Предыдущая онлайн-оплата ещё не завершена. Завершите её, оплатите другим способом или отмените бронь и забронируйте заново.",
+    "en": "The previous online payment is not finished yet. Finish it, pay another way, or cancel the booking and book again."
   }
 }

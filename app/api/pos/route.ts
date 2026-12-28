@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers';
 import { identity } from '../../access';
 import { ApiError, body, failure, integer, json, sameOrigin, text, throttle } from '../../http';
 import { restaurantAccess } from '../../staff';
-import { clickAccount } from '../../restaurant-pay';
+import { ownPay } from '../../restaurant-pay';
 import { depositProviders, paymentLinks } from '../../deposits';
 import { barcodeOf, cancelSale, completeSale, createSale, isPosId, lines, newBarcode, saleById, sweepSales, type PosMethod } from '../../pos';
 export const dynamic = 'force-dynamic';
@@ -32,7 +32,7 @@ export async function GET(request: Request) {
     await sweepSales().catch(() => 0);
     if (view === 'products') {
       const products = (await env.DB!.prepare('SELECT id,barcode,name,price,stock,updated_at FROM pos_products WHERE restaurant_id=? ORDER BY name COLLATE NOCASE LIMIT 2000').bind(restaurantId).all()).results;
-      return json({ restaurant: { id: r.id, name: r.name }, products, canEdit: level === 'manager' || level === 'owner', online: depositProviders(await clickAccount(r.id)) });
+      return json({ restaurant: { id: r.id, name: r.name }, products, canEdit: level === 'manager' || level === 'owner', online: depositProviders(await ownPay(r.id)) });
     }
     if (view === 'lookup') {
       const product = await env.DB!.prepare('SELECT id,barcode,name,price,stock FROM pos_products WHERE restaurant_id=? AND barcode=?').bind(restaurantId, barcodeOf(url.searchParams.get('barcode'))).first();
@@ -94,11 +94,11 @@ export async function POST(request: Request) {
     if (action === 'sale_create') {
       const method = text(b.method) as PosMethod;
       if (!['cash', 'card', 'payme', 'click'].includes(method)) throw new ApiError(400, 'To‘lov turini tanlang.');
-      if ((method === 'payme' || method === 'click') && !depositProviders(await clickAccount(restaurantId)).includes(method)) throw new ApiError(503, (method === 'payme' ? 'Payme' : 'Click') + ' hali ulanmagan.');
+      if ((method === 'payme' || method === 'click') && !depositProviders(await ownPay(restaurantId)).includes(method)) throw new ApiError(503, (method === 'payme' ? 'Payme' : 'Click') + ' hali ulanmagan.');
       const received = method === 'cash' && b.received != null && b.received !== '' ? integer(b.received, 0, 1000000000) : null;
       const sale = await createSale(restaurantId, u.userId, b.items, method, received);
       // Online: a link with the amount, shown as a QR code for the customer's phone.
-      const pay = method === 'payme' || method === 'click' ? paymentLinks(sale.id, sale.total, receiptUrl(sale), await clickAccount(restaurantId))[method] || null : null;
+      const pay = method === 'payme' || method === 'click' ? paymentLinks(sale.id, sale.total, receiptUrl(sale), await ownPay(restaurantId))[method] || null : null;
       return json({ sale: saleView(sale), payUrl: pay }, 201);
     }
     const sale = isPosId(b.id) ? await saleById(b.id) : null;

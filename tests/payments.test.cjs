@@ -13,7 +13,7 @@ let user={userId:'client',role:'customer',phoneVerified:false,phone:''};
 const http=load('app/http.ts',{'cloudflare:workers':{env}}),cf={'cloudflare:workers':{env}},integrations=integrationDeps(env,http,'../../',extras),deep=integrationDeps(env,http,'../../../',extras);
 const deps={...cf,...integrations,'../../access':{identity:async()=>user},'../../http':http,'../../table-rules':load('app/table-rules.ts',{'./http':http}),'../../booking-rules':load('app/booking-rules.ts',{'./http':http}),'../../booking-preorder':load('app/booking-preorder.ts',{'./http':http})};
 const bookings=load('app/api/bookings/route.ts',deps,extras),otpRoute=load('app/api/bookings/phone-otp/route.ts',{...deep,'../../../access':{identity:async()=>user},'../../../http':http},extras);
-const withHttp={...cf,...deep,'../../../http':http},click=load('app/api/payments/click/route.ts',withHttp,extras),payme=load('app/api/payments/payme/route.ts',withHttp,extras),hook=load('app/api/telegram/webhook/route.ts',withHttp,extras);
+const withHttp={...cf,...deep,'../../../http':http},click=load('app/api/payments/click/route.ts',withHttp,extras),payme={POST:load('app/payme-rpc.ts',{...cf,'./http':http,'./deposits':deep['../../../deposits'],'./restaurant-pay':deep['../../../restaurant-pay']},extras).paymeRpc},hook=load('app/api/telegram/webhook/route.ts',withHttp,extras);
 const {md5}=deep['../../../md5'],{bookingText,prettyPhone}=deep['../../../telegram'];
 
 // md5 matches Node for ASCII and UTF-8 of all lengths around block boundaries.

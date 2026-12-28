@@ -30,23 +30,26 @@ export const bookingDeposit = (preorderTotal: number, base = 0) => Math.max(minA
 export type Provider = 'click' | 'payme';
 export const ONLINE_PAYMENT_MISSING = 'Bron uchun onlayn zaklad (Payme / Click) shart. Onlayn to‘lov hali ulanmagan — bron vaqtincha qabul qilinmaydi.';
 
-type OwnClick = { serviceId: string; merchantId: string } | null;
-/** `own`: the restaurant's own Click account (app/restaurant-pay.ts clickAccount) — used instead of the site's. */
-export function depositProviders(own: OwnClick = null): Provider[] {
+type Own = { click: { serviceId: string; merchantId: string } | null; payme: { merchantId: string } | null } | null;
+/**
+ * `own`: the restaurant's own accounts (app/restaurant-pay.ts ownPay). With any of them only its own methods are
+ * offered, so the money never goes to someone else; without them the site's keys count.
+ */
+export function depositProviders(own: Own = null): Provider[] {
   const list: Provider[] = [];
-  if (own || (env.CLICK_SERVICE_ID?.trim() && env.CLICK_MERCHANT_ID?.trim() && env.CLICK_SECRET_KEY?.trim())) list.push('click');
-  if (env.PAYME_MERCHANT_ID?.trim() && env.PAYME_KEY?.trim()) list.push('payme');
+  if (own ? own.click : env.CLICK_SERVICE_ID?.trim() && env.CLICK_MERCHANT_ID?.trim() && env.CLICK_SECRET_KEY?.trim()) list.push('click');
+  if (own ? own.payme : env.PAYME_MERCHANT_ID?.trim() && env.PAYME_KEY?.trim()) list.push('payme');
   return list;
 }
 
-export function paymentLinks(depositId: string, amount: number, returnUrl: string, own: OwnClick = null) {
+export function paymentLinks(depositId: string, amount: number, returnUrl: string, own: Own = null) {
   const links: Partial<Record<Provider, string>> = {};
   const providers = depositProviders(own);
   if (providers.includes('click'))
     links.click =
       'https://my.click.uz/services/pay?' +
-      new URLSearchParams({ service_id: own?.serviceId || env.CLICK_SERVICE_ID!.trim(), merchant_id: own?.merchantId || env.CLICK_MERCHANT_ID!.trim(), amount: String(amount), transaction_param: depositId, return_url: returnUrl });
-  if (providers.includes('payme')) links.payme = 'https://checkout.paycom.uz/' + btoa(`m=${env.PAYME_MERCHANT_ID!.trim()};ac.deposit_id=${depositId};a=${amount * 100};c=${returnUrl}`);
+      new URLSearchParams({ service_id: own?.click?.serviceId || env.CLICK_SERVICE_ID!.trim(), merchant_id: own?.click?.merchantId || env.CLICK_MERCHANT_ID!.trim(), amount: String(amount), transaction_param: depositId, return_url: returnUrl });
+  if (providers.includes('payme')) links.payme = 'https://checkout.paycom.uz/' + btoa(`m=${own?.payme?.merchantId || env.PAYME_MERCHANT_ID!.trim()};ac.deposit_id=${depositId};a=${amount * 100};c=${returnUrl}`);
   return links;
 }
 

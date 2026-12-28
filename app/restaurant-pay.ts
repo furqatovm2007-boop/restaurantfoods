@@ -56,11 +56,13 @@ export async function saveRestaurantPay(restaurantId: string, b: Record<string, 
 }
 
 /*
- * The restaurant's own Click Business account (SHOP-API), typed in by its owner: app_settings clickkeys:<restaurantId>.
- * Click opens for its guests at once and the money goes straight to the restaurant. The secret key is kept encrypted
- * (AES-GCM under a key derived from RF_PROXY_SECRET, as app/ai-key.ts) and is never sent back to a browser.
- * `verified` is set by the first payment Click completes with these keys (app/api/payments/click); until then the card
- * stays beside Click, so a mistyped key cannot leave the guests without a way to pay.
+ * The restaurant's own online payment accounts, typed in by its owner (no migration): app_settings
+ *  clickkeys:<restaurantId> — Click Business (SHOP-API): service, merchant, optional merchant user, secret key;
+ *  paymekeys:<restaurantId> — Payme Business (Merchant API): merchant (cash register) id and its key.
+ * The method opens for the restaurant's guests at once and the money goes straight to the restaurant. The key is kept
+ * encrypted (AES-GCM under a key derived from RF_PROXY_SECRET, as app/ai-key.ts) and is never sent back to a browser.
+ * `verified` is set by the first payment completed with these keys (app/api/payments/*); until then the card stays
+ * beside it, so a mistyped key cannot leave the guests without a way to pay.
  */
 export interface ClickKeys {
   serviceId: string;
@@ -69,48 +71,78 @@ export interface ClickKeys {
   secret: string;
   verified?: boolean;
 }
-type ClickRow = Omit<ClickKeys, 'secret'> & { iv: string; data: string };
-const clickKey = (id: string) => 'clickkeys:' + id;
+export interface PaymeKeys {
+  merchantId: string;
+  secret: string;
+  verified?: boolean;
+}
+export type OwnPay = { click: ClickKeys | null; payme: PaymeKeys | null };
+type Kind = 'click' | 'payme';
+type Row = { iv: string; data: string; verified?: boolean; serviceId?: string; merchantId?: string; userId?: string };
+const keyOf = (kind: Kind, id: string) => kind + 'keys:' + id;
 const enc = new TextEncoder();
 const b64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes));
 const unb64 = (v: string) => Uint8Array.from(atob(v), (c) => c.charCodeAt(0));
 const master = () => String((env as unknown as Record<string, string | undefined>).RF_PROXY_SECRET || '').trim();
-async function sealKey() {
+async function sealKey(kind: Kind) {
   const base = await crypto.subtle.importKey('raw', enc.encode(master()), 'HKDF', false, ['deriveKey']);
-  return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: enc.encode('rf-click-key'), info: enc.encode('v1') }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: enc.encode(`rf-${kind}-key`), info: enc.encode('v1') }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 }
-async function clickRow(restaurantId: string): Promise<ClickRow | null> {
-  const row = restaurantId ? await env.DB!.prepare('SELECT value FROM app_settings WHERE key=?').bind(clickKey(restaurantId)).first<{ value: string }>() : null;
+async function rowOf(kind: Kind, restaurantId: string): Promise<Row | null> {
+  const row = restaurantId ? await env.DB!.prepare('SELECT value FROM app_settings WHERE key=?').bind(keyOf(kind, restaurantId)).first<{ value: string }>() : null;
   try {
-    return row ? (JSON.parse(row.value) as ClickRow) : null;
+    return row ? (JSON.parse(row.value) as Row) : null;
   } catch {
     return null;
   }
 }
-/** The restaurant's Click keys, or null when it has none (or they cannot be opened). Server only. */
-export async function clickAccount(restaurantId: string): Promise<ClickKeys | null> {
-  const r = await clickRow(restaurantId);
+async function opened(kind: Kind, restaurantId: string) {
+  const r = await rowOf(kind, restaurantId);
   if (!r || !master()) return null;
   try {
-    const secret = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(r.iv) }, await sealKey(), unb64(r.data)));
-    return { serviceId: r.serviceId, merchantId: r.merchantId, userId: r.userId || '', secret, verified: !!r.verified };
+    const secret = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(r.iv) }, await sealKey(kind), unb64(r.data)));
+    return { serviceId: r.serviceId || '', merchantId: r.merchantId || '', userId: r.userId || '', secret, verified: !!r.verified };
   } catch {
     return null;
   }
 }
-/** What the owner's form shows: everything but the secret. */
+async function store(kind: Kind, restaurantId: string, fields: Omit<Row, 'iv' | 'data'>, secret: string) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await sealKey(kind), enc.encode(secret)));
+  await env.DB!.prepare('INSERT INTO app_settings (key,value,updated_at,updated_by) VALUES (?,?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at').bind(keyOf(kind, restaurantId), JSON.stringify({ ...fields, iv: b64(iv), data: b64(data) }), new Date().toISOString(), kind).run();
+}
+const forget = (kind: Kind, restaurantId: string) => env.DB!.prepare('DELETE FROM app_settings WHERE key=?').bind(keyOf(kind, restaurantId)).run();
+const needMaster = () => {
+  if (!master()) throw new ApiError(503, 'To‘lov kalitini saqlab bo‘lmadi. Administratorga murojaat qiling.');
+};
+/** The restaurant's keys, or null when it has none (or they cannot be opened). Server only. */
+export const clickAccount = (restaurantId: string): Promise<ClickKeys | null> => opened('click', restaurantId);
+export const paymeAccount = async (restaurantId: string): Promise<PaymeKeys | null> => {
+  const r = await opened('payme', restaurantId);
+  return r && { merchantId: r.merchantId, secret: r.secret, verified: r.verified };
+};
+/** Both accounts, or null when the restaurant has neither (then the site's own keys count). */
+export async function ownPay(restaurantId: string): Promise<OwnPay | null> {
+  const [click, payme] = await Promise.all([clickAccount(restaurantId), paymeAccount(restaurantId)]);
+  return click || payme ? { click, payme } : null;
+}
+/** What the owner's form shows: everything but the secrets. */
 export async function clickView(restaurantId: string) {
   const r = await clickAccount(restaurantId);
   return { serviceId: r?.serviceId || '', merchantId: r?.merchantId || '', userId: r?.userId || '', connected: !!r, verified: !!r?.verified };
 }
+export async function paymeView(restaurantId: string) {
+  const r = await paymeAccount(restaurantId);
+  return { merchantId: r?.merchantId || '', connected: !!r, verified: !!r?.verified };
+}
+const field = (b: Record<string, unknown>, k: string) => String(b[k] ?? '').trim();
 export async function saveClickAccount(restaurantId: string, b: Record<string, unknown>) {
-  const v = (k: string) => String(b[k] ?? '').trim();
-  const [serviceId, merchantId, userId, typed] = [v('serviceId'), v('merchantId'), v('merchantUserId'), v('secretKey')];
+  const [serviceId, merchantId, userId, typed] = ['serviceId', 'merchantId', 'merchantUserId', 'secretKey'].map((k) => field(b, k));
   if (!serviceId && !merchantId && !userId && !typed) {
-    await env.DB!.prepare('DELETE FROM app_settings WHERE key=?').bind(clickKey(restaurantId)).run();
+    await forget('click', restaurantId);
     return clickView(restaurantId);
   }
-  if (!master()) throw new ApiError(503, 'Click kalitini saqlab bo‘lmadi. Administratorga murojaat qiling.');
+  needMaster();
   const digits = /^\d{1,12}$/;
   if (!digits.test(serviceId)) throw new ApiError(400, 'Service ID faqat raqamlardan iborat bo‘lishi kerak.');
   if (!digits.test(merchantId)) throw new ApiError(400, 'Merchant ID faqat raqamlardan iborat bo‘lishi kerak.');
@@ -120,14 +152,28 @@ export async function saveClickAccount(restaurantId: string, b: Record<string, u
   const secret = typed || (old?.serviceId === serviceId ? old.secret : '');
   if (!/^\S{4,128}$/.test(secret)) throw new ApiError(400, 'Secret key’ni kiriting (Click bergan maxfiy kalit, bo‘sh joysiz).');
   const verified = !!old?.verified && old.serviceId === serviceId && old.merchantId === merchantId && old.secret === secret;
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await sealKey(), enc.encode(secret)));
-  const value: ClickRow = { serviceId, merchantId, userId, verified, iv: b64(iv), data: b64(data) };
-  await env.DB!.prepare("INSERT INTO app_settings (key,value,updated_at,updated_by) VALUES (?,?,?,'click') ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at").bind(clickKey(restaurantId), JSON.stringify(value), new Date().toISOString()).run();
+  await store('click', restaurantId, { serviceId, merchantId, userId, verified }, secret);
   return clickView(restaurantId);
 }
-/** Click completed a payment signed with these keys: they work. */
-export async function markClickVerified(restaurantId: string) {
-  const r = await clickRow(restaurantId);
-  if (r && !r.verified) await env.DB!.prepare('UPDATE app_settings SET value=? WHERE key=?').bind(JSON.stringify({ ...r, verified: true }), clickKey(restaurantId)).run();
+export async function savePaymeAccount(restaurantId: string, b: Record<string, unknown>) {
+  const merchantId = field(b, 'merchantId'),
+    typed = field(b, 'secretKey');
+  if (!merchantId && !typed) {
+    await forget('payme', restaurantId);
+    return paymeView(restaurantId);
+  }
+  needMaster();
+  if (!/^[0-9a-f]{24}$/i.test(merchantId)) throw new ApiError(400, 'Payme Merchant ID 24 ta belgidan iborat bo‘lishi kerak (raqamlar va a–f harflari).');
+  const old = await paymeAccount(restaurantId);
+  const secret = typed || (old?.merchantId === merchantId ? old.secret : '');
+  if (!/^\S{8,128}$/.test(secret)) throw new ApiError(400, 'Payme kalitini kiriting (kassa kaliti, bo‘sh joysiz).');
+  await store('payme', restaurantId, { merchantId, verified: !!old?.verified && old.merchantId === merchantId && old.secret === secret }, secret);
+  return paymeView(restaurantId);
 }
+/** A payment was completed with these keys: they work. */
+async function markVerified(kind: Kind, restaurantId: string) {
+  const r = await rowOf(kind, restaurantId);
+  if (r && !r.verified) await env.DB!.prepare('UPDATE app_settings SET value=? WHERE key=?').bind(JSON.stringify({ ...r, verified: true }), keyOf(kind, restaurantId)).run();
+}
+export const markClickVerified = (restaurantId: string) => markVerified('click', restaurantId);
+export const markPaymeVerified = (restaurantId: string) => markVerified('payme', restaurantId);

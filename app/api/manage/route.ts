@@ -23,7 +23,7 @@ import { callNow,runCallAi,phoneProvider } from '../../call-ai';
 import { restaurantAccess,stopListAccess,type Level } from '../../staff';
 import { vipUsers } from '../../growth';
 import { depositProviders } from '../../deposits';
-import { clickAccount } from '../../restaurant-pay';
+import { ownPay } from '../../restaurant-pay';
 import { smsConfigured,phoneOtpEnabled as bookingOtpRequired } from '../../sms';
 import { CITIES } from '../../cities';
 import { countedReview } from '../../review-rules';
@@ -66,7 +66,7 @@ if(b.action==='camera_key_revoke'){const restaurantId=text(b.restaurantId);await
 // Telegram: a one-time deep link binds the chat that presses Start to this restaurant.
 if(b.action==='telegram_link'){const r=await allowed(text(b.restaurantId),u);const bot=env.TELEGRAM_BOT_USERNAME?.trim().replace(/^@/,'');if(!telegramConfigured()||!bot)throw new ApiError(503,'Telegram bot hali sozlanmagan.');const code=Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('');await env.DB!.batch([env.DB!.prepare('DELETE FROM telegram_links WHERE restaurant_id=? OR expires_at<?').bind(r.id,Date.now()),env.DB!.prepare('INSERT INTO telegram_links (code,restaurant_id,created_by,expires_at) VALUES (?,?,?,?)').bind(code,r.id,u.userId,Date.now()+15*60000)]);return json({ok:true,url:'https://t.me/'+bot+'?start='+code,expiresIn:900})}
 if(b.action==='telegram_unlink'){const r=await allowed(text(b.restaurantId),u);await env.DB!.prepare('UPDATE restaurants SET telegram_chat_id=NULL WHERE id=?').bind(r.id).run();return json({ok:true})}
-if(b.action==='booking_settings'){const r=await allowed(text(b.restaurantId),u);const amount=integer(b.depositAmount,0,5000000);if(amount&&amount<1000)throw new ApiError(400,'Depozit kamida 1 000 so‘m.');if(amount&&!depositProviders(await clickAccount(r.id)).length)throw new ApiError(503,'Click yoki Payme hali ulanmagan.');await env.DB!.prepare('UPDATE restaurants SET deposit_amount=? WHERE id=?').bind(amount,r.id).run();return json({ok:true,depositAmount:amount})}
+if(b.action==='booking_settings'){const r=await allowed(text(b.restaurantId),u);const amount=integer(b.depositAmount,0,5000000);if(amount&&amount<1000)throw new ApiError(400,'Depozit kamida 1 000 so‘m.');if(amount&&!depositProviders(await ownPay(r.id)).length)throw new ApiError(503,'Click yoki Payme hali ulanmagan.');await env.DB!.prepare('UPDATE restaurants SET deposit_amount=? WHERE id=?').bind(amount,r.id).run();return json({ok:true,depositAmount:amount})}
 // Administrator: (re)register the webhook with its secret after deploying or rotating the token.
 // Admin diagnostics: is the bot set up and does Telegram reach our webhook (no secrets returned).
 if(b.action==='telegram_status'){if(u.role!=='admin')throw new ApiError(403,'Ruxsat yo‘q.');const info:any=telegramConfigured()?await telegram('getWebhookInfo',{}):null;return json({token:telegramConfigured(),username:env.TELEGRAM_BOT_USERNAME?.trim().replace(/^@/,'')||'',secret:!!env.TELEGRAM_WEBHOOK_SECRET?.trim(),reachable:!!info,webhook:info?.url?String(info.url).replace(/\?.*$/,''):'',pending:Number(info?.pending_update_count||0),lastError:info?.last_error_message?String(info.last_error_message).slice(0,200):'',lastErrorAt:info?.last_error_date?new Date(info.last_error_date*1000).toISOString():'',health:await healthStatus()})}

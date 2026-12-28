@@ -62,5 +62,23 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  assert.deepEqual({...db.prepare('SELECT status,deposit_status FROM bookings WHERE id=?').get(b1)},{status:'confirmed',deposit_status:'paid'});assert.equal((await p2p.p2pState(b1)).remaining,35200);
  assert.equal(await p2p.cardPaymentsOff('r'),true);const p2=await p2p.startP2P(mk(2),85200,50000,Date.now(),'r');assert.deepEqual([p2.payee,p2.card,p2.online.click],['online','',true]);
  assert.equal(await p2p.p2pEnabled('q'),true);assert.equal((await p2p.startP2P(mk(3),85200,50000,Date.now(),'q')).online.click,false,'other restaurants are untouched');
+
+ // Payme, the restaurant's own register: its address takes only its key and its payments; Click is not offered then.
+ const {paymeRpc}=load('app/payme-rpc.ts',{...cf,'./http':http,'./restaurant-pay':rpay,'./deposits':deposits});
+ const rpc=async(scope,key,method,params)=>(await paymeRpc(new Request('https://t/x',{method:'POST',headers:{Authorization:'Basic '+btoa('Paycom:'+key)},body:JSON.stringify({id:1,method,params})}),scope)).json();
+ const MID='5e730e8e0b852a417aa49ceb';await rpay.saveClickAccount('r',{});await rpay.savePaymeAccount('r',{merchantId:MID,secretKey:'rest-payme-key'});await rpay.savePaymeAccount('q',{merchantId:MID.replace(/b$/,'c'),secretKey:'other-payme-key'});
+ const b4=mk(4),p4=await p2p.startP2P(b4,85200,50000,Date.now(),'r');assert.deepEqual([p4.online.click,p4.online.payme,p4.payee],[false,true,'restaurant'],'open at once, the card beside it');
+ r=await pay({id:b4,amount:50000,provider:'payme'});assert.equal(r.status,200,JSON.stringify(r.body));const link=atob(r.body.url.slice('https://checkout.paycom.uz/'.length));assert.ok(link.startsWith('m='+MID+';ac.deposit_id=')&&link.includes(';a=5000000;'),link);
+ const d4=/deposit_id=([^;]+)/.exec(link)[1],acc={amount:5000000,account:{deposit_id:d4}};
+ assert.equal((await rpc('r','wrong-key','CheckPerformTransaction',acc)).error.code,-32504);assert.equal((await rpc('r','other-payme-key','CheckPerformTransaction',acc)).error.code,-32504);
+ assert.equal((await rpc('','rest-payme-key','CheckPerformTransaction',acc)).error.code,-32504,'not at the site address');assert.equal((await rpc('-','','CheckPerformTransaction',acc)).error.code,-32504);
+ assert.equal((await rpc('q','other-payme-key','CheckPerformTransaction',acc)).error.code,-31050,"another restaurant's register does not see it");
+ assert.equal((await rpc('r','rest-payme-key','CheckPerformTransaction',{...acc,amount:100})).error.code,-31001);assert.equal((await rpc('r','rest-payme-key','CheckPerformTransaction',acc)).result.allow,true);
+ assert.equal((await rpc('r','rest-payme-key','CreateTransaction',{id:'tx4',time:Date.now(),...acc})).result.state,1);
+ for(const m of ['PerformTransaction','CancelTransaction','CheckTransaction'])assert.equal((await rpc('q','other-payme-key',m,{id:'tx4',reason:5})).error.code,-31003,m);
+ assert.equal(await p2p.cardPaymentsOff('r'),false);assert.equal((await rpc('r','rest-payme-key','PerformTransaction',{id:'tx4'})).result.state,2);
+ assert.deepEqual({...db.prepare('SELECT status,deposit_status FROM bookings WHERE id=?').get(b4)},{status:'confirmed',deposit_status:'paid'});assert.equal((await p2p.p2pState(b4)).provider,'payme');assert.equal(await p2p.cardPaymentsOff('r'),true);
+ const span={from:Date.now()-60000,to:Date.now()+60000};assert.deepEqual((await rpc('r','rest-payme-key','GetStatement',span)).result.transactions.map(x=>x.id),['tx4']);assert.equal((await rpc('q','other-payme-key','GetStatement',span)).result.transactions.length,0);
+ env.PAYME_KEY='site-key';assert.equal((await rpc('','site-key','GetStatement',span)).result.transactions.length,0,'the site register lists only its own');
  console.log('PASS online pay: Tez orada without keys, opens with keys, sum limits, own booking, paid -> confirmed + remaining + admin message once');
 })().catch(e=>{console.error(e);process.exit(1)});

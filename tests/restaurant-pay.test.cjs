@@ -27,7 +27,17 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  await click({...K,secretKey:'Another1'});assert.equal((await pay.clickAccount('r1')).verified,false,'a new key must prove itself');
  assert.equal((await click({...K,serviceId:'4243',secretKey:''})).status,400,'another service needs its own secret');
  user={userId:'o2',role:'restaurant_owner'};assert.equal((await click(K)).status,403,'another owner');user={userId:'o1',role:'restaurant_owner'};
- await click({});assert.equal(await pay.clickAccount('r1'),null,'all empty: disconnected');cardOff=false;
+ await click({});assert.equal(await pay.clickAccount('r1'),null,'all empty: disconnected');
+ // Payme: the same rules for the restaurant's own cash register.
+ const payme=b=>save({kind:'payme',...b}),M={merchantId:'5e730e8e0b852a417aa49ceb',secretKey:'Payme%Key@123'};
+ for(const bad of [{merchantId:'123'},{merchantId:'zz730e8e0b852a417aa49ceb'},{secretKey:''},{secretKey:'a b c d e f g'}])assert.equal((await payme({...M,...bad})).status,400,JSON.stringify(bad));
+ ck=await payme(M);assert.equal(ck.status,200);assert.deepEqual((await ck.json()).payme,{merchantId:M.merchantId,connected:true,verified:false});
+ assert.ok(!db.prepare("SELECT value FROM app_settings WHERE key='paymekeys:r1'").get().value.includes(M.secretKey));
+ assert.ok(!(await (await route.GET(new Request('https://t/api/manage/payment?restaurantId=r1'))).text()).includes(M.secretKey));
+ await pay.markPaymeVerified('r1');await payme({...M,secretKey:''});assert.equal((await pay.paymeAccount('r1')).verified,true);assert.equal((await pay.paymeAccount('r1')).secret,M.secretKey);
+ assert.equal((await payme({merchantId:'5e730e8e0b852a417aa49cec',secretKey:''})).status,400,'another register needs its own key');
+ user={userId:'o2',role:'restaurant_owner'};assert.equal((await payme(M)).status,403,'another owner');user={userId:'o1',role:'restaurant_owner'};
+ await payme({});assert.equal(await pay.ownPay('r1'),null);cardOff=false;
  assert.equal((await save({clickPayUrl:'http://my.click.uz/x'})).status,400,'https only');
  assert.equal((await save({clickPayUrl:'https://evil.example/pay'})).status,400,'click.uz only');
  assert.equal((await save({cardNumber:'8600 1234'})).status,400,'16 digits');
