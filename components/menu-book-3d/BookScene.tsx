@@ -60,6 +60,12 @@ export interface BookSceneProps {
   assetsVersion: number;
   /** Bumps when photos arrive: re-checks the page keys (only pages whose photo arrived repaint). */
   imageTick?: number;
+  /** Fonts and the first photos are here: the first pages can be painted (once, not again when they arrive). */
+  assetsReady: boolean;
+  /** The spread the book opens on: its pages are painted before `onReady`. */
+  firstSpread: number;
+  /** The first pages are on the GPU, the shaders are compiled and a frame is drawn: opening will not stall. */
+  onReady?: () => void;
   folioOf: (page: number) => number | null;
   onSpreadChange: (spread: number) => void;
   /** `at` is the tap's screen point (for the cart flight animation). */
@@ -120,7 +126,7 @@ function pageKey(page: BookPage, quantities: Record<string, number>, flashed: Re
 
 export function BookScene(props: BookSceneProps) {
   const { sheets, spread, narrow, focus, reducedMotion } = props;
-  const { camera, gl, size, invalidate } = useThree();
+  const { camera, gl, scene, size, invalidate } = useThree();
   const book = useRef<Group>(null);
   const light = useRef<DirectionalLight>(null);
   const count = sheets.length;
@@ -180,7 +186,8 @@ export function BookScene(props: BookSceneProps) {
   }, [sheets]);
 
   const slots = useRef(new Map<number, PageSlot>());
-  const opened = useRef(false);
+  const prepared = useRef(false);
+  const readyAt = useRef(0);
   // Sharp text and photos: page canvases near the screen's real pixel size (crisper still when zoomed).
   const texWidth = narrow ? (COARSE ? 1024 : 1280) : 1600;
   const anisotropy = Math.min(narrow ? 4 : 8, gl.capabilities.getMaxAnisotropy());
@@ -210,6 +217,7 @@ export function BookScene(props: BookSceneProps) {
   /* ------------------------------------------------------ page textures */
 
   useEffect(() => {
+    if (!props.assetsReady) return;
     const { quantities, flashed, assetsVersion, restaurantName, labels, images, folioOf } = props;
     const wanted = new Set<number>();
     const lo = Math.max(0, spread - 1 - WINDOW.before);
@@ -219,6 +227,9 @@ export function BookScene(props: BookSceneProps) {
     wanted.add(0);
     wanted.add(count - 1);
     motionOf().list.forEach((m, i) => m.t !== m.to && wanted.add(i));
+    // Before the book opens: also the pages it opens on.
+    const first = !prepared.current;
+    if (first) for (const i of [props.firstSpread - 1, props.firstSpread]) if (i >= 0 && i < count) wanted.add(i);
 
     const paint = (page: BookPage, side: 'left' | 'right') => {
       const key = pageKey(page, quantities, flashed, assetsVersion, images) + texWidth;
@@ -248,14 +259,18 @@ export function BookScene(props: BookSceneProps) {
       slot.hotspots = drawPage(slot.canvas, page, { restaurantName, labels, quantities, flashed, images, side, cartMode: props.cartMode }, folioOf);
       slot.key = key;
       slot.texture.needsUpdate = true;
+      // Uploaded here, one page at a time, not all together inside a rendered frame.
+      gl.initTexture(slot.texture);
       return slot;
     };
 
-    // Pages in view (and sheets in motion) are painted now; the rest of the window is painted
-    // one face per idle moment, so a page turn never waits for canvases it does not show yet.
-    const now = new Set<number>([spread - 1, spread]);
-    motionOf().list.forEach((m, i) => m.t !== m.to && now.add(i));
+    // Only the page(s) in view are painted now. The other faces of the open sheets follow one per frame, the rest of
+    // the window one per idle moment when nothing moves — a turn never waits for pages it does not show yet.
+    // Before the first opening everything goes through the per-frame queue, under the host's loading screen.
+    const soon: (() => void)[] = [];
     const later: (() => void)[] = [];
+    const wantsLeft = !narrow || focus === 'left';
+    const wantsRight = !narrow || focus === 'right';
     meshes.forEach((m, i) => {
       if (wanted.has(i)) {
         const faces: [BookPage, 'left' | 'right', 'front' | 'back'][] = [
@@ -265,17 +280,22 @@ export function BookScene(props: BookSceneProps) {
         for (const [page, side, face] of faces) {
           const current = slots.current.get(page.index);
           const fresh = current?.key === pageKey(page, quantities, flashed, assetsVersion, images) + texWidth;
-          if (fresh || now.has(i) || !current) {
-            if (fresh || now.has(i)) m[face].map = paint(page, side).texture;
-            else {
-              // Not painted yet and not visible: keep the blank page until its turn comes.
-              m[face].map = blank;
-              later.push(() => {
-                m[face].map = paint(page, side).texture;
-                m[face].needsUpdate = true;
-              });
+          const inView = (i === spread && face === 'front' && wantsRight) || (i === spread - 1 && face === 'back' && wantsLeft);
+          const run = () => {
+            const map = paint(page, side).texture;
+            if (m[face].map !== map) {
+              m[face].map = map;
+              m[face].needsUpdate = true;
             }
-          } else later.push(() => (m[face].map = paint(page, side).texture));
+          };
+          if (fresh || (!first && inView)) {
+            run();
+            continue;
+          }
+          // Not painted yet: blank paper until its turn comes; an outdated page keeps its old picture.
+          if (!current) m[face].map = blank;
+          const near = first ? i === 0 || Math.abs(i + 0.5 - props.firstSpread) < 1 : i === spread || i === spread - 1;
+          (near ? soon : later).push(run);
         }
       } else {
         for (const page of [m.sheet.front, m.sheet.back]) {
@@ -287,27 +307,57 @@ export function BookScene(props: BookSceneProps) {
       }
     });
     invalidate();
+    let stopped = false;
+    let frame = 0;
+    let timer = 0;
     let idle = 0;
-    const idleCall: (cb: () => void) => number = (window as Window & { requestIdleCallback?: (cb: () => void, o?: object) => number }).requestIdleCallback
-      ? (cb) => (window as unknown as { requestIdleCallback: (cb: () => void, o?: object) => number }).requestIdleCallback(cb, { timeout: COARSE ? 1500 : 600 })
-      : (cb) => window.setTimeout(cb, COARSE ? 250 : 60);
-    const next = () => {
-      const job = later.shift();
-      if (!job) return;
+    const win = window as unknown as { requestIdleCallback?: (cb: () => void, o?: object) => number; cancelIdleCallback?: (id: number) => void };
+    const slow = () => {
+      if (stopped || !later.length) return;
+      // Never while a page is turning or the opening animation is still running.
+      const moving = motionOf().list.some((m) => m.t !== m.to || m.dragging);
+      if (moving || performance.now() - readyAt.current < 1600) {
+        timer = window.setTimeout(slow, 200);
+        return;
+      }
+      const job = () => {
+        if (stopped) return;
+        later.shift()?.();
+        invalidate();
+        timer = window.setTimeout(slow, COARSE ? 60 : 16);
+      };
+      if (win.requestIdleCallback) idle = win.requestIdleCallback(job, { timeout: 1500 });
+      else job();
+    };
+    const finish = async () => {
+      if (first) {
+        // Shaders are compiled in the background where the browser can; then one real frame.
+        await Promise.race([gl.compileAsync(scene, camera).catch(() => {}), new Promise((r) => setTimeout(r, 1500))]);
+        if (stopped) return;
+        invalidate();
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        if (stopped) return;
+        prepared.current = true;
+        readyAt.current = performance.now();
+        latest.current.onReady?.();
+      }
+      slow();
+    };
+    const quick = () => {
+      const job = soon.shift();
+      if (!job) return void finish();
       job();
       invalidate();
-      idle = idleCall(next);
+      frame = requestAnimationFrame(quick);
     };
-    // The first off-screen page waits for the opening animation (phones), then one page per idle moment.
-    let start = 0;
-    if (later.length) start = window.setTimeout(() => (idle = idleCall(next)), COARSE && !opened.current ? 1200 : 0);
-    opened.current = true;
+    frame = requestAnimationFrame(quick);
     return () => {
-      (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(idle);
-      clearTimeout(idle);
-      clearTimeout(start);
+      stopped = true;
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+      win.cancelIdleCallback?.(idle);
     };
-  }, [props.quantities, props.flashed, props.assetsVersion, props.imageTick, props.restaurantName, props.labels, spread, meshes, count, texWidth, motionOf]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [props.assetsReady, focus, narrow, props.quantities, props.flashed, props.assetsVersion, props.imageTick, props.restaurantName, props.labels, spread, meshes, count, texWidth, motionOf]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ------------------------------------------------------- turn motion */
 

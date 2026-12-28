@@ -21,33 +21,69 @@ type Ctx = CanvasRenderingContext2D;
 
 /* ------------------------------------------------------------------ images */
 
+type Photo = HTMLImageElement | ImageBitmap;
+/** Height photos are shrunk to: the largest page draws them at about 460 px. */
+const PHOTO_PX = 640;
+
 /** Loads dish photos once and notifies when one becomes drawable. */
 export class ImageCache {
-  private entries = new Map<string, HTMLImageElement | 'error' | 'loading'>();
+  private entries = new Map<string, Photo | 'error' | 'loading'>();
   private listeners = new Set<(url: string) => void>();
+  private pending = new Map<string, Promise<void>>();
 
-  get(url?: string | null): HTMLImageElement | null {
+  get(url?: string | null): Photo | null {
     if (!url) return null;
     const entry = this.entries.get(url);
-    if (entry instanceof HTMLImageElement) return entry;
-    if (entry) return null;
+    if (entry) return typeof entry === 'string' ? null : entry;
     this.entries.set(url, 'loading');
+    this.pending.set(url, this.load(url));
+    return null;
+  }
+
+  private async load(url: string) {
+    let photo: Photo | null = null;
+    try {
+      // Decoded and shrunk off the main thread, so drawing a page never waits for a full-size photo.
+      // (Photos of other sites go through an <img>: the page's security policy allows fetching only our own.)
+      if (new URL(url, location.href).origin !== location.origin) throw new Error('external');
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('photo');
+      photo = await createImageBitmap(await res.blob(), { resizeHeight: PHOTO_PX, resizeQuality: 'medium' });
+    } catch {
+      photo = await this.element(url);
+    }
+    this.entries.set(url, photo ?? 'error');
+    if (photo) this.listeners.forEach((fn) => fn(url));
+  }
+
+  /** Fallback (SVG photos, older browsers): a plain image element. */
+  private async element(url: string): Promise<Photo | null> {
     const img = new Image();
     // Cross-origin photos must allow CORS, otherwise WebGL refuses the tainted canvas.
     img.crossOrigin = 'anonymous';
     img.decoding = 'async';
-    img.onload = () => {
-      this.entries.set(url, img);
-      this.listeners.forEach((fn) => fn(url));
-    };
-    img.onerror = () => this.entries.set(url, 'error');
     img.src = url;
-    return null;
+    try {
+      await new Promise<void>((resolve, reject) => {
+        img.onload = () => resolve();
+        img.onerror = () => reject(new Error('photo'));
+      });
+      await img.decode?.().catch(() => {});
+      return img;
+    } catch {
+      return null;
+    }
   }
 
   /** True once this photo is decoded (a page with it is repainted only then, not on every other photo). */
   ready(url?: string | null): boolean {
-    return !!url && this.entries.get(url) instanceof HTMLImageElement;
+    const entry = url ? this.entries.get(url) : null;
+    return !!entry && typeof entry !== 'string';
+  }
+
+  /** Asks for these photos and resolves when each is drawable or failed. */
+  settle(urls: (string | null | undefined)[]): Promise<unknown> {
+    return Promise.all(urls.map((url) => (this.get(url), url ? this.pending.get(url) : null)));
   }
 
   subscribe(fn: (url: string) => void): () => void {
@@ -298,14 +334,16 @@ function drawToc(
   if (!page.content.entries.length) centered(ctx, state.labels.empty, top + 60, w, `italic 34px ${bookFont}`, palette.inkMuted);
 }
 
-function drawPhoto(ctx: Ctx, img: HTMLImageElement | null, x: number, y: number, size: number) {
+function drawPhoto(ctx: Ctx, img: Photo | null, x: number, y: number, size: number) {
   ctx.save();
   roundRect(ctx, x, y, size, size, 18);
   ctx.clip();
   if (img) {
-    const scale = Math.max(size / img.naturalWidth, size / img.naturalHeight);
-    const dw = img.naturalWidth * scale;
-    const dh = img.naturalHeight * scale;
+    const iw = 'naturalWidth' in img ? img.naturalWidth : img.width;
+    const ih = 'naturalHeight' in img ? img.naturalHeight : img.height;
+    const scale = Math.max(size / iw, size / ih);
+    const dw = iw * scale;
+    const dh = ih * scale;
     ctx.drawImage(img, x + (size - dw) / 2, y + (size - dh) / 2, dw, dh);
   } else {
     ctx.fillStyle = palette.paperShade;

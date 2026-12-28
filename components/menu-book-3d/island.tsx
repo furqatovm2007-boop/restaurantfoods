@@ -17,13 +17,19 @@ import { FullscreenMenu, type FullscreenMenuProps } from './FullscreenMenu';
 import { MenuBook3D, type MenuBook3DHandle, type MenuBook3DProps } from './MenuBook3D';
 import './menu-book-3d.css';
 
+// Asked once: every probe creates a whole graphics context, which is slow on phones; it is given back at once.
+let webgl: boolean | null = null;
 function webglAvailable() {
+  if (webgl !== null) return webgl;
   try {
     const canvas = document.createElement('canvas');
-    return !!(canvas.getContext('webgl2') || canvas.getContext('webgl'));
+    const context = (canvas.getContext('webgl2') || canvas.getContext('webgl')) as WebGLRenderingContext | null;
+    webgl = !!context;
+    context?.getExtension('WEBGL_lose_context')?.loseContext();
   } catch {
-    return false;
+    webgl = false;
   }
+  return webgl;
 }
 
 /** One React root per host element; released automatically when the SPA removes the host. */

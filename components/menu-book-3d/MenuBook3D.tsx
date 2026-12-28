@@ -28,6 +28,10 @@ export interface MenuBook3DProps {
   className?: string;
   /** Fill the parent height (full-screen overlay) instead of using a fixed responsive height. */
   fill?: boolean;
+  /** The dish the book will be opened on (its pages are prepared first); without it the contents. */
+  firstDishId?: string;
+  /** The book is drawn and opening it will not stall. */
+  onReady?: () => void;
 }
 
 /** Imperative controls for hosts such as the AI assistant. */
@@ -71,7 +75,7 @@ const isReadable = (page: BookPage | null) =>
 
 const ZOOMS = [1, 1.5, 2, 2.5, 3];
 
-export function MenuBook3D({ data, lang, labels: labelOverrides, onAddToCart, onCartChange, cartQuantity, soundSrc, initiallyOpen = false, className = '', fill = false, ref }: MenuBook3DProps) {
+export function MenuBook3D({ data, lang, labels: labelOverrides, onAddToCart, onCartChange, cartQuantity, soundSrc, initiallyOpen = false, className = '', fill = false, firstDishId, onReady, ref }: MenuBook3DProps) {
   const labels = useMemo(() => resolveLabels(lang, labelOverrides), [lang, labelOverrides]);
   const { pages, sheets, toc } = useMemo(() => buildBook(data), [data]);
   const dishes = useMemo(() => new Map(data.chapters.flatMap((c) => c.dishes.map((d) => [d.id, d] as const))), [data]);
@@ -87,6 +91,8 @@ export function MenuBook3D({ data, lang, labels: labelOverrides, onAddToCart, on
 
   const [spread, setSpread] = useState(initiallyOpen ? 1 : 0);
   const [focus, setFocus] = useState<'left' | 'right'>('right');
+  // The chapter picked last: with two chapters on the open spread its button is the lit one.
+  const [chosen, setChosen] = useState<string | null>(null);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const cartMode = !!onCartChange;
   // Cart mode shows what is in the cart; re-read after every change (the cart can also change elsewhere).
@@ -102,33 +108,56 @@ export function MenuBook3D({ data, lang, labels: labelOverrides, onAddToCart, on
   const open = spread > 0 && spread < last;
   const { left, right } = pagesAtSpread(spread, sheets);
 
-  // Repaint once the book font and dish photos are ready.
+  const [assetsReady, setAssetsReady] = useState(false);
+  const firstSpread = useMemo(() => {
+    const page = firstDishId ? pages.find((p) => p.content.kind === 'dishes' && p.content.dishes.some((d) => d.id === firstDishId)) : null;
+    return page ? spreadForPage(page.index) : 1;
+  }, [pages, firstDishId]);
+
+  // The book font and the photos of the first pages are awaited before anything is painted, but not for long:
+  // whatever comes later repaints its own pages.
   useEffect(() => {
     let alive = true;
     // Photos arrive in a burst: repaint once for the whole burst, not once per photo.
     let timer = 0;
-    const photo = () => {
+    let painted = false;
+    const unsubscribe = images.subscribe(() => {
+      if (!painted) return;
       clearTimeout(timer);
       timer = window.setTimeout(() => alive && setImageTick((v) => v + 1), 250);
+    });
+    const start = () => {
+      if (!alive || painted) return;
+      painted = true;
+      setAssetsReady(true);
+      // The other photos are asked for at once, so they arrive as one burst (not page by page while turning).
+      for (const c of data.chapters) for (const d of c.dishes) images.get(d.image);
     };
-    const unsubscribe = images.subscribe(photo);
-    // The font changes every page; photos only their own page.
-    document.fonts?.load("400 32px RFBook").then(() => document.fonts.load("italic 32px RFBook")).then(() => alive && setAssetsVersion((v) => v + 1), () => {});
-    // All photos are asked for at once, so they arrive as one burst (not page by page while turning).
-    for (const c of data.chapters) for (const d of c.dishes) images.get(d.image);
+    const near = [sheets[firstSpread - 1]?.back, sheets[firstSpread]?.front, sheets[firstSpread]?.back].flatMap((p) => (p?.content.kind === 'dishes' ? p.content.dishes.map((d) => d.image) : []));
+    const fonts = Promise.all([document.fonts?.load('400 32px RFBook'), document.fonts?.load('italic 32px RFBook')]).then(
+      () => alive && painted && setAssetsVersion((v) => v + 1),
+      () => {},
+    );
+    Promise.all([fonts, images.settle(near)]).then(start, start);
+    const limit = window.setTimeout(start, 1500);
     return () => {
       alive = false;
       clearTimeout(timer);
+      clearTimeout(limit);
       unsubscribe();
     };
-  }, [images, data]);
+  }, [images, data, sheets, firstSpread]);
 
   /** Moves to a spread and decides which half a phone should look at. */
   const turnTo = useCallback(
     (target: number, preferred?: 'left' | 'right') => {
       const next = Math.max(0, Math.min(last, target));
-      if (next === spread) return;
       const view = pagesAtSpread(next, sheets);
+      if (next === spread) {
+        // Already open here: a phone shows one page of the two, so look at the asked one.
+        if (preferred && isReadable(view[preferred])) setFocus(preferred);
+        return;
+      }
       setFocus(preferred && (preferred === 'left' ? isReadable(view.left) : isReadable(view.right)) ? preferred : isReadable(view.left) && next > spread ? 'left' : 'right');
       setSpread(next);
       sound.play();
@@ -136,7 +165,14 @@ export function MenuBook3D({ data, lang, labels: labelOverrides, onAddToCart, on
     [last, spread, sheets, sound],
   );
 
-  const goToPage = useCallback((page: number) => turnTo(spreadForPage(page), page % 2 === 0 ? 'right' : 'left'), [turnTo]);
+  const goToPage = useCallback(
+    (page: number) => {
+      const target = pages[page]?.content;
+      setChosen(target?.kind === 'dishes' ? target.chapter.key : null);
+      turnTo(spreadForPage(page), page % 2 === 0 ? 'right' : 'left');
+    },
+    [turnTo, pages],
+  );
 
   const next = useCallback(() => {
     if (narrow && open && focus === 'left' && isReadable(right)) return setFocus('right');
@@ -297,7 +333,15 @@ export function MenuBook3D({ data, lang, labels: labelOverrides, onAddToCart, on
   const folios = visible.map((p) => p.folio).filter((f): f is number => f !== null);
   const totalFolios = pages.filter((p) => p.folio !== null).length;
   const status = !open ? labels.hint : folios.length ? `${labels.page} ${folios.join('–')} ${labels.of} ${totalFolios}` : '';
-  const activeChapter = visible.flatMap((p) => (p.content.kind === 'dishes' ? [p.content.chapter.key] : []))[0];
+  const inView = visible.flatMap((p) => (p.content.kind === 'dishes' ? [p.content.chapter.key] : []));
+  const activeChapter = chosen && inView.includes(chosen) ? chosen : inView[0];
+  // The lit button stays in sight while the pages are turned.
+  const chips = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = chips.current;
+    const chip = nav?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (nav && chip) nav.scrollTo({ left: chip.offsetLeft - (nav.clientWidth - chip.offsetWidth) / 2, behavior: reducedMotion ? 'auto' : 'smooth' });
+  }, [activeChapter, spread, reducedMotion]);
   const visibleDishes = visible.flatMap((p) => (p.content.kind === 'dishes' ? p.content.dishes : []));
 
   const chip =
@@ -311,8 +355,8 @@ export function MenuBook3D({ data, lang, labels: labelOverrides, onAddToCart, on
       aria-roledescription="3D menu book"
       aria-label={`${data.restaurantName} — ${labels.menu}`}
     >
-      <nav className={`rf:flex rf:items-center rf:gap-2 rf:overflow-x-auto rf:px-4 rf:pt-4 rf:pb-1 rf:[scrollbar-width:none] ${fill ? 'rf:mr-32' : ''}`} aria-label={labels.contents}>
-        <button type="button" className={`${chip} ${spread === 1 ? 'rf:border-teal rf:bg-teal rf:text-night' : 'rf:border-line rf:bg-transparent rf:text-text/80 rf:hover:border-teal/60'}`} onClick={() => turnTo(1, 'right')}>
+      <nav ref={chips} className={`rf:relative rf:flex rf:items-center rf:gap-2 rf:overflow-x-auto rf:px-4 rf:pt-4 rf:pb-1 rf:[scrollbar-width:none] ${fill ? 'rf:mr-32' : ''}`} aria-label={labels.contents}>
+        <button type="button" aria-pressed={spread === 1} className={`${chip} ${spread === 1 ? 'rf:border-teal rf:bg-teal rf:text-night' : 'rf:border-line rf:bg-transparent rf:text-text/80 rf:hover:border-teal/60'}`} onClick={() => turnTo(1, 'right')}>
           {labels.contents}
         </button>
         {toc.map((entry) => (
@@ -358,6 +402,10 @@ export function MenuBook3D({ data, lang, labels: labelOverrides, onAddToCart, on
             camera={{ fov: 32, position: [0, 0, 4], near: 0.1, far: 20 }}
             gl={{ antialias: !touch, alpha: true, powerPreference: 'high-performance' }}
             aria-hidden="true"
+            // Reading a shader's log back makes the browser finish compiling it on the spot.
+            onCreated={({ gl }) => {
+              gl.debug.checkShaderErrors = false;
+            }}
           >
             <BookScene
               sheets={sheets}
@@ -375,6 +423,9 @@ export function MenuBook3D({ data, lang, labels: labelOverrides, onAddToCart, on
               assetsVersion={assetsVersion}
               imageTick={imageTick}
               folioOf={folioOf}
+              assetsReady={assetsReady}
+              firstSpread={firstSpread}
+              onReady={onReady}
               onSpreadChange={(s) => turnTo(s, s < spread ? 'right' : undefined)}
               onAction={onAction}
               onHotspot={markHotspot}
@@ -406,9 +457,8 @@ export function MenuBook3D({ data, lang, labels: labelOverrides, onAddToCart, on
             <span className="rf:sr-only">{sound.enabled ? labels.soundOn : labels.soundOff}</span>
           </button>
           {spread !== 0 && (
-            <button type="button" className={control} onClick={close} aria-label={labels.close}>
-              <span className="rf:hidden rf:sm:inline">{labels.close}</span>
-              <span className="rf:sm:hidden" aria-hidden="true"></span>
+            <button type="button" className={`${control} rf:max-sm:hidden`} onClick={close}>
+              {labels.close}
             </button>
           )}
         </div>

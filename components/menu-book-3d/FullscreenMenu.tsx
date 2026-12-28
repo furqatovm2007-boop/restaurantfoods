@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ROTATE_TEXT, useLandscapePhone } from '../shared/device';
 import { MenuBook3D, type MenuBook3DHandle, type MenuBook3DProps } from './MenuBook3D';
 
-export interface FullscreenMenuProps extends Omit<MenuBook3DProps, 'fill' | 'ref' | 'initiallyOpen'> {
+export interface FullscreenMenuProps extends Omit<MenuBook3DProps, 'fill' | 'ref' | 'initiallyOpen' | 'firstDishId' | 'onReady'> {
   onClose: () => void;
   /** Turn to this dish once the book is open. */
   revealDishId?: string;
@@ -18,6 +18,8 @@ declare global {
 }
 
 const ENTER_MS = 320;
+/** The book opens even if a phone never reports it is ready. */
+const READY_LIMIT_MS = 6000;
 
 type LockableOrientation = ScreenOrientation & { lock?: (o: 'portrait') => Promise<void> };
 
@@ -28,6 +30,9 @@ type LockableOrientation = ScreenOrientation & { lock?: (o: 'portrait') => Promi
  */
 export function FullscreenMenu({ onClose, revealDishId, origin, lang, ...book }: FullscreenMenuProps) {
   const [shown, setShown] = useState(false);
+  // Under this overlay's loading screen the book loads its photos, paints its first pages and compiles its shaders.
+  const [ready, setReady] = useState(false);
+  const onReady = useCallback(() => setReady(true), []);
   // Cart mode: a cart badge in the corner is where dishes fly to (and back from); it opens the cart.
   const cartCount = () => book.data.chapters.reduce((n, c) => n + c.dishes.reduce((m, d) => m + (book.cartQuantity?.(d.id) ?? 0), 0), 0);
   const [inCart, setInCart] = useState(cartCount);
@@ -61,7 +66,7 @@ export function FullscreenMenu({ onClose, revealDishId, origin, lang, ...book }:
   useEffect(() => {
     const frame = requestAnimationFrame(() => setShown(true));
     if (genie && dialog.current) window.RFMotion!.open(dialog.current, origin);
-    const opener = window.setTimeout(() => (revealDishId ? handle.current?.reveal(revealDishId) : handle.current?.open()), ENTER_MS + 150);
+    const limit = window.setTimeout(onReady, READY_LIMIT_MS);
     const previousOverflow = document.documentElement.style.overflow;
     document.documentElement.style.overflow = 'hidden';
     // The page underneath is covered: pause its CSS animations so phones spend every frame on the book.
@@ -80,15 +85,23 @@ export function FullscreenMenu({ onClose, revealDishId, origin, lang, ...book }:
     window.addEventListener('keydown', onKey);
     return () => {
       cancelAnimationFrame(frame);
-      clearTimeout(opener);
+      clearTimeout(limit);
       document.documentElement.style.overflow = previousOverflow;
       document.documentElement.classList.remove('rf-3d-open');
       window.removeEventListener('keydown', onKey);
       previousFocus?.focus?.();
     };
-  }, [close, revealDishId, genie, origin]);
+  }, [close, genie, origin, onReady]);
+
+  // The loading screen fades off the closed cover, then the book opens by itself.
+  useEffect(() => {
+    if (!ready) return;
+    const opener = window.setTimeout(() => (revealDishId ? handle.current?.reveal(revealDishId) : handle.current?.open()), 260);
+    return () => clearTimeout(opener);
+  }, [ready, revealDishId]);
 
   const rotate = ROTATE_TEXT[lang === 'ru' || lang === 'en' ? lang : 'uz'];
+  const waitLabel = { uz: '3D menyu tayyorlanmoqda…', ru: 'Готовим 3D-меню…', en: 'Preparing the 3D menu…' }[lang === 'ru' || lang === 'en' ? lang : 'uz'];
   const closeLabel = { uz: 'Yopish', ru: 'Закрыть', en: 'Close' }[lang === 'ru' || lang === 'en' ? lang : 'uz'];
   const cartLabel = { uz: 'Savat', ru: 'Корзина', en: 'Cart' }[lang === 'ru' || lang === 'en' ? lang : 'uz'];
 
@@ -102,6 +115,14 @@ export function FullscreenMenu({ onClose, revealDishId, origin, lang, ...book }:
       className={`rf:fixed rf:inset-0 rf:z-[2147483000] rf:flex rf:flex-col rf:bg-night rf:outline-none rf:transition-opacity rf:duration-300 rf:ease-out ${shown || genie ? 'rf:opacity-100' : 'rf:opacity-0'}`}
       style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
+      <div
+        role="status"
+        aria-hidden={ready}
+        className={`rf:absolute rf:inset-0 rf:z-[25] rf:grid rf:place-content-center rf:justify-items-center rf:gap-4 rf:bg-night rf:text-text rf:transition-opacity rf:duration-250 ${ready ? 'rf:pointer-events-none rf:opacity-0' : 'rf:opacity-100'}`}
+      >
+        <span className={`rf:size-[46px] rf:rounded-full rf:border-4 rf:border-teal/25 rf:border-t-teal rf:will-change-transform ${ready ? '' : 'rf:animate-spin'}`} aria-hidden="true" />
+        <b>{waitLabel}</b>
+      </div>
       <button
         type="button"
         onClick={close}
@@ -131,7 +152,7 @@ export function FullscreenMenu({ onClose, revealDishId, origin, lang, ...book }:
         </a>
       )}
       <div className={`rf:min-h-0 rf:flex-1 rf:transition rf:duration-300 rf:ease-out ${shown || genie ? 'rf:translate-y-0 rf:scale-100' : 'rf:translate-y-6 rf:scale-[0.97]'}`}>
-        <MenuBook3D {...book} onCartChange={onCartChange} lang={lang} ref={handle} fill />
+        <MenuBook3D {...book} onCartChange={onCartChange} lang={lang} ref={handle} fill firstDishId={revealDishId} onReady={onReady} />
       </div>
       {sideways && (
         <div className="rf:absolute rf:inset-0 rf:z-20 rf:grid rf:place-items-center rf:bg-night rf:p-6 rf:text-center" role="alert">
