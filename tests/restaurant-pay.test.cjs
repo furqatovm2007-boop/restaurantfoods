@@ -5,14 +5,29 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
 (async()=>{
  const db=new DatabaseSync(':memory:');for(const f of fs.readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())db.exec(fs.readFileSync('drizzle/'+f,'utf8'));
  const DB={prepare(sql){let args=[];return{bind(...v){args=v;return this},first:async()=>db.prepare(sql).get(...args)||null,all:async()=>({results:db.prepare(sql).all(...args)}),run:async()=>({meta:{changes:Number(db.prepare(sql).run(...args).changes)}})}}};
- const env={DB},cw={'cloudflare:workers':{env}};let user=null;
+ const env={DB},cw={'cloudflare:workers':{env}};let user=null,cardOff=false;
  const http=load('app/http.ts',cw),pay=load('app/restaurant-pay.ts',{...cw,'./http':http});
- const route=load('app/api/manage/payment/route.ts',{...cw,'../../../access':{identity:async()=>user},'../../../http':http,'../../../staff':load('app/staff.ts',{...cw,'./http':http}),'../../../restaurant-pay':pay});
+ const route=load('app/api/manage/payment/route.ts',{...cw,'../../../access':{identity:async()=>user},'../../../http':http,'../../../staff':load('app/staff.ts',{...cw,'./http':http}),'../../../restaurant-pay':pay,'../../../p2p':{cardPaymentsOff:async()=>cardOff}});
  db.exec("INSERT INTO accounts(id,email,name,created_at,role) VALUES ('o1','o@x','O','now','restaurant_owner'),('o2','p@x','P','now','restaurant_owner')");
  db.exec("INSERT INTO restaurants(id,name,owner_id,status,tables,floors) VALUES ('r1','Amanda','o1','active',3,1)");
  const save=b=>route.POST(request('/api/manage/payment',{restaurantId:'r1',...b}));
  user={userId:'o2',role:'restaurant_owner'};assert.equal((await save({clickPayUrl:'https://my.click.uz/services/pay?service_id=1&merchant_id=2'})).status,403,'another owner');
  user={userId:'o1',role:'restaurant_owner'};
+ // Click / Payme connected: the owner cannot type a card, the form is told so.
+ cardOff=true;assert.equal((await save({cardNumber:'8600123456789012',cardHolder:'A'})).status,409);assert.equal((await (await route.GET(new Request('https://t/api/manage/payment?restaurantId=r1'))).json()).cardOff,true);
+ // The restaurant's own Click keys (saved even while the card is hidden): encrypted, the secret never sent back.
+ const click=b=>save({kind:'click',...b}),K={serviceId:'4242',merchantId:'777',merchantUserId:'55',secretKey:'S3cretKeyX'};
+ assert.equal((await click(K)).status,503,'no master secret: nothing is stored in the open');env.RF_PROXY_SECRET='proxy-secret';
+ for(const bad of [{serviceId:'42a'},{merchantId:''},{merchantUserId:'x'},{secretKey:''},{secretKey:'a b c d'}])assert.equal((await click({...K,...bad})).status,400,JSON.stringify(bad));
+ let ck=await click(K);assert.equal(ck.status,200);assert.deepEqual((await ck.json()).click,{serviceId:'4242',merchantId:'777',userId:'55',connected:true,verified:false});
+ assert.ok(!db.prepare("SELECT value FROM app_settings WHERE key='clickkeys:r1'").get().value.includes('S3cretKeyX'));
+ assert.ok(!(await (await route.GET(new Request('https://t/api/manage/payment?restaurantId=r1'))).text()).includes('S3cretKeyX'));
+ assert.equal((await pay.clickAccount('r1')).secret,'S3cretKeyX');await pay.markClickVerified('r1');
+ await click({...K,secretKey:''});assert.deepEqual([(await pay.clickAccount('r1')).secret,(await pay.clickAccount('r1')).verified],['S3cretKeyX',true],'an empty secret keeps the saved one');
+ await click({...K,secretKey:'Another1'});assert.equal((await pay.clickAccount('r1')).verified,false,'a new key must prove itself');
+ assert.equal((await click({...K,serviceId:'4243',secretKey:''})).status,400,'another service needs its own secret');
+ user={userId:'o2',role:'restaurant_owner'};assert.equal((await click(K)).status,403,'another owner');user={userId:'o1',role:'restaurant_owner'};
+ await click({});assert.equal(await pay.clickAccount('r1'),null,'all empty: disconnected');cardOff=false;
  assert.equal((await save({clickPayUrl:'http://my.click.uz/x'})).status,400,'https only');
  assert.equal((await save({clickPayUrl:'https://evil.example/pay'})).status,400,'click.uz only');
  assert.equal((await save({cardNumber:'8600 1234'})).status,400,'16 digits');
@@ -40,7 +55,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{DatabaseSync}=
  db.exec("INSERT INTO bookings(id,restaurant_id,user_id,date,slot,table_number,guests,phone,status,created_at) VALUES ('0b1b1b1b-0000-4000-8000-000000000001','r1','u','2031-01-01','19:00',2,2,'+998901112233','pending','now')");const bid='0b1b1b1b-0000-4000-8000-000000000001';
  const setB=(d,stt='pending')=>db.prepare('UPDATE bookings SET deposit_status=?,status=? WHERE id=?').run(d,stt,bid);
  setB('p2p_wait');assert.equal((await st(bid)).state,'wait');setB('p2p_review');assert.equal((await st(bid)).state,'review');
- setB('p2p_paid','confirmed');const paid=await st(bid);assert.equal(paid.state,'paid');assert.deepEqual(Object.keys(paid),['state'],'nothing personal');
+ setB('p2p_paid','confirmed');const paid=await st(bid);assert.equal(paid.state,'paid');assert.deepEqual(Object.keys(paid),['state','online'],'nothing personal');
  setB('cancelled','cancelled');assert.equal((await st(bid)).state,'cancelled');
  assert.equal((await p2pRoute.GET(new Request('https://test/api/bookings/p2p?status=1&id=nope'))).status,400);
  assert.equal((await p2pRoute.GET(new Request('https://test/api/bookings/p2p?id='+bid))).status,401,'details still need the session');

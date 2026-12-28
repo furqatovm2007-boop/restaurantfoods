@@ -8423,5 +8423,135 @@
     "uz": "Kod noto‘g‘ri. Bron kodini (RF-261228-1E9A9B) yoki QR ostidagi 16 belgili kodni kiriting.",
     "ru": "Неверный код. Введите код брони (RF-261228-1E9A9B) или 16 символов под QR-кодом.",
     "en": "Wrong code. Enter the booking code (RF-261228-1E9A9B) or the 16 characters under the QR code."
+  },
+  "To‘lovlar Click / Payme orqali avtomatik qabul qilinadi, karta kiritish shart emas.": {
+    "uz": "To‘lovlar Click / Payme orqali avtomatik qabul qilinadi, karta kiritish shart emas.",
+    "ru": "Оплата принимается автоматически через Click / Payme, указывать карту не нужно.",
+    "en": "Payments are taken automatically through Click / Payme, no card is needed."
+  },
+  "Bu bron uchun to‘lov faqat Click yoki Payme orqali qilinadi, chek yuklash shart emas.": {
+    "uz": "Bu bron uchun to‘lov faqat Click yoki Payme orqali qilinadi, chek yuklash shart emas.",
+    "ru": "Эта бронь оплачивается только через Click или Payme, чек загружать не нужно.",
+    "en": "This booking is paid only with Click or Payme, no receipt is needed."
+  },
+  "Oldindan to‘lov": {
+    "uz": "Oldindan to‘lov",
+    "ru": "Предоплата",
+    "en": "Prepayment"
+  },
+  "Click Business: avtomatik to‘lov": {
+    "uz": "Click Business: avtomatik to‘lov",
+    "ru": "Click Business: автоматическая оплата",
+    "en": "Click Business: automatic payment"
+  },
+  "Kalitlarni kiritsangiz, mijozlar darhol Click orqali to‘lay oladi. Pul to‘g‘ridan-to‘g‘ri restoran hisobiga tushadi va bron o‘zi tasdiqlanadi.": {
+    "uz": "Kalitlarni kiritsangiz, mijozlar darhol Click orqali to‘lay oladi. Pul to‘g‘ridan-to‘g‘ri restoran hisobiga tushadi va bron o‘zi tasdiqlanadi.",
+    "ru": "Введите ключи, и гости сразу смогут платить через Click. Деньги поступают прямо на счёт ресторана, а бронь подтверждается сама.",
+    "en": "Enter the keys and guests can pay with Click right away. The money goes straight to the restaurant’s account and the booking is confirmed by itself."
+  },
+  "Click ishlayapti: to‘lovlar avtomatik tasdiqlanadi, karta kerak emas.": {
+    "uz": "Click ishlayapti: to‘lovlar avtomatik tasdiqlanadi, karta kerak emas.",
+    "ru": "Click работает: оплата подтверждается автоматически, карта не нужна.",
+    "en": "Click works: payments are confirmed automatically, no card is needed."
+  },
+  "Click ochildi: mijozlar hozirdan to‘lay oladi. Birinchi to‘lov o‘tgach, karta mijozlarga ko‘rinmay qoladi.": {
+    "uz": "Click ochildi: mijozlar hozirdan to‘lay oladi. Birinchi to‘lov o‘tgach, karta mijozlarga ko‘rinmay qoladi.",
+    "ru": "Click открыт: гости уже могут платить. После первой оплаты карта перестанет показываться гостям.",
+    "en": "Click is open: guests can pay now. After the first payment the card is no longer shown to guests."
+  },
+  "Click hali ulanmagan.": {
+    "uz": "Click hali ulanmagan.",
+    "ru": "Click ещё не подключён.",
+    "en": "Click is not connected yet."
+  },
+  "Click Business bilan shartnoma tuzing. Click sizga Service ID, Merchant ID va Secret key beradi.": {
+    "uz": "Click Business bilan shartnoma tuzing. Click sizga Service ID, Merchant ID va Secret key beradi.",
+    "ru": "Заключите договор с Click Business. Click выдаст вам Service ID, Merchant ID и Secret key.",
+    "en": "Sign a contract with Click Business. Click gives you a Service ID, a Merchant ID and a Secret key."
+  },
+  "Shu ma’lumotlarni quyiga yozing va saqlang.": {
+    "uz": "Shu ma’lumotlarni quyiga yozing va saqlang.",
+    "ru": "Введите эти данные ниже и сохраните.",
+    "en": "Enter them below and save."
+  },
+  "Click kabinetidagi Prepare URL va Complete URL maydonlarining ikkalasiga ham shu manzilni yozing:": {
+    "uz": "Click kabinetidagi Prepare URL va Complete URL maydonlarining ikkalasiga ham shu manzilni yozing:",
+    "ru": "В кабинете Click укажите этот адрес в обоих полях, Prepare URL и Complete URL:",
+    "en": "In your Click account put this address in both fields, Prepare URL and Complete URL:"
+  },
+  "Nusxalandi ✓": {
+    "uz": "Nusxalandi ✓",
+    "ru": "Скопировано ✓",
+    "en": "Copied ✓"
+  },
+  "ixtiyoriy": {
+    "uz": "ixtiyoriy",
+    "ru": "необязательно",
+    "en": "optional"
+  },
+  "Saqlangan. O‘zgartirish uchun yangisini yozing": {
+    "uz": "Saqlangan. O‘zgartirish uchun yangisini yozing",
+    "ru": "Сохранён. Чтобы изменить, введите новый",
+    "en": "Saved. Type a new one to change it"
+  },
+  "Click’ni ulash": {
+    "uz": "Click’ni ulash",
+    "ru": "Подключить Click",
+    "en": "Connect Click"
+  },
+  "Click’ni uzish": {
+    "uz": "Click’ni uzish",
+    "ru": "Отключить Click",
+    "en": "Disconnect Click"
+  },
+  "Click uzilsinmi? Mijozlar Click orqali to‘lay olmay qoladi.": {
+    "uz": "Click uzilsinmi? Mijozlar Click orqali to‘lay olmay qoladi.",
+    "ru": "Отключить Click? Гости не смогут платить через Click.",
+    "en": "Disconnect Click? Guests will not be able to pay with Click."
+  },
+  "Click Business bo‘lmasa: karta": {
+    "uz": "Click Business bo‘lmasa: karta",
+    "ru": "Если нет Click Business: карта",
+    "en": "Without Click Business: a card"
+  },
+  "Mijoz pulni shu kartaga o‘tkazadi va chekni yuklaydi. To‘lovni o‘zingiz tekshirib tasdiqlaysiz. Bo‘sh qoldirilsa, markaziy karta ko‘rsatiladi.": {
+    "uz": "Mijoz pulni shu kartaga o‘tkazadi va chekni yuklaydi. To‘lovni o‘zingiz tekshirib tasdiqlaysiz. Bo‘sh qoldirilsa, markaziy karta ko‘rsatiladi.",
+    "ru": "Гость переводит деньги на эту карту и загружает чек. Оплату вы проверяете и подтверждаете сами. Если оставить пустым, показывается центральная карта.",
+    "en": "The guest transfers the money to this card and uploads the receipt. You check and approve the payment yourself. Left empty, the central card is shown."
+  },
+  "KARTA RAQAMI": {
+    "uz": "KARTA RAQAMI",
+    "ru": "НОМЕР КАРТЫ",
+    "en": "CARD NUMBER"
+  },
+  "CLICK HAVOLASI (ixtiyoriy, chek qo‘lda tekshiriladi)": {
+    "uz": "CLICK HAVOLASI (ixtiyoriy, chek qo‘lda tekshiriladi)",
+    "ru": "ССЫЛКА CLICK (необязательно, чек проверяется вручную)",
+    "en": "CLICK LINK (optional, the receipt is checked by hand)"
+  },
+  "Click kalitini saqlab bo‘lmadi. Administratorga murojaat qiling.": {
+    "uz": "Click kalitini saqlab bo‘lmadi. Administratorga murojaat qiling.",
+    "ru": "Не удалось сохранить ключ Click. Обратитесь к администратору.",
+    "en": "The Click key could not be saved. Contact the administrator."
+  },
+  "Service ID faqat raqamlardan iborat bo‘lishi kerak.": {
+    "uz": "Service ID faqat raqamlardan iborat bo‘lishi kerak.",
+    "ru": "Service ID должен состоять только из цифр.",
+    "en": "The Service ID must contain digits only."
+  },
+  "Merchant ID faqat raqamlardan iborat bo‘lishi kerak.": {
+    "uz": "Merchant ID faqat raqamlardan iborat bo‘lishi kerak.",
+    "ru": "Merchant ID должен состоять только из цифр.",
+    "en": "The Merchant ID must contain digits only."
+  },
+  "Merchant User ID faqat raqamlardan iborat bo‘lishi kerak.": {
+    "uz": "Merchant User ID faqat raqamlardan iborat bo‘lishi kerak.",
+    "ru": "Merchant User ID должен состоять только из цифр.",
+    "en": "The Merchant User ID must contain digits only."
+  },
+  "Secret key’ni kiriting (Click bergan maxfiy kalit, bo‘sh joysiz).": {
+    "uz": "Secret key’ni kiriting (Click bergan maxfiy kalit, bo‘sh joysiz).",
+    "ru": "Введите Secret key (секретный ключ от Click, без пробелов).",
+    "en": "Enter the Secret key (from Click, without spaces)."
   }
 }

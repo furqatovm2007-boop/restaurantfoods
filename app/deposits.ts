@@ -30,20 +30,22 @@ export const bookingDeposit = (preorderTotal: number, base = 0) => Math.max(minA
 export type Provider = 'click' | 'payme';
 export const ONLINE_PAYMENT_MISSING = 'Bron uchun onlayn zaklad (Payme / Click) shart. Onlayn to‘lov hali ulanmagan — bron vaqtincha qabul qilinmaydi.';
 
-export function depositProviders(): Provider[] {
+type OwnClick = { serviceId: string; merchantId: string } | null;
+/** `own`: the restaurant's own Click account (app/restaurant-pay.ts clickAccount) — used instead of the site's. */
+export function depositProviders(own: OwnClick = null): Provider[] {
   const list: Provider[] = [];
-  if (env.CLICK_SERVICE_ID?.trim() && env.CLICK_MERCHANT_ID?.trim() && env.CLICK_SECRET_KEY?.trim()) list.push('click');
+  if (own || (env.CLICK_SERVICE_ID?.trim() && env.CLICK_MERCHANT_ID?.trim() && env.CLICK_SECRET_KEY?.trim())) list.push('click');
   if (env.PAYME_MERCHANT_ID?.trim() && env.PAYME_KEY?.trim()) list.push('payme');
   return list;
 }
 
-export function paymentLinks(depositId: string, amount: number, returnUrl: string) {
+export function paymentLinks(depositId: string, amount: number, returnUrl: string, own: OwnClick = null) {
   const links: Partial<Record<Provider, string>> = {};
-  const providers = depositProviders();
+  const providers = depositProviders(own);
   if (providers.includes('click'))
     links.click =
       'https://my.click.uz/services/pay?' +
-      new URLSearchParams({ service_id: env.CLICK_SERVICE_ID!.trim(), merchant_id: env.CLICK_MERCHANT_ID!.trim(), amount: String(amount), transaction_param: depositId, return_url: returnUrl });
+      new URLSearchParams({ service_id: own?.serviceId || env.CLICK_SERVICE_ID!.trim(), merchant_id: own?.merchantId || env.CLICK_MERCHANT_ID!.trim(), amount: String(amount), transaction_param: depositId, return_url: returnUrl });
   if (providers.includes('payme')) links.payme = 'https://checkout.paycom.uz/' + btoa(`m=${env.PAYME_MERCHANT_ID!.trim()};ac.deposit_id=${depositId};a=${amount * 100};c=${returnUrl}`);
   return links;
 }

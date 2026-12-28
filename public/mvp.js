@@ -249,6 +249,8 @@
       payMinErr: (m) => `Minimal oldindan to‘lov summasi — ${m} so‘m`,
       payMaxErr: (m) => `Maksimal summa — ${m} so‘m (jami hisob)`,
       payTitle: 'Oldindan to‘lov (Card Transfer)',
+      onlineAuto: 'Click orqali to‘lasangiz, bron o‘zi tasdiqlanadi, chek yuborish shart emas.',
+      payWhyOnline: 'Restoran oldindan to‘lovni so‘raydi (yoki taomlar oldindan buyurtma qilingan). Click yoki Payme orqali to‘lang — to‘lov o‘tishi bilan bron o‘zi tasdiqlanadi, chek yuborish shart emas.',
       payWhy: 'Restoran oldindan to‘lovni so‘raydi (yoki taomlar oldindan buyurtma qilingan). Pulni quyidagi kartaga o‘tkazing va chek rasmini yuklang — tekshirilgach stolingiz tasdiqlanadi.',
       payAmount: 'O‘tkaziladigan summa',
       payCard: 'Karta raqami',
@@ -257,9 +259,10 @@
       clickPay: 'Click orqali to‘lash',
       retPaid: 'To‘lov qabul qilindi! Joyingiz muvaffaqiyatli band qilindi.',
       retWait: 'To‘lov tekshirilmoqda — chek tasdiqlanishi bilan joyingiz band qilinadi',
+      retOnline: 'To‘lov tekshirilmoqda, bir necha soniya kuting. To‘lamagan bo‘lsangiz, to‘lovni yakunlang.',
       retUpload: 'Click chekini yuklash',
       retSent: 'Chek yuborilgan, tekshiruv natijasi shu yerda va Telegram’da chiqadi.',
-      retOtherBrowser: 'Chekni yuklash uchun bron qilgan brauzeringizda “Bronlarim” sahifasini oching.',
+      retOtherBrowser: 'To‘lovni yakunlash uchun bron qilgan brauzeringizda “Bronlarim” sahifasini oching.',
       retCancelled: 'Bu bron bekor qilingan yoki to‘lov vaqti tugagan.',
       clickHint: 'Click ilovasi restoran nomi va summa bilan ochiladi. To‘lagach, chek skrinshotini pastga yuklang.',
       payCardOr: 'Yoki karta raqamiga o‘tkazing',
@@ -273,7 +276,7 @@
       payTgHint: 'Natijani Telegram’da olish uchun:',
       openReceipt: 'Chek va QR-kodni ko‘rish',
       openPass: 'QR-kodni ochish',
-      payUpload: 'Chekni yuklash',
+      payUpload: 'To‘lovni yakunlash',
       payChoose: 'Qancha to‘laysiz?',
       payFull: 'To‘liq summa (100%)',
       payAdvance: 'Avans (depozit)',
@@ -568,6 +571,8 @@
       payMinErr: (m) => `Минимальная предоплата — ${m} сум`,
       payMaxErr: (m) => `Максимум — ${m} сум (весь счёт)`,
       payTitle: 'Предоплата (перевод на карту)',
+      onlineAuto: 'При оплате через Click бронь подтвердится сама, чек отправлять не нужно.',
+      payWhyOnline: 'Ресторан просит предоплату (или блюда заказаны заранее). Оплатите через Click или Payme — бронь подтвердится сама сразу после оплаты, чек отправлять не нужно.',
       payWhy: 'Ресторан просит предоплату (или заказаны блюда заранее). Переведите сумму на карту ниже и загрузите снимок чека — после проверки столик будет подтверждён.',
       payAmount: 'Сумма перевода',
       payCard: 'Номер карты',
@@ -576,6 +581,7 @@
       clickPay: 'Оплатить через Click',
       retPaid: 'Оплата получена! Ваш стол забронирован.',
       retWait: 'Оплата проверяется — стол будет закреплён, как только чек подтвердят',
+      retOnline: 'Проверяем оплату, подождите несколько секунд. Если вы ещё не оплатили, завершите оплату.',
       retUpload: 'Загрузить чек Click',
       retSent: 'Чек отправлен, результат появится здесь и в Telegram.',
       retOtherBrowser: 'Чтобы загрузить чек, откройте «Мои брони» в браузере, где делали бронь.',
@@ -592,7 +598,7 @@
       payTgHint: 'Чтобы получить ответ в Telegram:',
       openReceipt: 'Чек и QR-код',
       openPass: 'Открыть QR-код',
-      payUpload: 'Загрузить чек',
+      payUpload: 'Завершить оплату',
       payChoose: 'Сколько оплатите сейчас?',
       payFull: 'Полная сумма (100%)',
       payAdvance: 'Аванс (депозит)',
@@ -887,6 +893,8 @@
       payMinErr: (m) => `Minimum prepayment — ${m} UZS`,
       payMaxErr: (m) => `Maximum — ${m} UZS (the whole bill)`,
       payTitle: 'Prepayment (card transfer)',
+      onlineAuto: 'If you pay with Click, the booking is confirmed by itself, no receipt needed.',
+      payWhyOnline: 'The restaurant asks for a prepayment (or dishes are pre-ordered). Pay with Click or Payme — the booking is confirmed by itself once the payment goes through, no receipt needed.',
       payWhy: 'The restaurant asks for a prepayment (or dishes are pre-ordered). Transfer the amount to the card below and upload a screenshot of the receipt — your table is confirmed once it is checked.',
       payAmount: 'Amount to transfer',
       payCard: 'Card number',
@@ -895,6 +903,7 @@
       clickPay: 'Pay via Click',
       retPaid: 'Payment received! Your table is booked.',
       retWait: 'Payment is being checked — your table is booked as soon as the receipt is confirmed',
+      retOnline: 'Checking the payment, please wait a few seconds. If you have not paid yet, finish the payment.',
       retUpload: 'Upload the Click receipt',
       retSent: 'Receipt sent — the result appears here and in Telegram.',
       retOtherBrowser: 'To upload the receipt, open “My bookings” in the browser you booked with.',
@@ -911,7 +920,7 @@
       payTgHint: 'To get the answer in Telegram:',
       openReceipt: 'Receipt & QR code',
       openPass: 'Open QR code',
-      payUpload: 'Upload receipt',
+      payUpload: 'Finish payment',
       payChoose: 'How much will you pay now?',
       payFull: 'Full amount (100%)',
       payAdvance: 'Advance (deposit)',
@@ -2736,11 +2745,13 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
     const total = Number(pay.total ?? pay.amount) || 0,
       min = Math.min(total, Number(pay.minDeposit ?? total) || total);
     const advance = min;
+    // Click / Payme connected: no card, no receipt — the provider's webhook confirms the booking.
+    const onlineOnly = pay.payee === 'online';
     const choice =
       min < total
         ? `<fieldset class="mvp-pay-choice"><legend>${h(c('payChoose'))}</legend><label><input type="radio" name="payMode" value="full" checked> ${h(c('payFull'))} — <b>${h(fmtMoney(total))} so‘m</b></label>${advance < total ? `<label><input type="radio" name="payMode" value="advance"> ${h(c('payAdvance'))} — <b>${h(fmtMoney(advance))} so‘m</b></label>` : ''}<label><input type="radio" name="payMode" value="custom"> ${h(c('payCustom'))}</label><input type="number" inputmode="numeric" data-custom min="${min}" max="${total}" step="1000" placeholder="${h(c('payRange')(fmtMoney(min), fmtMoney(total)))}" hidden><p class="mvp-pay-err" data-custom-err role="alert" hidden></p></fieldset>`
         : '';
-    dlg.innerHTML = `<h2>${h(c('payTitle'))}</h2>${res.restricted ? `<p class="mvp-pay-warn">${h(res.restricted)}</p>` : ''}<p class="mvp-pay-why">${h(c('payWhy'))}</p>${choice}<div class="mvp-pay-sum"><small>${h(c('payNow'))}</small><b data-now>${h(fmtMoney(total))} so‘m</b><small data-rest-line ${total > 0 ? '' : 'hidden'}>${h(c('payRest'))}: <b data-rest>0</b> so‘m${Number(pay.help?.serviceFee) > 0 ? ` + ${h(wt('fee'))} ${Number(pay.help.serviceFee)}%` : ''}</small></div>${onlineRow(pay.online)}${pay.clickPayUrl ? `<a class="mvp-click-pay" data-click href="#" target="_blank" rel="noopener"></a><p class="muted mvp-click-hint">${h(c('clickHint'))}</p>` : ''}${pay.card ? `<div class="mvp-pay-card"><small>${h(pay.clickPayUrl ? c('payCardOr') : c('payCard'))}</small><b data-card>${h(pay.card)}</b><small>${h(c('payHolder'))}: <b>${h(pay.holder)}</b></small><button type="button" class="quiet mvp-pay-copy" data-copy>${h(c('payCopy'))}</button></div>` : ''}<p class="mvp-pay-until">${h(c('payUntil')(tashkentTime(pay.until)))}</p><p class="mvp-pay-left" data-countdown="${h(pay.until)}"></p>${helpRow(pay.help?.phone, pay.help?.support || me()?.supportTelegram)}<p class="mvp-refund-rule">${h(c('refundRule'))}</p><label class="mvp-pay-file">${h(c('payFile'))}<input type="file" accept="image/*" data-receipt></label><button type="button" class="primary mvp-pay-send" data-send>${h(c('paySend'))}</button><p class="form-message" role="status" data-pay-msg></p><button type="button" class="quiet" data-close>${h(c('close'))}</button>`;
+    dlg.innerHTML = `<h2>${h(onlineOnly ? c('payTitle').replace(/\s*\(.*\)$/, '') : c('payTitle'))}</h2>${res.restricted ? `<p class="mvp-pay-warn">${h(res.restricted)}</p>` : ''}<p class="mvp-pay-why">${h(c(onlineOnly ? 'payWhyOnline' : 'payWhy'))}</p>${choice}<div class="mvp-pay-sum"><small>${h(c('payNow'))}</small><b data-now>${h(fmtMoney(total))} so‘m</b><small data-rest-line ${total > 0 ? '' : 'hidden'}>${h(c('payRest'))}: <b data-rest>0</b> so‘m${Number(pay.help?.serviceFee) > 0 ? ` + ${h(wt('fee'))} ${Number(pay.help.serviceFee)}%` : ''}</small></div>${onlineRow(pay.online)}${!onlineOnly && pay.online?.click ? `<p class="muted mvp-click-hint">${h(c('onlineAuto'))}</p>` : ''}${pay.clickPayUrl ? `<a class="mvp-click-pay" data-click href="#" target="_blank" rel="noopener"></a><p class="muted mvp-click-hint">${h(c('clickHint'))}</p>` : ''}${pay.card ? `<div class="mvp-pay-card"><small>${h(pay.clickPayUrl ? c('payCardOr') : c('payCard'))}</small><b data-card>${h(pay.card)}</b><small>${h(c('payHolder'))}: <b>${h(pay.holder)}</b></small><button type="button" class="quiet mvp-pay-copy" data-copy>${h(c('payCopy'))}</button></div>` : ''}<p class="mvp-pay-until">${h(c('payUntil')(tashkentTime(pay.until)))}</p><p class="mvp-pay-left" data-countdown="${h(pay.until)}"></p>${helpRow(pay.help?.phone, pay.help?.support || me()?.supportTelegram)}<p class="mvp-refund-rule">${h(c('refundRule'))}</p>${onlineOnly ? '' : `<label class="mvp-pay-file">${h(c('payFile'))}<input type="file" accept="image/*" data-receipt></label><button type="button" class="primary mvp-pay-send" data-send>${h(c('paySend'))}</button>`}<p class="form-message" role="status" data-pay-msg></p><button type="button" class="quiet" data-close>${h(c('close'))}</button>`;
     const msg = dlg.querySelector('[data-pay-msg]');
     const customBox = dlg.querySelector('[data-custom]');
     const chosen = () => {
@@ -2830,7 +2841,7 @@ ${inCart ? `<button type="button" class="link mm-sheet-remove" data-remove>${h(m
       btn.textContent = c('payCopied');
     };
     const send = dlg.querySelector('[data-send]');
-    send.onclick = async () => {
+    if (send) send.onclick = async () => {
       // "To‘lov qildim": the screenshot is optional (made small first); the restaurant checks its card statement.
       const picked0 = dlg.querySelector('[data-receipt]').files?.[0];
       const file = picked0 ? (window.RFImage ? await window.RFImage.compress(picked0, 'receipt') : await shrinkImage(picked0)) : null;
@@ -3619,23 +3630,30 @@ ${bd ? `<a class="adm-card st-wide" href="#/stats?v=kpi"><div class="adm-card-to
    * the receipt check → a status card with a 1-tap receipt upload (on the browser that made the booking). The
    * state comes from GET /api/bookings/p2p?status=1 (works without the session — Click may open another browser).
    */
-  async function paymentReturn(root, u) {
+  async function paymentReturn(root, u, tries = 0) {
     const q = new URLSearchParams(location.hash.split('?')[1] || '');
     const id = q.get('booking_id') || '';
     const box = root.querySelector('[data-pay-return]');
     if (q.get('payment_return') !== '1' || !/^[0-9a-f-]{36}$/.test(id) || !box) return;
-    let st = 'unknown';
+    let st = 'unknown',
+      online = false;
     try {
-      st = (await api('/api/bookings/p2p?status=1&id=' + encodeURIComponent(id))).state;
+      ({ state: st, online } = await api('/api/bookings/p2p?status=1&id=' + encodeURIComponent(id)));
     } catch {}
+    if (!root.isConnected) return;
     const mine = !!u;
     if (st === 'paid' || st === 'confirmed') box.innerHTML = `<div class="mvp-return ok" role="status"><b>${h(c('retPaid'))}</b></div>`;
-    else if (st === 'wait' || st === 'review')
+    else if (st === 'wait' && online) {
+      // The provider's webhook usually comes within seconds: look again for a minute.
+      box.innerHTML = `<div class="mvp-return wait" role="status"><b>${h(c('retOnline'))}</b>${mine ? `<button type="button" class="primary" data-ret-upload>${h(c('payUpload'))}</button>` : ''}</div>`;
+      if (tries < 20) setTimeout(() => root.isConnected && !document.getElementById('mvpPay')?.open && paymentReturn(root, u, tries + 1), 3000);
+    } else if (st === 'wait' || st === 'review')
       box.innerHTML = `<div class="mvp-return wait" role="status"><b>${h(c('retWait'))}</b>${st === 'review' ? `<p>${h(c('retSent'))}</p>` : mine ? `<button type="button" class="primary" data-ret-upload>${h(c('retUpload'))}</button>` : `<p>${h(c('retOtherBrowser'))}</p>`}</div>`;
     else if (st === 'cancelled') box.innerHTML = `<div class="mvp-return bad" role="status"><b>${h(c('retCancelled'))}</b></div>`;
     else return;
     box.querySelector('[data-ret-upload]')?.addEventListener('click', () => payStep({ id }));
-    box.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    if (tries && (st === 'paid' || st === 'confirmed')) renderBookings(root, u);
+    if (!tries) box.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
   async function openProfile() {
     let dlg = document.getElementById('mvpProfile');

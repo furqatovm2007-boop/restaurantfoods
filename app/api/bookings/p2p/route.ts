@@ -31,7 +31,10 @@ export async function GET(request: Request) {
     if (new URL(request.url).searchParams.get('status') === '1') {
       const s = await env.DB!.prepare('SELECT status,deposit_status FROM bookings WHERE id=?').bind(bookingId(request)).first<{ status: string; deposit_status: string }>();
       const state = !s ? 'unknown' : s.status === 'cancelled' || s.status === 'rejected' ? 'cancelled' : s.deposit_status === 'p2p_paid' ? 'paid' : s.deposit_status === 'p2p_review' ? 'review' : s.deposit_status === 'p2p_wait' ? 'wait' : s.status === 'confirmed' ? 'confirmed' : 'pending';
-      return json({ state });
+      // online: a Click / Payme payment was started (or it is the only way to pay) — the return page waits for the
+      // webhook instead of asking for a receipt.
+      const online = state === 'wait' && ((await p2pState(bookingId(request)))?.payee === 'online' || !!(await env.DB!.prepare("SELECT 1 AS x FROM deposits WHERE booking_id=? AND state='pending'").bind(bookingId(request)).first()));
+      return json({ state, online });
     }
     const u = await identity();
     if (!u) throw new ApiError(401, 'Avval kiring.');

@@ -16,6 +16,7 @@ declare namespace Cloudflare {
     ADMIN_TELEGRAM_CHAT_ID?: string;
     /** SIMPLE_MVP_MODE prepayment to one central card (app/p2p.ts); defaults in app/mvp.ts. */
     CENTRAL_PAYMENT_CARD?: string;
+    CARD_PAYMENTS?: string;
     CENTRAL_PAYMENT_HOLDER?: string;
     SUPER_ADMIN_TG_ID?: string;
     VAPI_API_KEY?: string;

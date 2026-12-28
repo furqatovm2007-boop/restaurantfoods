@@ -129,7 +129,7 @@ async function settleRefund(b: GuestBooking, now: number): Promise<'refunded' | 
   let outcome: 'refunded' | 'refund_due' = 'refund_due';
   let detail = 'P2P — karta orqali qo‘lda qaytarish';
   if (b.deposit_status === 'paid') {
-    const d = await env.DB!.prepare("SELECT id,provider,click_trans_id,payme_transaction,amount FROM deposits WHERE booking_id=? AND state='paid' LIMIT 1").bind(b.id).first<any>();
+    const d = await env.DB!.prepare("SELECT id,restaurant_id,provider,click_trans_id,payme_transaction,amount FROM deposits WHERE booking_id=? AND state='paid' LIMIT 1").bind(b.id).first<any>();
     if (d) {
       const { refundPayment } = await import('./payment-gateway');
       const r = await refundPayment(d);

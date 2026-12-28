@@ -1,7 +1,8 @@
 import { identity } from '../../../access';
 import { ApiError, json, failure, body, text } from '../../../http';
 import { restaurantAccess } from '../../../staff';
-import { getRestaurantPay, saveRestaurantPay } from '../../../restaurant-pay';
+import { cardPaymentsOff } from '../../../p2p';
+import { clickView, getRestaurantPay, saveClickAccount, saveRestaurantPay } from '../../../restaurant-pay';
 export const dynamic = 'force-dynamic';
 
 /** The restaurant's payment details (Click link, card) — its owner or the admin (app/restaurant-pay.ts). */
@@ -16,7 +17,8 @@ export async function GET(request: Request) {
   try {
     const restaurantId = text(new URL(request.url).searchParams.get('restaurantId'));
     await owned(restaurantId);
-    return json(await getRestaurantPay(restaurantId));
+    // click: the restaurant's own Click account without its secret. cardOff: online payment works, so the card fields are hidden (the saved details stay).
+    return json({ ...(await getRestaurantPay(restaurantId)), cardOff: await cardPaymentsOff(restaurantId), click: await clickView(restaurantId) });
   } catch (e) {
     return failure(e);
   }
@@ -27,6 +29,8 @@ export async function POST(request: Request) {
     const b = await body(request);
     const restaurantId = text(b.restaurantId);
     await owned(restaurantId);
+    if (b.kind === 'click') return json({ ok: true, click: await saveClickAccount(restaurantId, b), cardOff: await cardPaymentsOff(restaurantId) });
+    if (await cardPaymentsOff(restaurantId)) throw new ApiError(409, 'To‘lovlar Click / Payme orqali avtomatik qabul qilinadi, karta kiritish shart emas.');
     return json({ ok: true, ...(await saveRestaurantPay(restaurantId, b)) });
   } catch (e) {
     return failure(e);

@@ -1,4 +1,5 @@
 import { env } from 'cloudflare:workers';
+import { clickAccount } from './restaurant-pay';
 import { paymentLinks, depositProviders, type Provider } from './deposits';
 
 /*
@@ -25,14 +26,15 @@ export const createPayment = (depositId: string, amount: number, returnUrl: stri
 const sha1Hex = async (s: string) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(s))), (b) => b.toString(16).padStart(2, '0')).join('');
 const e = () => env as unknown as Record<string, string | undefined>;
 
-export async function refundPayment(d: { provider?: string | null; click_trans_id?: string | null; payme_transaction?: string | null; amount?: number }): Promise<RefundResult> {
+export async function refundPayment(d: { provider?: string | null; click_trans_id?: string | null; payme_transaction?: string | null; amount?: number; restaurant_id?: string | null }): Promise<RefundResult> {
   const provider = d.provider === 'click' || d.provider === 'payme' ? (d.provider as Provider) : null;
   if (!provider) return { ok: false, provider: 'p2p', reason: 'manual' };
   try {
     if (provider === 'click') {
-      const service = e().CLICK_SERVICE_ID?.trim(),
-        user = e().CLICK_MERCHANT_USER_ID?.trim(),
-        secret = e().CLICK_SECRET_KEY?.trim();
+      const own = d.restaurant_id ? await clickAccount(d.restaurant_id) : null;
+      const service = own ? own.serviceId : e().CLICK_SERVICE_ID?.trim(),
+        user = own ? own.userId : e().CLICK_MERCHANT_USER_ID?.trim(),
+        secret = own ? own.secret : e().CLICK_SECRET_KEY?.trim();
       if (!service || !user || !secret) return { ok: false, provider, reason: 'not_configured' };
       if (!d.click_trans_id) return { ok: false, provider, reason: 'no_transaction' };
       const ts = String(Math.floor(Date.now() / 1000));

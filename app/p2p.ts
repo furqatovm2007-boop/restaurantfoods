@@ -6,7 +6,7 @@ import { adminChats } from './health';
 import { CENTRAL_PAYMENT_CARD, CENTRAL_PAYMENT_HOLDER, SUPER_ADMIN_TG_ID } from './mvp';
 import { imageContent } from './image-content';
 import { groupLine, parseGroup } from './table-group';
-import { getRestaurantPay } from './restaurant-pay';
+import { clickAccount, getRestaurantPay } from './restaurant-pay';
 import { bookingFreed } from './full-waitlist';
 import { ban, guestKeys, loadGuestBooking, type GuestBooking } from './guest-policy';
 import { paymentDeadline } from './payment-window';
@@ -39,21 +39,50 @@ export async function ownerChats() {
   const own = env.SUPER_ADMIN_TG_ID?.trim() || SUPER_ADMIN_TG_ID;
   return own ? [own] : await adminChats();
 }
+/** Click / Payme in the app: on once the merchant keys are set (Worker secrets), "Tez orada" until then. */
+export function onlineProviders() {
+  const e = env as unknown as Record<string, string | undefined>;
+  return { click: !!(e.CLICK_SERVICE_ID?.trim() && e.CLICK_MERCHANT_ID?.trim() && e.CLICK_SECRET_KEY?.trim()), payme: !!(e.PAYME_MERCHANT_ID?.trim() && e.PAYME_KEY?.trim()) };
+}
+/**
+ * Card transfers (and the restaurant's own Click link) are checked by hand, so they go away by themselves once online
+ * payment works: new bookings are paid only there and confirmed by the signed webhook. With the restaurant's own Click
+ * account that is after its first completed payment (the keys are proven); with the site's Click / Payme at once.
+ * Bookings already waiting for a transfer keep their card. The Worker variable CARD_PAYMENTS=on brings the card back.
+ */
+export async function cardPaymentsOff(restaurantId = '') {
+  if ((env as unknown as Record<string, string | undefined>).CARD_PAYMENTS?.trim().toLowerCase() === 'on') return false;
+  const own = await clickAccount(restaurantId);
+  if (own) return !!own.verified;
+  const on = onlineProviders();
+  return on.click || on.payme;
+}
 /**
  * On with a chat that can verify receipts and somewhere to pay: the restaurant's own Click link or card
  * (app/restaurant-pay.ts), else the central card.
  */
 export const p2pEnabled = async (restaurantId?: string) => {
+  const on = onlineProviders();
+  if (on.click || on.payme || (restaurantId && (await clickAccount(restaurantId)))) return true;
   if (!(await ownerChats()).length) return false;
   if (p2pCard().ready) return true;
   if (!restaurantId) return false;
   const pay = await getRestaurantPay(restaurantId);
   return !!(pay.clickPayUrl || pay.card);
 };
+const ONLINE_PAYEE = { payee: 'online' as const, clickPayUrl: '', card: '', holder: '' };
 /** Where this booking's money goes: the restaurant's Click link / card, or the central card. */
 export async function payeeFor(restaurantId: string) {
+  if (await cardPaymentsOff(restaurantId)) return { ...ONLINE_PAYEE, click: !!(await clickAccount(restaurantId)) };
+  const own = await clickAccount(restaurantId);
   const pay = await getRestaurantPay(restaurantId);
   const central = p2pCard();
+  if (own) {
+    // Its own Click account, not proven yet: Click works, a card (when there is one) stays beside it.
+    if (pay.card) return { payee: 'restaurant' as const, clickPayUrl: '', card: pay.card, holder: pay.holder, click: true };
+    if (central.ready && (await ownerChats()).length) return { payee: 'central' as const, clickPayUrl: '', card: central.card, holder: central.holder, click: true };
+    return { ...ONLINE_PAYEE, click: true };
+  }
   if (pay.card) return { payee: 'restaurant' as const, clickPayUrl: pay.clickPayUrl, card: pay.card, holder: pay.holder };
   return { payee: pay.clickPayUrl ? ('click' as const) : ('central' as const), clickPayUrl: pay.clickPayUrl, card: central.ready ? central.card : '', holder: central.ready ? central.holder : '' };
 }
@@ -74,7 +103,8 @@ export interface P2PState {
   paid?: number;
   remaining?: number;
   paymentStatus?: 'pending' | 'partially_paid' | 'paid';
-  payee?: 'restaurant' | 'click' | 'central';
+  payee?: 'restaurant' | 'click' | 'central' | 'online'; // online: Click / Payme only, no card
+  click?: boolean; // the restaurant's own Click account
   provider?: 'click' | 'payme'; // paid online (Click / Payme webhook)
   clickPayUrl?: string;
   card?: string;
@@ -110,7 +140,7 @@ const saveState = (id: string, s: P2PState) =>
 
 /** Called by the quick booking right after the insert (deposit_status already "p2p_wait"). */
 export async function startP2P(id: string, total: number, minDeposit = total, now = Date.now(), restaurantId = '') {
-  const to = restaurantId ? await payeeFor(restaurantId) : { payee: 'central' as const, clickPayUrl: '', card: p2pCard().card, holder: p2pCard().holder };
+  const to = restaurantId || (await cardPaymentsOff()) ? await payeeFor(restaurantId) : { payee: 'central' as const, clickPayUrl: '', card: p2pCard().card, holder: p2pCard().holder };
   // The deadline (app/payment-window.ts): 20 minutes from now.
   const bk = await env.DB!.prepare('SELECT date,slot FROM bookings WHERE id=?').bind(id).first<{ date: string; slot: string }>();
   const until = bk ? paymentDeadline(now, bookingStartMs(bk.date, String(bk.slot).slice(0, 5))) : now + P2P_HOLD_MS;
@@ -122,9 +152,8 @@ export async function startP2P(id: string, total: number, minDeposit = total, no
 export const paymentInfo = (s: P2PState) => {
   const c = s.payee ? { card: s.card || '', holder: s.holder || '' } : p2pCard();
   // clickPayUrl: the page adds &amount=<chosen>&transaction_param=<booking id> (the guest picks full or advance).
-  // Click / Payme in the app: on once the merchant keys are set, "Tez orada" until then.
-  const e = env as unknown as Record<string, string | undefined>;
-  const online = { click: !!(e.CLICK_SERVICE_ID?.trim() && e.CLICK_MERCHANT_ID?.trim() && e.CLICK_SECRET_KEY?.trim()), payme: !!(e.PAYME_MERCHANT_ID?.trim() && e.PAYME_KEY?.trim()) };
+  const site = onlineProviders(),
+    online = { click: site.click || !!s.click, payme: site.payme };
   return { card: c.card, holder: c.holder, clickPayUrl: s.clickPayUrl || '', payee: s.payee || 'central', amount: totalOf(s), total: totalOf(s), minDeposit: minDepositOf(s), until: new Date(s.until).toISOString(), online };
 };
 
@@ -214,6 +243,7 @@ export async function submitReceipt(id: string, userId: string, request: Request
   if (b.deposit_status === 'p2p_review') throw new ApiError(409, 'Chek allaqachon yuborilgan — tekshirilmoqda.');
   const state = await p2pState(id);
   if (b.deposit_status !== 'p2p_wait' || !state) throw new ApiError(409, 'Bu bron uchun to‘lov kutilmayapti.');
+  if (state.payee === 'online') throw new ApiError(409, 'Bu bron uchun to‘lov faqat Click yoki Payme orqali qilinadi, chek yuklash shart emas.');
   if (state.until < now) throw new ApiError(410, 'To‘lov vaqti tugadi — bron bekor qilindi. Qaytadan bron qiling.');
   // Full amount or an advance: never less than the minimum deposit, never more than the bill.
   const total = totalOf(state),
@@ -314,7 +344,7 @@ export async function rejectP2P(id: string) {
 
 const customerText = {
   ok: 'To‘lovingiz tasdiqlandi va stolingiz band qilindi!',
-  again: 'To‘lov cheki noaniq. Summa va vaqt aniq ko‘rinadigan chekni qayta yuklang: saytda “ Profil / Bronlarim” → “ Chekni yuklash” (20 daqiqa ichida).',
+  again: 'To‘lov cheki noaniq. Summa va vaqt aniq ko‘rinadigan chekni qayta yuklang: saytda “ Profil / Bronlarim” → “To‘lovni yakunlash” (20 daqiqa ichida).',
   fake: 'To‘lov cheki tasdiqlanmadi, bron bekor qilindi.',
   rejected: 'Restoran to‘lovni topmadi — bron bekor qilindi. Savollar bo‘lsa, restoranga qo‘ng‘iroq qiling.',
 };
