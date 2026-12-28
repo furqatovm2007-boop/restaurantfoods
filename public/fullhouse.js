@@ -72,7 +72,7 @@
         window.RFToast?.show(w().in(d.position, d.slot).split('.')[0], 'success');
       } catch (err) {
         const tg = err.status === 401 || /Telegram/i.test(err.message);
-        draw(`<p class="rf-full-err">${h(tg ? t.tg : err.message)}${tg ? ` <a href="#/account">${h(t.profile)} →</a>` : ''}</p>`);
+        draw(`<p class="rf-full-err">${h(tg ? t.tg : err.message)}${tg ? ` <a href="#/account">${h(t.profile)}</a>` : ''}</p>`);
       }
     };
   }

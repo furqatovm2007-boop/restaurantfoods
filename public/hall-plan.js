@@ -433,7 +433,7 @@
       const st = tables.find((x) => sel?.t === 'table' && x.id === sel.id),
         si = scene.find((x) => sel?.t === 'item' && x.id === sel.id);
       lock(full);
-      host.innerHTML = `<div class="hp-editor${full ? ' hp-full' : ''}"><div class="hp-ed-head"><button type="button" class="quiet" data-back>← ${E(tr('Orqaga'))}</button><h2>${E(tr('2D Zal konstruktori'))}</h2><button type="button" class="quiet" data-ed-full>${full ? '✕ ' + E(tr('Kichraytirish')) : '⛶ ' + E(tr('To‘liq ekran'))}</button><button type="button" class="primary" data-save ${busy ? 'disabled' : ''}>${busy ? E(tr('Saqlanmoqda…')) : '' + E(tr('Saqlash'))}${dirty ? ' •' : ''}</button></div>
+      host.innerHTML = `<div class="hp-editor${full ? ' hp-full' : ''}"><div class="hp-ed-head"><button type="button" class="quiet" data-back>${E(tr('Orqaga'))}</button><h2>${E(tr('2D Zal konstruktori'))}</h2><button type="button" class="quiet" data-ed-full>${full ? '✕ ' + E(tr('Kichraytirish')) : '⛶ ' + E(tr('To‘liq ekran'))}</button><button type="button" class="primary" data-save ${busy ? 'disabled' : ''}>${busy ? E(tr('Saqlanmoqda…')) : '' + E(tr('Saqlash'))}${dirty ? ' •' : ''}</button></div>
         <p class="muted">${E(tr('Stollarni va zal elementlarini barmoq yoki sichqoncha bilan suring. Stolni bosib shakli, sig‘imi, zonasi va qulayliklarini belgilang.'))}</p>
         ${d.floors > 1 ? `<div class="floor-tabs">${Array.from({ length: d.floors }, (_, i) => `<button type="button" data-ed-floor="${i + 1}" aria-pressed="${floor === i + 1}">${i + 1}-${E(tr('qavat'))}</button>`).join('')}</div>` : ''}
         <div class="hp-palette">${Object.entries(SCENE).map(([k, [i, n]]) => `<button type="button" data-add="${k}">${i} ${E(tr(n))}</button>`).join('')}</div>
@@ -709,7 +709,7 @@ ${submit ? `<details class="v3d-more"><summary>${E(v('phone'))} · ${E(v('note')
   /** #/xizmat-3d — the owner's "3D zal va 360°" screen (Restoranim hub card). */
   async function servicePage(seq) {
     if (typeof page !== 'function') return;
-    page(v('title'), `<div class="adm-root v3d-page"><div class="adm-subhead"><a class="adm-back" href="#/manage">← ${E(v('back'))}</a></div><h1 class="adm-title"><span class="adm-ico violet">${ICUBE}</span><span>${E(v('title'))}</span></h1><section class="panel hall3d-panel" data-v3d-host><p class="muted">…</p></section></div>`);
+    page(v('title'), `<div class="adm-root v3d-page"><div class="adm-subhead"><a class="adm-back" href="#/manage">${E(v('back'))}</a></div><h1 class="adm-title"><span class="adm-ico violet">${ICUBE}</span><span>${E(v('title'))}</span></h1><section class="panel hall3d-panel" data-v3d-host><p class="muted">…</p></section></div>`);
     const host = document.querySelector('[data-v3d-host]');
     const d = await call('/api/manage').catch(() => null);
     if (typeof state !== 'undefined' && seq !== state.seq) return;

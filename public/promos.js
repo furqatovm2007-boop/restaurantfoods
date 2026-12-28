@@ -212,7 +212,7 @@
       }
     };
   }
-  const head = (title, sub, ico) => `<div class="adm-root rf-promo-admin"><div class="adm-subhead"><a class="adm-back" href="#/${typeof state !== 'undefined' && state.user?.role === 'admin' ? 'admin' : 'manage'}">← ${h(m('back'))}</a></div><h1 class="adm-title"><span class="adm-ico amber">${ico}</span><span>${h(title)}</span></h1><p class="muted">${h(sub)}</p><div data-promo-root><p class="muted">…</p></div></div>`;
+  const head = (title, sub, ico) => `<div class="adm-root rf-promo-admin"><div class="adm-subhead"><a class="adm-back" href="#/${typeof state !== 'undefined' && state.user?.role === 'admin' ? 'admin' : 'manage'}">${h(m('back'))}</a></div><h1 class="adm-title"><span class="adm-ico amber">${ico}</span><span>${h(title)}</span></h1><p class="muted">${h(sub)}</p><div data-promo-root><p class="muted">…</p></div></div>`;
   /** #/sokin — the restaurant's own Sokin soatlar (owner / manager). */
   async function quietPage(seq) {
     if (typeof page !== 'function') return;

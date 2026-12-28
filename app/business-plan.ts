@@ -183,7 +183,7 @@ export function legacyBusinessPlanHtml(today = new Date()) {
     ['Asosiy xavf nima va uni qanday kamaytirasiz?', 'Sotuv tezligi. Shuning uchun byudjetning 29% marketing va B2B sotuvga, 11% pilot uskunalarga ajratilgan: birinchi 10 restoranga noutbuk (har 5–6 restoranga bittadan — kamera, kassa va hostess ekrani), chek printeri va skanerni bepul o‘rnatib, natijani keyingi mijozlarga ko‘rsatamiz. Texnik xavf past — infratuzilma Cloudflare’da, AI uchun ichki zaxira bor, xarajat foydalanishga qarab o‘sadi.'],
   ];
   return `<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>RestaurantFoods — Biznes-reja</title><link rel="stylesheet" href="/business-plan.css?v=2"></head><body>
-<div class="toolbar no-print"><a href="/#/admin">← Admin panel</a><button type="button" id="printPlan">PDF yuklab olish / Chop etish</button></div>
+<div class="toolbar no-print"><a href="/#/admin">Admin panel</a><button type="button" id="printPlan">PDF yuklab olish / Chop etish</button></div>
 <main class="doc">
 <section class="page cover">
   <p class="eyebrow">Investorlar uchun · Startap himoyasi</p>

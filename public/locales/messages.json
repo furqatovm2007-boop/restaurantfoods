@@ -199,11 +199,6 @@
     "ru": "Помощь и контакты",
     "en": "Help and contact"
   },
-  "Restoranlarni ko‘rish →": {
-    "uz": "Restoranlarni ko‘rish →",
-    "ru": "Смотреть рестораны →",
-    "en": "Explore restaurants →"
-  },
   "Til": {
     "uz": "Til",
     "ru": "Язык",
@@ -389,11 +384,6 @@
     "ru": "Ресторан",
     "en": "Restaurant"
   },
-  "Menyu va bron →": {
-    "uz": "Menyu va bron →",
-    "ru": "Меню и бронирование →",
-    "en": "Menu and reservations →"
-  },
   "Restoran topilmadi": {
     "uz": "Restoran topilmadi",
     "ru": "Ресторан не найден",
@@ -464,15 +454,15 @@
     "ru": "Оплата при получении. Статус заказа не подтверждает оплату.",
     "en": "Pay on receipt. Order status does not confirm payment."
   },
-  "Manzil va buyurtma →": {
-    "uz": "Manzil va buyurtma →",
-    "ru": "Адрес и заказ →",
-    "en": "Address and order →"
+  "Manzil va buyurtma": {
+    "uz": "Manzil va buyurtma",
+    "ru": "Адрес и заказ",
+    "en": "Address and order"
   },
-  "Restoran va xarita →": {
-    "uz": "Restoran va xarita →",
-    "ru": "Ресторан и карта →",
-    "en": "Restaurant and map →"
+  "Restoran va xarita": {
+    "uz": "Restoran va xarita",
+    "ru": "Ресторан и карта",
+    "en": "Restaurant and map"
   },
   "Bekor qilish": {
     "uz": "Bekor qilish",
@@ -498,11 +488,6 @@
     "uz": "U vaqtincha yopilgan yoki hali katalogga qo‘shilmagan.",
     "ru": "Он временно закрыт или ещё не добавлен в каталог.",
     "en": "It is temporarily closed or not listed yet."
-  },
-  "← Restoranlar": {
-    "uz": "← Restoranlar",
-    "ru": "← Рестораны",
-    "en": "← Restaurants"
   },
   "Ish vaqti:": {
     "uz": "Ish vaqti:",
@@ -689,10 +674,10 @@
     "ru": "Телефон подтверждён.",
     "en": "Phone verified."
   },
-  "Panelni ochish →": {
-    "uz": "Panelni ochish →",
-    "ru": "Открыть кабинет →",
-    "en": "Open dashboard →"
+  "Panelni ochish": {
+    "uz": "Panelni ochish",
+    "ru": "Открыть кабинет",
+    "en": "Open dashboard"
   },
   "Emailingizga kelgan kod va yangi parol talab qilinadi.": {
     "uz": "Emailingizga kelgan kod va yangi parol talab qilinadi.",
@@ -754,10 +739,10 @@
     "ru": "Только реальные записи. Завершение заказа не означает оплату.",
     "en": "Real records only. A completed order is not automatically paid."
   },
-  "Restoranlarni boshqarish →": {
-    "uz": "Restoranlarni boshqarish →",
-    "ru": "Управление ресторанами →",
-    "en": "Manage restaurants →"
+  "Restoranlarni boshqarish": {
+    "uz": "Restoranlarni boshqarish",
+    "ru": "Управление ресторанами",
+    "en": "Manage restaurants"
   },
   "HISOBOT DAVRI": {
     "uz": "HISOBOT DAVRI",
@@ -1184,10 +1169,10 @@
     "ru": "Сначала сохраните ресторан.",
     "en": "Save the restaurant first."
   },
-  "Restoran sahifasi va sharhlar →": {
-    "uz": "Restoran sahifasi va sharhlar →",
-    "ru": "Страница ресторана и отзывы →",
-    "en": "Restaurant page and reviews →"
+  "Restoran sahifasi va sharhlar": {
+    "uz": "Restoran sahifasi va sharhlar",
+    "ru": "Страница ресторана и отзывы",
+    "en": "Restaurant page and reviews"
   },
   "Saqlangan restoranni tanlang.": {
     "uz": "Saqlangan restoranni tanlang.",
@@ -1234,10 +1219,10 @@
     "ru": "Блюдо сохранено.",
     "en": "Dish saved."
   },
-  "Manzil / kuryer →": {
-    "uz": "Manzil / kuryer →",
-    "ru": "Адрес / курьер →",
-    "en": "Address / courier →"
+  "Manzil / kuryer": {
+    "uz": "Manzil / kuryer",
+    "ru": "Адрес / курьер",
+    "en": "Address / courier"
   },
   "Yakunlandi": {
     "uz": "Yakunlandi",
@@ -1449,10 +1434,10 @@
     "ru": "Активные заказы",
     "en": "Active orders"
   },
-  "Buyurtma va GPS →": {
-    "uz": "Buyurtma va GPS →",
-    "ru": "Заказ и GPS →",
-    "en": "Order and GPS →"
+  "Buyurtma va GPS": {
+    "uz": "Buyurtma va GPS",
+    "ru": "Заказ и GPS",
+    "en": "Order and GPS"
   },
   "Hozircha buyurtma yo‘q": {
     "uz": "Hozircha buyurtma yo‘q",
@@ -1494,10 +1479,10 @@
     "ru": "Заказ и адрес",
     "en": "Order and address"
   },
-  "← Panelga qaytish": {
-    "uz": "← Panelga qaytish",
-    "ru": "← Вернуться в кабинет",
-    "en": "← Back to dashboard"
+  "Panelga qaytish": {
+    "uz": "Panelga qaytish",
+    "ru": "Вернуться в кабинет",
+    "en": "Back to dashboard"
   },
   "Buyurtma:": {
     "uz": "Buyurtma:",
@@ -1804,10 +1789,10 @@
     "ru": "Несохранённые точки будут удалены. Продолжить?",
     "en": "Unsaved points will be discarded. Continue?"
   },
-  "← Nuqtalar bilan joylashtirish": {
-    "uz": "← Nuqtalar bilan joylashtirish",
-    "ru": "← Расстановка точками",
-    "en": "← Back to point placement"
+  "Nuqtalar bilan joylashtirish": {
+    "uz": "Nuqtalar bilan joylashtirish",
+    "ru": "Расстановка точками",
+    "en": "Back to point placement"
   },
   "ta stol sozlangan. Har bir stolni o‘zingiz joylashtiring.": {
     "uz": "ta stol sozlangan. Har bir stolni o‘zingiz joylashtiring.",
@@ -1928,11 +1913,6 @@
     "uz": "Bron oynasidan chiqish",
     "ru": "Закрыть бронирование",
     "en": "Close reservation view"
-  },
-  "← Chiqish": {
-    "uz": "← Chiqish",
-    "ru": "← Выйти",
-    "en": "← Exit"
   },
   "JOY BRON QILISH · TEPADAN KO‘RINISH": {
     "uz": "JOY BRON QILISH · TEPADAN KO‘RINISH",
@@ -3209,10 +3189,10 @@
     "ru": "Примерное время доставки (минуты)",
     "en": "Estimated delivery time (minutes)"
   },
-  "Savatga o‘tish →": {
-    "uz": "Savatga o‘tish →",
-    "ru": "Перейти в корзину →",
-    "en": "Go to cart →"
+  "Savatga o‘tish": {
+    "uz": "Savatga o‘tish",
+    "ru": "Перейти в корзину",
+    "en": "Go to cart"
   },
   "Boshqa restoran tanlandi. Avvalgi savat almashtirilsinmi?": {
     "uz": "Boshqa restoran tanlandi. Avvalgi savat almashtirilsinmi?",
@@ -3404,20 +3384,10 @@
     "ru": "Выберите ресторан, изучите меню и найдите место для следующей встречи.",
     "en": "Explore restaurants, discover menus and find a table for your next gathering."
   },
-  "Qidiruv →": {
-    "uz": "Qidiruv →",
-    "ru": "Поиск →",
-    "en": "Search →"
-  },
   "Tavsiya etilgan restoranlar": {
     "uz": "Tavsiya etilgan restoranlar",
     "ru": "Откройте для себя рестораны",
     "en": "Restaurants to discover"
-  },
-  "Barchasi →": {
-    "uz": "Barchasi →",
-    "ru": "Все →",
-    "en": "View all →"
   },
   "Yuqori baholangan restoranlar": {
     "uz": "Yuqori baholangan restoranlar",
@@ -3434,10 +3404,10 @@
     "ru": "Выберите дату и время и посмотрите схему столов ресторана.",
     "en": "Choose a date and time, then explore the restaurant’s table map."
   },
-  "Stol tanlash →": {
-    "uz": "Stol tanlash →",
-    "ru": "Выбрать стол →",
-    "en": "Choose a table →"
+  "Stol tanlash": {
+    "uz": "Stol tanlash",
+    "ru": "Выбрать стол",
+    "en": "Choose a table"
   },
   "Restoranlar hali qo‘shilmagan": {
     "uz": "Restoranlar hali qo‘shilmagan",
@@ -3649,10 +3619,10 @@
     "ru": "Выберите блюда к вашему столу",
     "en": "Choose meals for your table"
   },
-  "Taom tanlash →": {
-    "uz": "Taom tanlash →",
-    "ru": "Выбрать блюда →",
-    "en": "Choose meals →"
+  "Taom tanlash": {
+    "uz": "Taom tanlash",
+    "ru": "Выбрать блюда",
+    "en": "Choose meals"
   },
   "DEMO: taomlar tanlovi faqat ushbu brauzerda sinov uchun saqlanadi.": {
     "uz": "DEMO: taomlar tanlovi faqat ushbu brauzerda sinov uchun saqlanadi.",
@@ -3824,10 +3794,10 @@
     "ru": "Откройте новые рестораны",
     "en": "Discover restaurants"
   },
-  "Barchasini ko‘rish →": {
-    "uz": "Barchasini ko‘rish →",
-    "ru": "Смотреть все →",
-    "en": "View all →"
+  "Barchasini ko‘rish": {
+    "uz": "Barchasini ko‘rish",
+    "ru": "Смотреть все",
+    "en": "View all"
   },
   "YANGI TA’MLARNI KASHF ETING": {
     "uz": "YANGI TA’MLARNI KASHF ETING",

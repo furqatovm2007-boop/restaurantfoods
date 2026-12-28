@@ -33,7 +33,7 @@
   const FILTERS = { customer: ['customer'], owner: ['restaurant_owner', 'owner'], crew: ['courier', 'florist'] };
   const param = (k) => new URLSearchParams(location.hash.split('?')[1] || '').get(k) || '';
   const active = () => typeof state !== 'undefined' && state.user?.role === 'admin' && !!globalThis.SIMPLE_MVP_MODE && /^#\/users\b/.test(location.hash);
-  const head = (title, icon, tone) => `<div class="adm-subhead"><a class="adm-back" href="#/users">${I('back', 20)}${h(c('back'))}</a></div><h1 class="adm-title">${glow(icon, tone)}<span>${h(title)}</span></h1>`;
+  const head = (title, icon, tone) => `<div class="adm-subhead"><a class="adm-back" href="#/users">${h(c('back'))}</a></div><h1 class="adm-title">${glow(icon, tone)}<span>${h(title)}</span></h1>`;
   const pills = (cur) => `<div class="mvp-stats-periods adm-periods uh-pills" role="group" aria-label="${h(c('list'))}">${[['', c('all')], ['customer', c('customer')], ['owner', c('owner')], ['crew', c('crew')]].map(([f, l]) => `<button type="button" data-uf="${f}"${cur === null ? '' : ` aria-pressed="${f === cur}"`}>${h(l)}</button>`).join('')}</div>`;
   const ring = (frac) => {
     const R = 54,

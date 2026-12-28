@@ -41,7 +41,7 @@
 
   async function page_(seq) {
     if (typeof page !== 'function') return;
-    const back = typeof staffRole === 'function' && staffRole() === 'waiter' ? '' : `<div class="adm-subhead"><a class="adm-back" href="#/manage">← ${h(w('back'))}</a></div>`;
+    const back = typeof staffRole === 'function' && staffRole() === 'waiter' ? '' : `<div class="adm-subhead"><a class="adm-back" href="#/manage">${h(w('back'))}</a></div>`;
     page(w('title'), `<div class="adm-root rf-stop">${back}<h1 class="adm-title"><span class="adm-ico rose">${ICO}</span><span>${h(w('title'))}</span></h1><p class="muted">${h(w('sub'))}</p><div data-menu-import hidden></div><div data-stop><p class="muted">…</p></div></div>`);
     const box = document.querySelector('[data-stop]');
     const place = await placeOf().catch(() => null);

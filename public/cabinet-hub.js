@@ -140,7 +140,7 @@
     return data;
   };
   const head = (title, icon, tone, backTo = '#/manage') =>
-    `<div class="adm-subhead"><a class="adm-back" href="${backTo}">${I('back', 20)}${h(c('back'))}</a></div><h1 class="adm-title">${glow(icon, tone)}<span>${h(title)}</span></h1>`;
+    `<div class="adm-subhead"><a class="adm-back" href="${backTo}">${h(c('back'))}</a></div><h1 class="adm-title">${glow(icon, tone)}<span>${h(title)}</span></h1>`;
   const counts = (list) => {
     const n = (f) => list.filter(f).length;
     return {
@@ -642,7 +642,7 @@ ${r ? `<div class="own-status"><span class="cab-st st-${h(r.status)}">${h(o('st'
     return list.find((m) => m.restaurantId === id) || list.find((m) => m.role === lvl) || list[0] || null;
   };
   const staffHead = (title, icon, tone, place, back) =>
-    `<div class="adm-root cab-head st-head">${back ? `<div class="adm-subhead"><a class="adm-back" href="${back}">${I('back', 20)}${h(sc('back'))}</a></div>` : `<p class="adm-eyebrow">RESTAURANTFOODS</p>`}<h1 class="adm-title">${glow(icon, tone)}<span>${h(title)}</span></h1>${place ? `<p class="st-hint st-name"><span class="st-rest">${h(place.name)}</span> <span class="st-rest">${h(sc('role')[staffLevel()] || '')}</span></p>` : ''}</div>`;
+    `<div class="adm-root cab-head st-head">${back ? `<div class="adm-subhead"><a class="adm-back" href="${back}">${h(sc('back'))}</a></div>` : `<p class="adm-eyebrow">RESTAURANTFOODS</p>`}<h1 class="adm-title">${glow(icon, tone)}<span>${h(title)}</span></h1>${place ? `<p class="st-hint st-name"><span class="st-rest">${h(place.name)}</span> <span class="st-rest">${h(sc('role')[staffLevel()] || '')}</span></p>` : ''}</div>`;
   const qv = () => new URLSearchParams(location.hash.split('?')[1] || '').get('v') || '';
 
   async function staffPage(seq) {
@@ -786,7 +786,7 @@ ${r ? `<div class="own-status"><span class="cab-st st-${h(r.status)}">${h(o('st'
   // screen of its own; the camera dialog opens at once and can be opened again from here.
   function qrPage() {
     if (typeof page !== 'function') return;
-    page(o('qrT'), `<div class="adm-root cab-head qr-page"><div class="adm-subhead"><a class="adm-back" href="#/${typeof roleHome === 'function' ? roleHome() || 'stats' : 'stats'}" data-qr-back>${I('back', 20)}${h(o('back'))}</a></div><h1 class="adm-title">${glow('qr', 'teal')}<span>${h(o('qrT'))}</span></h1><p class="muted">${h(o('qrHint'))}</p><button type="button" class="primary qr-open" data-qr-open>${h(o('qrOpen'))}</button></div>`);
+    page(o('qrT'), `<div class="adm-root cab-head qr-page"><div class="adm-subhead"><a class="adm-back" href="#/${typeof roleHome === 'function' ? roleHome() || 'stats' : 'stats'}" data-qr-back>${h(o('back'))}</a></div><h1 class="adm-title">${glow('qr', 'teal')}<span>${h(o('qrT'))}</span></h1><p class="muted">${h(o('qrHint'))}</p><button type="button" class="primary qr-open" data-qr-open>${h(o('qrOpen'))}</button></div>`);
     const box = document.querySelector('#content .qr-page');
     box.querySelector('[data-qr-back]').onclick = (e) => {
       if (history.length > 1) {

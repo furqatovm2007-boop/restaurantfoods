@@ -24,9 +24,9 @@
  */
 (() => {
   const COPY = {
-    uz: { title: 'Tasdiqlash kodi', sub: '6 xonali kodni kiriting', go: 'Tasdiqlash va davom etish →', checking: '6 xonali kod tekshirilmoqda...', okTitle: 'Muvaffaqiyatli tasdiqlandi!', okSub: '6 xonali xavfsizlik kodingiz tasdiqlandi', ok: 'Tasdiqlandi va himoyalandi', noCode: 'Kod kelmadimi?', resend: 'Qayta yuborish', digit: 'Raqam' },
-    ru: { title: 'Код подтверждения', sub: 'Введите 6-значный код', go: 'Подтвердить и продолжить →', checking: 'Проверяем 6-значный код...', okTitle: 'Успешно подтверждено!', okSub: 'Ваш 6-значный код безопасности подтверждён', ok: 'Подтверждено и защищено', noCode: 'Не пришёл код?', resend: 'Отправить снова', digit: 'Цифра' },
-    en: { title: 'Verification code', sub: 'Enter the 6-digit code', go: 'Verify and continue →', checking: 'Checking the 6-digit code...', okTitle: 'Verified successfully!', okSub: 'Your 6-digit security code is confirmed', ok: 'Verified and protected', noCode: 'Didn’t get the code?', resend: 'Resend', digit: 'Digit' },
+    uz: { title: 'Tasdiqlash kodi', sub: '6 xonali kodni kiriting', go: 'Tasdiqlash va davom etish', checking: '6 xonali kod tekshirilmoqda...', okTitle: 'Muvaffaqiyatli tasdiqlandi!', okSub: '6 xonali xavfsizlik kodingiz tasdiqlandi', ok: 'Tasdiqlandi va himoyalandi', noCode: 'Kod kelmadimi?', resend: 'Qayta yuborish', digit: 'Raqam' },
+    ru: { title: 'Код подтверждения', sub: 'Введите 6-значный код', go: 'Подтвердить и продолжить', checking: 'Проверяем 6-значный код...', okTitle: 'Успешно подтверждено!', okSub: 'Ваш 6-значный код безопасности подтверждён', ok: 'Подтверждено и защищено', noCode: 'Не пришёл код?', resend: 'Отправить снова', digit: 'Цифра' },
+    en: { title: 'Verification code', sub: 'Enter the 6-digit code', go: 'Verify and continue', checking: 'Checking the 6-digit code...', okTitle: 'Verified successfully!', okSub: 'Your 6-digit security code is confirmed', ok: 'Verified and protected', noCode: 'Didn’t get the code?', resend: 'Resend', digit: 'Digit' },
   };
   const copy = () => COPY[window.RF_I18N?.lang] || COPY.uz;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

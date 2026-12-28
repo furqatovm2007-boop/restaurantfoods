@@ -114,7 +114,7 @@
 
   const head = () =>
     `<header class="adm-head"><div><p class="adm-eyebrow">${h(c('eyebrow'))}</p><h1>${h(c('home1'))} <span>${h(c('home2'))}</span></h1><p class="adm-sub">${h(c('sub'))}</p></div><a class="adm-bell" href="#/admin/apps" aria-label="${h(c('bell'))}">${I('bell')}<i data-adm-dot hidden></i></a></header>`;
-  const subHead = (title, icon, tone) => `<div class="adm-subhead"><a class="adm-back" href="#/admin">${I('back', 20)}${h(c('back'))}</a></div><h1 class="adm-title">${glow(icon, tone)}<span>${h(title)}</span></h1>`;
+  const subHead = (title, icon, tone) => `<div class="adm-subhead"><a class="adm-back" href="#/admin">${h(c('back'))}</a></div><h1 class="adm-title">${glow(icon, tone)}<span>${h(title)}</span></h1>`;
   const PERIODS = ['today', 'week', 'month'];
   const getPeriod = () => {
     try {

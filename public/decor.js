@@ -120,7 +120,7 @@
   async function restaurantView(r, seq, opts = {}) {
     if (typeof page !== 'function') return;
     let cat = '';
-    const head = opts.head || `<div class="adm-subhead"><a class="adm-back" href="${opts.back || '#/dekor?all=1'}">← ${h(opts.back ? w('back') : w('other'))}</a></div>`;
+    const head = opts.head || `<div class="adm-subhead"><a class="adm-back" href="${opts.back || '#/dekor?all=1'}">${h(opts.back ? w('back') : w('other'))}</a></div>`;
     page(w('title'), `<div class="rf-dec">${head}${opts.head ? '' : `<div class="rf-dec-head"><span class="rf-dec-ico">${SPARK}</span><div><h1>${h(w('title'))}</h1><p>${h(r.name)}</p></div></div>`}<p class="muted rf-dec-sub">${h(w('sub'))}</p><div data-dec-pills>${pills(cat)}</div><div class="rf-dec-grid" data-dec-grid><p class="muted">…</p></div><label class="rf-dec-note">${h(w('note'))}<textarea data-dec-note rows="2" maxlength="300" placeholder="${h(w('notePh'))}">${h(picksOf(r.id).note)}</textarea></label><div class="rf-dec-bar" data-dec-bar hidden></div></div>`);
     const root = document.querySelector('#content .rf-dec');
     const grid = root.querySelector('[data-dec-grid]');
@@ -144,7 +144,7 @@
         total = items.reduce((s, y) => s + y.d.price * y.q, 0);
       const bar = root.querySelector('[data-dec-bar]');
       bar.hidden = !n;
-      bar.innerHTML = n ? `<div><b>${h(w('sel')(n))}</b><span>${h(w('total'))}: ${money(total)}</span></div><button type="button" class="quiet rf-dec-clear" data-dec-clear>${h(w('clear'))}</button><a class="primary rf-dec-go" href="${bookHref}">${h(w('book'))} →</a>` : '';
+      bar.innerHTML = n ? `<div><b>${h(w('sel')(n))}</b><span>${h(w('total'))}: ${money(total)}</span></div><button type="button" class="quiet rf-dec-clear" data-dec-clear>${h(w('clear'))}</button><a class="primary rf-dec-go" href="${bookHref}">${h(w('book'))}</a>` : '';
       document.body.classList.toggle('rf-dec-has-bar', !!n);
     };
     draw();
@@ -263,7 +263,7 @@
   }
   async function managePage(seq) {
     if (typeof page !== 'function') return;
-    const back = `<div class="adm-subhead"><a class="adm-back" href="#/manage">← ${h(w('back'))}</a></div>`;
+    const back = `<div class="adm-subhead"><a class="adm-back" href="#/manage">${h(w('back'))}</a></div>`;
     page(w('mTitle'), `<div class="adm-root rf-dec rf-dec-admin">${back}<h1 class="adm-title"><span class="adm-ico pink">${SPARK}</span><span>${h(w('mTitle'))}</span></h1><p class="muted">${h(w('mSub'))}</p><div data-dec-box><p class="muted">…</p></div></div>`);
     const box = document.querySelector('[data-dec-box]');
     const place = await managedPlace().catch(() => null);
