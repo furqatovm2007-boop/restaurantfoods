@@ -8633,5 +8633,20 @@
     "uz": "Avvalgi onlayn to‘lov hali yakunlanmagan. Uni tugating, boshqa usulda to‘lang yoki bronni bekor qilib, qaytadan bron qiling.",
     "ru": "Предыдущая онлайн-оплата ещё не завершена. Завершите её, оплатите другим способом или отмените бронь и забронируйте заново.",
     "en": "The previous online payment is not finished yet. Finish it, pay another way, or cancel the booking and book again."
+  },
+  "Bu sozlamani faqat restoran egasi o‘zgartiradi.": {
+    "uz": "Bu sozlamani faqat restoran egasi o‘zgartiradi.",
+    "ru": "Эту настройку меняет только владелец ресторана.",
+    "en": "Only the restaurant owner changes this setting."
+  },
+  "ta qoldi. Sonini kamaytiring.": {
+    "uz": "ta qoldi. Sonini kamaytiring.",
+    "ru": "шт. Уменьшите количество.",
+    "en": "left. Reduce the quantity."
+  },
+  "tugadi. Boshqa taom tanlang.": {
+    "uz": "tugadi. Boshqa taom tanlang.",
+    "ru": "— закончилось. Выберите другое блюдо.",
+    "en": "is sold out. Choose another dish."
   }
 }

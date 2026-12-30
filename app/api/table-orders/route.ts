@@ -6,7 +6,7 @@ import { restaurantAccess } from '../../staff';
 import { walkinTables, GRACE_MIN } from '../../hall-layout';
 import { cancelOrder, closeOrder, orderById, orderItems, paymentOf, saveOrder, SERVICE_RATES, todaysBookings, totals, type TableOrderRow } from '../../hall';
 import { bookingSide, orderSettle, settleOf, type Settle } from '../../hall-settle';
-import { cleanNote, closeNow, metaOf, openWalkin, putMeta, recordClose, sourceOf, todaysReceipts, voidReceipt, type WalkinMeta } from '../../walkin';
+import { cleanNote, closeNow, metaOf, openWalkin, putMeta, recordClose, sourceOf, setWalkin, todaysReceipts, voidReceipt, walkinEnabled, type WalkinMeta } from '../../walkin';
 export const dynamic = 'force-dynamic';
 
 /*
@@ -62,13 +62,14 @@ export async function GET(request: Request) {
     const restaurantId = text(q.get('restaurantId'));
     const { r, level } = await staff(restaurantId);
     const owner = level === 'owner';
-    const [tables, open, menu, bookings, walkins, left] = await Promise.all([
+    const [tables, open, menu, bookings, walkins, left, walkinOn] = await Promise.all([
       env.DB!.prepare('SELECT number,seats,floor,atmosphere FROM restaurant_tables WHERE restaurant_id=? AND active=1 ORDER BY floor,number').bind(restaurantId).all<any>(),
       env.DB!.prepare("SELECT * FROM table_orders WHERE restaurant_id=? AND status='open'").bind(restaurantId).all<TableOrderRow>(),
       env.DB!.prepare('SELECT id,name,price,category,image_url FROM menu WHERE restaurant_id=? AND available=1 ORDER BY category,name').bind(restaurantId).all<any>(),
       todaysBookings(restaurantId),
       walkinTables(restaurantId),
       stockLeft(restaurantId),
+      walkinEnabled(restaurantId),
     ]);
     const orders = new Map(open.results.map((o) => [o.table_number, o]));
     // Today's closed receipts with their sums: the owner only (staff never see revenue).
@@ -82,6 +83,8 @@ export async function GET(request: Request) {
       restaurant: { id: r.id, name: r.name, address: r.address || '', phone: r.phone || '', serviceFee: SERVICE_RATES.includes(Number(r.service_fee_percent)) ? Number(r.service_fee_percent) : 0 },
       canCancel: level === 'manager' || level === 'owner',
       canVoid: owner,
+      // The owner's switch for "+ Offline zakaz" (off by default).
+      walkinOn,
       level,
       receipts: owner ? receipts.map((o) => orderView(o, meta[o.id])) : null,
       graceMinutes: GRACE_MIN,
@@ -119,6 +122,11 @@ export async function POST(request: Request) {
     await throttle('hall:' + u.userId, 900);
     const who = { id: u.userId, name: u.displayName || u.email || '' };
     const percent = Number(b.servicePercent ?? 0);
+    if (action === 'walkin_switch') {
+      if (level !== 'owner') throw new ApiError(403, 'Bu sozlamani faqat restoran egasi o‘zgartiradi.');
+      await setWalkin(restaurantId, b.enabled === true, u.userId);
+      return json({ ok: true, walkinOn: b.enabled === true });
+    }
     if (action === 'save') {
       const order = await saveOrder(restaurantId, integer(b.table, 1, 999), who, b.items, percent, typeof b.version === 'string' ? b.version : null);
       return json({ order: orderView(order, (await metaOf([order.id]))[order.id], await orderSettle(order)) });

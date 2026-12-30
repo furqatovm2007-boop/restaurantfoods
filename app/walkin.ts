@@ -39,6 +39,13 @@ export const MANUAL_MIN = 1000;
 export const MANUAL_MAX = 100_000_000;
 type Staff = { id: string; name: string };
 
+/** "+ Offline zakaz" is off until the owner turns it on (Restoranim): most restaurants have their own till program. */
+const SWITCH = (restaurantId: string) => 'walkin:' + restaurantId;
+export const walkinEnabled = async (restaurantId: string) => (await env.DB!.prepare('SELECT value FROM app_settings WHERE key=?').bind(SWITCH(restaurantId)).first<{ value: string }>())?.value === 'on';
+export async function setWalkin(restaurantId: string, on: boolean, by: string) {
+  await env.DB!.prepare('INSERT INTO app_settings (key,value,updated_at,updated_by) VALUES (?,?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at,updated_by=excluded.updated_by').bind(SWITCH(restaurantId), on ? 'on' : 'off', new Date().toISOString(), by).run();
+}
+
 export async function metaOf(ids: string[]): Promise<Record<string, WalkinMeta>> {
   const out: Record<string, WalkinMeta> = {};
   for (let i = 0; i < ids.length; i += 90) {

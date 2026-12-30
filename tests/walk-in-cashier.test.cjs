@@ -27,6 +27,8 @@ const deq=(a,b,m)=>assert.deepEqual(JSON.parse(JSON.stringify(a)),b,m);
  assert.equal((await get(C)).status,403,'chef: no cash desk');
  let g=await get(H);assert.equal(g.status,200);assert.equal(g.body.canVoid,false);assert.equal(g.body.receipts,null,'staff never get receipts / revenue');
 
+ // The owner's switch: off by default, only the owner changes it.
+ assert.equal(g.body.walkinOn,false);assert.equal((await post(M,{action:'walkin_switch',enabled:true})).status,403);assert.equal((await post(O,{action:'walkin_switch',enabled:true})).body.walkinOn,true);assert.equal((await get(H)).body.walkinOn,true);
  // Menyudan tanlash → Stolni ochish (hostess): table 1 Band, walk-in source, KDS on, live map occupied.
  let r=await post(H,{action:'walkin_open',table:1,items:[{menuId:'m1',qty:2},{menuId:'m2',qty:2}],servicePercent:10,kds:true,note:'2 kishi'});
  assert.equal(r.status,200,JSON.stringify(r.body));const o1=r.body.order;

@@ -17,6 +17,7 @@
   'use strict';
   const L = {
     uz: {
+      swT: 'Offline zakaz', swS: 'Zaldagi mehmon zakazini saytda yozish. O‘zingizning kassa dasturingiz bo‘lsa, kerak emas.', swOn: 'Offline zakaz yoqildi', swOff: 'Offline zakaz yashirildi',
       add: '+ Offline zakaz', title: 'Offline zakaz', close: 'Yopish', back: 'Orqaga', tabMenu: 'Menyudan tanlash', tabQuick: 'Tezkor summa', noTable: 'Stolsiz / Olib ketish', table: (n) => `Stol ${n}`, busy: 'Band', reserved: (t) => `Bron ${t}`, soonWarn: (t, m) => (m > 0 ? `Diqqat: bu stolga soat ${t} da onlayn bron bor (${m} daqiqadan keyin).` : `Diqqat: bu stolning ${t} dagi onlayn broni boshlangan, mehmon hali kelmagan.`), soonAsk: (t) => `Bu stolga soat ${t} da onlayn bron bor. Shunga qaramay mehmonni shu stolga o‘tqazasizmi?`, free: 'Bo‘sh',
       search: 'Taom qidirish', all: 'Hammasi', kds: 'Oshxonaga yuborish (KDS)', open: 'Stolni ochish', payNow: 'Darhol yopish va to‘lov', items: (n) => `${n} ta taom`, empty: 'Taom tanlang', total: 'Jami', service: (p) => `Xizmat haqi ${p}%`,
       amount: 'Jami summa (so‘m)', pay: 'To‘lov turi', cash: 'Naqd', card: 'Karta', transfer: 'O‘tkazma', payme: 'Payme', click: 'Click', note: 'Izoh', notePh: 'Ixtiyoriy: masalan, 2 kishi, choy', save: 'Kassaga saqlash', tableOpt: 'Stol (ixtiyoriy)',
@@ -26,6 +27,7 @@
       quick: 'Tezkor summa', walkin: 'Offline', booking: 'Bron', badAmount: 'Summani kiriting: kamida 1 000 so‘m.', noMenu: 'Menyu bo‘sh. Avval menyuga taom qo‘shing.', left: (n) => `${n} ta qoldi`, nothing: 'Hech narsa topilmadi.', loading: 'Yuklanmoqda…', soon: 'bron yaqin',
     },
     ru: {
+      swT: 'Офлайн заказ', swS: 'Запись заказов гостей зала на сайте. Если у вас своя кассовая программа, не нужно.', swOn: 'Офлайн заказ включён', swOff: 'Офлайн заказ скрыт',
       add: '+ Офлайн заказ', title: 'Офлайн заказ', close: 'Закрыть', back: 'Назад', tabMenu: 'Из меню', tabQuick: 'Быстрая сумма', noTable: 'Без стола / С собой', table: (n) => `Стол ${n}`, busy: 'Занят', reserved: (t) => `Бронь ${t}`, soonWarn: (t, m) => (m > 0 ? `Внимание: на этот стол есть онлайн-бронь на ${t} (через ${m} мин).` : `Внимание: онлайн-бронь на ${t} уже началась, гость ещё не пришёл.`), soonAsk: (t) => `На этот стол есть онлайн-бронь на ${t}. Всё равно посадить гостя за этот стол?`, free: 'Свободен',
       search: 'Поиск блюда', all: 'Все', kds: 'Отправить на кухню (KDS)', open: 'Открыть стол', payNow: 'Сразу закрыть и оплатить', items: (n) => `блюд: ${n}`, empty: 'Выберите блюда', total: 'Итого', service: (p) => `Обслуживание ${p}%`,
       amount: 'Итоговая сумма (сум)', pay: 'Способ оплаты', cash: 'Наличные', card: 'Карта', transfer: 'Перевод', payme: 'Payme', click: 'Click', note: 'Комментарий', notePh: 'Необязательно: например, 2 гостя, чай', save: 'Сохранить в кассу', tableOpt: 'Стол (необязательно)',
@@ -35,6 +37,7 @@
       quick: 'Быстрая сумма', walkin: 'Офлайн', booking: 'Бронь', badAmount: 'Введите сумму: не меньше 1 000 сум.', noMenu: 'Меню пустое. Сначала добавьте блюда.', left: (n) => `осталось ${n}`, nothing: 'Ничего не найдено.', loading: 'Загрузка…', soon: 'скоро бронь',
     },
     en: {
+      swT: 'Walk-in orders', swS: 'Enter orders of guests in the hall on the site. Not needed if you have your own till program.', swOn: 'Walk-in orders on', swOff: 'Walk-in orders hidden',
       add: '+ Walk-in Order', title: 'Walk-in order', close: 'Close', back: 'Back', tabMenu: 'From the menu', tabQuick: 'Quick amount', noTable: 'No table / Takeaway', table: (n) => `Table ${n}`, busy: 'Busy', reserved: (t) => `Booked ${t}`, soonWarn: (t, m) => (m > 0 ? `Heads up: this table has an online booking at ${t} (in ${m} min).` : `Heads up: the ${t} online booking for this table has started; the guest has not arrived yet.`), soonAsk: (t) => `This table has an online booking at ${t}. Seat the walk-in guest here anyway?`, free: 'Free',
       search: 'Search dishes', all: 'All', kds: 'Send to kitchen (KDS)', open: 'Open table', payNow: 'Close and pay now', items: (n) => `${n} items`, empty: 'Pick dishes', total: 'Total', service: (p) => `Service ${p}%`,
       amount: 'Total amount (UZS)', pay: 'Payment', cash: 'Cash', card: 'Card', transfer: 'Transfer', payme: 'Payme', click: 'Click', note: 'Note', notePh: 'Optional: e.g. 2 guests, tea', save: 'Save to till', tableOpt: 'Table (optional)',
@@ -63,6 +66,33 @@
   const tName = (t) => (t ? w('table')(t) : w('noTable'));
   const payPills = (name, chosen) => `<div class="wk-pills" role="radiogroup" aria-label="${esc(w('pay'))}">${PAYS.map((p) => `<label class="wk-pill"><input type="radio" name="${name}" value="${p}" ${p === chosen ? 'checked' : ''}><span>${esc(w(p))}</span></label>`).join('')}</div>`;
 
+  /** Restoranim: the owner's switch. Off by default — a restaurant with its own till program does not need it. */
+  async function setting(el, restaurantId) {
+    let on;
+    try {
+      on = (await api('/api/table-orders?restaurantId=' + encodeURIComponent(restaurantId))).walkinOn;
+    } catch {
+      return el.remove();
+    }
+    if (!el.isConnected) return;
+    el.className = 'adm-card own-report';
+    el.innerHTML = `<div class="own-report-top"><span class="adm-ico teal"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2z"/><path d="M8 9h8M8 14h5"/></svg></span><label class="own-report-l"><b>${esc(w('swT'))}</b><small>${esc(w('swS'))}</small></label><button type="button" role="switch" class="rf-stop-sw" aria-checked="${!!on}" aria-label="${esc(w('swT'))}"><i></i></button></div>`;
+    el.querySelector('[role=switch]').onclick = async (e) => {
+      const b = e.currentTarget,
+        next = b.getAttribute('aria-checked') !== 'true';
+      b.setAttribute('aria-checked', String(next));
+      b.disabled = true;
+      try {
+        await api('/api/table-orders', 'POST', { restaurantId, action: 'walkin_switch', enabled: next });
+        toast(w(next ? 'swOn' : 'swOff'));
+      } catch (err) {
+        b.setAttribute('aria-checked', String(!next));
+        toast(err.message);
+      }
+      b.disabled = false;
+    };
+  }
+
   /** One mount per Zakazlar screen: the button, the open tables and (owner) today's receipts. */
   function mount(el, restaurantId, level) {
     if (!el || !restaurantId) return;
@@ -70,6 +100,7 @@
     let data = null,
       timer = 0;
     el.classList.add('wk-root');
+    el.hidden = true; // until the owner's switch is known (reload)
     el.innerHTML = `<button type="button" class="wk-add" data-wk-new>${esc(w('add'))}</button><section class="wk-open" data-wk-open aria-live="polite"></section>${owner ? '<section class="wk-today" data-wk-today></section>' : ''}`;
     el.querySelector('[data-wk-new]').onclick = () => sheet({ restaurantId, data, reload });
     async function reload() {
@@ -80,6 +111,14 @@
         return;
       }
       if (!el.isConnected) return;
+      // Switched off: only what still has to be finished or seen — open bills and today's receipts.
+      const off = !data.walkinOn,
+        bills = data.tables.some((t) => t.order),
+        closed = !!data.receipts?.length;
+      el.hidden = off && !bills && !closed;
+      el.querySelector('[data-wk-new]').hidden = off;
+      el.querySelector('[data-wk-open]').hidden = off && !bills;
+      if (owner) el.querySelector('[data-wk-today]').hidden = off && !closed;
       drawOpen();
       if (owner) drawToday();
     }
@@ -421,5 +460,5 @@ ${o.settle ? `<ul class="wk-billlines"><li><span>${esc(w('hallSum'))}</span><b>$
     };
   }
 
-  window.RFWalkin = { mount };
+  window.RFWalkin = { mount, setting };
 })();
