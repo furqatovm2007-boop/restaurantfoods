@@ -10,6 +10,7 @@ import { runHourPing } from "../app/hour-ping";
 import { runReviewPing } from "../app/review-ping";
 import { runDailyReports, REPORT_CRON } from "../app/daily-report";
 import { expireUnpaid } from "../app/payment-window";
+import { syncAllStock } from "../app/dish-stock";
 import { cleanupOldReceipts } from "../app/media-store";
 import { ensureDemoAmanda } from "../app/mvp";
 import { advanceOffers } from "../app/courier-dispatch";
@@ -70,6 +71,8 @@ export default {
     // 1 hour before every booking: "Kelasizmi?" in the guest's Telegram, the answer to the restaurant.
     // Unpaid bookings past their payment deadline (card transfer and Click / Payme): cancelled, table freed, guest told.
     ctx.waitUntil(expireUnpaid().catch(() => console.error(JSON.stringify({ event: "payment_expiry_failed" }))));
+    // Dish portions of cancelled / expired orders go back on sale (app/dish-stock.ts).
+    ctx.waitUntil(syncAllStock().catch(() => console.error(JSON.stringify({ event: "stock_sync_failed" }))));
     ctx.waitUntil(runHourPing().catch(() => console.error(JSON.stringify({ event: "hour_ping_failed" }))));
     // 2 hours after the QR check-in: "Tashrifingiz qanday o'tdi?" with 1–5 stars in the guest's Telegram.
     ctx.waitUntil(runReviewPing().catch(() => console.error(JSON.stringify({ event: "review_ping_failed" }))));

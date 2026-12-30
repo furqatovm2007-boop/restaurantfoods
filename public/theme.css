@@ -2417,6 +2417,27 @@ html:root body .rf-stop-sw[aria-checked="true"]{background:var(--rf-acc);color: 
 html:root body .rf-stop-sw[aria-checked="true"] i{transform:translateX(22px)}
 html:root body .rf-stop-sw:focus-visible{outline:2px solid var(--rf-acc);outline-offset:2px}
 .rf-stop-empty{text-align:center;padding:24px 8px}
+/* "Sotuv va qoldiq" (public/dish-sales.js) */
+.rf-sales [data-sales]{display:grid;gap:12px}
+.rf-sales-kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rf-sales-kpi p{margin:0;padding:12px;border-radius:14px;background:var(--rf-surface);border:1px solid var(--rf-border);display:grid;gap:4px;align-content:start}
+.rf-sales-kpi small{color:var(--rf-text-2);font-size:12px}
+.rf-sales-kpi b{color:var(--rf-text);font-size:17px;line-height:1.2;overflow-wrap:anywhere}
+.rf-sales-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:var(--rf-surface);border:1px solid var(--rf-border)}
+.rf-sales-row.off{border-color:rgb(var(--rf-danger-rgb) / .45)}
+.rf-sales-b{flex:1;min-width:0;display:grid;gap:2px}
+.rf-sales-b b{color:var(--rf-text);line-height:1.25;overflow-wrap:anywhere}
+.rf-sales-b small{color:var(--rf-text-2);font-size:13px}
+.rf-sales-b small strong{color:var(--rf-text)}
+.rf-sales-b .rf-sales-left{color:var(--rf-acc-text);font-weight:700}
+.rf-sales-row.off .rf-sales-left{color:var(--rf-danger-text)}
+.rf-sales-set{min-height:44px;padding:0 14px;border-radius:12px}
+.rf-sales-edit{flex:1 0 100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0;padding:10px 0 2px;border-top:1px solid var(--rf-border)}
+.rf-sales-edit label{grid-column:1/-1;display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--rf-text-2)}
+.rf-sales-edit input{width:100%;box-sizing:border-box;min-height:48px;font-size:20px;font-weight:700}
+.rf-sales-edit button{min-height:46px;border-radius:12px}
+.rf-sales-h{margin:8px 0 0;font-size:18px;color:var(--rf-text)}
+.rf-sales-note{font-size:13px;line-height:1.5}
 @media (max-width:420px){.rf-stop-row{grid-template-columns:44px 1fr auto}.rf-stop-media{width:44px;height:44px}.rf-stop-state{display:none}}
 /* client: sold out */
 .mm-soldout{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font:800 11px/1.2 system-ui,sans-serif;letter-spacing:.02em;color:#FFFFFF;background:var(--rf-danger);box-shadow:0 4px 12px rgb(11 11 12 / 0.25);white-space:nowrap}
@@ -2430,6 +2451,7 @@ html:root body .rf-stop-sw:focus-visible{outline:2px solid var(--rf-acc);outline
 html:root body[data-theme='light'] .rf-stop-pills button{background:#FFFFFF;border-color:#E5E7EB;color:#0B0B0C}
 html:root body[data-theme='light'] .rf-stop-pills button span{background:#F2F4F5}
 html:root body[data-theme='light'] .rf-stop-pills button[aria-pressed="true"]{background:#16A34A;border-color:#16A34A;color:#FFFFFF}
+html:root body[data-theme='light'] .rf-stop-pills button[aria-pressed="true"] span{background:rgba(255,255,255,.25);color:#FFFFFF}
 html:root body[data-theme='light'] .rf-stop-row{background:#FFFFFF;border-color:#E5E7EB}
 html:root body[data-theme='light'] .rf-stop-row.off{border-color:rgb(220 38 38 / 0.35);background:rgb(220 38 38 / 0.05)}
 html:root body[data-theme='light'] .rf-stop-media{background:#F2F4F5}
@@ -3391,7 +3413,7 @@ html:root body[data-theme=light] .hp-column{fill:#9CA3AF;stroke:#6B7280}
    "+ Offline zakaz" (public/walkin.js): the button, Ochiq stollar, today's receipts (owner), the full-height
    sheet and the close / void dialogs. Tokens only, so Midnight + Lime and White + Green both work.
    ========================================================================== */
-.wk-root{display:grid;gap:14px;margin:0 0 16px}
+.wk-root{position:relative;display:grid;gap:14px;margin:16px 0}
 .wk-root .wk-add,#content .wk-root .wk-add{width:100%;min-height:56px;border:0;border-radius:16px;background:var(--rf-acc);color:var(--rf-on-acc);font-weight:700;font-size:17px;line-height:1.2;letter-spacing:.01em;cursor:pointer;box-shadow:none}
 .wk-root .wk-add:hover{background:var(--rf-acc-hover)}
 .wk-root .wk-add:focus-visible,.wk-sheet button:focus-visible,.wk-dialog button:focus-visible{outline:2px solid var(--rf-acc);outline-offset:2px}
@@ -3437,7 +3459,9 @@ dialog.wk-sheet[open],dialog.wk-dialog[open]{display:flex;flex-direction:column}
 .wk-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--rf-surface);border:1px solid var(--rf-border)}
 .wk-tabs button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--rf-text-2);font-weight:700;font-size:15px;cursor:pointer}
 .wk-tabs button[aria-selected=true]{background:var(--rf-acc);color:var(--rf-on-acc)}
-.wk-tables{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.wk-tables,.wk-cats{overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:1px 16px;scroll-padding:0 16px}
+.wk-tables::-webkit-scrollbar,.wk-cats::-webkit-scrollbar{display:none}
+.wk-tables{display:flex;gap:8px}
 .wk-table{flex:0 0 auto;min-width:64px;min-height:56px;padding:6px 10px;border-radius:12px;border:1px solid var(--rf-border);background:var(--rf-surface);color:var(--rf-text);display:grid;place-items:center;gap:2px;cursor:pointer}
 .wk-table b{font-size:16px}
 .wk-table small{font-size:11px;color:var(--rf-text-2)}
@@ -3451,7 +3475,7 @@ dialog.wk-sheet[open],dialog.wk-dialog[open]{display:flex;flex-direction:column}
 .wk-find input,.wk-field input,.wk-field select,.wk-field textarea{width:100%;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--rf-border);background:var(--rf-input,var(--rf-elev));color:var(--rf-text);font:inherit;font-size:16px;box-sizing:border-box;box-shadow:none}
 .wk-field textarea{min-height:72px;resize:vertical}
 .wk-find input:focus,.wk-field input:focus,.wk-field select:focus,.wk-field textarea:focus{outline:2px solid var(--rf-acc);outline-offset:0;border-color:transparent}
-.wk-cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.wk-cats{display:flex;gap:6px}
 .wk-cats button{flex:0 0 auto;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--rf-border);background:var(--rf-surface);color:var(--rf-text-2);font-weight:600;cursor:pointer}
 .wk-cats button.on{background:var(--rf-text);color:var(--rf-bg);border-color:var(--rf-text)}
 .wk-menu{list-style:none;margin:0;padding:0;display:grid;gap:6px}
@@ -3469,7 +3493,10 @@ dialog.wk-sheet[open],dialog.wk-dialog[open]{display:flex;flex-direction:column}
 .wk-bar:not(.wk-cartbar){grid-auto-flow:column;grid-auto-columns:1fr}
 .wk-total{margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:10px;color:var(--rf-text-2);font-size:14px}
 .wk-total b{font-size:20px;color:var(--rf-text);white-space:nowrap}
-.wk-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wk-btns{display:grid;grid-template-columns:1fr 1.35fr;gap:8px}
+.wk-cartbar{gap:8px;padding-top:10px}
+.wk-sheet .wk-cartbar .wk-btns>*{padding:0 8px;font-size:14px;line-height:1.2}
+.wk-body>.wk-switch{min-height:28px}
 .wk-btns>:only-child{grid-column:1/-1}
 .wk-btns a{display:grid;place-items:center;text-decoration:none;color:var(--rf-text)}
 .wk-btns .quiet,.wk-bar .quiet{border:1px solid var(--rf-border);background:var(--rf-elev);color:var(--rf-text);cursor:pointer}

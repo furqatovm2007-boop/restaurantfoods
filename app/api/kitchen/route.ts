@@ -1,4 +1,5 @@
 import { env } from 'cloudflare:workers';
+import { forgetSoldOut } from '../../dish-stock';
 import { identity } from '../../access';
 import { ApiError, json, failure, body, text, integer, throttle } from '../../http';
 import { kitchenAccess, stopListAccess, tickets, startTicket, readyTicket } from '../../kitchen';
@@ -36,6 +37,7 @@ export async function POST(request: Request) {
       await stopListAccess(restaurantId, u); // the waiter opens the screen but cannot edit the stop-list
       const done = await env.DB!.prepare('UPDATE menu SET available=? WHERE id=? AND restaurant_id=?').bind(b.available === true ? 1 : 0, text(b.id), restaurantId).run();
       if (!done.meta.changes) throw new ApiError(404, 'Taom topilmadi.');
+      if (b.available === true) await forgetSoldOut(restaurantId, text(b.id));
       return json({ ok: true });
     }
     throw new ApiError(400, 'Noma’lum amal.');

@@ -1,4 +1,5 @@
 import { env } from 'cloudflare:workers';
+import { requireStock, stockMoved } from '../../../dish-stock';
 import { identity } from '../../../access';
 import { ApiError, json, failure, body, text, integer, throttle, clientIp } from '../../../http';
 import { intlPhone } from '../../../phone-codes';
@@ -90,6 +91,7 @@ export async function POST(request: Request) {
     } else if (userId.startsWith('guest:')) {
       await env.DB!.prepare('UPDATE accounts SET name=?,contact_phone=? WHERE id=?').bind(name, contact, userId).run();
     }
+    await requireStock(restaurantId, items);
     const id = crypto.randomUUID();
     const where = comment ? `${address} — ${comment}` : address;
     // One use, the spend and (onePerUser) the customer's Telegram ID are claimed together, before the order.
@@ -102,6 +104,7 @@ export async function POST(request: Request) {
       await claim?.release().catch(() => null);
       throw e;
     }
+    await stockMoved(restaurantId);
     // The handover PIN (app/handover.ts): only the client sees it; the courier asks for it at the door.
     if (!table) await issuePin(id).catch(() => null);
     if (!u) await issueSession(userId);

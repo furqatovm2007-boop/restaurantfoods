@@ -21,7 +21,7 @@
   const ICO = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>';
 
   /** The restaurant this person works with: the owner's chosen one, or the staff member's workplace. */
-  async function placeOf() {
+  async function placeOf(roles = ['manager', 'chef']) {
     const u = typeof state !== 'undefined' ? state.user : null;
     if (!u) return null;
     if (u.role === 'restaurant_owner' || u.role === 'admin') {
@@ -30,7 +30,7 @@
       const r = list.find((x) => x.id === state.managedRestaurant) || list[0];
       if (r) return { id: r.id, name: r.name };
     }
-    const staff = (u.staff || []).filter((m) => ['manager', 'chef'].includes(m.role));
+    const staff = (u.staff || []).filter((m) => roles.includes(m.role));
     let saved = '';
     try {
       saved = localStorage.getItem('rf-staff-restaurant') || '';
@@ -118,5 +118,5 @@
     };
     draw();
   }
-  window.RFStopList = { page: page_ };
+  window.RFStopList = { page: page_, place: placeOf };
 })();

@@ -1,4 +1,5 @@
 import { env } from 'cloudflare:workers';
+import { stockLeft } from '../../dish-stock';
 import { identity } from '../../access';
 import { ApiError, body, failure, integer, json, sameOrigin, text, throttle } from '../../http';
 import { restaurantAccess } from '../../staff';
@@ -61,12 +62,13 @@ export async function GET(request: Request) {
     const restaurantId = text(q.get('restaurantId'));
     const { r, level } = await staff(restaurantId);
     const owner = level === 'owner';
-    const [tables, open, menu, bookings, walkins] = await Promise.all([
+    const [tables, open, menu, bookings, walkins, left] = await Promise.all([
       env.DB!.prepare('SELECT number,seats,floor,atmosphere FROM restaurant_tables WHERE restaurant_id=? AND active=1 ORDER BY floor,number').bind(restaurantId).all<any>(),
       env.DB!.prepare("SELECT * FROM table_orders WHERE restaurant_id=? AND status='open'").bind(restaurantId).all<TableOrderRow>(),
       env.DB!.prepare('SELECT id,name,price,category,image_url FROM menu WHERE restaurant_id=? AND available=1 ORDER BY category,name').bind(restaurantId).all<any>(),
       todaysBookings(restaurantId),
       walkinTables(restaurantId),
+      stockLeft(restaurantId),
     ]);
     const orders = new Map(open.results.map((o) => [o.table_number, o]));
     // Today's closed receipts with their sums: the owner only (staff never see revenue).
@@ -99,7 +101,8 @@ export async function GET(request: Request) {
           booking: b ? { id: b.id, name: b.name, phone: b.phone, slot: b.slot, endSlot: b.endSlot, guests: b.guests, telegram: b.telegram, status: b.status, soon: b.startsIn <= 180, checkedIn: b.checkedIn, startsIn: b.startsIn, callStatus: b.callStatus, money: sides.get(b.id) || null } : null,
         };
       }),
-      menu: menu.results,
+      // `left`: portions left of the dishes the owner entered a number for (app/dish-stock.ts).
+      menu: menu.results.map((m) => (m.id in left ? { ...m, left: left[m.id] } : m)),
     });
   } catch (e) {
     return failure(e);

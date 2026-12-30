@@ -23,7 +23,7 @@
       openT: 'Ochiq stollar', openNone: 'Hozir ochiq stol yo‘q.', addDish: '+ Taom qo‘shish', bill: 'Hisobni yopish', since: (m) => (m < 60 ? `${m} daq` : `${Math.floor(m / 60)} soat ${m % 60} daq`), by: 'Ochgan',
       closeT: (n) => `Hisobni yopish · ${n}`, adjust: 'Olingan summa (o‘zgartirish mumkin)', adjusted: 'Summa o‘zgartirildi', pre: 'Oldindan buyurtma', hallSum: 'Zaldagi hisob', dep: 'Oldindan to‘langan zaklad', due: 'To‘lash kerak', confirm: 'Tasdiqlash va yopish', saved: 'Saqlandi', closed: (r) => `Hisob yopildi. Chek ${r}`, opened: (n) => `${n} ochildi. Zal xaritasida Band.`,
       receipt: 'Chekni ko‘rish', addT: (n) => `${n} · taom qo‘shish`, saveAdd: 'Saqlash', todayT: 'Bugungi cheklar', todayNone: 'Bugun yopilgan chek yo‘q.', ownerOnly: 'Faqat egasi uchun', voidB: 'Bekor qilish', voidT: 'Chekni bekor qilish', voidWhy: 'Sabab (majburiy)', voidOk: 'Chek bekor qilindi', voided: 'Bekor qilingan',
-      quick: 'Tezkor summa', walkin: 'Offline', booking: 'Bron', badAmount: 'Summani kiriting: kamida 1 000 so‘m.', noMenu: 'Menyu bo‘sh. Avval menyuga taom qo‘shing.', nothing: 'Hech narsa topilmadi.', loading: 'Yuklanmoqda…', soon: 'bron yaqin',
+      quick: 'Tezkor summa', walkin: 'Offline', booking: 'Bron', badAmount: 'Summani kiriting: kamida 1 000 so‘m.', noMenu: 'Menyu bo‘sh. Avval menyuga taom qo‘shing.', left: (n) => `${n} ta qoldi`, nothing: 'Hech narsa topilmadi.', loading: 'Yuklanmoqda…', soon: 'bron yaqin',
     },
     ru: {
       add: '+ Офлайн заказ', title: 'Офлайн заказ', close: 'Закрыть', back: 'Назад', tabMenu: 'Из меню', tabQuick: 'Быстрая сумма', noTable: 'Без стола / С собой', table: (n) => `Стол ${n}`, busy: 'Занят', reserved: (t) => `Бронь ${t}`, soonWarn: (t, m) => (m > 0 ? `Внимание: на этот стол есть онлайн-бронь на ${t} (через ${m} мин).` : `Внимание: онлайн-бронь на ${t} уже началась, гость ещё не пришёл.`), soonAsk: (t) => `На этот стол есть онлайн-бронь на ${t}. Всё равно посадить гостя за этот стол?`, free: 'Свободен',
@@ -32,7 +32,7 @@
       openT: 'Открытые столы', openNone: 'Сейчас открытых столов нет.', addDish: '+ Добавить блюдо', bill: 'Закрыть счёт', since: (m) => (m < 60 ? `${m} мин` : `${Math.floor(m / 60)} ч ${m % 60} мин`), by: 'Открыл',
       closeT: (n) => `Закрыть счёт · ${n}`, adjust: 'Полученная сумма (можно изменить)', adjusted: 'Сумма изменена', pre: 'Предзаказ', hallSum: 'Счёт в зале', dep: 'Предоплата (залог)', due: 'К оплате', confirm: 'Подтвердить и закрыть', saved: 'Сохранено', closed: (r) => `Счёт закрыт. Чек ${r}`, opened: (n) => `${n} открыт. На схеме зала: занят.`,
       receipt: 'Открыть чек', addT: (n) => `${n} · добавить блюда`, saveAdd: 'Сохранить', todayT: 'Чеки за сегодня', todayNone: 'Сегодня закрытых чеков нет.', ownerOnly: 'Только для владельца', voidB: 'Аннулировать', voidT: 'Аннулировать чек', voidWhy: 'Причина (обязательно)', voidOk: 'Чек аннулирован', voided: 'Аннулирован',
-      quick: 'Быстрая сумма', walkin: 'Офлайн', booking: 'Бронь', badAmount: 'Введите сумму: не меньше 1 000 сум.', noMenu: 'Меню пустое. Сначала добавьте блюда.', nothing: 'Ничего не найдено.', loading: 'Загрузка…', soon: 'скоро бронь',
+      quick: 'Быстрая сумма', walkin: 'Офлайн', booking: 'Бронь', badAmount: 'Введите сумму: не меньше 1 000 сум.', noMenu: 'Меню пустое. Сначала добавьте блюда.', left: (n) => `осталось ${n}`, nothing: 'Ничего не найдено.', loading: 'Загрузка…', soon: 'скоро бронь',
     },
     en: {
       add: '+ Walk-in Order', title: 'Walk-in order', close: 'Close', back: 'Back', tabMenu: 'From the menu', tabQuick: 'Quick amount', noTable: 'No table / Takeaway', table: (n) => `Table ${n}`, busy: 'Busy', reserved: (t) => `Booked ${t}`, soonWarn: (t, m) => (m > 0 ? `Heads up: this table has an online booking at ${t} (in ${m} min).` : `Heads up: the ${t} online booking for this table has started; the guest has not arrived yet.`), soonAsk: (t) => `This table has an online booking at ${t}. Seat the walk-in guest here anyway?`, free: 'Free',
@@ -41,7 +41,7 @@
       openT: 'Open tables', openNone: 'No open tables right now.', addDish: '+ Add dishes', bill: 'Close the bill', since: (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`), by: 'Opened by',
       closeT: (n) => `Close the bill · ${n}`, adjust: 'Amount received (can be changed)', adjusted: 'Amount changed', pre: 'Pre-order', hallSum: 'Hall bill', dep: 'Prepaid deposit', due: 'To pay', confirm: 'Confirm and close', saved: 'Saved', closed: (r) => `Bill closed. Receipt ${r}`, opened: (n) => `${n} opened. Shown as busy on the hall map.`,
       receipt: 'View receipt', addT: (n) => `${n} · add dishes`, saveAdd: 'Save', todayT: 'Today’s receipts', todayNone: 'No receipts closed today.', ownerOnly: 'Owner only', voidB: 'Void', voidT: 'Void the receipt', voidWhy: 'Reason (required)', voidOk: 'Receipt voided', voided: 'Voided',
-      quick: 'Quick amount', walkin: 'Walk-in', booking: 'Booking', badAmount: 'Enter an amount of at least 1 000 UZS.', noMenu: 'The menu is empty. Add dishes first.', nothing: 'Nothing found.', loading: 'Loading…', soon: 'booking soon',
+      quick: 'Quick amount', walkin: 'Walk-in', booking: 'Booking', badAmount: 'Enter an amount of at least 1 000 UZS.', noMenu: 'The menu is empty. Add dishes first.', left: (n) => `${n} left`, nothing: 'Nothing found.', loading: 'Loading…', soon: 'booking soon',
     },
   };
   const lang = () => ((typeof RF_I18N !== 'undefined' && RF_I18N.lang) || document.documentElement.lang || 'uz').slice(0, 2);
@@ -131,8 +131,13 @@
     d.setAttribute('aria-label', title);
     d.innerHTML = `<div class="wk-head"><h2>${esc(title)}</h2><button type="button" class="wk-x" data-wk-close aria-label="${esc(w('close'))}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="wk-body"></div>`;
     document.body.append(d);
-    const done = () => d.remove();
-    d.addEventListener('close', done);
+    // The phone's back button changes the page behind: the sheet must not stay over the new one.
+    const leave = () => d.close();
+    window.addEventListener('hashchange', leave);
+    d.addEventListener('close', () => {
+      window.removeEventListener('hashchange', leave);
+      d.remove();
+    });
     d.querySelector('[data-wk-close]').onclick = () => d.close();
     d.showModal();
     return d;
@@ -186,7 +191,33 @@
       const b = soonOf(st.table);
       return !b || window.confirm(w('soonAsk')(b.slot));
     };
+    // Dishes with a number entered in "Sotuv va qoldiq": no more than what is left (plus what this bill holds).
+    const held = new Map((addTo?.order?.items || []).map((i) => [i.menuId, i.qty]));
+    const capOf = (id) => {
+      const left = menu.find((m) => m.id === id)?.left;
+      return Math.min(99, left == null ? 99 : left + (held.get(id) || 0));
+    };
+    // The sheet is redrawn on every tap: the table and category rows stay where they were scrolled to.
+    const ROWS = ['.wk-tables', '.wk-cats'];
     function draw() {
+      const at = ROWS.map((c) => body.querySelector(c)?.scrollLeft || 0),
+        top = body.scrollTop;
+      render();
+      body.scrollTop = top;
+      ROWS.forEach((c, i) => {
+        const el = body.querySelector(c);
+        if (!el) return;
+        el.scrollLeft = at[i];
+        // No scrollbar is shown: the mouse wheel moves the row sideways on a computer.
+        el.addEventListener('wheel', (e) => {
+          if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+          const before = el.scrollLeft;
+          el.scrollLeft += e.deltaY;
+          if (el.scrollLeft !== before) e.preventDefault();
+        }, { passive: false });
+      });
+    }
+    function render() {
       const s = sum();
       const tabs = addTo ? '' : `<div class="wk-tabs" role="tablist"><button type="button" role="tab" aria-selected="${st.tab === 'menu'}" data-wk-tab="menu">${esc(w('tabMenu'))}</button><button type="button" role="tab" aria-selected="${st.tab === 'quick'}" data-wk-tab="quick">${esc(w('tabQuick'))}</button></div>`;
       if (st.tab === 'quick') {
@@ -225,14 +256,13 @@
       const q = st.q.trim().toLowerCase();
       const shown = menu.filter((m) => (!st.cat || m.category === st.cat) && (!q || String(m.name).toLowerCase().includes(q)));
       body.innerHTML = `${tabs}${addTo ? '' : `<div class="wk-tables" role="group" aria-label="${esc(w('tableOpt'))}"><button type="button" class="wk-table none${st.table === 0 ? ' on' : ''}" data-wk-table="0" aria-pressed="${st.table === 0}"><b>${esc(w('noTable'))}</b></button>${data.tables.map(tableChip).join('')}</div>`}
-${addTo ? '' : soonNote()}<div class="wk-find"><input type="search" data-wk-q placeholder="${esc(w('search'))}" value="${esc(st.q)}" aria-label="${esc(w('search'))}"></div>
+${addTo ? '' : soonNote()}${addTo ? '' : `<label class="wk-switch"><input type="checkbox" data-wk-kds ${st.kds ? 'checked' : ''}><span class="wk-knob" aria-hidden="true"></span><span>${esc(w('kds'))}</span></label>`}<div class="wk-find"><input type="search" data-wk-q placeholder="${esc(w('search'))}" value="${esc(st.q)}" aria-label="${esc(w('search'))}"></div>
 ${cats.length > 1 ? `<div class="wk-cats"><button type="button" class="${st.cat ? '' : 'on'}" data-wk-cat="">${esc(w('all'))}</button>${cats.map((c) => `<button type="button" class="${st.cat === c ? 'on' : ''}" data-wk-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
 <ul class="wk-menu">${menu.length ? (shown.length ? shown.map((m) => {
         const n = st.cart.get(m.id)?.qty || 0;
-        return `<li class="${n ? 'in' : ''}"><span class="wk-dish"><b>${esc(m.name)}</b><small>${money(m.price)}</small></span><span class="wk-step"><button type="button" class="wk-minus" data-wk-dec="${esc(m.id)}" aria-label="−" ${n ? '' : 'disabled'}>−</button><output>${n}</output><button type="button" class="wk-plus" data-wk-inc="${esc(m.id)}" aria-label="+">+</button></span></li>`;
+        return `<li class="${n ? 'in' : ''}"><span class="wk-dish"><b>${esc(m.name)}</b><small>${money(m.price)}${m.left == null ? '' : ` · ${esc(w('left')(m.left))}`}</small></span><span class="wk-step"><button type="button" class="wk-minus" data-wk-dec="${esc(m.id)}" aria-label="−" ${n ? '' : 'disabled'}>−</button><output>${n}</output><button type="button" class="wk-plus" data-wk-inc="${esc(m.id)}" aria-label="+" ${n >= capOf(m.id) ? 'disabled' : ''}>+</button></span></li>`;
       }).join('') : `<li class="muted wk-none">${esc(w('nothing'))}</li>`) : `<li class="muted wk-none">${esc(w('noMenu'))}</li>`}</ul>
-<div class="wk-bar wk-cartbar">${addTo ? '' : `<label class="wk-switch"><input type="checkbox" data-wk-kds ${st.kds ? 'checked' : ''}><span class="wk-knob" aria-hidden="true"></span><span>${esc(w('kds'))}</span></label>`}
-<p class="wk-total"><span>${esc(s.n ? w('items')(s.n) : w('empty'))}${fee && s.n ? ` · ${esc(w('service')(fee))}` : ''}</span><b>${money(s.total)}</b></p>
+<div class="wk-bar wk-cartbar"><p class="wk-total"><span>${esc(s.n ? w('items')(s.n) : w('empty'))}${fee && s.n ? ` · ${esc(w('service')(fee))}` : ''}</span><b>${money(s.total)}</b></p>
 <div class="wk-btns">${addTo ? `<button type="button" class="wk-cta" data-wk-saveadd ${s.n ? '' : 'disabled'}>${esc(w('saveAdd'))}</button>` : `<button type="button" class="quiet wk-openb" data-wk-openb ${s.n && st.table ? '' : 'disabled'}>${esc(w('open'))}</button><button type="button" class="wk-cta" data-wk-now ${s.n ? '' : 'disabled'}>${esc(w('payNow'))}</button>`}</div></div>`;
       bindTabs();
       body.querySelectorAll('[data-wk-table]').forEach((b) => (b.onclick = () => {
@@ -256,7 +286,8 @@ ${cats.length > 1 ? `<div class="wk-cats"><button type="button" class="${st.cat 
       }));
       body.querySelectorAll('[data-wk-inc]').forEach((b) => (b.onclick = () => {
         const v = st.cart.get(b.dataset.wkInc) || { qty: 0, comment: '' };
-        v.qty = Math.min(99, v.qty + 1);
+        v.qty = Math.min(capOf(b.dataset.wkInc), v.qty + 1);
+        if (!v.qty) return;
         st.cart.set(b.dataset.wkInc, v);
         draw();
       }));

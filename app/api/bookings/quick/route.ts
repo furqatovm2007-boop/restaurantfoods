@@ -1,4 +1,5 @@
 import { env } from 'cloudflare:workers';
+import { requireStock, stockMoved } from '../../../dish-stock';
 import { identity } from '../../../access';
 import { ApiError, json, failure, body, text, integer, phone, throttle, clientIp } from '../../../http';
 import { intlPhone } from '../../../phone-codes';
@@ -91,6 +92,7 @@ export async function POST(request: Request) {
     if (walkins.has(tableNumber) || extras.some((t) => walkins.has(t.number))) throw new ApiError(409, WALKIN_ONLY);
     const meals = Array.isArray(b.preorderItems) && b.preorderItems.length ? (await env.DB!.prepare('SELECT id,name,price,available FROM menu WHERE restaurant_id=? AND available=1').bind(restaurantId).all<any>()).results : [];
     const preorder = quoteBookingMeals(b.preorderItems, meals);
+    await requireStock(restaurantId, preorder.items);
     // "Dekoratsiya" section: the guest's decorations (any categories, a quantity each, one note) are lines of
     // the same preorder — in the receipt, the prepayment, the Telegram card and the staff's Zakazlar.
     if (Array.isArray(b.decorations) && b.decorations.length) {
@@ -172,6 +174,7 @@ export async function POST(request: Request) {
       if (!group) throw new ApiError(409, 'Tanlangan stollardan biri shu vaqtda band bo‘lib qoldi. Zalni yangilab, boshqa stol tanlang.');
     }
     await releaseHolds(userId).catch(() => null);
+    if (preorder.items.length) await stockMoved(restaurantId);
     if (!u) await issueSession(userId);
     // The guest's special note (4-step wizard, Tasdiqlash): kept next to the booking (no migration) for the
     // restaurant's card, Zakazlar and the receipt.

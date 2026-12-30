@@ -1,4 +1,5 @@
 import { env } from 'cloudflare:workers';
+import { requireStock, stockMoved } from './dish-stock';
 import { ApiError } from './http';
 import { localNow, nextReceipt, orderById, orderItems, priceItems, saveOrder, SERVICE_RATES, totals, type HallItem, type TableOrderRow } from './hall';
 
@@ -102,6 +103,7 @@ export async function closeNow(restaurantId: string, input: { table: number; sta
   else {
     items = await priceItems(restaurantId, input.items);
     if (!items.length) throw new ApiError(400, 'Avval taom tanlang.');
+    await requireStock(restaurantId, items);
   }
   const percent = manual != null ? 0 : input.percent;
   const sum = totals(items, percent);
@@ -119,6 +121,7 @@ export async function closeNow(restaurantId: string, input: { table: number; sta
     break;
   }
   await putMeta(id, { source: 'walk_in', kds: manual == null && input.kds, note: input.note, createdBy: input.staff.id, createdByName: input.staff.name.slice(0, 80), closedBy: input.staff.id, closedByName: input.staff.name.slice(0, 80), ...(manual != null ? { manualTotal: manual } : {}) }, input.staff.id);
+  await stockMoved(restaurantId);
   return (await orderById(id))!;
 }
 

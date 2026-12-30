@@ -1,4 +1,5 @@
 import { env } from 'cloudflare:workers';
+import { requireStock, stockMoved } from './dish-stock';
 import { ApiError, text } from './http';
 
 /*
@@ -75,18 +76,19 @@ export async function todaysBookings(restaurantId: string, now = Date.now()) {
 }
 
 /** Dishes priced from the restaurant's menu (available ones only); quantities 1–99, short comments. */
-export async function priceItems(restaurantId: string, raw: unknown): Promise<HallItem[]> {
+/** `had`: what the open bill already holds — those portions stay on it even when the dish has sold out since. */
+export async function priceItems(restaurantId: string, raw: unknown, had: Record<string, number> = {}): Promise<HallItem[]> {
   if (!Array.isArray(raw) || raw.length > 80) throw new ApiError(400, 'Zakaz ro‘yxati noto‘g‘ri.');
   if (!raw.length) return [];
   const ids = [...new Set(raw.map((i: any) => (typeof i?.menuId === 'string' ? i.menuId : '')))].filter(Boolean);
   if (ids.length !== new Set(raw.map((i: any) => i?.menuId)).size) throw new ApiError(400, 'Taom tanlanmagan.');
   const menu = new Map(
-    (await env.DB!.prepare(`SELECT id,name,price FROM menu WHERE restaurant_id=? AND available=1 AND id IN (${ids.map(() => '?').join(',')})`).bind(restaurantId, ...ids).all<{ id: string; name: string; price: number }>()).results.map((m) => [m.id, m]),
+    (await env.DB!.prepare(`SELECT id,name,price,available FROM menu WHERE restaurant_id=? AND id IN (${ids.map(() => '?').join(',')})`).bind(restaurantId, ...ids).all<{ id: string; name: string; price: number; available: number }>()).results.map((m) => [m.id, m]),
   );
   return raw.map((i: any) => {
     const m = menu.get(i.menuId);
-    if (!m) throw new ApiError(409, 'Ayrim taomlar menyuda yo‘q yoki tugagan. Menyuni yangilang.');
     const qty = Number(i.qty);
+    if (!m || (!m.available && !(qty <= (had[m.id] || 0)))) throw new ApiError(409, 'Ayrim taomlar menyuda yo‘q yoki tugagan. Menyuni yangilang.');
     if (!Number.isInteger(qty) || qty < 1 || qty > 99) throw new ApiError(400, 'Taom soni 1 dan 99 gacha bo‘lsin.');
     const comment = typeof i.comment === 'string' ? i.comment.trim().replace(/\s+/g, ' ').slice(0, 80) : '';
     return { menuId: m.id, name: m.name, price: m.price, qty, comment };
@@ -98,15 +100,19 @@ export async function saveOrder(restaurantId: string, table: number, staff: { id
   if (!SERVICE_RATES.includes(percent)) throw new ApiError(400, 'Xizmat haqi 0, 10 yoki 15% bo‘lishi mumkin.');
   const t = await env.DB!.prepare('SELECT number FROM restaurant_tables WHERE restaurant_id=? AND number=? AND active=1').bind(restaurantId, table).first();
   if (!t) throw new ApiError(404, 'Stol topilmadi.');
-  const items = await priceItems(restaurantId, rawItems);
+  const current = await openOrder(restaurantId, table);
+  const had: Record<string, number> = {};
+  if (current) for (const i of orderItems(current)) had[i.menuId] = (had[i.menuId] || 0) + i.qty;
+  const items = await priceItems(restaurantId, rawItems, had);
+  await requireStock(restaurantId, items, had);
   const sum = totals(items, percent),
     now = new Date().toISOString();
-  const current = await openOrder(restaurantId, table);
   if (current) {
     if (version && version !== current.updated_at) throw new ApiError(409, 'Bu stol zakazini boshqa xodim o‘zgartirdi. Stolni qayta oching.');
     if (!items.length) throw new ApiError(400, 'Zakazda kamida bitta taom bo‘lsin. Bo‘sh zakazni bekor qiling.');
     const done = await env.DB!.prepare("UPDATE table_orders SET items=?,service_percent=?,subtotal=?,service=?,total=?,updated_at=? WHERE id=? AND status='open' AND updated_at=?").bind(JSON.stringify(items), percent, sum.subtotal, sum.service, sum.total, now, current.id, current.updated_at).run();
     if (!done.meta.changes) throw new ApiError(409, 'Bu stol zakazini boshqa xodim o‘zgartirdi. Stolni qayta oching.');
+    await stockMoved(restaurantId);
     return (await orderById(current.id))!;
   }
   if (!items.length) throw new ApiError(400, 'Avval taom tanlang.');
@@ -125,6 +131,7 @@ export async function saveOrder(restaurantId: string, table: number, staff: { id
   }
   if (linked && !linked.checkedIn) await env.DB!.prepare('UPDATE bookings SET checked_in_at=? WHERE id=? AND checked_in_at IS NULL').bind(now, linked.id).run();
   await markTable(restaurantId, table, 'occupied');
+  await stockMoved(restaurantId);
   return (await orderById(id))!;
 }
 
