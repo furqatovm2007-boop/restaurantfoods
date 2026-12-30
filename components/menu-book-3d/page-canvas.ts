@@ -505,16 +505,14 @@ function drawClosing(ctx: Ctx, w: number, h: number, page: BookPage, state: Page
 }
 
 /**
- * Paints one book page and returns the clickable regions on it.
+ * Paints one book page of w × h pixels and returns the clickable regions on it. The canvas may be lower than the page:
+ * it then holds the band that starts at `top`.
  * `folioOf` maps a physical page index to its printed page number (for the contents).
  */
-export function drawPage(canvas: HTMLCanvasElement, page: BookPage, state: PageDrawState, folioOf: (page: number) => number | null): Hotspot[] {
-  const ctx = canvas.getContext('2d')!;
-  const w = canvas.width;
-  const h = canvas.height;
+export function drawPage(ctx: CanvasRenderingContext2D, w: number, h: number, page: BookPage, state: PageDrawState, folioOf: (page: number) => number | null, top = 0): Hotspot[] {
   // Layout is authored for a 900px wide page; scale for other resolutions.
   const scale = w / 900;
-  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.setTransform(scale, 0, 0, scale, 0, -top);
   const lw = 900;
   const lh = h / scale;
   const hot: Hotspot[] = [];

@@ -1,9 +1,8 @@
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   BoxGeometry,
   CanvasTexture,
-  LinearFilter,
   DoubleSide,
   FrontSide,
   BackSide,
@@ -21,9 +20,10 @@ import {
   type DirectionalLight,
 } from 'three';
 import { bendSheet, createSheetGeometry } from './page-bend';
-import { drawPage, hitTest, PAGE_ASPECT, type ImageCache } from './page-canvas';
+import { hitTest, PAGE_ASPECT, type ImageCache } from './page-canvas';
+import { PagePainter, type PaintJob } from './page-painter';
 import { palette } from './theme';
-import type { BookLabels, BookPage, BookSheet, Hotspot, HotspotAction } from './types';
+import type { BookLabels, BookPage, BookSheet, HotspotAction } from './types';
 
 export const PAGE_WIDTH = 1;
 export const PAGE_HEIGHT = PAGE_WIDTH * PAGE_ASPECT;
@@ -34,13 +34,14 @@ const DRAG_CURL = 0.75;
 const TURN_SECONDS = 0.72;
 const COVER_SECONDS = 0.9;
 const STAGGER_SECONDS = 0.07;
-/** Sheets kept textured around the open spread; the rest show blank paper. */
-const TEXTURE_WINDOW = { before: 2, after: 1 };
-// Phones: every page texture upload is a long main-thread task, so fewer pages are kept ready, they are smaller
-// (1024 px still matches a phone's page width in device pixels), and the off-screen ones wait until the opening
-// animation is over and are spread out.
+// Phones: 1024 px still matches a phone's page width in device pixels.
 const COARSE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-const WINDOW = COARSE ? { before: 1, after: 1 } : TEXTURE_WINDOW;
+/** Sheets painted ahead of the open spread, on both sides. */
+const AHEAD = 2;
+/** Pages kept on the GPU; more than the window above, so turning back finds them painted. */
+const MAX_PAGES = COARSE ? 14 : 16;
+/** Milliseconds of painting per frame: under the loading screen, at rest and while paper moves. */
+const BUDGET = { loading: 24, rest: 8, moving: 4 };
 
 /** Holding a page longer than this without moving is not a tap. */
 const LONG_PRESS_MS = 450;
@@ -86,13 +87,6 @@ interface SheetMotion {
   duration: number;
   direction: 1 | -1;
   dragging: boolean;
-}
-
-interface PageSlot {
-  canvas: HTMLCanvasElement;
-  texture: CanvasTexture;
-  hotspots: Hotspot[];
-  key: string;
 }
 
 interface Drag {
@@ -185,12 +179,32 @@ export function BookScene(props: BookSceneProps) {
     return motionRef.current;
   }, [sheets]);
 
-  const slots = useRef(new Map<number, PageSlot>());
   const prepared = useRef(false);
-  const readyAt = useRef(0);
+  const lastSpread = useRef(0);
   // Sharp text and photos: page canvases near the screen's real pixel size (crisper still when zoomed).
   const texWidth = narrow ? (COARSE ? 1024 : 1280) : 1600;
   const anisotropy = Math.min(narrow ? 4 : 8, gl.capabilities.getMaxAnisotropy());
+  // A phone may drop the graphics context in the background: everything is painted again when it is back.
+  const [restored, setRestored] = useState(0);
+  useEffect(() => {
+    const canvas = gl.domElement;
+    const back = () => setRestored((v) => v + 1);
+    canvas.addEventListener('webglcontextrestored', back);
+    return () => canvas.removeEventListener('webglcontextrestored', back);
+  }, [gl]);
+  const painter = useRef<PagePainter | null>(null);
+  const meshList = useRef(meshes);
+  useLayoutEffect(() => {
+    meshList.current = meshes;
+  }, [meshes]);
+  useEffect(() => {
+    const p = new PagePainter(gl, texWidth, { max: MAX_PAGES, mipmaps: !COARSE, anisotropy, folioOf: (page) => latest.current.folioOf(page) });
+    painter.current = p;
+    return () => {
+      painter.current = null;
+      p.dispose();
+    };
+  }, [gl, texWidth, anisotropy, sheets, restored]);
 
   useEffect(
     () => () => {
@@ -208,8 +222,6 @@ export function BookScene(props: BookSceneProps) {
       blocks.material.dispose();
       shadowCatcher.dispose();
       blank.dispose();
-      slots.current.forEach((s) => s.texture.dispose());
-      slots.current.clear();
     },
     [blocks, shadowCatcher, blank],
   );
@@ -217,147 +229,91 @@ export function BookScene(props: BookSceneProps) {
   /* ------------------------------------------------------ page textures */
 
   useEffect(() => {
-    if (!props.assetsReady) return;
-    const { quantities, flashed, assetsVersion, restaurantName, labels, images, folioOf } = props;
-    const wanted = new Set<number>();
-    const lo = Math.max(0, spread - 1 - WINDOW.before);
-    const hi = Math.min(count - 1, spread + WINDOW.after);
-    for (let i = lo; i <= hi; i++) wanted.add(i);
-    // Covers stay painted so the closed book is never blank.
-    wanted.add(0);
-    wanted.add(count - 1);
-    motionOf().list.forEach((m, i) => m.t !== m.to && wanted.add(i));
-    // Before the book opens: also the pages it opens on.
+    const paint = painter.current;
+    if (!props.assetsReady || !paint) return;
+    const { quantities, flashed, assetsVersion, restaurantName, labels, images, cartMode } = props;
     const first = !prepared.current;
-    if (first) for (const i of [props.firstSpread - 1, props.firstSpread]) if (i >= 0 && i < count) wanted.add(i);
+    const at = first ? props.firstSpread : spread;
+    const backwards = spread < lastSpread.current;
+    lastSpread.current = spread;
 
-    const paint = (page: BookPage, side: 'left' | 'right') => {
-      const key = pageKey(page, quantities, flashed, assetsVersion, images) + texWidth;
-      let slot = slots.current.get(page.index);
-      if (slot?.key === key) return slot;
-      if (!slot || slot.canvas.width !== texWidth) {
-        slot?.texture.dispose();
-        const canvas = document.createElement('canvas');
-        canvas.width = texWidth;
-        canvas.height = Math.round(texWidth * PAGE_ASPECT);
-        const texture = new CanvasTexture(canvas);
-        texture.colorSpace = SRGBColorSpace;
-        texture.anisotropy = anisotropy;
-        if (COARSE) {
-          // Phones: the page is drawn at about its screen size, so no mipmap chain is built on every upload.
-          texture.generateMipmaps = false;
-          texture.minFilter = LinearFilter;
-        }
-        if (side === 'left') {
-          // Back faces see the plane's UVs mirrored; flip so the page reads correctly.
-          texture.repeat.set(-1, 1);
-          texture.offset.set(1, 0);
-        }
-        slot = { canvas, texture, hotspots: [], key: '' };
-        slots.current.set(page.index, slot);
-      }
-      slot.hotspots = drawPage(slot.canvas, page, { restaurantName, labels, quantities, flashed, images, side, cartMode: props.cartMode }, folioOf);
-      slot.key = key;
-      slot.texture.needsUpdate = true;
-      // Uploaded here, one page at a time, not all together inside a rendered frame.
-      gl.initTexture(slot.texture);
-      return slot;
-    };
+    // Most urgent first: the page in view, the other pages of the open sheets, then the sheets ahead (in the
+    // direction the reader is going), last the covers.
+    const order: [number, 'front' | 'back'][] = [];
+    const look: [number, 'front' | 'back'][] = [
+      [at, 'front'],
+      [at - 1, 'back'],
+    ];
+    if (narrow && focus === 'left') look.reverse();
+    if (first || spread === 0) order.push([0, 'front']);
+    order.push(...look, [at, 'back'], [at - 1, 'front']);
+    const forward: typeof order = [],
+      backward: typeof order = [];
+    for (let k = 1; k <= AHEAD; k++) {
+      forward.push([at + k, 'front'], [at + k, 'back']);
+      backward.push([at - 1 - k, 'back'], [at - 1 - k, 'front']);
+    }
+    // Before the book opens: also the page under the first one the reader turns.
+    if (first) order.push([0, 'back'], forward[0]);
+    const urgent = order.length;
+    order.push(...(backwards ? [...backward, ...forward] : [...forward, ...backward]), [0, 'front'], [0, 'back'], [count - 1, 'front'], [count - 1, 'back']);
 
-    // Only the page(s) in view are painted now. The other faces of the open sheets follow one per frame, the rest of
-    // the window one per idle moment when nothing moves — a turn never waits for pages it does not show yet.
-    // Before the first opening everything goes through the per-frame queue, under the host's loading screen.
-    const soon: (() => void)[] = [];
-    const later: (() => void)[] = [];
-    const wantsLeft = !narrow || focus === 'left';
-    const wantsRight = !narrow || focus === 'right';
-    meshes.forEach((m, i) => {
-      if (wanted.has(i)) {
-        const faces: [BookPage, 'left' | 'right', 'front' | 'back'][] = [
-          [m.sheet.front, 'right', 'front'],
-          [m.sheet.back, 'left', 'back'],
-        ];
-        for (const [page, side, face] of faces) {
-          const current = slots.current.get(page.index);
-          const fresh = current?.key === pageKey(page, quantities, flashed, assetsVersion, images) + texWidth;
-          const inView = (i === spread && face === 'front' && wantsRight) || (i === spread - 1 && face === 'back' && wantsLeft);
-          const run = () => {
-            const map = paint(page, side).texture;
-            if (m[face].map !== map) {
-              m[face].map = map;
-              m[face].needsUpdate = true;
-            }
-          };
-          if (fresh || (!first && inView)) {
-            run();
-            continue;
-          }
-          // Not painted yet: blank paper until its turn comes; an outdated page keeps its old picture.
-          if (!current) m[face].map = blank;
-          const near = first ? i === 0 || Math.abs(i + 0.5 - props.firstSpread) < 1 : i === spread || i === spread - 1;
-          (near ? soon : later).push(run);
-        }
-      } else {
-        for (const page of [m.sheet.front, m.sheet.back]) {
-          slots.current.get(page.index)?.texture.dispose();
-          slots.current.delete(page.index);
-        }
-        m.front.map = blank;
-        m.back.map = blank;
-      }
+    const keep = new Set<number>();
+    const jobs: PaintJob[] = [];
+    const waited = new Set<number>();
+    order.forEach(([i, face], n) => {
+      const page = sheets[i]?.[face];
+      if (!page || keep.has(page.index)) return;
+      keep.add(page.index);
+      const key = pageKey(page, quantities, flashed, assetsVersion, images);
+      if (paint.get(page.index)?.key === key) return;
+      jobs.push({ page, key, state: { restaurantName, labels, quantities, flashed, images, side: face === 'front' ? 'right' : 'left', cartMode } });
+      if (first && n < urgent) waited.add(page.index);
     });
-    invalidate();
+    paint.want(jobs, keep);
+
+    // A page not painted yet is blank paper; an outdated one keeps its old picture until the new one is complete.
+    const show = () => {
+      for (const m of meshList.current) {
+        m.front.map = paint.get(m.sheet.front.index)?.texture ?? blank;
+        m.back.map = paint.get(m.sheet.back.index)?.texture ?? blank;
+      }
+      invalidate();
+    };
+    show();
+
     let stopped = false;
     let frame = 0;
-    let timer = 0;
-    let idle = 0;
-    const win = window as unknown as { requestIdleCallback?: (cb: () => void, o?: object) => number; cancelIdleCallback?: (id: number) => void };
-    const slow = () => {
-      if (stopped || !later.length) return;
-      // Never while a page is turning or the opening animation is still running.
-      const moving = motionOf().list.some((m) => m.t !== m.to || m.dragging);
-      if (moving || performance.now() - readyAt.current < 1600) {
-        timer = window.setTimeout(slow, 200);
-        return;
-      }
-      const job = () => {
-        if (stopped) return;
-        later.shift()?.();
-        invalidate();
-        timer = window.setTimeout(slow, COARSE ? 60 : 16);
-      };
-      if (win.requestIdleCallback) idle = win.requestIdleCallback(job, { timeout: 1500 });
-      else job();
-    };
-    const finish = async () => {
-      if (first) {
-        // Shaders are compiled in the background where the browser can; then one real frame.
-        await Promise.race([gl.compileAsync(scene, camera).catch(() => {}), new Promise((r) => setTimeout(r, 1500))]);
-        if (stopped) return;
-        invalidate();
-        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-        if (stopped) return;
-        prepared.current = true;
-        readyAt.current = performance.now();
-        latest.current.onReady?.();
-      }
-      slow();
-    };
-    const quick = () => {
-      const job = soon.shift();
-      if (!job) return void finish();
-      job();
+    const ready = async () => {
+      // Shaders are compiled in the background where the browser can; then one real frame.
+      await Promise.race([gl.compileAsync(scene, camera).catch(() => {}), new Promise((r) => setTimeout(r, 1500))]);
+      if (stopped) return;
       invalidate();
-      frame = requestAnimationFrame(quick);
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      if (stopped) return;
+      prepared.current = true;
+      latest.current.onReady?.();
+      frame = requestAnimationFrame(tick);
     };
-    frame = requestAnimationFrame(quick);
+    const tick = () => {
+      if (stopped) return;
+      const loading = !prepared.current;
+      if (loading && !waited.size) return void ready();
+      if (!paint.busy) return;
+      const moving = motionOf().list.some((m) => m.t !== m.to || m.dragging);
+      const done = paint.step(loading ? BUDGET.loading : moving ? BUDGET.moving : BUDGET.rest);
+      if (done.length) {
+        done.forEach((index) => waited.delete(index));
+        show();
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
     return () => {
       stopped = true;
       cancelAnimationFrame(frame);
-      clearTimeout(timer);
-      win.cancelIdleCallback?.(idle);
     };
-  }, [props.assetsReady, focus, narrow, props.quantities, props.flashed, props.assetsVersion, props.imageTick, props.restaurantName, props.labels, spread, meshes, count, texWidth, motionOf]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [props.assetsReady, props.firstSpread, focus, narrow, props.quantities, props.flashed, props.assetsVersion, props.imageTick, props.restaurantName, props.labels, spread, meshes, sheets, count, texWidth, restored, motionOf]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ------------------------------------------------------- turn motion */
 
@@ -489,7 +445,7 @@ export function BookScene(props: BookSceneProps) {
   const drag = useRef<Drag | null>(null);
 
   const hotspotAt = (page: BookPage, uv: Vector2, side: 'left' | 'right') => {
-    const slot = slots.current.get(page.index);
+    const slot = painter.current?.get(page.index);
     // Back faces are mirrored, see the texture set-up above.
     const x = side === 'left' ? 1 - uv.x : uv.x;
     return hitTest(slot?.hotspots, x, 1 - uv.y);
